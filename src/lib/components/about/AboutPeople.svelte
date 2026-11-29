@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import PersonCard from './PersonCard.svelte'
-	import type { AboutApiResponse } from '$api/about/+server.js'
+	import type { AboutApiResponse } from '$lib/types'
 
 	const groupOrder = [
 		'Executive Team',

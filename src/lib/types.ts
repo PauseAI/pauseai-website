@@ -1,6 +1,4 @@
 import type { Picture } from 'vite-imagetools'
-import type { Attachment } from 'airtable'
-import type { DeepPartial } from './utils'
 
 export type { Picture }
 
@@ -97,30 +95,14 @@ export type AirtableSignatory = {
 	duplicate?: boolean
 }
 
-export type AirtablePerson = {
-	'Full name': string
-	Bio2: string
-	Title?: string
-	Photo?: ReadonlyArray<DeepPartial<Attachment>>
-	Privacy: boolean
-	About: boolean
-	duplicate?: boolean
-	'About order'?: number
-}
-
 export type Person = {
-	id: string
 	name: string
 	/** URL to image file */
 	image?: string
-	bio: string
 	title?: string
-	/** Doesn't want to be visible on the /people page */
-	privacy?: boolean
-	checked?: boolean
-	duplicate?: boolean
-	order?: number
 }
+
+export type AboutApiResponse = Record<string, Person[]>
 
 export type NationalGroup = {
 	name: string
