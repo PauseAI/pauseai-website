@@ -9,6 +9,8 @@
 	The most important part of such a document is that there should be some mechanism in place that
 	can pause dangerous training runs. Ideally, this happens before a model is trained, as AI
 	accidents might happen during lab tests. Implementations of this idea can be found <a
-		href="https://pauseai.info/building-the-pause-button">here</a
-	>.
+		href="https://pauseai.info/building-the-pause-button"
+	>
+		here
+	</a>.
 </p>

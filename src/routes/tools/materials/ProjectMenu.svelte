@@ -45,8 +45,10 @@
 		class="toggle"
 		aria-label="More options"
 		aria-expanded={open}
-		onclick={() => (open = !open)}>⋯</button
+		onclick={() => (open = !open)}
 	>
+		⋯
+	</button>
 	{#if open}
 		<div class="list">
 			<button type="button" onclick={() => run(onSave)} disabled={saveDisabled}>

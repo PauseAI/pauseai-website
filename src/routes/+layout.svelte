@@ -198,18 +198,22 @@
 
 		<!-- All banners rendered, hidden by default. Blocking script reveals the active main/campaign banner. -->
 		<Banner contrast={hero} id="gb-feb28-protest" rules={mainBannerRules}>
-			<b
-				>PauseAI's largest ever protest will be on Saturday February 28th in London. <Link
-					href="https://luma.com/o0p4htmk">Sign up now!</Link
-				></b
-			>
+			<b>
+				PauseAI's largest ever protest will be on Saturday February 28th in London. <Link
+					href="https://luma.com/o0p4htmk"
+				>
+					Sign up now!
+				</Link>
+			</b>
 		</Banner>
 		<Banner contrast={hero} id="us-state-sovereignty" rules={mainBannerRules}>
-			<b
-				>HELP US PROTECT STATE SOVEREIGNTY ON AI REGULATION | <Link
-					href="https://mstr.app/b09fa92b-1899-43a0-9d95-99cd99c9dfb2">ACT NOW »</Link
-				></b
-			>
+			<b>
+				HELP US PROTECT STATE SOVEREIGNTY ON AI REGULATION | <Link
+					href="https://mstr.app/b09fa92b-1899-43a0-9d95-99cd99c9dfb2"
+				>
+					ACT NOW »
+				</Link>
+			</b>
 		</Banner>
 		<Banner
 			contrast={hero}

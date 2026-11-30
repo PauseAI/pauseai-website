@@ -24,11 +24,11 @@
 			<Link href="/partnerships">{m.footer_info_partnerships()}</Link>
 			<Link href="/privacy">{m.footer_info_privacy()}</Link>
 			<Link href="/safeguarding-protocol">Safeguarding</Link>
-			<Link href="/legal"
-				>{m.footer_info_legal()} <br />
+			<Link href="/legal">
+				{m.footer_info_legal()} <br />
 				{m.footer_info_legal_foundation()} <br />
-				{m.footer_info_legal_kvk()}</Link
-			>
+				{m.footer_info_legal_kvk()}
+			</Link>
 		</div>
 		<div class="column">
 			<h2>{m.footer_risks()}</h2>
@@ -48,9 +48,9 @@
 			<Link href="/action">{m.footer_action_help()}</Link>
 			<Link href="/communities">{m.footer_action_communities()}</Link>
 			<Link href="/donate">{m.footer_action_donate()}</Link>
-			<Link href="https://pauseai-shop.fourthwall.com" target="_blank"
-				>{m.footer_action_merchandise()}</Link
-			>
+			<Link href="https://pauseai-shop.fourthwall.com" target="_blank">
+				{m.footer_action_merchandise()}
+			</Link>
 			<Link href="/vacancies">{m.footer_action_vacancies()}</Link>
 			<Link href="/email-builder">{m.footer_action_email()}</Link>
 			<Link href="/lobby-tips">{m.footer_action_lobby()}</Link>
@@ -62,9 +62,9 @@
 			<Edit />
 			<Link href="/posts">{m.footer_other_pages()}</Link>
 			<Link href="/rss.xml" target="_blank">{m.footer_other_rss()}</Link>
-			<Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
-				>{m.footer_other_license()}</Link
-			>
+			<Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank">
+				{m.footer_other_license()}
+			</Link>
 			<Link href="/contact-us?tab=feedback">{m.footer_other_feedback()}</Link>
 		</div>
 	</div>

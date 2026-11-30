@@ -175,10 +175,10 @@
 <h1>{title}</h1>
 <p>
 	PauseAI Global has chapters and communities across the world. These communities are groups of
-	individuals that care about the future and agree a <Link href="/proposal"
-		>pause is the solution</Link
-	>. They work together to educate members of the public and their political representatives about
-	the <Link href="/risks">risks</Link>.
+	individuals that care about the future and agree a <Link href="/proposal">
+		pause is the solution
+	</Link>. They work together to educate members of the public and their political representatives
+	about the <Link href="/risks">risks</Link>.
 </p>
 
 <p>
@@ -195,8 +195,10 @@
 
 <p>
 	Can't find a community near you and want to lead the way? Learn how to do it <Link
-		href="/national-groups#how-to-set-up-a-pauseai-national-group">here</Link
-	>.
+		href="/national-groups#how-to-set-up-a-pauseai-national-group"
+	>
+		here
+	</Link>.
 </p>
 
 <h2 id="events">Events</h2>

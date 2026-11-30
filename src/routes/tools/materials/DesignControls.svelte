@@ -255,9 +255,9 @@
 	<!-- Right under the Event card, which is last in the list. Kept outside the radio group, which may only hold its options. -->
 	{#if events.length > 0}
 		<div class="event-import" class:active={template.id === 'event'}>
-			<label class="tool-label" for="{idPrefix}-import-event"
-				>Start from one of {eventsFrom}'s events</label
-			>
+			<label class="tool-label" for="{idPrefix}-import-event">
+				Start from one of {eventsFrom}'s events
+			</label>
 			<select
 				id="{idPrefix}-import-event"
 				class="tool-select"
@@ -289,9 +289,9 @@
 		{@const id = `${idPrefix}-${template.id}-${field.key}`}
 		{@const value = values[field.key]}
 		<div class="tool-field">
-			<label class="tool-label" for={id}
-				>{field.label}{#if field.hint}<span class="tool-note"> · {field.hint}</span>{/if}</label
-			>
+			<label class="tool-label" for={id}>
+				{field.label}{#if field.hint}<span class="tool-note"> · {field.hint}</span>{/if}
+			</label>
 			{#if field.kind === 'textarea'}
 				<textarea
 					{id}
@@ -360,8 +360,10 @@
 							d,
 							designQrCodes(d).filter((_, j) => j !== i)
 						)
-					)}>×</button
+					)}
 			>
+				×
+			</button>
 		</div>
 	{/each}
 	<ToolButton
@@ -415,8 +417,10 @@
 				<button
 					type="button"
 					class="tool-link"
-					onclick={() => update((d) => ({ ...d, photo: null }))}>Remove</button
+					onclick={() => update((d) => ({ ...d, photo: null }))}
 				>
+					Remove
+				</button>
 			</p>
 			{@render photoExtras?.()}
 		</div>
@@ -433,8 +437,9 @@
 				class="tool-link"
 				onclick={() =>
 					update((d) => ({ ...d, partnerLogos: d.partnerLogos.filter((_, j) => j !== i) }))}
-				>Remove</button
 			>
+				Remove
+			</button>
 		</p>
 	{/each}
 	{#if design.partnerLogos.length < MAX_PARTNER_LOGOS}

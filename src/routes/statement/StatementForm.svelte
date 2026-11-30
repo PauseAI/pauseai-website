@@ -119,9 +119,9 @@
 </script>
 
 <section class="card" class:embedded aria-labelledby="sign-heading">
-	<svelte:element this={`h${headingLevel}`} id="sign-heading" class="heading"
-		>Sign the statement</svelte:element
-	>
+	<svelte:element this={`h${headingLevel}`} id="sign-heading" class="heading">
+		Sign the statement
+	</svelte:element>
 	{@render counter?.()}
 
 	{#if mode === 'dry_run'}
@@ -269,8 +269,10 @@
 				disabled={!canSubmit}
 				aria-describedby={waitingForTurnstile
 					? 'statement-publish-note statement-submit-hint'
-					: 'statement-publish-note'}>{submitting ? 'Submitting…' : 'Sign the statement'}</button
+					: 'statement-publish-note'}
 			>
+				{submitting ? 'Submitting…' : 'Sign the statement'}
+			</button>
 			<div role="status">
 				{#if waitingForTurnstile}
 					<p class="submit-hint" id="statement-submit-hint">

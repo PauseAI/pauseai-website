@@ -375,9 +375,9 @@
 		>
 			Scan an existing code
 		</ToolButton>
-		<ToolButton size="small" onclick={() => fileInput.click()} pending={busy}
-			>Use a photo</ToolButton
-		>
+		<ToolButton size="small" onclick={() => fileInput.click()} pending={busy}>
+			Use a photo
+		</ToolButton>
 		<input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onPhoto} />
 	</div>
 	{#if message}
