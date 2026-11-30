@@ -3,14 +3,16 @@
 <p>
 	Half of AI researchers <a
 		href="https://wiki.aiimpacts.org/ai_timelines/predictions_of_human-level_ai_timelines/ai_timeline_surveys/2023_expert_survey_on_progress_in_ai"
-		>believe</a
 	>
+		believe
+	</a>
 	that there is a 10% or greater chance that the invention of artificial superintelligence will mean the
 	end of humanity. Among AI safety scientists, this chance is
 	<a
 		href="https://forum.effectivealtruism.org/posts/8CM9vZ2nnQsWJNsHx/existential-risk-from-ai-survey-results"
-		>estimated</a
 	>
+		estimated
+	</a>
 	to be an average of 30%. Notable examples of individuals sounding the alarm are Prof.
 	<a href="https://youtu.be/Y6Sgp7y178k?t=489">Geoffrey Hinton</a>
 	and Prof.

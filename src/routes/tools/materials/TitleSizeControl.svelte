@@ -28,15 +28,19 @@
 			type="button"
 			aria-label="Smaller title"
 			disabled={value <= HEADLINE_SCALE_MIN}
-			onclick={() => onChange(clampHeadlineScale(value - HEADLINE_SCALE_STEP))}>−</button
+			onclick={() => onChange(clampHeadlineScale(value - HEADLINE_SCALE_STEP))}
 		>
+			−
+		</button>
 		<span aria-live="polite">{value === 1 ? 'Automatic' : `${percent}%`}</span>
 		<button
 			type="button"
 			aria-label="Bigger title"
 			disabled={value >= HEADLINE_SCALE_MAX}
-			onclick={() => onChange(clampHeadlineScale(value + HEADLINE_SCALE_STEP))}>+</button
+			onclick={() => onChange(clampHeadlineScale(value + HEADLINE_SCALE_STEP))}
 		>
+			+
+		</button>
 		{#if value !== 1}
 			<button type="button" class="tool-link" onclick={() => onChange(1)}>Back to automatic</button>
 		{/if}

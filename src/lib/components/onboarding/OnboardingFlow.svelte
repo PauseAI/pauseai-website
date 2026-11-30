@@ -895,9 +895,9 @@
 					</div>
 					{#if basics.country === 'United Kingdom'}
 						<div class="field">
-							<label class="field-label" for="ob-postcode"
-								>{msgs.onboarding_field_uk_postcode}</label
-							>
+							<label class="field-label" for="ob-postcode">
+								{msgs.onboarding_field_uk_postcode}
+							</label>
 							<input
 								type="text"
 								id="ob-postcode"
@@ -929,8 +929,9 @@
 						class="primary"
 						disabled={chapterAnswerMissing}
 						aria-describedby={chapterAnswerMissing ? 'ob-chapter-pending' : undefined}
-						>{msgs.onboarding_btn_continue}</button
 					>
+						{msgs.onboarding_btn_continue}
+					</button>
 					{#if chapterAnswerMissing}
 						<p class="helper centered" id="ob-chapter-pending">
 							{!chapterQ
@@ -1087,9 +1088,9 @@
 							: msgs.onboarding_btn_submit}
 				</button>
 				{#if !isContinuation}
-					<button type="button" class="back" onclick={() => goToStep(1)}
-						>{msgs.onboarding_btn_back}</button
-					>
+					<button type="button" class="back" onclick={() => goToStep(1)}>
+						{msgs.onboarding_btn_back}
+					</button>
 				{/if}
 			</form>
 		{:else if step === 3 && !intent}
@@ -1168,8 +1169,9 @@
 								</p> -->
 							</div>
 							<div class="field">
-								<label class="field-label" for="loop-country">{msgs.onboarding_field_country}</label
-								>
+								<label class="field-label" for="loop-country">
+									{msgs.onboarding_field_country}
+								</label>
 								{@render countrySelect('loop-country')}
 							</div>
 							{#if basics.country === 'United States'}
@@ -1190,9 +1192,9 @@
 								</div>
 								{#if basics.country === 'United Kingdom'}
 									<div class="field">
-										<label class="field-label" for="loop-postcode"
-											>{msgs.onboarding_field_uk_postcode}</label
-										>
+										<label class="field-label" for="loop-postcode">
+											{msgs.onboarding_field_uk_postcode}
+										</label>
 										<input
 											type="text"
 											id="loop-postcode"
@@ -1355,9 +1357,9 @@
 					{/if}
 				</div>
 				<div class="field">
-					<span class="field-label" id="vol-motivations-label"
-						>{msgs.onboarding_field_motivations}</span
-					>
+					<span class="field-label" id="vol-motivations-label">
+						{msgs.onboarding_field_motivations}
+					</span>
 					<div role="group" aria-labelledby="vol-motivations-label">
 						{@render selectCards('motivations', getMotivations(msgs), volunteer.motivations)}
 					</div>
@@ -1452,9 +1454,9 @@
 						<p class="submit-disclaimer">{msgs.onboarding_become_paying_member_disclaimer}</p>
 					{/if}
 				</div>
-				<button type="button" class="back" onclick={() => goToStep(2)}
-					>{msgs.onboarding_btn_back}</button
-				>
+				<button type="button" class="back" onclick={() => goToStep(2)}>
+					{msgs.onboarding_btn_back}
+				</button>
 			</form>
 		{:else if step === 3 && intent === 'lead'}
 			<!-- Path D: lead -->

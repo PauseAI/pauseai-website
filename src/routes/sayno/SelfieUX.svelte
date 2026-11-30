@@ -150,11 +150,11 @@
 							}}
 						/>
 					</div>
-					<small
-						>We won't share this, but it helps us show real people supported, <strong
-							>and we'll tell you once you're in a collage!</strong
-						></small
-					>
+					<small>
+						We won't share this, but it helps us show real people supported, <strong>
+							and we'll tell you once you're in a collage!
+						</strong>
+					</small>
 
 					{#if $userEmail && emailValid}
 						<div class="button-center">

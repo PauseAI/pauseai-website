@@ -222,9 +222,9 @@
 				{@const id = `card-${field.key}`}
 				{@const value = values[field.key] ?? ''}
 				<div class="tool-field">
-					<label class="tool-label" for={id}
-						>{field.label}{#if field.hint}<span class="tool-note"> · {field.hint}</span>{/if}</label
-					>
+					<label class="tool-label" for={id}>
+						{field.label}{#if field.hint}<span class="tool-note"> · {field.hint}</span>{/if}
+					</label>
 					{#if field.kind === 'textarea'}
 						<textarea
 							{id}

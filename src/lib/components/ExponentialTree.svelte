@@ -12,10 +12,10 @@
 
 <figure class="tree-figure">
 	<svg viewBox="0 0 1600 1262" role="img" aria-labelledby="tree-desc">
-		<title id="tree-desc"
-			>A fractal tree: a single trunk branches over and over into a canopy so dense it reads as a
-			solid cloud. A hand-drawn arrow labeled "you are here" points at the base of the trunk.</title
-		>
+		<title id="tree-desc">
+			A fractal tree: a single trunk branches over and over into a canopy so dense it reads as a
+			solid cloud. A hand-drawn arrow labeled "you are here" points at the base of the trunk.
+		</title>
 
 		<defs>
 			<!-- Light roughening, so the leader line reads as drawn rather than ruled. -->
@@ -69,12 +69,12 @@
 	<figcaption>
 		The trunk is your first conversation. Every fork above it is somebody deciding this matters
 		enough to tell someone else &ndash; and that is what compounding looks like once it gets going.
-		<span class="tree-credit"
-			>Fractal tree illustration from
-			<LinkWithoutIcon href="https://plus.maths.org/compound-infections"
-				>Plus Magazine</LinkWithoutIcon
-			>, University of Cambridge.</span
-		>
+		<span class="tree-credit">
+			Fractal tree illustration from
+			<LinkWithoutIcon href="https://plus.maths.org/compound-infections">
+				Plus Magazine
+			</LinkWithoutIcon>, University of Cambridge.
+		</span>
 	</figcaption>
 </figure>
 

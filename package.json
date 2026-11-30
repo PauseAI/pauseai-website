@@ -68,7 +68,7 @@
 		"postcss-discard-duplicates": "^9.0.7",
 		"postcss-html": "^2.0.0",
 		"prettier": "^3.9.10",
-		"prettier-plugin-svelte": "^4.1.1",
+		"prettier-plugin-svelte": "^4.2.0",
 		"remark-heading-id": "^1.0.1",
 		"remove-markdown": "^0.7.1",
 		"schema-dts": "^2.1.0",

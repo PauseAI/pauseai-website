@@ -545,18 +545,24 @@
 				<ToolButton
 					size="small"
 					disabled={activeIndex === 0}
-					onclick={() => moveSlide(activeIndex, -1)}>← Move earlier</ToolButton
+					onclick={() => moveSlide(activeIndex, -1)}
 				>
+					← Move earlier
+				</ToolButton>
 				<ToolButton
 					size="small"
 					disabled={activeIndex === slides.length - 1}
-					onclick={() => moveSlide(activeIndex, 1)}>Move later →</ToolButton
+					onclick={() => moveSlide(activeIndex, 1)}
 				>
+					Move later →
+				</ToolButton>
 				<ToolButton
 					size="small"
 					disabled={slides.length <= MIN_SLIDES}
-					onclick={() => removeSlide(activeIndex)}>Remove</ToolButton
+					onclick={() => removeSlide(activeIndex)}
 				>
+					Remove
+				</ToolButton>
 				<ToolButton size="small" disabled={slides.length >= MAX_SLIDES} onclick={addSlide}>
 					Add a slide ({slides.length} of {MAX_SLIDES})
 				</ToolButton>
@@ -609,8 +615,10 @@
 						<button
 							type="button"
 							class="tool-link"
-							onclick={() => updateSlide(activeSlide.id, { photo: null })}>Remove</button
+							onclick={() => updateSlide(activeSlide.id, { photo: null })}
 						>
+							Remove
+						</button>
 					</p>
 					<CropControls
 						view={photoSettings}

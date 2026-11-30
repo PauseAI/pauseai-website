@@ -12,9 +12,9 @@
 
 <div class="panel">
 	<div class="icon" aria-hidden="true">✉</div>
-	<svelte:element this={`h${headingLevel}`} class="toc-exclude heading"
-		>Thank you for signing!</svelte:element
-	>
+	<svelte:element this={`h${headingLevel}`} class="toc-exclude heading">
+		Thank you for signing!
+	</svelte:element>
 	<p>
 		Check your inbox (and spam folder) for our email, and click its link to confirm your signature.
 	</p>

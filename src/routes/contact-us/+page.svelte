@@ -253,9 +253,9 @@
 						/>
 					</div>
 					<div class="field">
-						<label for="part-type" class="field-label"
-							>How would you like to partner with us? *</label
-						>
+						<label for="part-type" class="field-label">
+							How would you like to partner with us? *
+						</label>
 						<select
 							id="part-type"
 							name="partnership_type"
@@ -304,8 +304,10 @@
 				<p class="tab-intro">
 					Are you a journalist or media professional? We'd love to hear from you! Reach out for
 					interviews, comments, or inquiries. For press materials, you can also check out our <Link
-						href="/press">press page</Link
-					>.
+						href="/press"
+					>
+						press page
+					</Link>.
 				</p>
 				<form method="POST" action="?/media" use:enhance={handleEnhance}>
 					<div class="field">

@@ -19,8 +19,9 @@
 	<ul>
 		{#each donors as d}
 			<li>
-				{d.amountEur.toLocaleString('en-US')} ({#if d.url}<Link href={d.url}>{d.source}</Link
-					>{:else}{d.source}{/if}{#if d.notes}, {d.notes}{/if})
+				{d.amountEur.toLocaleString('en-US')} ({#if d.url}<Link href={d.url}>
+						{d.source}
+					</Link>{:else}{d.source}{/if}{#if d.notes}, {d.notes}{/if})
 			</li>
 		{/each}
 	</ul>
