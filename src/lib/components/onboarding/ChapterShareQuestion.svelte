@@ -64,9 +64,9 @@
 			aria-labelledby="{id}-heading"
 			aria-describedby="{id}-body"
 		>
-			<svelte:element this={`h${level}`} id="{id}-heading" class="chapter-heading"
-				>{question.heading}</svelte:element
-			>
+			<svelte:element this={`h${level}`} id="{id}-heading" class="chapter-heading">
+				{question.heading}
+			</svelte:element>
 			<p id="{id}-body">{question.body}</p>
 			<div class="chapter-options">
 				{#each options as option, index (option.value)}

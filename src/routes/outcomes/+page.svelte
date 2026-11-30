@@ -39,8 +39,10 @@
 			onclick={() => {
 				intro = false
 				showProbabilities = false
-			}}>Start</Button
+			}}
 		>
+			Start
+		</Button>
 	</div>
 {:else}
 	<TreeNode node={tree} {top} bind:showProbabilities bind:intro />

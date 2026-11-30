@@ -234,10 +234,10 @@
 		</p>
 		<p>
 			The chapter part lists your chapter's links, the same ones as on pauseai.info/national-groups.
-			<strong
-				>To change them, send the new ones to PauseAI Global at
-				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>.</strong
-			>
+			<strong>
+				To change them, send the new ones to PauseAI Global at
+				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>.
+			</strong>
 		</p>
 		<p class="muted">
 			Nothing here is sent to anyone, and no signup is created. It shows the same wording the real
@@ -265,23 +265,23 @@
 			<li>{data.fixedLines.newsletter}</li>
 		</ul>
 		<p>
-			In your email, please mention PauseAI Global's <a href={data.globalLinks.welcomeCalls}
-				>welcome calls</a
-			>
+			In your email, please mention PauseAI Global's <a href={data.globalLinks.welcomeCalls}>
+				welcome calls
+			</a>
 			for new volunteers and its <a href={data.globalLinks.discord}>Discord</a>. If your email isn't
 			in English, say that both are in English.
 		</p>
 		<p>
-			Your email uses the branded card layout unless you ask for the plain note. Compare them under <strong
-				>Layout</strong
-			> below.
+			Your email uses the branded card layout unless you ask for the plain note. Compare them under <strong>
+				Layout
+			</strong> below.
 		</p>
 		<p>
-			<strong
-				>Send your text and your chapter's links to PauseAI Global at
+			<strong>
+				Send your text and your chapter's links to PauseAI Global at
 				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>, and we will set it
-				up.</strong
-			>
+				up.
+			</strong>
 		</p>
 	</section>
 
@@ -303,9 +303,9 @@
 					<option value={data.form.country}>{data.form.country}</option>
 				{/if}
 				{#each data.options.countries as c}
-					<option value={c.name}
-						>{c.name}{c.override ? ` — ${overrideNote(c.override)}` : ''}</option
-					>
+					<option value={c.name}>
+						{c.name}{c.override ? ` — ${overrideNote(c.override)}` : ''}
+					</option>
 				{/each}
 			</select>
 			<span class="hint" id="country-hint">
@@ -342,9 +342,9 @@
 		<span class="field-label" id="language-label">Language</span>
 		<div>
 			{#if data.form.languageLock}
-				<span class="locked-value" aria-describedby="language-hint"
-					>{languageName(data.form.language)}</span
-				>
+				<span class="locked-value" aria-describedby="language-hint">
+					{languageName(data.form.language)}
+				</span>
 			{:else}
 				{@render radioGroup(
 					'language',

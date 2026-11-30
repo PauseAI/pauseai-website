@@ -135,8 +135,10 @@
 							onclick={() => {
 								intro = true
 								scrollToTop()
-							}}>Restart</Button
+							}}
 						>
+							Restart
+						</Button>
 					</div>
 				{/if}
 			</div>

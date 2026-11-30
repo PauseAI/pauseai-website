@@ -37,8 +37,10 @@
 				if ($consent != null) wasSet = true
 				$consent = true
 				if (wasSet) location.reload()
-			}}>Enable X (Twitter) widgets</Button
+			}}
 		>
+			Enable X (Twitter) widgets
+		</Button>
 	</div>
 {/if}
 

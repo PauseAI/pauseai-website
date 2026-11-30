@@ -50,9 +50,9 @@
 				<input type="text" readonly value={STATEMENT_URL} bind:this={urlField} />
 			</label>
 		{:else}
-			<button type="button" class="copy" onclick={copyLink}
-				>{copied ? 'Link copied' : 'Copy link'}</button
-			>
+			<button type="button" class="copy" onclick={copyLink}>
+				{copied ? 'Link copied' : 'Copy link'}
+			</button>
 		{/if}
 		<p class="visually-hidden" aria-live="polite">{copied ? 'Link copied' : ''}</p>
 	</section>

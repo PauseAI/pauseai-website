@@ -348,9 +348,9 @@
 				{/if}
 				{#if scanned !== null}
 					<p class="tool-error" role="status">
-						That code does not hold a web address{#if scanned}. It says: <q
-								>{scanned.slice(0, 120)}</q
-							>{:else}.{/if}
+						That code does not hold a web address{#if scanned}. It says: <q>
+								{scanned.slice(0, 120)}
+							</q>{:else}.{/if}
 					</p>
 				{/if}
 			</div>
@@ -367,9 +367,9 @@
 			</div>
 
 			<div class="tool-field">
-				<label class="tool-label" for="qr-label"
-					>Label under the code <span class="tool-note">(optional)</span></label
-				>
+				<label class="tool-label" for="qr-label">
+					Label under the code <span class="tool-note">(optional)</span>
+				</label>
 				<input
 					id="qr-label"
 					class="tool-input"
@@ -397,9 +397,9 @@
 					<ToolButton onclick={onShare} disabled={!previewImage} pending={busy}>Share</ToolButton>
 				{/if}
 				{#if handoff === 'copy'}
-					<ToolButton onclick={onCopy} disabled={!previewImage} pending={busy}
-						>Copy image</ToolButton
-					>
+					<ToolButton onclick={onCopy} disabled={!previewImage} pending={busy}>
+						Copy image
+					</ToolButton>
 				{/if}
 				{#if message}
 					<p class="tool-status" role="status">{message}</p>

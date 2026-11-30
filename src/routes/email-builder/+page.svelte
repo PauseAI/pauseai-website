@@ -168,8 +168,9 @@
 		<b>Someone who politically represents you.</b> Maybe a politician in parliament from the party
 		that you voted for. <Link
 			href="https://github.com/Campaign-for-AI-Safety-archive/.github/tree/main/email-templates#email-your-politician"
-			>Find their email address</Link
-		>.
+		>
+			Find their email address
+		</Link>.
 	</li>
 </ul>
 
@@ -189,8 +190,10 @@
 		{#each concerns as section}
 			<button
 				class={selectedConcern.name == section.name ? 'tag tag--selected' : 'tag'}
-				onclick={() => (selectedConcern = section)}>{section.name}</button
-			>&nbsp;
+				onclick={() => (selectedConcern = section)}
+			>
+				{section.name}
+			</button>&nbsp;
 		{/each}
 	</li>
 </ul>
@@ -207,8 +210,10 @@
 		{#each actions as section}
 			<button
 				class={selectedAction.name == section.name ? 'tag tag--selected' : 'tag'}
-				onclick={() => (selectedAction = section)}>{section.name}</button
-			>&nbsp;
+				onclick={() => (selectedAction = section)}
+			>
+				{section.name}
+			</button>&nbsp;
 		{/each}
 	</li>
 </ul>
@@ -234,9 +239,9 @@
 	</li>
 </ul>
 <p>
-	For more information, you can take a look at our page on <Link href="/writing-a-letter"
-		>how to write a letter or email to someone in power</Link
-	>.
+	For more information, you can take a look at our page on <Link href="/writing-a-letter">
+		how to write a letter or email to someone in power
+	</Link>.
 </p>
 
 <!-- eslint-disable svelte/no-restricted-html-elements -- 
@@ -267,36 +272,38 @@
 			<p>
 				The advancements in the AI landscape have progressed much faster than anticipated. In 2020,
 				it was
-				<a href="https://www.metaculus.com/questions/3479/date-weakly-general-ai-is-publicly-known"
-					>estimated</a
-				>
+				<a href="https://www.metaculus.com/questions/3479/date-weakly-general-ai-is-publicly-known">
+					estimated
+				</a>
 				that an AI would pass university entrance exams by 2050. This goal was achieved in March 2023.
 				Now, AI is already writing
 				<a href="https://www.youtube.com/watch?t=1042&v=wUOjTR1511M&feature=youtu.be">up to 90%</a>
 				of the code at AI companies. At some point, possibly in the near future, AI will be able to directly
 				build more powerful AI, leading to a rapid increase in AI capabilities. Thousands of experts have
-				<a href="https://futureoflife.org/open-letter/pause-giant-ai-experiments/"
-					>called for a pause</a
-				>
+				<a href="https://futureoflife.org/open-letter/pause-giant-ai-experiments/">
+					called for a pause
+				</a>
 				in frontier AI development, and there seems to be broad support for slowing down AI development
 				among the public, too. A
 				<a
 					href="https://www.vox.com/future-perfect/2023/9/19/23879648/americans-artificial-general-intelligence-ai-policy-poll"
-					>poll</a
 				>
+					poll
+				</a>
 				indicates that 63% of American support regulations to prevent AI companies from building superintelligent
 				AI. Over 100.000 people (including the most cited AI researchers) have signed a
-				<a href="https://superintelligence-statement.org/"
-					>statement on banning the development of superintelligence</a
-				>.
+				<a href="https://superintelligence-statement.org/">
+					statement on banning the development of superintelligence
+				</a>.
 			</p>
 
 			<p>
 				Even among AI company CEOs, there is
 				<a
 					href="https://www.pbs.org/newshour/politics/watch-overwhelming-consensus-for-artificial-intelligence-regulation-musk-says-after-senate-tech-meeting"
-					>“overwhelming consensus”</a
 				>
+					“overwhelming consensus”
+				</a>
 				that regulation is needed, but it seems that companies are not willing to jeopardise their competitive
 				position by voluntarily halting development. A pause would need to be imposed by a government.
 				Unfortunately, the race dynamics don't just apply to companies: countries also have incentives

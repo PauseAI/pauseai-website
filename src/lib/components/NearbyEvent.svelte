@@ -64,8 +64,8 @@
 
 {#if nearbyEvent}
 	<Banner {contrast} type="nearby_event">
-		Next up in your area: <Link href={eventLink(nearbyEvent) + '?utm_source=local-banner'}
-			>{nearbyEvent.name}</Link
-		> on {FORMAT.format(new Date(nearbyEvent.start_at))}
+		Next up in your area: <Link href={eventLink(nearbyEvent) + '?utm_source=local-banner'}>
+			{nearbyEvent.name}
+		</Link> on {FORMAT.format(new Date(nearbyEvent.start_at))}
 	</Banner>
 {/if}
