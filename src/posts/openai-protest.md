@@ -36,8 +36,8 @@ We believe OpenAI is in the perfect position to take responsibility and support 
 
 ## Contact the organizers
 
-- **Mary Newby**: [Twitter](https://twitter.com/sisyphusunc), [email](mailto:sisyphus.unc@gmail.com)
-- **Percy Otebay**: [Twitter](https://twitter.com/Radlib4), [email](mailto:persiutebay@gmail.com)
+- **Mary Newby**: [Twitter](https://twitter.com/sisyphusunc)
+- **Percy Otebay**: [Twitter](https://twitter.com/Radlib4)
 
 ## Media
 
