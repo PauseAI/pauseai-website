@@ -439,12 +439,7 @@
 	)
 	const intentSub = (key: IntentKey, sub: string) =>
 		key === 'volunteer' || key === 'lead' ? `${sub} ${inTouch(msgs, shownAnswer, chapter)}` : sub
-	const showKeepInformedNudge = $derived(
-		!isContinuation &&
-			shownAnswer === 'yes' &&
-			!keepInformed &&
-			(intent === 'volunteer' || intent === 'lead')
-	)
+	const showKeepInformedNudge = $derived(!isContinuation && shownAnswer === 'yes' && !keepInformed)
 
 	// Lead path: if the country already has a chapter, offer regional/city
 	// leadership instead of founding a national group. On a failed lookup it falls

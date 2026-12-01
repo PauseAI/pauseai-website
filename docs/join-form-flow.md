@@ -600,9 +600,15 @@ row to read, so an update without an answer is let through, as it writes
 nothing.
 
 The answer is not a mail permission. Keep me informed is the only source of
-chapter mail and is never pre-ticked; after a Yes with Volunteer or Lead picked
-and Keep me informed unticked, step 2 points at it. Volunteer and Lead "will be
-in touch by email" means one-to-one follow-up about their request.
+chapter mail and is never pre-ticked; after a Yes with Keep me informed
+unticked, step 2 points at it, whatever is picked under "Want to do more?", in a
+line just above the Privacy Policy checkbox (on a chapter's own site, which has
+none on step 2, just above Submit), so it is the last thing read before
+submitting. On a chapter's own site the answer is always Yes, so everyone who
+leaves Keep me informed unticked there sees it. The browse signup card always
+posts Keep me informed, and the /subscribe "do more" step hides its opt-ins, so
+neither shows it. Volunteer and Lead "will be in touch by email" means
+one-to-one follow-up about their request.
 
 The CRM matches no `Signup source` value. It reads two recorded facts instead:
 whether the question was asked is the stored `GDPR chapter share wording`, which
