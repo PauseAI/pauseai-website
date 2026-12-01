@@ -52,4 +52,4 @@ Be aware that PauseAI may grow very quickly in the near future, both in terms of
 
 ## Apply
 
-If you are interested in this vacancy, please send a short motivation letter and your CV to [joep@pauseai.info](mailto:joep@pauseai.info) as soon as possible.
+If you are interested in this vacancy, please send a short motivation letter and your CV to [vacancies@pauseai.info](mailto:vacancies@pauseai.info) as soon as possible.
