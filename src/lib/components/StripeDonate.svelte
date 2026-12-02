@@ -28,11 +28,12 @@
 	.stripe-donate {
 		list-style: none;
 		padding: 0;
-		margin: 1rem 0;
+		margin: 0 0 1rem;
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 0.75rem;
-		max-width: 32rem;
+		width: 100%;
+		max-width: 24rem;
 	}
 
 	/* Override the indent .prose gives list items */
