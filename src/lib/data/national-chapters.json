@@ -134,7 +134,7 @@
 			"name": "Japan",
 			"lat": 36.5748441,
 			"lon": 139.2394179,
-			"link": "https://chat.whatsapp.com/Kgl95eeW4AiENrl9g5kBHh",
+			"link": "https://translation.agi-hub.ai/pauseai/",
 			"country_local": "日本"
 		},
 		{
@@ -142,6 +142,33 @@
 			"lat": 1.5333554,
 			"lon": 32.2166578,
 			"link": "mailto:uganda@pauseai.info"
+		},
+		{
+			"name": "Austria",
+			"lat": 47.59397,
+			"lon": 14.12456,
+			"link": "mailto:austria@pauseai.info",
+			"country_local": "Österreich"
+		},
+		{
+			"name": "India",
+			"lat": 22.3511148,
+			"lon": 78.6677428,
+			"link": "mailto:india@pauseai.info"
+		},
+		{
+			"name": "Israel",
+			"lat": 30.8124247,
+			"lon": 34.8594762,
+			"link": "mailto:israel@pauseai.info",
+			"country_local": "ישראל"
+		},
+		{
+			"name": "South Korea",
+			"lat": 36.638392,
+			"lon": 127.6961188,
+			"link": "mailto:southkorea@pauseai.info",
+			"country_local": "대한민국"
 		}
 	]
 }
