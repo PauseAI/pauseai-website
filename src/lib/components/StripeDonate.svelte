@@ -1,0 +1,71 @@
+<script lang="ts">
+	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
+
+	// Stripe Payment Links for PauseAI Global (one-off donations in EUR)
+	const amounts = [
+		{ label: '€5', href: 'https://donate.stripe.com/cNi28rbsd0So8R881ad7q02' },
+		{ label: '€10', href: 'https://donate.stripe.com/6oUeVd0Nz0So6J0epyd7q03' },
+		{ label: '€15', href: 'https://donate.stripe.com/fZu8wPgMx58E6J0epyd7q04' },
+		{ label: '€50', href: 'https://donate.stripe.com/7sY3cv8g11Wsffwchqd7q05' }
+	]
+	const otherAmount = 'https://donate.stripe.com/00wdR9eEpbx22sK95ed7q06'
+</script>
+
+<ul class="stripe-donate">
+	{#each amounts as { label, href } (href)}
+		<li>
+			<LinkWithoutIcon {href} class="amount-button" aria-label="Donate {label} by card">
+				{label}
+			</LinkWithoutIcon>
+		</li>
+	{/each}
+	<li class="other">
+		<LinkWithoutIcon href={otherAmount} class="amount-button">Other amount</LinkWithoutIcon>
+	</li>
+</ul>
+
+<style>
+	.stripe-donate {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 1rem;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 0.75rem;
+		width: 100%;
+		max-width: 24rem;
+	}
+
+	/* Override the indent .prose gives list items */
+	.stripe-donate li {
+		margin: 0;
+		padding: 0;
+	}
+
+	.other {
+		grid-column: 1 / -1;
+	}
+
+	/* Same look as the primary buttons on /links: black on the brand orange */
+	.stripe-donate :global(.amount-button) {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 0.75rem 0.5rem;
+		border: 2px solid var(--brand);
+		border-radius: 10px;
+		background-color: var(--brand);
+		color: var(--black);
+		text-decoration: none;
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 1.15rem;
+		text-transform: uppercase;
+	}
+
+	.stripe-donate :global(.amount-button:hover),
+	.stripe-donate :global(.amount-button:focus-visible) {
+		background-color: var(--bg);
+		color: var(--brand);
+	}
+</style>
