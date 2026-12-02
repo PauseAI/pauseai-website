@@ -5,6 +5,7 @@ description: With your financial support we can have a bigger impact.
 
 <script>
     import Donate from '$lib/components/Donate.svelte'
+    import StripeDonate from '$lib/components/StripeDonate.svelte'
 </script>
 
 We started PauseAI as a group of volunteers, who work on it in their free time.
@@ -41,6 +42,12 @@ See our [funding page](/funding) for more details on who donated how much money.
 See our [roadmap](/roadmap) for more details.
 
 ## How to donate to PauseAI
+
+### Card, Apple Pay or Google Pay
+
+The quickest way to give. Pick an amount for a **one-off donation**, processed securely by Stripe.
+
+<StripeDonate />
 
 ### IBAN Bank transfer (no fees)
 
