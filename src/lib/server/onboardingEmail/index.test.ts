@@ -52,7 +52,8 @@ const COUNTRIES = [
 	'United Kingdom',
 	'United States',
 	'Sweden',
-	'Germany'
+	'Germany',
+	'Austria'
 ]
 // The promise of an occasional message whatever they opted in to, in each language it is made in.
 const ALERT_PROMISE =
@@ -308,6 +309,25 @@ describe('renderOnboardingEmail', () => {
 		}
 	})
 
+	it('sends PauseAI Österreich their own email, in German, one per intent', async () => {
+		const none = await render('Austria', 'None')
+		expect(none.text).toContain('Wenn Du aktiv werden willst')
+		const actNow = await render('Austria', 'Act now')
+		expect(actNow.text).toContain('Sofort loslegen')
+		const volunteers = [await render('Austria', 'Volunteer'), await render('Austria', 'Lead')]
+		for (const volunteer of volunteers) {
+			expect(volunteer.text).toContain('Nächster Schritt: Komm zum Online-Call')
+			expect(volunteer.text).toContain('Auf eigene Faust')
+		}
+		for (const email of [none, actNow, ...volunteers]) {
+			expect(email.subject).toBe('Willkommen bei PauseAI Österreich, Alex!')
+			expect(email.html).toContain('<html lang="de">')
+			expect(email.text).toContain('https://luma.com/pauseAI_austria')
+			expect(email.text).toContain('In dringenden Fällen schreiben wir Dir auch ohne Newsletter.')
+			expect(email.text).not.toMatch(/critical alert|If you opted in|Berlin/)
+		}
+	})
+
 	it('puts the German verification link on a button under the confirm line', async () => {
 		const email = await render('Germany', 'Act now')
 		expect(email.text).toMatch(
@@ -332,6 +352,8 @@ describe('renderOnboardingEmail', () => {
 			['Canada', 'Volunteer', 'Welcome to PauseAI Canada Alex!'],
 			['Germany', 'None', 'Willkommen bei PauseAI Deutschland, Alex!'],
 			['Germany', 'Volunteer', 'Willkommen bei PauseAI Deutschland, Alex!'],
+			['Austria', 'None', 'Willkommen bei PauseAI Österreich, Alex!'],
+			['Austria', 'Volunteer', 'Willkommen bei PauseAI Österreich, Alex!'],
 			['Sweden', 'None', 'Tack för att du har registrerat dig hos PauseAI'],
 			['Sweden', 'Volunteer', 'PauseAI Sverige - Volontär/lead inom PauseAI']
 		]

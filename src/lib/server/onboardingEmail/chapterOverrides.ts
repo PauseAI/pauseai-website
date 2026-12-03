@@ -482,31 +482,31 @@ const GERMANY_ONBOARDING_CALL_URL = `${GERMANY_SITE}/mitmachen`
 
 /** One of the "Außerdem" items: a bold title, the text, and its link on a line of its own. Only
  *  each email's main step is a button, so the confirm button is not lost among a row of them. */
-function germanyItem(title: string, text: string, label: string, url: string): EmailBlock {
+function germanItem(title: string, text: string, label: string, url: string): EmailBlock {
 	return { type: 'paragraph', text: `**${title}**\n${text}\n[${label}](${url})` }
 }
 
 /** The community items every German email lists, in the chapter's order. */
 const GERMANY_COMMUNITY: EmailBlock[] = [
-	germanyItem(
+	germanItem(
 		'Unsere Discord-Community',
 		'Wir kommunizieren und arbeiten hauptsächlich über Discord. Komm rein und sag Hallo.',
 		'Discord beitreten',
 		'https://discord.gg/VuVVyJQ37M'
 	),
-	germanyItem(
+	germanItem(
 		'Lokalgruppen',
 		'Werde Teil einer Lokalgruppe in Deiner Nähe. Gemeinsam organisieren wir Infoabende, Stammtische und Aktionen vor Ort.',
 		'Lokalgruppen finden',
 		`${GERMANY_SITE}/lokalgruppen`
 	),
-	germanyItem(
+	germanItem(
 		'Unsere WhatsApp-Community',
 		'Tritt unserer Gruppe bei, um Dich mit anderen auszutauschen und Neuigkeiten mitzubekommen.',
 		'Zur WhatsApp-Gruppe',
 		'https://chat.whatsapp.com/C7p9cdH41IE1MQwPHQLWCX?mode=ems_share_t'
 	),
-	germanyItem(
+	germanItem(
 		'Wöchentliches virtuelles Treffen',
 		'Jeden Donnerstag ein Thema rund um KI. Jeder ist willkommen.',
 		'Zu den Veranstaltungen',
@@ -517,7 +517,7 @@ const GERMANY_COMMUNITY: EmailBlock[] = [
 const GERMANY_NON_VOLUNTEER_REST: EmailBlock[] = [
 	{ type: 'button', text: 'WAS DU TUN KANNST', url: GERMANY_ACTIONS_URL },
 	{ type: 'heading', text: 'Außerdem' },
-	germanyItem(
+	germanItem(
 		'Onboarding-Call',
 		GERMANY_ONBOARDING_CALL_TEXT,
 		'Termin aussuchen',
@@ -581,11 +581,110 @@ const germany: ChapterOverride = {
 				{ type: 'button', text: 'TERMIN AUSSUCHEN', url: GERMANY_ONBOARDING_CALL_URL },
 				{ type: 'heading', text: 'Außerdem' },
 				...GERMANY_COMMUNITY,
-				germanyItem(
+				germanItem(
 					'Auf eigene Faust',
 					'Du willst lieber selbst loslegen? Es gibt viele Möglichkeiten, direkt aktiv zu werden.',
 					'Was Du tun kannst',
 					GERMANY_ACTIONS_URL
+				)
+			])
+	}
+}
+
+// PauseAI Österreich's emails: PauseAI Deutschland's above, adapted to what the chapter's site
+// (pauseai.at) offers. Austria has no booking page or local groups; its way in is the weekly
+// online call, so that takes the place of Germany's onboarding call. Every link is fixed here,
+// as the chapter's row in the chapter list has none, so keeping them in step with the site's
+// js/inhalte.js is an edit to this file. The call link must stay the Luma calendar, not one
+// week's event, which expires after that Thursday.
+const AUSTRIA_SITE = 'https://pauseai.at'
+const AUSTRIA_ACTIONS_URL = `${AUSTRIA_SITE}/#mitmachen`
+const AUSTRIA_CALL_URL = 'https://luma.com/pauseAI_austria'
+
+const AUSTRIA_ENGAGED =
+	'Wir freuen uns, dass Du Dich für eine menschliche Zukunft engagieren willst.'
+const AUSTRIA_ACTIONS_TEXT =
+	'Das wirksamste Mittel, um für mehr Aufklärung zu sorgen, ist eine persönliche Nachricht an Deine Abgeordneten. Auf unserer Webseite findest Du dafür den E-Mail-Baukasten von PauseAI (auf Englisch) und noch viele andere Möglichkeiten, direkt aktiv zu werden.'
+const AUSTRIA_CALL_TEXT =
+	'Jeden Donnerstag treffen wir uns online, um uns kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'
+
+/** The community items every Austrian email lists. */
+const AUSTRIA_COMMUNITY: EmailBlock[] = [
+	germanItem(
+		'Unsere WhatsApp-Gruppe',
+		'Hier erreichst Du uns am schnellsten und bekommst alle Neuigkeiten mit.',
+		'Zur WhatsApp-Gruppe',
+		'https://chat.whatsapp.com/JxvFMVZ1MMQ5mFDlwAmSYH'
+	),
+	germanItem(
+		'Discord',
+		'Du findest uns auch im Kanal #austria auf dem internationalen Discord-Server von PauseAI.',
+		'Discord beitreten',
+		'https://discord.gg/AyApBrrD7E'
+	)
+]
+
+const AUSTRIA_NON_VOLUNTEER_REST: EmailBlock[] = [
+	{ type: 'button', text: 'WAS DU TUN KANNST', url: AUSTRIA_ACTIONS_URL },
+	{ type: 'heading', text: 'Außerdem' },
+	germanItem('Wöchentlicher Online-Call', AUSTRIA_CALL_TEXT, 'Zum Call anmelden', AUSTRIA_CALL_URL),
+	...AUSTRIA_COMMUNITY
+]
+
+function austriaContent(firstName: string, body: EmailBlock[]): EmailContent {
+	const welcome = `Willkommen bei PauseAI Österreich, ${firstName}!`
+	return {
+		subject: welcome,
+		greeting: [{ type: 'heading', level: 1, text: welcome }],
+		body,
+		signoff: [
+			{ type: 'paragraph', text: 'Fragen? Schreib uns an austria@pauseai.info.' },
+			{ type: 'signoff', lines: ['Liebe Grüße', 'PauseAI Österreich'] },
+			{
+				type: 'paragraph',
+				text: `[Impressum](${AUSTRIA_SITE}/impressum.html)  ·  [Datenschutz](${AUSTRIA_SITE}/datenschutz.html)`
+			},
+			{
+				type: 'paragraph',
+				text: 'Falls Du Dich nicht angemeldet hast, kannst Du diese Mail ignorieren.'
+			}
+		]
+	}
+}
+
+const austria: ChapterOverride = {
+	name: 'PauseAI Österreich',
+	language: 'de',
+	content: {
+		none: (firstName) =>
+			austriaContent(firstName, [
+				{ type: 'heading', text: 'Danke' },
+				{
+					type: 'paragraph',
+					text: 'Wir freuen uns, dass Du Dich für PauseAI interessierst und auf dem Laufenden bleiben willst.'
+				},
+				{ type: 'heading', text: 'Wenn Du aktiv werden willst' },
+				{ type: 'paragraph', text: AUSTRIA_ACTIONS_TEXT },
+				...AUSTRIA_NON_VOLUNTEER_REST
+			]),
+		'act-now': (firstName) =>
+			austriaContent(firstName, [
+				{ type: 'heading', text: 'Sofort loslegen' },
+				{ type: 'paragraph', text: `${AUSTRIA_ENGAGED}\n${AUSTRIA_ACTIONS_TEXT}` },
+				...AUSTRIA_NON_VOLUNTEER_REST
+			]),
+		volunteer: (firstName) =>
+			austriaContent(firstName, [
+				{ type: 'heading', text: 'Nächster Schritt: Komm zum Online-Call' },
+				{ type: 'paragraph', text: `${AUSTRIA_ENGAGED} ${AUSTRIA_CALL_TEXT}` },
+				{ type: 'button', text: 'ZUM CALL ANMELDEN', url: AUSTRIA_CALL_URL },
+				{ type: 'heading', text: 'Außerdem' },
+				...AUSTRIA_COMMUNITY,
+				germanItem(
+					'Auf eigene Faust',
+					'Du willst lieber selbst loslegen? Es gibt viele Möglichkeiten, direkt aktiv zu werden.',
+					'Was Du tun kannst',
+					AUSTRIA_ACTIONS_URL
 				)
 			])
 	}
@@ -596,7 +695,8 @@ const OVERRIDES: [country: string, override: ChapterOverride | null][] = [
 	['United Kingdom', uk],
 	['Canada', canada],
 	['Sweden', SWEDISH_COPY_APPROVED ? sweden : null],
-	['Germany', germany]
+	['Germany', germany],
+	['Austria', austria]
 ]
 
 /** The countries whose chapter's own email is in use. Exported for tests that cover every one. */
