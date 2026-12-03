@@ -105,8 +105,7 @@ describe('chapterQuestion', () => {
 })
 
 describe('possibleWordings', () => {
-	it("still accepts a chapter's former name, from a page loaded before it changed", () => {
-		const former = 'PauseAI Austria'
+	it("accepts a chapter's current and former name, from a page loaded before it changed", () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			for (const form of ['join', 'subscribe', 'chapter-site'] as const) {
 				const forms =
@@ -115,13 +114,15 @@ describe('possibleWordings', () => {
 				const answers = form === 'chapter-site' ? (['yes'] as const) : (['yes', 'no'] as const)
 				for (const answer of answers) {
 					const offered = possibleWordings(forms, 'Austria', answer)
-					const where = `${locale} ${form} ${answer}`
-					const question = chapterQuestion(msgs, form, 'Austria', former)!
-					expect(offered, where).toContain(chapterShareWording(question, answer))
-					for (const retired of retiredChapterWordings[locale]?.[form] ?? []) {
-						expect(offered, where).toContain(
-							chapterShareWording({ ...retired(former), no: question.no }, answer)
-						)
+					for (const name of ['PauseAI Österreich', 'PauseAI Austria']) {
+						const where = `${locale} ${form} ${answer} ${name}`
+						const question = chapterQuestion(msgs, form, 'Austria', name)!
+						expect(offered, where).toContain(chapterShareWording(question, answer))
+						for (const retired of retiredChapterWordings[locale]?.[form] ?? []) {
+							expect(offered, where).toContain(
+								chapterShareWording({ ...retired(name), no: question.no }, answer)
+							)
+						}
 					}
 				}
 			}
