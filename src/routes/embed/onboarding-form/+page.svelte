@@ -135,5 +135,6 @@
 	{initialLanguages}
 	{initialSource}
 	{chapterSiteCountry}
+	offerBrowse={false}
 	onSignup={reportSignup}
 />
