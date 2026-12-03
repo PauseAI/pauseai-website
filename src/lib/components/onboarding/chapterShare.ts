@@ -25,9 +25,17 @@ export type ChapterQuestion = { heading: string; body: string; yes: string; no: 
 // Add one when a chapter goes by another name: the name is part of the wording
 // stored on each record, so it must be the one the chapter uses.
 const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
+	Austria: 'PauseAI Österreich',
 	Germany: 'PauseAI Deutschland',
 	Sweden: 'PauseAI Sverige',
 	'United Kingdom': 'PauseAI UK'
+}
+
+// A name the form showed before the chapter's entry above changed, keyed the same way.
+// A page loaded before the change still posts its wording, and the server refuses a
+// wording it cannot rebuild, which would send that signup back to the question.
+const FORMER_CHAPTER_NAMES: Record<string, string[]> = {
+	Austria: ['PauseAI Austria']
 }
 
 // `chapter` is the chapter's name where the country has one, or null where it has
@@ -101,7 +109,11 @@ export function possibleWordings(
 	country: string,
 	answer: ChapterAnswer
 ): string[] {
-	const names = [chapterName(country, [country]), null]
+	const names = [
+		chapterName(country, [country]),
+		...(FORMER_CHAPTER_NAMES[country.trim()] ?? []),
+		null
+	]
 	return Object.entries(onboardingMessages).flatMap(([locale, msgs]) =>
 		forms.flatMap((form) =>
 			names.flatMap((name) => {

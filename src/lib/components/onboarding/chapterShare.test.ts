@@ -26,8 +26,9 @@ describe('chapterQuestion', () => {
 	})
 
 	it("uses a chapter's own name where it is not PauseAI <country>", () => {
-		const chapters = ['Germany', 'Sweden', 'United Kingdom']
+		const chapters = ['Austria', 'Germany', 'Sweden', 'United Kingdom']
 		expect(chapterName('United Kingdom', chapters)).toBe('PauseAI UK')
+		expect(chapterName('Austria', chapters)).toBe('PauseAI Österreich')
 		expect(chapterName('Germany', chapters)).toBe('PauseAI Deutschland')
 		expect(chapterName('Sweden', chapters)).toBe('PauseAI Sverige')
 	})
@@ -104,6 +105,16 @@ describe('chapterQuestion', () => {
 })
 
 describe('possibleWordings', () => {
+	it("still accepts a chapter's former name, from a page loaded before it changed", () => {
+		for (const answer of ['yes', 'no'] as const) {
+			const offered = possibleWordings(['join', 'chapter-site'], 'Austria', answer)
+			for (const name of ['PauseAI Österreich', 'PauseAI Austria']) {
+				const question = chapterQuestion(en, 'join', 'Austria', name)!
+				expect(offered, `${name} ${answer}`).toContain(chapterShareWording(question, answer))
+			}
+		}
+	})
+
 	it("accepts the chapter-site checkbox's current and retired wordings, in every locale", () => {
 		const offered = possibleWordings(['join', 'chapter-site'], 'United Kingdom', 'yes')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {

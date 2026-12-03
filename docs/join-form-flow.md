@@ -667,8 +667,9 @@ an update is in "Create versus update" above.
   (`possibleWordings` in `chapterShare.ts`), else the same 400: `/subscribe`'s
   variant when `subscribe_form=1`, `/join`'s otherwise, in any locale, either
   naming the chapter as the forms do when their list has one for the country
-  (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry)
-  or as the no-chapter variant, plus the form's retired wordings naming the
+  (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry,
+  plus any former name in `FORMER_CHAPTER_NAMES`, which a page loaded before a
+  rename still shows) or as the no-chapter variant, plus the form's retired wordings naming the
   chapter (`retiredChapterWordings`). `/join`'s set includes the chapter-site
   checkbox's wording. The
   chapter list is not consulted, so the action and a form holding different
