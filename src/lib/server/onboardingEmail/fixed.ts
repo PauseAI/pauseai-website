@@ -121,9 +121,11 @@ const sv: FixedCopy = {
 	}
 }
 
-// PauseAI Deutschland's own wording, not ours. Their emails end on the "ignore this" sentence,
-// so it is in their sign-off in chapterOverrides.ts rather than here: another German-language
-// chapter would have to carry it too.
+// PauseAI Deutschland's own wording, not ours. Every German-language override gets this entry's
+// confirm line, so a rewording one chapter asks for changes the others' emails too. A chapter
+// whose newsletter differs states its own (PauseAI Österreich does). Their emails end on the
+// "ignore this" sentence, so it is in their sign-off in chapterOverrides.ts rather than here:
+// another German-language chapter would have to carry it too.
 const DE_NEWSLETTER =
 	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter gewählt hast, bekommst Du etwa einmal im Monat Neuigkeiten zu KI-Risiken und unseren Aktionen. In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
 const de: FixedCopy = {
