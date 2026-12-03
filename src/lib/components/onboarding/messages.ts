@@ -252,7 +252,7 @@ const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_site_body: (chapter) =>
 		`Das Orga-Team von ${chapter} nutzt deine Daten, um die Arbeit von PauseAI vor Ort zu organisieren. Bei ${chapter} kann es sich um eine von PauseAI Global getrennte Organisation handeln. Du kannst deine Meinung jederzeit ändern, indem du eine E-Mail an ${PRIVACY_EMAIL} schreibst.`,
 	onboarding_chapter_site_alternative: (chapter) =>
-		`<a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzrichtlinie</a> · Du möchtest nicht, dass ${chapter} deine Daten sieht? <a target="_blank" rel="noopener noreferrer" href="/join">Tritt nur PauseAI Global bei</a>.`,
+		`<a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzerklärung</a> · Du möchtest nicht, dass ${chapter} deine Daten sieht? <a target="_blank" rel="noopener noreferrer" href="/join">Tritt nur PauseAI Global bei</a>.`,
 	onboarding_chapter_site_consent_needed: 'Setze das Häkchen oben, um fortzufahren.',
 	onboarding_chapter_subscribe_heading: (chapter) => `Auch Nachrichten von ${chapter} erhalten?`,
 	onboarding_chapter_subscribe_yes: (chapter) =>
@@ -859,41 +859,42 @@ const de: OnboardingMessages = {
 	onboarding_page_description:
 		'Finde den wirkungsvollsten Weg, um bei der Pause der KI-Entwicklung zu helfen.',
 	onboarding_browse_banner:
-		'Du browst ohne dich anzumelden. Hinterlasse unten deine E-Mail, damit wir dich über neue Möglichkeiten informieren können.',
+		'Du bist ohne Anmeldung hier. Hinterlass unten deine E-Mail-Adresse, dann sagen wir dir Bescheid, wenn es Neues zum Mitmachen gibt.',
 	onboarding_field_full_name: 'Vollständiger Name *',
 	onboarding_placeholder_full_name: 'Vollständiger Name',
-	onboarding_field_email: 'E-Mail *',
-	onboarding_placeholder_email: 'E-Mail',
-	onboarding_field_country: 'Wohnsitzland *',
+	onboarding_field_email: 'E-Mail-Adresse *',
+	onboarding_placeholder_email: 'E-Mail-Adresse',
+	onboarding_field_country: 'Land, in dem du wohnst *',
 	onboarding_placeholder_country: 'Land auswählen',
 	onboarding_field_city: 'Stadt / Gemeinde *',
 	onboarding_placeholder_city: 'Stadt / Gemeinde',
 	onboarding_us_note:
 		'PauseAI US ist eine eigenständige Organisation. Besuche <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a>, um dich dort zu engagieren.',
 	onboarding_btn_continue: 'Weiter →',
-	onboarding_btn_browse: '👀 Ich möchte nur jetzt handeln',
-	onboarding_browse_helper: 'Überspringe die Anmeldung und sieh, was du heute tun kannst.',
+	onboarding_btn_browse: '👀 Ohne Anmeldung gleich loslegen',
+	onboarding_browse_helper:
+		'Ohne E-Mail-Adresse direkt zu den Aktionen, die du heute machen kannst.',
 	onboarding_step2_heading: 'Was bringt dich hierher?',
-	onboarding_optins_heading: 'Möchtest du von uns hören?',
+	onboarding_optins_heading: 'Sollen wir dich auf dem Laufenden halten?',
 	onboarding_email_critical_notice:
-		'Wir können dir gelegentlich eine kritische Warnung schicken, auch wenn du keine dieser Optionen ankreuzt. Du kannst dich jederzeit von jeder Liste abmelden. Siehe unsere <a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzrichtlinie</a>.',
+		'Auch wenn du nichts davon ankreuzt, schicken wir dir vielleicht gelegentlich einen dringenden Aufruf. Abmelden kannst du dich jederzeit von jeder Liste. Mehr dazu in unserer <a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzerklärung</a>.',
 	onboarding_intent_keep_informed_label: 'Auf dem Laufenden bleiben',
 	onboarding_intent_newsletter_label: 'Unseren Substack abonnieren',
-	onboarding_intent_newsletter_sub: 'KI-Nachrichten aus der Perspektive des PauseAI-Teams.',
+	onboarding_intent_newsletter_sub: 'KI-Nachrichten, eingeordnet vom PauseAI-Team.',
 	onboarding_intent_more_optional: 'Möchtest du mehr tun? (optional)',
-	onboarding_intent_act_now_label: 'Ich möchte jetzt handeln',
+	onboarding_intent_act_now_label: 'Ich möchte gleich etwas tun',
 	onboarding_intent_act_now_sub: 'Zeig mir, was ich heute tun kann.',
-	onboarding_intent_volunteer_label: 'Ich möchte regelmäßig freiwillig tätig sein',
-	onboarding_intent_volunteer_sub: 'Hilf mir, eine passende Rolle zu finden.',
-	onboarding_intent_lead_label: 'Ich möchte leiten',
-	onboarding_intent_lead_sub: 'Ich bin bereit, in meinem Land oder meiner Region zu organisieren.',
+	onboarding_intent_volunteer_label: 'Ich möchte regelmäßig mithelfen',
+	onboarding_intent_volunteer_sub: 'Helft mir, eine passende Aufgabe zu finden.',
+	onboarding_intent_lead_label: 'Ich möchte eine Gruppe leiten',
+	onboarding_intent_lead_sub: 'Ich bin bereit, in meinem Land oder meiner Region etwas aufzubauen.',
 	onboarding_gdpr_consent:
-		'Ich stimme der <a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzrichtlinie</a> zu.&nbsp;*',
+		'Ich stimme der <a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzerklärung</a> zu.&nbsp;*',
 	onboarding_btn_submit: 'Absenden →',
-	onboarding_btn_submitting: 'Wird abgesendet...',
+	onboarding_btn_submitting: 'Wird gesendet …',
 	onboarding_btn_back: '← Zurück',
 	onboarding_confirm_newsletter:
-		'Du hast unseren Substack abonniert: KI-Nachrichten aus der Perspektive des PauseAI-Teams, per E-Mail.',
+		'Du hast unseren Substack abonniert: KI-Nachrichten, eingeordnet vom PauseAI-Team, per E-Mail.',
 	onboarding_check_inbox_title: 'Schau in dein Postfach',
 	onboarding_check_inbox_body:
 		'Wir haben dir eine E-Mail geschickt. Klicke auf den Link darin, um deine Adresse zu bestätigen. Falls du sie nicht findest, schau im Spam-Ordner nach.',
@@ -901,27 +902,27 @@ const de: OnboardingMessages = {
 	onboarding_confirm_volunteer_title: 'Willkommen im Team.',
 	onboarding_confirm_volunteer_sub:
 		'Du stehst auf der Freiwilligenliste. Wir melden uns bald bei dir.',
-	onboarding_browse_header_title: 'Jetzt handeln.',
+	onboarding_browse_header_title: 'Gleich loslegen.',
 	onboarding_browse_header_sub:
-		'Im Folgenden findest du Aktionen, die du sofort ergreifen kannst. Am besten bleibst du über neue Möglichkeiten informiert, indem du dich unten anmeldest.',
+		'Hier findest du Aktionen, die du sofort machen kannst. Wenn du dich unten anmeldest, erfährst du von neuen Möglichkeiten.',
 	onboarding_browse_keep_informed_title: 'Auf dem Laufenden bleiben',
 	onboarding_btn_sign_me_up: 'Anmelden →',
-	onboarding_btn_signing_up: 'Wird angemeldet...',
-	onboarding_section_ways_to_help: 'Einige Möglichkeiten zu helfen',
+	onboarding_btn_signing_up: 'Wird angemeldet …',
+	onboarding_section_ways_to_help: 'So kannst du heute helfen',
 	onboarding_next_step_title: '★ Empfohlener nächster Schritt',
 	onboarding_next_step_p1:
-		'Nimm an einem unserer Willkommensmeetings für Mitglieder oder an einem lokalen Event teil, um mehr über die PauseAI-Gemeinschaft zu erfahren: <a target="_blank" rel="noopener noreferrer" href="/communities#events">bevorstehende Events ansehen</a>.',
+		'Komm zu einem Willkommenstreffen für neue Mitglieder oder zu einer Veranstaltung in deiner Nähe, um die PauseAI-Gemeinschaft kennenzulernen: <a target="_blank" rel="noopener noreferrer" href="/communities#events">Termine ansehen</a>.',
 	onboarding_next_step_p2:
 		'Möchtest du sofort aktiv werden? Sieh dir unsere <a target="_blank" rel="noopener noreferrer" href="/action">Aktionsliste</a> an.',
-	onboarding_footer_join_conversation: 'An der Unterhaltung teilnehmen',
-	onboarding_footer_discord_btn: 'PauseAI auf Discord beitreten',
+	onboarding_footer_join_conversation: 'Red mit',
+	onboarding_footer_discord_btn: 'Zum PauseAI-Discord',
 	onboarding_footer_follow_us: 'Folge uns',
 	onboarding_step_about: 'Über dich',
-	onboarding_step_intent: 'Absicht',
+	onboarding_step_intent: 'Mitmachen',
 	onboarding_step_volunteer_form: 'Freiwilligenformular',
 	onboarding_step_check_inbox: 'Postfach prüfen',
 	onboarding_step_next_steps: 'Nächste Schritte',
-	onboarding_volunteer_title: 'Als Freiwillige/r anmelden',
+	onboarding_volunteer_title: 'Als Freiwillige:r anmelden',
 	onboarding_volunteer_intro:
 		'Erzähl uns etwas über dich, damit wir eine passende Rolle finden können.',
 	onboarding_field_zip: 'Postleitzahl',
@@ -945,7 +946,7 @@ const de: OnboardingMessages = {
 	onboarding_placeholder_languages: 'Sprachen auswählen',
 	onboarding_field_discovery: 'Wie hast du von PauseAI erfahren?',
 	onboarding_placeholder_discovery: 'Option auswählen',
-	onboarding_field_motivations: 'Was hat dich motiviert, beizutreten?',
+	onboarding_field_motivations: 'Warum machst du mit?',
 	onboarding_field_skills: 'Fähigkeiten & Interessen',
 	onboarding_field_hours: 'Wie viel Zeit kannst du wöchentlich einbringen? *',
 	onboarding_placeholder_specify: 'Bitte angeben',
@@ -954,18 +955,18 @@ const de: OnboardingMessages = {
 	onboarding_agree_conduct:
 		'Ich stimme dem <a target="_blank" rel="noopener noreferrer" href="/code-of-conduct">Verhaltenskodex</a> zu&nbsp;*',
 	onboarding_become_paying_member:
-		'Ich möchte zahlendes Mitglied werden — nach dem Absenden die Spendenseite öffnen.',
+		'Ich möchte zahlendes Mitglied werden (nach dem Absenden öffnet sich die Spendenseite).',
 	onboarding_become_paying_member_disclaimer:
 		'Der Zahlungsanbieter (Stripe) wird beim Absenden in einem neuen Tab geöffnet.',
 	onboarding_paying_member_heading: 'Möchtest du zahlendes Mitglied von PauseAI Global werden?',
 	onboarding_paying_member_description:
-		'Mit einem monatlichen Beitrag von 5 $ kannst du die Arbeit der Freiwilligen von PauseAI Global unterstützen — für Proteste, Lobbyarbeit und Koordination für eine globale Pause der Entwicklung Künstlicher Allgemeiner Intelligenz. Zum Abbestellen schreibe uns an <a href="mailto:unsubscribe@pauseai.info">unsubscribe@pauseai.info</a>.',
+		'Mit einem monatlichen Beitrag von 5 $ kannst du die Arbeit der Freiwilligen von PauseAI Global unterstützen — für Proteste, Lobbyarbeit und Koordination für eine globale Pause der Entwicklung Künstlicher Allgemeiner Intelligenz. Kündigen kannst du jederzeit per E-Mail an <a href="mailto:unsubscribe@pauseai.info">unsubscribe@pauseai.info</a>.',
 	onboarding_paying_member_donate_notice:
-		'Du kannst PauseAI Global auch mit einer größeren Spende unterstützen, <a target="_blank" rel="noopener noreferrer" href="https://pauseai.info/donate">hier</a>.',
+		'Du kannst PauseAI Global auch mit einer <a target="_blank" rel="noopener noreferrer" href="https://pauseai.info/donate">größeren Spende</a> unterstützen.',
 	onboarding_lead_title: (role) => `${role} – Freiwilligenbeschreibung`,
 	onboarding_lead_meta: 'Ehrenamtliche Teilzeitrolle · 5–15 Stunden/Woche',
 	onboarding_lead_intro:
-		'PauseAI Global sucht Leitungspersonen auf der ganzen Welt, die lokale Gruppen führen und Organisierungsmaßnahmen in ihrer Region koordinieren. Es handelt sich um eine ehrenamtliche Teilzeitrolle mit einem Aufwand von 5–15 Stunden pro Woche. Jede Gruppenleitung ist verantwortlich für die Planung von Aktionen, die Mobilisierung von Freiwilligen und die Koordination mit dem globalen PauseAI-Team.',
+		'PauseAI Global sucht auf der ganzen Welt Menschen, die lokale Gruppen leiten und die Arbeit in ihrer Region koordinieren. Es handelt sich um eine ehrenamtliche Teilzeitrolle mit einem Aufwand von 5–15 Stunden pro Woche. Jede Gruppenleitung ist verantwortlich für die Planung von Aktionen, die Mobilisierung von Freiwilligen und die Koordination mit dem globalen PauseAI-Team.',
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} hat bereits eine nationale PauseAI-Gruppe</strong>, daher könntest du stattdessen eine regionale oder städtische Gruppe leiten. Finde sie unter <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, oder bewirb dich unten, dann besprechen wir es gemeinsam.`,
 	onboarding_lead_check_chapter:
@@ -973,7 +974,7 @@ const de: OnboardingMessages = {
 	onboarding_lead_what_you_do_title: 'Was du tun wirst',
 	onboarding_lead_do_1:
 		'Deine lokale Gruppe aufbauen und wachsen lassen, indem du neue Freiwillige willkommen heißt und gemeinsam Events organisierst.',
-	onboarding_lead_do_2: 'Beziehungen zu lokalen Aktivistgruppen und Journalist:innen aufbauen.',
+	onboarding_lead_do_2: 'Kontakte zu anderen Initiativen vor Ort und zu Journalist:innen knüpfen.',
 	onboarding_lead_do_3:
 		'Monatlich mit dem globalen PauseAI-Team zusammenkommen, um Ideen auszutauschen und mit der globalen Strategie und vierteljährlichen Kampagnen koordiniert zu bleiben.',
 	onboarding_lead_do_4:
@@ -993,20 +994,20 @@ const de: OnboardingMessages = {
 	onboarding_lead_nice_1: 'Starke Organisationsfähigkeiten und Erfahrung in der Basisarbeit.',
 	onboarding_lead_nice_2:
 		'Lobbying-Fähigkeiten und Erfahrung im Umgang mit politischen Entscheidungsträger:innen.',
-	onboarding_lead_nice_3: 'Erfahrung in Medien und Contentwriting.',
+	onboarding_lead_nice_3: 'Erfahrung mit Medien und im Texten.',
 	onboarding_lead_imperfect:
-		'Wenn du nicht alle Anforderungen erfüllst, möchten wir dennoch von dir hören. Das Engagement für KI-Sicherheit und der Glaube, dass wir einen Unterschied machen können, sind das Wichtigste – wir bieten Schulungen, Ressourcen und eine Gemeinschaft, auf die du dich stützen kannst.',
+		'Wenn du nicht alle Anforderungen erfüllst, möchten wir dennoch von dir hören. Das Engagement für KI-Sicherheit und die Überzeugung, dass wir etwas bewirken können, sind das Wichtigste – wir bieten Schulungen, Ressourcen und eine Gemeinschaft, auf die du dich stützen kannst.',
 	onboarding_lead_support_title: 'Unterstützung, die du erhältst',
 	onboarding_lead_support:
-		'Du trittst einem globalen Netzwerk von Organisator:innen bei, die gemeinsam an diesen Herausforderungen arbeiten. Wir treffen uns monatlich, teilen Ressourcen auf unseren Plattformen und helfen uns gegenseitig. Es ist eine großartige Möglichkeit, neue Fähigkeiten zu erlernen, nachdenkliche Menschen kennenzulernen und Teil einer schnell wachsenden Bewegung zu sein, die sich mit einem der wichtigsten Themen unserer Zeit befasst.',
+		'Du trittst einem globalen Netzwerk von Organisator:innen bei, die gemeinsam an diesen Herausforderungen arbeiten. Wir treffen uns monatlich, teilen Ressourcen auf unseren Plattformen und helfen uns gegenseitig. Es ist eine großartige Möglichkeit, neue Fähigkeiten zu erlernen, interessante Menschen kennenzulernen und Teil einer schnell wachsenden Bewegung zu sein, die sich mit einem der wichtigsten Themen unserer Zeit befasst.',
 	onboarding_lead_next_steps_title: 'Nächste Schritte',
 	onboarding_lead_next_steps:
-		'Wenn das zu dir passt, fülle bitte unten unser Bewerbungsformular aus. Irina Tavera, die globale Organizing Director von PauseAI, prüft jede Bewerbung und meldet sich bei dir wegen der nächsten Schritte.',
+		'Wenn das zu dir passt, fülle bitte unten unser Bewerbungsformular aus. Irina Tavera, Organizing Director von PauseAI Global, prüft jede Bewerbung und meldet sich bei dir wegen der nächsten Schritte.',
 	onboarding_lead_apply_btn: 'Als Leitung bewerben',
-	onboarding_discovery_pauseai_social: 'PauseAI Social Media',
+	onboarding_discovery_pauseai_social: 'Social Media von PauseAI',
 	onboarding_discovery_other_social: 'Andere Social Media',
-	onboarding_discovery_referral: 'Empfehlung von Freund/Familie',
-	onboarding_discovery_news: 'Zeitungsartikel',
+	onboarding_discovery_referral: 'Freund:innen oder Familie',
+	onboarding_discovery_news: 'Medienbericht',
 	onboarding_discovery_event: 'Veranstaltung/Präsentation',
 	onboarding_discovery_search: 'Internetsuche',
 	onboarding_discovery_other: 'Sonstiges',
@@ -1018,7 +1019,7 @@ const de: OnboardingMessages = {
 	onboarding_motivation_misinformation: 'Fehlinformationen',
 	onboarding_motivation_deepfakes: 'Deepfake-Betrug und Belästigung',
 	onboarding_motivation_power: 'Machtkonzentration',
-	onboarding_motivation_privacy: 'Datenschutzverlust',
+	onboarding_motivation_privacy: 'Verlust der Privatsphäre',
 	onboarding_motivation_environment: 'Umweltschäden',
 	onboarding_motivation_addiction: 'Technologieabhängigkeit',
 	onboarding_motivation_weapons: 'Autonome Waffen',
@@ -1029,16 +1030,16 @@ const de: OnboardingMessages = {
 	onboarding_skill_video: 'Videoerstellung',
 	onboarding_skill_social_media: 'Social-Media-Management',
 	onboarding_skill_events: 'Eventorganisation',
-	onboarding_skill_speaking: 'Öffentliches Sprechen / Präsentation',
+	onboarding_skill_speaking: 'Reden halten / Präsentieren',
 	onboarding_skill_writing: 'Schreiben',
-	onboarding_skill_design: 'Grafikdesign / Visuelle Künste',
+	onboarding_skill_design: 'Grafikdesign / Gestaltung',
 	onboarding_skill_research: 'Forschung',
 	onboarding_skill_comms: 'Kommunikation / PR',
 	onboarding_skill_fundraising: 'Fundraising',
 	onboarding_skill_community: 'Community-Aufbau',
 	onboarding_skill_advocacy: 'Politisches Engagement / Lobbying',
 	onboarding_skill_education: 'Bildung / Unterricht',
-	onboarding_skill_admin: 'Verwaltungsunterstützung',
+	onboarding_skill_admin: 'Organisation / Verwaltung',
 	onboarding_skill_legal: 'Rechtskenntnisse',
 	onboarding_skill_other: 'Sonstiges',
 	onboarding_hours_under_3: 'Weniger als 3 Stunden',
@@ -1049,23 +1050,22 @@ const de: OnboardingMessages = {
 	onboarding_action_ai_concerns_title: 'KI-Bedenken teilen',
 	onboarding_action_ai_concerns_sub:
 		'Erzähl deine Geschichte und trage zum öffentlichen Diskurs bei.',
-	onboarding_action_email_reps_title: 'E-Mail an deine Abgeordneten senden',
+	onboarding_action_email_reps_title: 'Schreib deinen Abgeordneten',
 	onboarding_action_email_reps_sub:
-		'Nutze unseren E-Mail-Builder für eine vorgefertigte Nachricht, die du personalisieren und versenden kannst.',
-	onboarding_action_lobby_title: 'Deine gewählten Vertreter:innen kontaktieren',
+		'Unser E-Mail-Baukasten (englisch) gibt dir eine Vorlage, die du anpassen und abschicken kannst.',
+	onboarding_action_lobby_title: 'Sprich Politiker:innen direkt an',
 	onboarding_action_lobby_sub: 'Unsere Lobbying-Tipps helfen dir, das Richtige zu sagen.',
 	onboarding_action_talk_title: 'Mit jemandem in deinem Umfeld über KI-Sicherheit sprechen',
 	onboarding_action_talk_sub:
-		'Ein Freund, Nachbar, Kollege oder Familienmitglied. Unser <a target="_blank" rel="noopener noreferrer" href="/counterarguments">Leitfaden für Gegenargumente</a> hilft dir, schwierige Fragen zu beantworten und andere zum Handeln zu motivieren.',
+		'Mit Freund:innen, Nachbar:innen, Kolleg:innen oder in der Familie. Unser <a target="_blank" rel="noopener noreferrer" href="/counterarguments">Leitfaden für Gegenargumente</a> hilft dir, schwierige Fragen zu beantworten und andere zum Handeln zu motivieren.',
 	onboarding_action_catalyse_title: 'Catalyse — finde ein Freiwilligenprojekt',
 	onboarding_action_catalyse_sub:
 		'Durchstöbere Freiwilligenprojekte und finde eines, das zu deinen Fähigkeiten und deiner Zeit passt.',
 	onboarding_action_petitions_title: 'Petitionen unterzeichnen',
-	onboarding_action_petitions_sub:
-		'Füge deinen Namen zu Tausenden hinzu, die für eine sicherere KI eintreten.',
+	onboarding_action_petitions_sub: 'Unterschreib wie Tausende andere für sicherere KI.',
 	onboarding_action_donate_title: 'Spenden oder Merchandise kaufen',
 	onboarding_action_donate_sub:
-		'Leiste eine <a target="_blank" rel="noopener noreferrer" href="/donate">Spende</a> oder entdecke unser Sortiment in unserem <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">Shop</a>.',
+		'<a target="_blank" rel="noopener noreferrer" href="/donate">Spende</a> oder schau in unserem <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">Shop</a> vorbei.',
 	onboarding_error_generic: 'Ein Fehler ist aufgetreten. Bitte versuche es erneut.',
 	onboarding_error_unexpected: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.'
 }
