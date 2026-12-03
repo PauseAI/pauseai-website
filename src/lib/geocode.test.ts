@@ -29,7 +29,10 @@ afterEach(() => {
 })
 
 describe('geocodeAll', () => {
-	it('restricts results to the requested countries', async () => {
+	// The country restriction itself is applied by Mapbox server-side; the
+	// request URL is the only client-side observable, so that is all this
+	// test (and any offline test) can verify.
+	it('appends the country restriction to the request URL', async () => {
 		fetchMock.mockResolvedValue(
 			mapboxResponse([feature('Brno, South Moravian, Czech Republic', 1, [16.608, 49.195])])
 		)
@@ -41,11 +44,9 @@ describe('geocodeAll', () => {
 		expect(fetchMock.mock.calls[1][0]).not.toContain('&country=')
 	})
 
-	it('drops a fuzzy match that wandered abroad, as production did', async () => {
-		// Without a country restriction, "Dobrá čajovna, Brno" resolved to
-		// Dora in Borno state, Nigeria ("Brno" → "Borno") at relevance 0.59;
-		// with the Czechia restriction Mapbox only serves in-country matches
-		// and the best one scores 0.43, which the threshold rejects.
+	// Client-side guard only: any response whose best feature scores below
+	// MIN_RELEVANCE yields no coordinate, whatever Mapbox actually serves.
+	it('rejects a response whose best match scores below the relevance threshold', async () => {
 		fetchMock.mockResolvedValue(
 			mapboxResponse([feature('Brno, South Moravian, Czech Republic', 0.425926, [16.608, 49.195])])
 		)
@@ -53,16 +54,20 @@ describe('geocodeAll', () => {
 		expect(result.get('Dobrá čajovna, Brno')).toBeUndefined()
 	})
 
-	it('accepts a clear match despite Czech declension', async () => {
+	it('parses an accepted match into a coordinate', async () => {
 		// Czech "Kampa, Praha" resolves to the declined street "Na Kampě".
 		fetchMock.mockResolvedValue(
 			mapboxResponse([feature('Na Kampě, 118 00 Prague, Czech Republic', 0.84, [14.405, 50.0855])])
 		)
 		const result = await geocodeAll(['Kampa, Praha'])
+		// Mapbox feature centers are [longitude, latitude].
 		expect(result.get('Kampa, Praha')).toEqual({ latitude: 50.0855, longitude: 14.405 })
 	})
 
-	it('still rejects cross-city near-ties', async () => {
+	// The NEAR_TIE_GAP ambiguity guard: a runner-up in a different city
+	// within 0.05 of the top match means the string is too ambiguous to
+	// pin safely, so no coordinate is returned.
+	it('rejects cross-city near-ties between top and runner-up', async () => {
 		fetchMock.mockResolvedValue(
 			mapboxResponse([
 				feature(
