@@ -356,7 +356,7 @@ stateDiagram-v2
     [*] --> Step1
     Step1: Step 1 — Basic info<br/>(name, email, country, city,<br/>optional UK postcode and university<br/>when country = United Kingdom,<br/>then the chapter question)
     Step1 --> Step2: Continue (client-side, mode=contact)
-    Step1 --> Browse: "I just want to take action now" (mode=browse)
+    Step1 --> Browse: "I just want to take action now" (mode=browse, not on the embed)
     Browse: Browse mode<br/>(act-now, no signup)<br/>includes ActionCards
 
     Step2: Step 2 — Opt-ins + intent<br/>(opt-ins: keep informed / newsletter;<br/>intent: act-now / volunteer / lead)

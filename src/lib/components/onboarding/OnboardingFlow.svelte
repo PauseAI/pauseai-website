@@ -90,6 +90,7 @@
 		initialChapterAnswer = null,
 		initialSource = '',
 		chapterSiteCountry = null,
+		offerBrowse = true,
 		onSignup,
 		onRecordGone
 	}: {
@@ -122,6 +123,9 @@
 		// visiting PauseAI Germany's site and then picking France still asks the
 		// regular question.
 		chapterSiteCountry?: string | null
+		// Whether step 1 offers to skip signing up and browse actions instead. The
+		// embed turns it off: a visitor on a chapter's site came there to join.
+		offerBrowse?: boolean
 		// Called once per new signup, when the server confirms it created a record.
 		// Not called for updates to an existing record (the volunteer step, or a
 		// /subscribe continuation) nor for silently dropped spam submissions.
@@ -937,14 +941,16 @@
 						</p>
 					{/if}
 				{/if}
-				<div class="browse-option">
-					<button type="button" class="secondary" onclick={startBrowse}>
-						{msgs.onboarding_btn_browse}
-					</button>
-					<p class="helper centered">
-						{msgs.onboarding_browse_helper}
-					</p>
-				</div>
+				{#if offerBrowse}
+					<div class="browse-option">
+						<button type="button" class="secondary" onclick={startBrowse}>
+							{msgs.onboarding_btn_browse}
+						</button>
+						<p class="helper centered">
+							{msgs.onboarding_browse_helper}
+						</p>
+					</div>
+				{/if}
 			</form>
 		{:else if step === 2}
 			<!-- Step 2: intent -->
