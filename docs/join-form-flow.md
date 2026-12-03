@@ -241,9 +241,11 @@ that country.
   intent restored for the previous one. An id created in this mount is not
   bound, as before: fixing a typo in the email after Back corrects that row.
 - It restores `keepInformed` and preselects the stored intent, so the update
-  doesn't clear the subscription (see the hazard below) or reset the intent. The
-  browse form, which always posts `Act now`, never lowers a Volunteer or Lead
-  the row holds. A stored `stub-` id is ignored in live mode.
+  doesn't clear the subscription (see the hazard below) or reset the intent. A
+  stored `Act now`, which step 2 does not offer, preselects nothing, so step 2's
+  update writes `None` unless the person picks Volunteer or Lead. The browse
+  form, which always posts `Act now`, never lowers a Volunteer or Lead the row
+  holds. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
   post as this form's signup: consent is required and a Substack opt-in counts.
   The chapter question is shown unless the stored row has an answer for the
@@ -289,7 +291,7 @@ seconds so that the response carrying the new id is not held up by Substack.
 `OnboardingFlow.svelte` is a self-contained state machine. It owns:
 
 - `step` (`1 → 4`), `mode` (`'contact' | 'browse'`), `intent`
-  (`'act-now' | 'volunteer' | 'lead' | null`), and the `basics` / `volunteer` /
+  (`'volunteer' | 'lead' | null`), and the `basics` / `volunteer` /
   `agreements` / `gdprConsent` / `becomePayingMember` state.
 - **Anti-bot protection state:** `turnstileToken`, `turnstileNonce` (manages
   widget remounts after each submission), and the derived `canSubmit` flag
@@ -305,7 +307,7 @@ It delegates rendering to a few child components and snippets:
 | Child                                      | Used for                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | `Stepper.svelte`                           | The numbered step indicator above the form (contact mode only).            |
-| `ActionCards.svelte`                       | The "ways to help" card grid shown on the act-now confirmation / browse.   |
+| `ActionCards.svelte`                       | The "ways to help" card grid shown on the no-intent confirmation / browse. |
 | `Combobox.svelte`                          | The searchable country dropdown (used in step 1 and browse signup).        |
 | `Turnstile.svelte`                         | The Cloudflare Turnstile anti-bot widget rendered before every submission. |
 | `LinkWithoutIcon.svelte`, `Socials.svelte` | Footer links on confirmation screens.                                      |
@@ -352,7 +354,7 @@ allowlists, and the live/stub switch only need to be maintained in one place.
 
 `OnboardingFlow` is a small state machine with a `step` counter
 (`1 → 2 → 3 → 4`) and two derived values: `mode` (`'contact' | 'browse'`) and
-`intent` (`'act-now' | 'volunteer' | 'lead' | null`).
+`intent` (`'volunteer' | 'lead' | null`).
 
 ```mermaid
 stateDiagram-v2
@@ -360,17 +362,17 @@ stateDiagram-v2
     Step1: Step 1 — Basic info<br/>(name, email, country, city,<br/>optional UK postcode and university<br/>when country = United Kingdom,<br/>then the chapter question)
     Step1 --> Step2: Continue (client-side, mode=contact)
     Step1 --> Browse: "I just want to take action now" (mode=browse, not on the embed)
-    Browse: Browse mode<br/>(act-now, no signup)<br/>includes ActionCards
+    Browse: Browse mode<br/>(no signup)<br/>includes ActionCards
 
-    Step2: Step 2 — Opt-ins + intent<br/>(opt-ins: keep informed / newsletter;<br/>intent: act-now / volunteer / lead)
+    Step2: Step 2 — Opt-ins + intent<br/>(opt-ins: keep informed / newsletter;<br/>intent: volunteer / lead, optional)
     Step2 --> Step1: Back
     Step2 --> Submit2: Submit (POST /embed/onboarding-form?/submit)
-    Submit2 --> Step3Confirm: intent = null OR act-now (contact)
+    Submit2 --> Step3Confirm: intent = null
     Submit2 --> Step3Volunteer: intent = volunteer
     Submit2 --> Step3Lead: intent = lead
 
     Browse --> BrowseSignup: "Keep me informed" inline form
-    BrowseSignup: POST /embed/onboarding-form?/submit<br/>(mode=browse, intent=act-now)
+    BrowseSignup: POST /embed/onboarding-form?/submit<br/>(mode=browse, intent=Act now)
     BrowseSignup --> Browse: success → inline confirmation
 
     Step3Volunteer: Step 3 — Volunteer form<br/>(languages, skills, hours, agreements,<br/>optional paying-member opt-in)
@@ -384,7 +386,7 @@ stateDiagram-v2
     Step3Lead: Step 3 — Lead role description<br/>(mailto link to Organizing Director)
     Step3Lead --> [*]: No server submission<br/>(email hand-off)
 
-    Step3Confirm: Step 3 — Confirmation<br/>+ ActionCards (inline)
+    Step3Confirm: Step 3 — Confirmation<br/>+ nextStepBlock + ActionCards
     Step4: Step 4 — Volunteer confirmation<br/>+ nextStepBlock (link to /action)
     Step3Confirm --> [*]
     Step4 --> [*]
@@ -659,9 +661,10 @@ an update is in "Create versus update" above.
   from state on step 2.
 - `intent` must be one of `INTENTS` (`None` | `Keep informed` | `Act now` |
   `Volunteer` | `Lead`). Step 2 submits `None` when no intent is picked; the
-  browse signup hardcodes `Act now`; `/subscribe` hardcodes `None`. No form emits
-  `Keep informed` any more, but it stays in `INTENTS` so a post carrying it is still
-  accepted rather than rejected.
+  browse signup hardcodes `Act now`; `/subscribe` hardcodes `None`. Step 2 no
+  longer offers `Act now`, and no form emits `Keep informed` any more, but both
+  stay in `INTENTS` so a post carrying one (a cached copy of an older form) is
+  still accepted rather than rejected.
 - A chapter answer (`chapter_share` of `yes` or `no`, with a
   `chapter_share_wording`) is required on a create outside the United States,
   and on an update unless the row already holds an answer for the country,

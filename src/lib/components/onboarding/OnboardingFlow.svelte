@@ -63,16 +63,12 @@
 		getSkills,
 		getWeeklyHours,
 		getIntentOptions,
+		INTENT_VALUES,
+		intentKey,
 		type ChapterAnswer,
 		type Intent,
 		type IntentKey
 	} from './options'
-
-	const INTENT_VALUES: Record<IntentKey, Intent> = {
-		'act-now': 'Act now',
-		volunteer: 'Volunteer',
-		lead: 'Lead'
-	}
 
 	const msgs = $derived(getMessages())
 	const intentOptions = $derived(getIntentOptions(msgs))
@@ -441,8 +437,7 @@
 	const shownAnswer = $derived(
 		effectiveAnswer(basics.country, askChapter ? answerForCountry : rowAnswer)
 	)
-	const intentSub = (key: IntentKey, sub: string) =>
-		key === 'volunteer' || key === 'lead' ? `${sub} ${inTouch(msgs, shownAnswer, chapter)}` : sub
+	const intentSub = (sub: string) => `${sub} ${inTouch(msgs, shownAnswer, chapter)}`
 	const showKeepInformedNudge = $derived(!isContinuation && shownAnswer === 'yes' && !keepInformed)
 
 	// Lead path: if the country already has a chapter, offer regional/city
@@ -463,7 +458,7 @@
 
 	function startBrowse() {
 		mode = 'browse'
-		intent = 'act-now'
+		intent = null
 		goToStep(3)
 	}
 
@@ -472,9 +467,6 @@
 		if (index >= 0) list.splice(index, 1)
 		else list.push(value)
 	}
-
-	const intentKey = (value: Intent): IntentKey | null =>
-		(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 
 	function savedFor(email: string): SavedSignup | null {
 		const saved = loadSavedSignup(email)
@@ -1056,7 +1048,7 @@
 								{option.icon}
 							</span>
 							<span class="intent-label">{option.label}</span>
-							<span class="intent-sub">{intentSub(option.key, option.sub)}</span>
+							<span class="intent-sub">{intentSub(option.sub)}</span>
 						</button>
 					{/each}
 				</div>
@@ -1095,20 +1087,13 @@
 				{/if}
 			</form>
 		{:else if step === 3 && !intent}
-			<!-- Path A: confirmation -->
-			<div class="confirmation">
-				<CheckInbox {msgs} />
-				{@render checkboxConfirmations()}
-				{@render nextStepBlock()}
-				{@render confirmationFooter()}
-			</div>
-		{:else if step === 3 && intent === 'act-now'}
-			<!-- Path B: act now (contact confirmation or browse landing) -->
+			<!-- Path A: confirmation, or the browse landing; both lead on to the actions -->
 			{#if mode === 'contact'}
 				<div class="confirmation">
 					<CheckInbox {msgs} />
-					<p>{msgs.onboarding_confirm_b_sub}</p>
 					{@render checkboxConfirmations()}
+					{@render nextStepBlock()}
+					<p>{msgs.onboarding_confirm_b_sub}</p>
 				</div>
 			{:else}
 				<div class="browse-header">
