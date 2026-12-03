@@ -591,52 +591,53 @@ const germany: ChapterOverride = {
 	}
 }
 
-// PauseAI Österreich's emails, one per intent. Every link is fixed here, as the chapter's row in
-// the chapter list has none, so keeping them in step with pauseai.at is an edit to this file.
-// The call link must stay the Luma calendar, not one week's event, which expires after that
-// Thursday.
+// PauseAI Österreich's email, the same whatever the signup's intent. Every link is fixed here,
+// as the chapter's row in the chapter list has none, so keeping them in step with pauseai.at is
+// an edit to this file. The call link must stay the Luma calendar, not one week's event, which
+// expires after that Thursday.
 const AUSTRIA_SITE = 'https://pauseai.at'
-const AUSTRIA_ACTIONS_URL = `${AUSTRIA_SITE}/#mitmachen`
 const AUSTRIA_CALL_URL = 'https://luma.com/pauseAI_austria'
-
-const AUSTRIA_ENGAGED =
-	'Wir freuen uns, dass Du Dich für eine menschliche Zukunft engagieren willst.'
-const AUSTRIA_ACTIONS_TEXT =
-	'Eine persönliche Nachricht an Deine Abgeordneten wirkt: Schreib ihnen, warum Dir KI-Sicherheit wichtig ist. Auf unserer Webseite findest Du dafür den E-Mail-Baukasten von PauseAI (auf Englisch) und weitere Möglichkeiten, direkt aktiv zu werden.'
-const AUSTRIA_CALL_TEXT =
-	'Jeden Donnerstag treffen wir uns online, um neue Leute kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'
 // The newsletter an Austrian signup opts in to is PauseAI Global's monthly update, in English.
 const AUSTRIA_NEWSLETTER =
 	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter abonniert hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch). In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
 
-const AUSTRIA_COMMUNITY: EmailBlock[] = [
-	germanItem(
-		'Unsere WhatsApp-Gruppe',
-		'Hier erreichst Du uns am schnellsten und bekommst alle Neuigkeiten mit.',
-		'Zur WhatsApp-Gruppe',
-		'https://chat.whatsapp.com/JxvFMVZ1MMQ5mFDlwAmSYH'
-	),
-	germanItem(
-		'Discord',
-		'Du findest uns auch im Kanal #austria auf dem internationalen Discord-Server von PauseAI.',
-		'Discord beitreten',
-		'https://discord.gg/AyApBrrD7E'
-	)
-]
-
-const AUSTRIA_NON_VOLUNTEER_REST: EmailBlock[] = [
-	{ type: 'button', text: 'WAS DU TUN KANNST', url: AUSTRIA_ACTIONS_URL },
-	{ type: 'heading', text: 'Außerdem' },
-	germanItem('Wöchentlicher Online-Call', AUSTRIA_CALL_TEXT, 'Zum Call anmelden', AUSTRIA_CALL_URL),
-	...AUSTRIA_COMMUNITY
-]
-
-function austriaContent(firstName: string, body: EmailBlock[]): EmailContent {
+function austriaWelcome(firstName: string): EmailContent {
 	const welcome = `Willkommen bei PauseAI Österreich, ${firstName}!`
 	return {
 		subject: welcome,
 		greeting: [{ type: 'heading', level: 1, text: welcome }],
-		body,
+		body: [
+			{ type: 'heading', text: 'Danke' },
+			{
+				type: 'paragraph',
+				text: 'Wir freuen uns, dass Du dabei bist, ob Du auf dem Laufenden bleiben oder selbst aktiv werden willst.'
+			},
+			{ type: 'heading', text: 'Komm zu unserem Online-Call' },
+			{
+				type: 'paragraph',
+				text: 'Jeden Donnerstag treffen wir uns online, um neue Leute kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'
+			},
+			{ type: 'button', text: 'ZUM CALL ANMELDEN', url: AUSTRIA_CALL_URL },
+			{ type: 'heading', text: 'Außerdem' },
+			germanItem(
+				'Unsere WhatsApp-Gruppe',
+				'Hier erreichst Du uns am schnellsten und bekommst alle Neuigkeiten mit.',
+				'Zur WhatsApp-Gruppe',
+				'https://chat.whatsapp.com/JxvFMVZ1MMQ5mFDlwAmSYH'
+			),
+			germanItem(
+				'Discord',
+				'Du findest uns auch im Kanal #austria auf dem internationalen Discord-Server von PauseAI.',
+				'Discord beitreten',
+				'https://discord.gg/AyApBrrD7E'
+			),
+			germanItem(
+				'Selbst aktiv werden',
+				'Eine persönliche Nachricht an Deine Abgeordneten wirkt: Schreib ihnen, warum Dir KI-Sicherheit wichtig ist. Auf unserer Webseite findest Du dafür den E-Mail-Baukasten von PauseAI (auf Englisch) und weitere Möglichkeiten, direkt aktiv zu werden.',
+				'Was Du tun kannst',
+				`${AUSTRIA_SITE}/#mitmachen`
+			)
+		],
 		newsletter: AUSTRIA_NEWSLETTER,
 		signoff: [
 			{ type: 'paragraph', text: 'Fragen? Schreib uns an austria@pauseai.info.' },
@@ -656,39 +657,7 @@ function austriaContent(firstName: string, body: EmailBlock[]): EmailContent {
 const austria: ChapterOverride = {
 	name: 'PauseAI Österreich',
 	language: 'de',
-	content: {
-		none: (firstName) =>
-			austriaContent(firstName, [
-				{ type: 'heading', text: 'Danke' },
-				{
-					type: 'paragraph',
-					text: 'Wir freuen uns, dass Du Dich für PauseAI interessierst und auf dem Laufenden bleiben willst.'
-				},
-				{ type: 'heading', text: 'Wenn Du aktiv werden willst' },
-				{ type: 'paragraph', text: AUSTRIA_ACTIONS_TEXT },
-				...AUSTRIA_NON_VOLUNTEER_REST
-			]),
-		'act-now': (firstName) =>
-			austriaContent(firstName, [
-				{ type: 'heading', text: 'Sofort loslegen' },
-				{ type: 'paragraph', text: `${AUSTRIA_ENGAGED}\n${AUSTRIA_ACTIONS_TEXT}` },
-				...AUSTRIA_NON_VOLUNTEER_REST
-			]),
-		volunteer: (firstName) =>
-			austriaContent(firstName, [
-				{ type: 'heading', text: 'Nächster Schritt: Komm zum Online-Call' },
-				{ type: 'paragraph', text: `${AUSTRIA_ENGAGED} ${AUSTRIA_CALL_TEXT}` },
-				{ type: 'button', text: 'ZUM CALL ANMELDEN', url: AUSTRIA_CALL_URL },
-				{ type: 'heading', text: 'Außerdem' },
-				...AUSTRIA_COMMUNITY,
-				germanItem(
-					'Auf eigene Faust',
-					'Du willst lieber selbst loslegen? Es gibt viele Möglichkeiten, direkt aktiv zu werden.',
-					'Was Du tun kannst',
-					AUSTRIA_ACTIONS_URL
-				)
-			])
-	}
+	content: { none: austriaWelcome, 'act-now': austriaWelcome, volunteer: austriaWelcome }
 }
 
 // In match order. Countries are matched as the live script matches them, with `includes`.

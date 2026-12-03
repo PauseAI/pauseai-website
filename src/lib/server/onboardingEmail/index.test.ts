@@ -309,24 +309,14 @@ describe('renderOnboardingEmail', () => {
 		}
 	})
 
-	it('sends PauseAI Österreich their own email, in German, one per intent', async () => {
-		const none = await render('Austria', 'None')
-		expect(none.text).toContain('Wenn Du aktiv werden willst')
-		const actNow = await render('Austria', 'Act now')
-		expect(actNow.text).toContain('Sofort loslegen')
-		const volunteers = [await render('Austria', 'Volunteer'), await render('Austria', 'Lead')]
-		for (const volunteer of volunteers) {
-			expect(volunteer.text).toContain('Nächster Schritt: Komm zum Online-Call')
-			expect(volunteer.text).toContain('Auf eigene Faust')
-			expect(volunteer.html).toMatch(/luma\.com\/pauseAI_austria"[^>]*>ZUM CALL ANMELDEN<\/a>/)
-		}
-		for (const email of [none, actNow]) {
-			expect(email.html).toMatch(/pauseai\.at\/#mitmachen"[^>]*>WAS DU TUN KANNST<\/a>/)
-		}
-		for (const email of [none, actNow, ...volunteers]) {
+	it('sends PauseAI Österreich their own email, in German, the same for every intent', async () => {
+		const emails = await Promise.all(INTENTS.map((intent) => render('Austria', intent)))
+		for (const email of emails) {
+			expect(email.text).toBe(emails[0].text)
 			expect(email.subject).toBe('Willkommen bei PauseAI Österreich, Alex!')
 			expect(email.html).toContain('<html lang="de">')
-			expect(email.text).toContain('https://luma.com/pauseAI_austria')
+			expect(email.html).toMatch(/luma\.com\/pauseAI_austria"[^>]*>ZUM CALL ANMELDEN<\/a>/)
+			expect(email.text).toContain('Selbst aktiv werden')
 			expect(email.text).toContain('Neuigkeiten von PauseAI (auf Englisch)')
 			expect(email.text).not.toMatch(/critical alert|If you opted in|pause-ai\.de|Deutschland/)
 		}
