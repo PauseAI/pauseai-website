@@ -23,7 +23,8 @@ export type ChapterQuestion = { heading: string; body: string; yes: string; no: 
 // The chapter list names a chapter only by its country, so a chapter
 // whose own name is not "PauseAI <country>" is listed here, keyed by that country.
 // Add one when a chapter goes by another name: the name is part of the wording
-// stored on each record, so it must be the one the chapter uses.
+// stored on each record, so it must be the one the chapter uses. When adding or
+// changing one, list the name it replaces in FORMER_CHAPTER_NAMES.
 const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	Austria: 'PauseAI Österreich',
 	Germany: 'PauseAI Deutschland',
@@ -31,9 +32,10 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	'United Kingdom': 'PauseAI UK'
 }
 
-// A name the form showed before the chapter's entry above changed, keyed the same way.
-// A page loaded before the change still posts its wording, and the server refuses a
-// wording it cannot rebuild, which would send that signup back to the question.
+// Names the form showed for a chapter before its current one (an earlier entry above,
+// or the "PauseAI <country>" default), keyed the same way. A page loaded before the
+// change still posts its wording, and the server refuses a wording it cannot rebuild,
+// which would send that signup back to the question.
 const FORMER_CHAPTER_NAMES: Record<string, string[]> = {
 	Austria: ['PauseAI Austria']
 }
@@ -99,8 +101,9 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 }
 
 // Every wording a form can show for `country` and store with `answer`, in each
-// locale: naming the chapter as the form would if its list has one for `country`,
-// or as the none-yet variant, plus its retired wordings (retiredChapterWordings).
+// locale: naming the chapter as the form would if its list has one for `country`
+// or by a former name (FORMER_CHAPTER_NAMES), or as the none-yet variant, plus its
+// retired wordings (retiredChapterWordings).
 // Independent of any chapter list, so a form and the server holding different
 // copies of it cannot disagree. The server stores a posted wording only if it is
 // one of these.
@@ -109,11 +112,7 @@ export function possibleWordings(
 	country: string,
 	answer: ChapterAnswer
 ): string[] {
-	const names = [
-		chapterName(country, [country]),
-		...(FORMER_CHAPTER_NAMES[country.trim()] ?? []),
-		null
-	]
+	const names = [chapterName(country, [country]), ...(FORMER_CHAPTER_NAMES[country] ?? []), null]
 	return Object.entries(onboardingMessages).flatMap(([locale, msgs]) =>
 		forms.flatMap((form) =>
 			names.flatMap((name) => {

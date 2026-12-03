@@ -106,11 +106,24 @@ describe('chapterQuestion', () => {
 
 describe('possibleWordings', () => {
 	it("still accepts a chapter's former name, from a page loaded before it changed", () => {
-		for (const answer of ['yes', 'no'] as const) {
-			const offered = possibleWordings(['join', 'chapter-site'], 'Austria', answer)
-			for (const name of ['PauseAI Österreich', 'PauseAI Austria']) {
-				const question = chapterQuestion(en, 'join', 'Austria', name)!
-				expect(offered, `${name} ${answer}`).toContain(chapterShareWording(question, answer))
+		const former = 'PauseAI Austria'
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const form of ['join', 'subscribe', 'chapter-site'] as const) {
+				const forms =
+					form === 'subscribe' ? (['subscribe'] as const) : (['join', 'chapter-site'] as const)
+				// The chapter-site checkbox can only be ticked.
+				const answers = form === 'chapter-site' ? (['yes'] as const) : (['yes', 'no'] as const)
+				for (const answer of answers) {
+					const offered = possibleWordings(forms, 'Austria', answer)
+					const where = `${locale} ${form} ${answer}`
+					const question = chapterQuestion(msgs, form, 'Austria', former)!
+					expect(offered, where).toContain(chapterShareWording(question, answer))
+					for (const retired of retiredChapterWordings[locale]?.[form] ?? []) {
+						expect(offered, where).toContain(
+							chapterShareWording({ ...retired(former), no: question.no }, answer)
+						)
+					}
+				}
 			}
 		}
 	})
