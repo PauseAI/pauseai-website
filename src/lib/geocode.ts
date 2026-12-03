@@ -2,10 +2,11 @@ import { MAPBOX_KEY } from '../routes/communities/constants.js'
 
 export type Coordinate = { latitude: number; longitude: number }
 
-function geocodeUrl(searchText: string): string {
+function geocodeUrl(searchText: string, countries?: string): string {
+	const countryParam = countries ? `&country=${encodeURIComponent(countries)}` : ''
 	return `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
 		searchText
-	)}.json?access_token=${MAPBOX_KEY}&limit=10`
+	)}.json?access_token=${MAPBOX_KEY}&limit=10${countryParam}`
 }
 
 interface MapboxFeature {
@@ -88,9 +89,11 @@ function pickCoordinate(location: string, data: MapboxResponse): Coordinate | un
  * into an API exhaustion loop.
  */
 export async function geocodeAll(
-	locations: string[]
+	locations: string[],
+	options?: { countries?: string }
 ): Promise<Map<string, Coordinate | undefined>> {
 	const results = new Map<string, Coordinate | undefined>()
+	const countries = options?.countries
 	const pending = [...new Set(locations)].filter((location) => {
 		if (geocodeCache.has(location)) {
 			results.set(location, geocodeCache.get(location))
@@ -102,7 +105,7 @@ export async function geocodeAll(
 		pending.map(async (location) => {
 			let coordinate: Coordinate | undefined
 			try {
-				const response = await fetch(geocodeUrl(location))
+				const response = await fetch(geocodeUrl(location, countries))
 				if (response.ok) {
 					coordinate = pickCoordinate(location, (await response.json()) as MapboxResponse)
 				} else {
