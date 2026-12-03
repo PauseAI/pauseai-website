@@ -77,8 +77,7 @@ The embed wrapper does six things the `/join` route does not:
    drops its `min-height: 100dvh` in embedded mode so the reported height can
    shrink as well as grow.
 1. **No browse option** — passes `offerBrowse={false}`, so step 1 has no
-   "I just want to take action now" button that skips signing up. Step 2's
-   choice of the same name stays; it signs the person up.
+   "I just want to take action now" button that skips signing up.
 
 ### Route 3 — `/subscribe` (newsletter-only signup)
 

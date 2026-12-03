@@ -515,8 +515,10 @@
 		if (chapterAnswerMissing) return
 		if (startOverUnlessFor(basics.email)) intent = null
 		const saved = recordId ? null : resume(basics.email)
-		// Intent is rewritten from the post too; preselect what the row holds.
-		if (saved) intent = intentKey(saved.intent) ?? intent
+		// Intent is rewritten from the post too; preselect what the row holds, and
+		// nothing for a row step 2 has no choice for (None, Act now), so a pick made
+		// before switching to this email does not overwrite it.
+		if (saved) intent = intentKey(saved.intent)
 		if (chapterAnswerMissing) return
 		goToStep(2)
 	}
