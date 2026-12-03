@@ -124,7 +124,7 @@
 		// regular question.
 		chapterSiteCountry?: string | null
 		// Whether step 1 offers to skip signing up and browse actions instead. The
-		// embed turns it off: a visitor on a chapter's site came there to join.
+		// embed turns it off: a visitor on the host's page came there to join.
 		offerBrowse?: boolean
 		// Called once per new signup, when the server confirms it created a record.
 		// Not called for updates to an existing record (the volunteer step, or a

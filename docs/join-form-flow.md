@@ -48,7 +48,7 @@ Flow on `/join`:
 | `src/routes/embed/onboarding-form/stub/+page.svelte`    | Stub inspection page rendered when `ONBOARDING_LIVE` is not `true`.                                                                           |
 | `src/routes/embed/onboarding-form/stub/+page.server.ts` | `load` function returning in-memory stub submissions.                                                                                         |
 
-The embed wrapper does five things the `/join` route does not:
+The embed wrapper does six things the `/join` route does not:
 
 1. **Query-param prefill** — reads `?country=`, `?city=`, `?languages=` and
    passes them to `OnboardingFlow` as `initialCountry` / `initialCity` /
@@ -76,6 +76,9 @@ The embed wrapper does five things the `/join` route does not:
    on every layout change so the host can resize the iframe. The wrapper also
    drops its `min-height: 100dvh` in embedded mode so the reported height can
    shrink as well as grow.
+1. **No browse option** — passes `offerBrowse={false}`, so step 1 has no
+   "I just want to take action now" button that skips signing up. Step 2's
+   choice of the same name stays; it signs the person up.
 
 ### Route 3 — `/subscribe` (newsletter-only signup)
 
