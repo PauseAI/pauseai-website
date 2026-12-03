@@ -591,10 +591,9 @@ const germany: ChapterOverride = {
 	}
 }
 
-// PauseAI Österreich's email, the same whatever the signup's intent. Every link is fixed here,
-// as the chapter's row in the chapter list has none, so keeping them in step with pauseai.at is
-// an edit to this file. The call link must stay the Luma calendar, not one week's event, which
-// expires after that Thursday.
+// PauseAI Österreich's email. The chapter's links are fixed here, as its row in the chapter list
+// has none, so keeping them in step with pauseai.at is an edit to this file. The call link must
+// stay the Luma calendar, not one week's event, which expires after that Thursday.
 const AUSTRIA_SITE = 'https://pauseai.at'
 const AUSTRIA_CALL_URL = 'https://luma.com/pauseAI_austria'
 // The newsletter an Austrian signup opts in to is PauseAI Global's monthly update, in English.
@@ -610,9 +609,9 @@ function austriaWelcome(firstName: string): EmailContent {
 			{ type: 'heading', text: 'Danke' },
 			{
 				type: 'paragraph',
-				text: 'Wir freuen uns, dass Du dabei bist, ob Du auf dem Laufenden bleiben oder selbst aktiv werden willst.'
+				text: 'Wir freuen uns, dass Du dabei bist, egal ob Du nur auf dem Laufenden bleiben oder selbst aktiv werden willst.'
 			},
-			{ type: 'heading', text: 'Komm zu unserem Online-Call' },
+			{ type: 'heading', text: 'Wenn Du mitmachen willst: unser Online-Call' },
 			{
 				type: 'paragraph',
 				text: 'Jeden Donnerstag treffen wir uns online, um neue Leute kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'

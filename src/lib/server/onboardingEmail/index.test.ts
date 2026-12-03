@@ -313,10 +313,12 @@ describe('renderOnboardingEmail', () => {
 		const emails = await Promise.all(INTENTS.map((intent) => render('Austria', intent)))
 		for (const email of emails) {
 			expect(email.text).toBe(emails[0].text)
+			expect(email.html).toBe(emails[0].html)
 			expect(email.subject).toBe('Willkommen bei PauseAI Österreich, Alex!')
 			expect(email.html).toContain('<html lang="de">')
 			expect(email.html).toMatch(/luma\.com\/pauseAI_austria"[^>]*>ZUM CALL ANMELDEN<\/a>/)
 			expect(email.text).toContain('Selbst aktiv werden')
+			expect(email.text).toContain('https://pauseai.at/#mitmachen')
 			expect(email.text).toContain('Neuigkeiten von PauseAI (auf Englisch)')
 			expect(email.text).not.toMatch(/critical alert|If you opted in|pause-ai\.de|Deutschland/)
 		}
