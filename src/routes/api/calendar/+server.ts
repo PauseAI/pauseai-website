@@ -34,8 +34,15 @@ const CALENDAR_IDS = [
 
 // Google Calendars are pulled through their public iCal feeds (node-ical).
 // `cid` share links carry the raw calendar ID.
-const GOOGLE_CALENDAR_IDS = [
-	'24db6e4f75a3f41c70a5001e1ec9eb278705a03491db2b4c436e21bb95e578ed@group.calendar.google.com'
+// `countries` restricts the Mapbox geocoding of the feed's free-form
+// locations to the calendar's own turf, so fuzzy matches can't wander
+// abroad (PauseAI CZ's "Dobrá čajovna, Brno" otherwise resolves to Dora in
+// Borno, Nigeria).
+const GOOGLE_CALENDARS: { id: string; countries?: string }[] = [
+	{
+		id: '24db6e4f75a3f41c70a5001e1ec9eb278705a03491db2b4c436e21bb95e578ed@group.calendar.google.com',
+		countries: 'cz'
+	}
 ]
 
 // Recurring events have to be expanded into instances for a bounded window,
@@ -74,13 +81,14 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	googleTo.setDate(googleTo.getDate() + GOOGLE_HORIZON_DAYS)
 
 	const googleCalendars = await Promise.all(
-		GOOGLE_CALENDAR_IDS.map(async (calendarId) => ({
-			calendarId,
-			data: await GoogleCalendar.getCalendar({ calendarId })
+		GOOGLE_CALENDARS.map(async (calendar) => ({
+			calendar,
+			data: await GoogleCalendar.getCalendar({ calendarId: calendar.id })
 		}))
 	)
 
-	for (const { calendarId, data } of googleCalendars) {
+	for (const { calendar, data } of googleCalendars) {
+		const calendarId = calendar.id
 		const vevents = Object.values(data).filter(GoogleCalendar.isVEVENT)
 		// Geocode each distinct location once, in one parallel wave — recurring
 		// occurrences share their venue, so repeat hits come from the cache.
@@ -98,7 +106,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 				if (location) locations.add(location)
 			}
 		}
-		const coordinates = await geocodeAll([...locations])
+		const coordinates = await geocodeAll([...locations], { countries: calendar.countries })
 		for (const { instances } of instanceRuns) {
 			for (const instance of instances) {
 				const location = GoogleCalendar.text(instance.event.location)
