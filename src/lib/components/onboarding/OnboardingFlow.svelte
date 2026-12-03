@@ -803,13 +803,16 @@
 	</label>
 {/snippet}
 
-{#snippet nextStepBlock()}
+<!-- The second paragraph links to the actions list; leave it out where the cards follow. -->
+{#snippet nextStepBlock(actionsLink = true)}
 	<div class="next-step">
 		<h3>{msgs.onboarding_next_step_title}</h3>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<p>{@html msgs.onboarding_next_step_p1}</p>
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<p>{@html msgs.onboarding_next_step_p2}</p>
+		{#if actionsLink}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<p>{@html msgs.onboarding_next_step_p2}</p>
+		{/if}
 	</div>
 {/snippet}
 
@@ -1094,8 +1097,7 @@
 				<div class="confirmation">
 					<CheckInbox {msgs} />
 					{@render checkboxConfirmations()}
-					{@render nextStepBlock()}
-					<p>{msgs.onboarding_confirm_b_sub}</p>
+					{@render nextStepBlock(false)}
 				</div>
 			{:else}
 				<div class="browse-header">
@@ -1221,8 +1223,8 @@
 						</form>
 					</div>
 				{/if}
-				<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			{/if}
+			<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			<ActionCards />
 			{@render confirmationFooter()}
 		{:else if step === 3 && intent === 'volunteer'}
