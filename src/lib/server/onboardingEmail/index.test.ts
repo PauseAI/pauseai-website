@@ -52,7 +52,8 @@ const COUNTRIES = [
 	'United Kingdom',
 	'United States',
 	'Sweden',
-	'Germany'
+	'Germany',
+	'Austria'
 ]
 // The promise of an occasional message whatever they opted in to, in each language it is made in.
 const ALERT_PROMISE =
@@ -308,6 +309,29 @@ describe('renderOnboardingEmail', () => {
 		}
 	})
 
+	it('sends PauseAI Österreich their own email, in German, one per intent', async () => {
+		const none = await render('Austria', 'None')
+		expect(none.text).toContain('Wenn Du aktiv werden willst')
+		const actNow = await render('Austria', 'Act now')
+		expect(actNow.text).toContain('Sofort loslegen')
+		const volunteers = [await render('Austria', 'Volunteer'), await render('Austria', 'Lead')]
+		for (const volunteer of volunteers) {
+			expect(volunteer.text).toContain('Nächster Schritt: Komm zum Online-Call')
+			expect(volunteer.text).toContain('Auf eigene Faust')
+			expect(volunteer.html).toMatch(/luma\.com\/pauseAI_austria"[^>]*>ZUM CALL ANMELDEN<\/a>/)
+		}
+		for (const email of [none, actNow]) {
+			expect(email.html).toMatch(/pauseai\.at\/#mitmachen"[^>]*>WAS DU TUN KANNST<\/a>/)
+		}
+		for (const email of [none, actNow, ...volunteers]) {
+			expect(email.subject).toBe('Willkommen bei PauseAI Österreich, Alex!')
+			expect(email.html).toContain('<html lang="de">')
+			expect(email.text).toContain('https://luma.com/pauseAI_austria')
+			expect(email.text).toContain('Neuigkeiten von PauseAI (auf Englisch)')
+			expect(email.text).not.toMatch(/critical alert|If you opted in|pause-ai\.de|Deutschland/)
+		}
+	})
+
 	it('puts the German verification link on a button under the confirm line', async () => {
 		const email = await render('Germany', 'Act now')
 		expect(email.text).toMatch(
@@ -332,6 +356,8 @@ describe('renderOnboardingEmail', () => {
 			['Canada', 'Volunteer', 'Welcome to PauseAI Canada Alex!'],
 			['Germany', 'None', 'Willkommen bei PauseAI Deutschland, Alex!'],
 			['Germany', 'Volunteer', 'Willkommen bei PauseAI Deutschland, Alex!'],
+			['Austria', 'None', 'Willkommen bei PauseAI Österreich, Alex!'],
+			['Austria', 'Volunteer', 'Willkommen bei PauseAI Österreich, Alex!'],
 			['Sweden', 'None', 'Tack för att du har registrerat dig hos PauseAI'],
 			['Sweden', 'Volunteer', 'PauseAI Sverige - Volontär/lead inom PauseAI']
 		]
@@ -351,7 +377,14 @@ describe('renderOnboardingEmail', () => {
 		})
 
 		it('says the onboarding team will be in touch, not the chapter', async () => {
-			for (const country of ['United Kingdom', 'Canada', 'Germany', 'Netherlands', 'Belgium']) {
+			for (const country of [
+				'United Kingdom',
+				'Canada',
+				'Germany',
+				'Austria',
+				'Netherlands',
+				'Belgium'
+			]) {
 				const declined = await render(country, 'Volunteer', { chapterShare: false })
 				expect(declined.text, country).toContain('Our onboarding team will be in touch.')
 				expect(declined.text, country).not.toContain('will be in touch to invite you')
