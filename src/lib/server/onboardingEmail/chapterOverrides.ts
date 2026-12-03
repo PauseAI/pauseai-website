@@ -607,7 +607,7 @@ const AUSTRIA_CALL_TEXT =
 	'Jeden Donnerstag treffen wir uns online, um neue Leute kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'
 // The newsletter an Austrian signup opts in to is PauseAI Global's monthly update, in English.
 const AUSTRIA_NEWSLETTER =
-	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter gewählt hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch). In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
+	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter abonniert hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch). In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
 
 const AUSTRIA_COMMUNITY: EmailBlock[] = [
 	germanItem(

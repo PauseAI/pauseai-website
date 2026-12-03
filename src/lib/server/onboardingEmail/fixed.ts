@@ -122,7 +122,7 @@ const sv: FixedCopy = {
 }
 
 // PauseAI Deutschland's own wording, not ours. Every German-language override gets this entry's
-// confirm line, so a rewording one chapter asks for changes the others' emails too. A chapter
+// confirm and unsubscribe lines, so a rewording one chapter asks for changes the others' too. A chapter
 // whose newsletter differs states its own (PauseAI Österreich does). Their emails end on the
 // "ignore this" sentence, so it is in their sign-off in chapterOverrides.ts rather than here:
 // another German-language chapter would have to carry it too.
