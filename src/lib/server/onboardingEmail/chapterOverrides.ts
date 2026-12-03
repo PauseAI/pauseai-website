@@ -45,8 +45,10 @@ function chapterLink(chapter: ChapterBlockData | null, label: string): string | 
 // Both UK emails are ported from the welcome emails PauseAI UK's director sent as MailerSend
 // tests on 2026-09-15, wording kept as written. Every link is fixed here at the chapter's
 // request rather than drawn from the chapter list, which this section does not read,
-// so keeping the WhatsApp invite and the calendar current is an edit to this file.
-const UK_WHATSAPP_URL = 'https://chat.whatsapp.com/F0nj2RjLNeB1P1hyoDFsTz'
+// so keeping the WhatsApp link and the calendar current is an edit to this file.
+// The WhatsApp link is the chapter's own page, not a group invite: after a bot check it opens
+// a chat with the UK number, which replies with the community link.
+const UK_WHATSAPP_URL = 'https://pauseai.uk/whatsapp'
 const UK_EVENTS_CALENDAR_URL = 'https://luma.com/pauseai.uk'
 const UK_INTRO_CALL = 'https://calendar.app.google/w5t7EgCFwCGKcnAS7'
 const UK_CAMPAIGNS_URL = 'https://pauseai.uk/campaigns'
@@ -94,7 +96,7 @@ function ukActionBlocks(): EmailBlock[] {
  *  front, everyone else hears of it only here. */
 function ukSignoff(closing: string[], withWhatsApp: boolean): EmailBlock[] {
 	const communityLine = withWhatsApp
-		? `Join the [PauseAI UK WhatsApp community](${UK_WHATSAPP_URL}) and subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
+		? `[Message PauseAI UK on WhatsApp](${UK_WHATSAPP_URL}) to join our community, and subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
 		: `Subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
 	return [
 		{ type: 'signoff', lines: closing },
@@ -139,7 +141,7 @@ const uk: ChapterOverride = {
 				{ type: 'heading', text: 'Join the community' },
 				{
 					type: 'paragraph',
-					text: `If you're interested in volunteering for PauseAI, please join the [PauseAI UK WhatsApp community](${UK_WHATSAPP_URL}), find your local group chat (or suggest a new one) and introduce yourself.`
+					text: `If you're interested in volunteering for PauseAI, please [message PauseAI UK on WhatsApp](${UK_WHATSAPP_URL}) for the link to our community, then find your local group chat (or suggest a new one) and introduce yourself.`
 				},
 				{ type: 'heading', text: 'Upcoming events' },
 				...ukActionBlocks()
