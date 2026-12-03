@@ -10,13 +10,11 @@ import type { OnboardingMessages } from './messages'
 // Intent select option and in the CRM's member_intent vocabulary.
 export const INTENTS = ['None', 'Keep informed', 'Act now', 'Volunteer', 'Lead'] as const
 export type Intent = (typeof INTENTS)[number]
-// The intents step 2 offers.
 export type IntentKey = 'volunteer' | 'lead'
 
 export const INTENT_VALUES: Record<IntentKey, Intent> = { volunteer: 'Volunteer', lead: 'Lead' }
 
-// The step-2 choice for an intent a row holds; null for one step 2 does not offer
-// (None, or an Act now row), which leaves nothing picked.
+// null for an intent step 2 does not offer.
 export const intentKey = (value: Intent): IntentKey | null =>
 	(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 

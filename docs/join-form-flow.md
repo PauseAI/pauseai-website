@@ -239,9 +239,10 @@ that country.
   Another email after Back starts a row of its own, and drops the opt-in and
   intent restored for the previous one. An id created in this mount is not
   bound, as before: fixing a typo in the email after Back corrects that row.
-- It restores `keepInformed` and preselects the stored intent, so the update
-  doesn't clear the subscription (see the hazard below) or reset the intent. A
-  stored `Act now`, which step 2 does not offer, preselects nothing, so step 2's
+- It restores `keepInformed` and preselects the stored intent, replacing any
+  pick made before, so the update doesn't clear the subscription (see the
+  hazard below) or reset the intent. A stored `None` or `Act now`, which step 2
+  does not offer, preselects nothing, so step 2's
   update writes `None` unless the person picks Volunteer or Lead. The browse
   form, which always posts `Act now`, never lowers a Volunteer or Lead the row
   holds. A stored `stub-` id is ignored in live mode.

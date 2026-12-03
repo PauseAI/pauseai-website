@@ -437,7 +437,6 @@
 	const shownAnswer = $derived(
 		effectiveAnswer(basics.country, askChapter ? answerForCountry : rowAnswer)
 	)
-	const intentSub = (sub: string) => `${sub} ${inTouch(msgs, shownAnswer, chapter)}`
 	const showKeepInformedNudge = $derived(!isContinuation && shownAnswer === 'yes' && !keepInformed)
 
 	// Lead path: if the country already has a chapter, offer regional/city
@@ -548,7 +547,7 @@
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			if (posted(formData, 'mode') === 'browse') {
 				if (!recordId) resume(email)
-				if (rowIntent === INTENT_VALUES.volunteer || rowIntent === INTENT_VALUES.lead) {
+				if (rowIntent && intentKey(rowIntent)) {
 					formData.set('intent', rowIntent)
 				}
 			}
@@ -1053,7 +1052,7 @@
 								{option.icon}
 							</span>
 							<span class="intent-label">{option.label}</span>
-							<span class="intent-sub">{intentSub(option.sub)}</span>
+							<span class="intent-sub">{option.sub} {inTouch(msgs, shownAnswer, chapter)}</span>
 						</button>
 					{/each}
 				</div>
@@ -1081,7 +1080,7 @@
 				>
 					{submitting
 						? msgs.onboarding_btn_submitting
-						: isContinuation || intent === 'volunteer' || intent === 'lead'
+						: isContinuation || intent
 							? msgs.onboarding_btn_continue
 							: msgs.onboarding_btn_submit}
 				</button>
