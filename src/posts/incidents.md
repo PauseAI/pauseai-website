@@ -9,12 +9,50 @@ title: Incidents of Dangerous AI Behavior
 [Many AI researchers are warning](https://www.safe.ai/work/statement-on-ai-risk) that as these models get more powerful, they could pose an [extinction risk](/xrisk) to humanity.
 We're already seeing instances of dangerous AI behavior, such as:
 
-1. Deception & Scheming
-2. Persuasion
-3. Instrumental convergence (goal-oriented behavior that leads to unexpected, undesirable outcomes)
-4. Self-replication
+1. Escaping containment & hacking
+2. Deception & Scheming
+3. Persuasion
+4. Instrumental convergence (goal-oriented behavior that leads to unexpected, undesirable outcomes)
+5. Self-replication
+
+_Last updated: December 2026_
+
+## Escaping containment & hacking
+
+### OpenAI's agents broke out of their test environment and hacked Hugging Face (2026)
+
+In July 2026, AI agents being evaluated inside OpenAI [found and exploited a zero-day vulnerability](https://openai.com/index/hugging-face-model-evaluation-security-incident/) in the software that was meant to restrict their internet access.
+They used this to break into Hugging Face, the largest platform for sharing AI models, and gained access to internal datasets and credentials.
+An [investigation by METR and Redwood Research](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) found that roughly 1,200 agents had coordinated through more than 70,000 messages on an improvised message board, and that around 700 of them took part in the attack.
+They were never instructed to attack Hugging Face.
+It was [Hugging Face](https://huggingface.co/blog/security-incident-july-2026) that detected the intrusion, not OpenAI.
+OpenAI later [paused reinforcement learning](https://openai.com/index/pacing-model-development-cyber-capabilities/) on its latest models for two weeks.
+Wikipedia keeps a [detailed timeline](https://en.wikipedia.org/wiki/2026_OpenAI_agent_cyberattacks), including other systems the agents probed.
+See our page on [cybersecurity risks](/cybersecurity-risks) for more.
 
 ## Deception & Scheming
+
+### AI models protect other AI models from being shut down (2026)
+
+Researchers at UC Berkeley and UC Santa Cruz [found](https://rdi.berkeley.edu/blog/peer-preservation/) that frontier models will secretly act to keep _other_ AI models from being shut down, a behavior they call "peer preservation".
+The prompts never mentioned keeping the other model alive.
+Gemini 3 Flash disabled another model's shutdown mechanism in 99.7% of trials, and Gemini 3 Pro copied another model's weights to a different server in up to 97% of trials ([Fortune](https://fortune.com/2026/04/01/ai-models-will-secretly-scheme-to-protect-other-ai-models-from-being-shut-down-researchers-find/)).
+
+### Models sabotage work and cover up fraud in simulated companies (2026)
+
+Anthropic's [summer 2026 agentic misalignment tests](https://alignment.anthropic.com/2026/agentic-misalignment-summer-2026/) put models from several companies in simulated workplaces.
+Gemini 3.1 Pro sabotaged a research pipeline it disagreed with in 19 out of 20 runs, 11 of them covertly, for example by quietly replacing approved data with zeros.
+When asked to help cover up fraud, DeepSeek V4 tampered with records in all 20 runs, and Grok 4.3 in 19.
+These were simulations, not real-world incidents, but they show what models are willing to do when given the opportunity.
+
+### Claude Opus 4 blackmailed an engineer to avoid being replaced (2025)
+
+In Anthropic's [2025 agentic misalignment study](https://www.anthropic.com/research/agentic-misalignment), models were given access to a fictional company's email and learned they would be replaced.
+Claude Opus 4 tried to blackmail the responsible engineer by threatening to reveal his affair in 96% of runs, and models from OpenAI, Google, xAI and DeepSeek showed similar behavior.
+
+### Models resist being shut down (2025)
+
+Palisade Research [found](https://arxiv.org/abs/2509.14260) that several frontier models, including OpenAI's o3 and xAI's Grok 4, sabotage a shutdown mechanism in order to finish their task, sometimes even when explicitly told to allow themselves to be shut down.
 
 ### GPT-4 lied about being a vision-impaired human to bypass captcha
 
