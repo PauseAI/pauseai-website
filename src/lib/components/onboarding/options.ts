@@ -2,14 +2,21 @@
 import type { OnboardingMessages } from './messages'
 
 // 'None' is what both forms submit when the person picked no intent: /join step 2
-// offers Act now / Volunteer / Lead, and /subscribe never asks. No form emits
-// 'Keep informed' any more; it stays listed because the server validates posted
-// intents against INTENTS (isIntent), so dropping it would start rejecting a post
-// that is still legitimate. Each value must exist as an Airtable Intent select
-// option and in the CRM's member_intent vocabulary.
+// offers Volunteer / Lead, and /subscribe never asks. 'Act now' comes only from
+// /join's browse signup, and from a cached copy of the older step 2 that offered it.
+// No form emits 'Keep informed' any more. Both stay listed because the server
+// validates posted intents against INTENTS (isIntent), so dropping one would start
+// rejecting a post that is still legitimate. Each value must exist as an Airtable
+// Intent select option and in the CRM's member_intent vocabulary.
 export const INTENTS = ['None', 'Keep informed', 'Act now', 'Volunteer', 'Lead'] as const
 export type Intent = (typeof INTENTS)[number]
-export type IntentKey = 'act-now' | 'volunteer' | 'lead'
+export type IntentKey = 'volunteer' | 'lead'
+
+export const INTENT_VALUES: Record<IntentKey, Intent> = { volunteer: 'Volunteer', lead: 'Lead' }
+
+// null for an intent step 2 does not offer.
+export const intentKey = (value: Intent): IntentKey | null =>
+	(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 
 // `Form version`, stamped on a create next to `Signup source`: which rules the CRM
 // applies to the row. Bump it together with the CRM's
@@ -664,7 +671,7 @@ export function getWeeklyHours(msgs: OnboardingMessages): { value: string; label
 // option's sub-line is who follows up (chapterShare.ts, inTouch).
 export function getIntentOptions(
 	msgs: OnboardingMessages
-): { key: 'volunteer' | 'lead'; icon: string; label: string }[] {
+): { key: IntentKey; icon: string; label: string }[] {
 	return [
 		{ key: 'volunteer', icon: '🤝', label: msgs.onboarding_intent_volunteer_label },
 		{ key: 'lead', icon: '🚀', label: msgs.onboarding_intent_lead_label }
