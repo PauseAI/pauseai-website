@@ -3,6 +3,10 @@ title: PauseAI MicroGrants
 description: Our community fund to support projects that align with our mission.
 ---
 
+<script>
+	import MicrograntApplication from '$lib/components/MicrograntApplication.svelte'
+</script>
+
 We have a huge list of projects that our community is working on. There's so much to do. And sometimes we need funds to be more effective.
 
 But getting funding can be a hassle — especially if you've never applied for a grant.
@@ -63,4 +67,4 @@ Here are some examples of projects we might fund:
 
 ## Apply
 
-<iframe class="airtable-embed" src="https://airtable.com/embed/appWPTGqZmUcs3NWu/pagZEn4i6lgq9wnwh/form?layout=responsive" frameborder="0" width="100%" height="533" style="background: transparent; border: 1px solid #ccc;"></iframe>
+<MicrograntApplication />
