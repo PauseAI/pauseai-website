@@ -123,8 +123,10 @@ const update = (recordToken?: string) => ({
 	email: 'ada@example.org',
 	intent: 'Act now',
 	record_id: 'recAda',
+	consent_version: CONSENT_VERSION,
 	...(recordToken === undefined ? {} : { record_token: recordToken })
 })
+const currentUpdate = update
 
 describe('onboarding submit: continuation token', () => {
 	beforeEach(() => {
@@ -264,6 +266,10 @@ const CLEARED = { 'GDPR chapter share permission': false, 'GDPR chapter share wo
 // Version 2's chapter question, still accepted from a form loaded before version 3.
 describe('onboarding submit: chapter sharing', () => {
 	const signup = legacySignup
+	const update = (recordToken?: string) => {
+		const { consent_version: _, ...legacy } = currentUpdate(recordToken)
+		return legacy
+	}
 	beforeEach(() => {
 		for (const key of Object.keys(env)) delete env[key]
 		env.ONBOARDING_LIVE = 'true'
@@ -681,7 +687,8 @@ describe('onboarding submit: chapter sharing', () => {
 	})
 
 	it('stamps the Form version on every create, and never on an update', async () => {
-		const creates: Record<string, string>[] = [
+		// Forms loaded before version 3 shipped post no consent_version.
+		const legacyCreates: Record<string, string>[] = [
 			signup,
 			{ ...signup, mode: 'browse', intent: 'Act now' },
 			{
@@ -692,6 +699,18 @@ describe('onboarding submit: chapter sharing', () => {
 			usSignup,
 			{ ...usSignup, subscribe_form: '1' }
 		]
+		for (const fields of legacyCreates) {
+			await submit(fields)
+			expect(writtenFields(createRecord)['Form version']).toBe(LEGACY_FORM_VERSION)
+		}
+		const current = { consent_version: CONSENT_VERSION, chapter_share_wording: BOX_UK }
+		const creates: Record<string, string>[] = [
+			{ ...signup, ...current },
+			{ ...signup, ...current, mode: 'browse', intent: 'Act now' },
+			{ ...signup, ...current, subscribe_form: '1' },
+			{ ...usSignup, consent_version: CONSENT_VERSION },
+			{ ...usSignup, consent_version: CONSENT_VERSION, subscribe_form: '1' }
+		]
 		for (const fields of creates) {
 			await submit(fields)
 			expect(writtenFields(createRecord)['Form version']).toBe(FORM_VERSION)
@@ -701,6 +720,118 @@ describe('onboarding submit: chapter sharing', () => {
 		const created = await submit(signup)
 		await submit({ ...update(String(created.recordToken)), subscribe_form: '1' })
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Form version')
+	})
+})
+
+describe('onboarding submit: named email consents (Form version 3)', () => {
+	const BOX_UK_YES = wording('box', 'United Kingdom', 'PauseAI UK', 'yes')
+	const created = () => writtenFields(createRecord)
+
+	beforeEach(() => {
+		for (const key of Object.keys(env)) delete env[key]
+		env.ONBOARDING_LIVE = 'true'
+		env.ONBOARDING_CONTINUATION_SECRET = 'test-secret'
+		mockWrites()
+		getRecord.mockReset().mockResolvedValue(UK_ROW)
+		nationalGroups = CHAPTERS
+		vi.spyOn(console, 'warn').mockImplementation(() => {})
+	})
+
+	it("records a ticked chapter box as the chapter's consent, with the wording, version and time", async () => {
+		const before = Date.now()
+		await submit({ ...signup, chapter_share: 'yes', chapter_share_wording: BOX_UK_YES })
+		expect(created()).toMatchObject({
+			'GDPR chapter share permission': true,
+			'GDPR chapter share wording': BOX_UK_YES,
+			'Form version': FORM_VERSION,
+			'Consent version': CONSENT_VERSION
+		})
+		expect(BOX_UK_YES).toMatch(/^\[ticked\] Email me updates from PauseAI UK \(we'll pass/)
+		const at = Date.parse(String(created()['Consent recorded at']))
+		expect(at).toBeGreaterThanOrEqual(before)
+		expect(at).toBeLessThanOrEqual(Date.now())
+	})
+
+	it('records an unticked box as a No, and infers no consent from any other answer', async () => {
+		// Volunteering and the chapter box say nothing about PauseAI Global's email, and
+		// PauseAI Global's email says nothing about the chapter's.
+		await submit({ ...signup, intent: 'Volunteer' })
+		expect(created()).toMatchObject({
+			'GDPR chapter share permission': false,
+			'GDPR chapter share wording': BOX_UK,
+			'Email subscription': false
+		})
+		await submit({ ...signup, chapter_share: 'yes', chapter_share_wording: BOX_UK_YES })
+		expect(created()['Email subscription']).toBe(false)
+		await submit({ ...signup, keep_informed: 'on' })
+		expect(created()).toMatchObject({
+			'Email subscription': true,
+			'GDPR chapter share permission': false
+		})
+	})
+
+	it("refuses version 2's question from a version 3 form, and the box from a form without a version", async () => {
+		for (const fields of [
+			{ ...signup, chapter_share_wording: WORDING_UK },
+			{ ...signup, chapter_share: 'yes', chapter_share_wording: BOX_UK.replace('[not', '[') },
+			// The box's wording, but no or an unknown consent version: not a form that shows it.
+			{ ...legacySignup, chapter_share_wording: BOX_UK },
+			{ ...signup, consent_version: 'join-1999-01-01' },
+			// The box marked unticked, posted as a Yes.
+			{ ...signup, chapter_share: 'yes' }
+		]) {
+			const refused = await submit(fields)
+			expect(refused.status).toBe(400)
+			expect(refused.data?.message).toBe(CHAPTER_ANSWER_MISSING)
+		}
+		expect(createRecord).not.toHaveBeenCalled()
+	})
+
+	it('accepts the note for a country with no named chapter only as a No', async () => {
+		const note = wording('box', 'Portugal', null, 'no')
+		const portugal = { ...signup, country: 'Portugal', city: 'Lisbon', chapter_share_wording: note }
+		expect(await submit(portugal)).toMatchObject({ success: true })
+		expect(created()['GDPR chapter share wording']).toBe(note)
+		const refused = await submit({ ...portugal, chapter_share: 'yes' })
+		expect(refused.status).toBe(400)
+	})
+
+	it('writes the consent time on the signup and a post that showed the box again, not on later steps', async () => {
+		const first = await submit(signup)
+		const token = String(first.recordToken)
+		// The volunteer step reposts what was given; it shows no consent box.
+		await submit({ ...update(token), intent: 'Volunteer' })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
+		// Back to step 2 and submitted again: the answers were given again.
+		await submit({
+			...update(token),
+			country: 'United Kingdom',
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES
+		})
+		expect(writtenFields(updateRecord)).toMatchObject({ 'Consent version': CONSENT_VERSION })
+		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
+		// A resumed signup is the person's signup.
+		await submit({ ...update(token), resumed: '1', agree_gdpr: 'on', keep_informed: 'on' })
+		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
+	})
+
+	it('writes no consent version for a form loaded before version 3', async () => {
+		await submit(legacySignup)
+		expect(created()).not.toHaveProperty('Consent version')
+		expect(created()).not.toHaveProperty('Consent recorded at')
+		expect(created()['Form version']).toBe(LEGACY_FORM_VERSION)
+	})
+
+	it('records the consent for a US signup, which has no chapter box', async () => {
+		await submit({ ...usSignup, consent_version: CONSENT_VERSION, keep_informed: 'on' })
+		expect(created()).toMatchObject({
+			'Email subscription': true,
+			'GDPR chapter share permission': false,
+			'GDPR chapter share wording': '',
+			'Consent version': CONSENT_VERSION,
+			'Form version': FORM_VERSION
+		})
 	})
 })
 
@@ -827,8 +958,7 @@ describe('onboarding submit: CRM intake', () => {
 			{
 				...signup,
 				subscribe_form: '1',
-				intent: 'Keep informed',
-				chapter_share_wording: wording('subscribe', 'United Kingdom', 'PauseAI UK', 'no')
+				intent: 'Keep informed'
 			},
 			platform
 		)
@@ -967,7 +1097,8 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 			'Form version': FORM_VERSION,
 			'Signup emails sent by': 'CiviCRM',
 			'GDPR chapter share permission': false,
-			'GDPR chapter share wording': WORDING_UK
+			'GDPR chapter share wording': BOX_UK,
+			'Consent version': CONSENT_VERSION
 		})
 		expect(createRecord).not.toHaveBeenCalled()
 		expect(updateRecord).not.toHaveBeenCalled()
@@ -1169,8 +1300,7 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		const result = await submit({
 			...signup,
 			subscribe_form: '1',
-			newsletter: 'on',
-			chapter_share_wording: wording('subscribe', 'United Kingdom', 'PauseAI UK', 'no')
+			newsletter: 'on'
 		})
 		expect(result).toMatchObject({ success: true })
 		expect(result.recordId).toMatch(SIGNUP_KEY)

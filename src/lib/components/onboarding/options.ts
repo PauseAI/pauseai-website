@@ -35,7 +35,7 @@ export const LEGACY_FORM_VERSION = 2
 // every stored id can still be turned into the text the person saw.
 export const CONSENT_VERSION = 'join-2026-12-04'
 // Ids a form loaded before the last change may still post; each stays valid.
-export const PAST_CONSENT_VERSIONS: readonly string[] = []
+const PAST_CONSENT_VERSIONS: readonly string[] = []
 
 export function isConsentVersion(value: unknown): value is string {
 	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)

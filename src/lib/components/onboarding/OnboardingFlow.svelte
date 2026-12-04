@@ -1212,6 +1212,9 @@
 				<input type="hidden" name="mode" value="contact" />
 				<input type="hidden" name="intent" value="Volunteer" />
 				<input type="hidden" name="volunteer_details" value="on" />
+				<!-- Every post names the rules it follows: CiviCRM takes the create-only
+				     fields (Form version) from whichever post creates the contact. -->
+				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
 				<!-- The server writes Email subscription from this post every time, so a
 				     post without this input clears the flag. Both forms that can update
 				     the record have to carry it. -->

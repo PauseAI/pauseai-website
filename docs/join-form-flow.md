@@ -256,11 +256,11 @@ that country.
   row itself (see "Chapter sharing"), and where the two disagree its 400
   carries `chapterAnswerMissing`: the form then drops the answer it holds, in
   memory and in `sessionStorage` (`forgetChapterAnswer`), and goes back to the
-  question (`afterChapterAnswerMissing`): step 1, the browse form where it is,
-  or the `/subscribe` continuation's intent step, which shows the question only
-  then. Step 1 and the browse form, which pick the row up only
-  when they submit, read the stored row as soon as the email is typed to decide
-  whether to show the question. A picked-up row's answer counts only while the
+  question (`afterChapterAnswerMissing`): step 2, the browse form where it is,
+  or the `/subscribe` continuation's step 2, which shows the box only then.
+  Step 1 and the browse form, which pick the row up only when they submit, read
+  the stored row as soon as the email is typed to decide whether to show the
+  box. A picked-up row's answer counts only while the
   email is the one it was picked up for: after Back and another email, which
   gets a row of its own, the question shows again. `onSignup`
   (the embed's `onboarding_signup_complete` message) does not fire again: the row was
@@ -352,24 +352,24 @@ allowlists, and the live/stub switch only need to be maintained in one place.
 
 `OnboardingFlow` is a small state machine with a `step` counter
 (`1 → 2 → 3 → 4`) and two derived values: `mode` (`'contact' | 'browse'`) and
-`intent` (`'act-now' | 'volunteer' | 'lead' | null`).
+`intent` (`'act-now' | 'volunteer' | 'lead' | null`; `'act-now'` only in browse mode).
 
 ```mermaid
 stateDiagram-v2
     [*] --> Step1
-    Step1: Step 1 — Basic info<br/>(name, email, country, city,<br/>optional UK postcode and university<br/>when country = United Kingdom,<br/>then the chapter question)
+    Step1: Step 1 — About you<br/>(name, email, country, city,<br/>optional UK postcode and university<br/>when country = United Kingdom)
     Step1 --> Step2: Continue (client-side, mode=contact)
     Step1 --> Browse: "I just want to take action now" (mode=browse, not on the embed)
     Browse: Browse mode<br/>(act-now, no signup)<br/>includes ActionCards
 
-    Step2: Step 2 — Opt-ins + intent<br/>(opt-ins: keep informed / newsletter;<br/>intent: act-now / volunteer / lead)
+    Step2: Step 2 — Your choices<br/>(independent unticked boxes: chapter email,<br/>PauseAI Global email, volunteer, lead, Substack;<br/>at least one ticked)
     Step2 --> Step1: Back
     Step2 --> Submit2: Submit (POST /embed/onboarding-form?/submit)
-    Submit2 --> Step3Confirm: intent = null OR act-now (contact)
-    Submit2 --> Step3Volunteer: intent = volunteer
-    Submit2 --> Step3Lead: intent = lead
+    Submit2 --> Step3Confirm: neither Volunteer nor Lead ticked
+    Submit2 --> Step3Volunteer: Volunteer ticked (Lead not)
+    Submit2 --> Step3Lead: Lead ticked
 
-    Browse --> BrowseSignup: "Keep me informed" inline form
+    Browse --> BrowseSignup: "Email me updates from PauseAI Global" inline form
     BrowseSignup: POST /embed/onboarding-form?/submit<br/>(mode=browse, intent=act-now)
     BrowseSignup --> Browse: success → inline confirmation
 
@@ -397,16 +397,20 @@ form's inline confirmation, and the `/subscribe` thanks screen) leads with
 email that creating the row sends. Browse mode shows it only after its inline
 signup, since browsing alone submits no email.
 
-Step 1 asks the chapter question once a country from the list is picked (see
-"Chapter sharing"); Continue stays disabled until it is answered, the one gate on
-step 1 that is not native validation, with a line under it saying why (or that
-the question is still loading). `continueToIntent` refuses to advance without
-the answer too, since step 2 creates the row and cannot ask for it. Step 2 shows the two email opt-ins above
-the intent cards, with a
-critical-alert disclosure under the opt-ins (`aria-describedby` on both, so
-screen readers reach it). On `/join`, neither the opt-ins nor an intent is
-required: a submission carrying only the GDPR consent is valid and lands on
-the critical-alerts tier only.
+Step 1 asks only about the person, and Continue gates only on native
+validation. Step 2, "What would you like from us?", is a list of independent,
+unticked boxes (see "Email consents"): the chapter's email (only where the
+country has a named chapter), PauseAI Global's email, "I want to volunteer",
+"I want to lead or start a group" and the Substack, followed by the
+critical-alert disclosure and the line "By submitting you agree to our Privacy
+Policy" (the post carries `agree_gdpr=on`). Submit needs at least one box
+ticked, never a particular one; with none, a line above it says "Tick at least
+one box to continue." It also waits for the chapter lookup, with a line saying
+so. The Volunteer and Lead boxes are independent, but the row holds one
+`Intent`: Lead when Lead is ticked (its application covers volunteering),
+Volunteer when only Volunteer is, `None` otherwise. Their sub-lines say who
+follows up: the chapter where the country has one, whatever its email box says,
+since coordinating a volunteer is not marketing, and PauseAI Global elsewhere.
 
 ### Continuation mode
 
@@ -416,15 +420,13 @@ mounted by the `/subscribe` hand-off it runs in **continuation mode**, which
 has already given their details and consent, so step 2 becomes a single
 question, "what do you want to do", rather than a signup:
 
-- The keep-informed and Substack opt-in cards are hidden, as are the chapter
-  question and the GDPR consent checkbox, because all were answered on the
-  subscribe form. The post carries no chapter answer, so the server leaves the
+- The email and Substack boxes are hidden, as are the chapter box and the
+  Privacy Policy line, because all were answered on the subscribe form. The post carries no chapter answer, so the server leaves the
   one from `/subscribe` alone; the Volunteer and Lead copy follows it. Only if
   the server answers that the row holds no answer for its country does step 2
-  show the question and require it (see "Resuming after a remount").
-- Picking an intent becomes **required** to submit. On a fresh visit nothing
-  beyond the GDPR consent is required, so this is a different submit gate, not
-  just a different layout.
+  show the chapter box (see "Resuming after a remount").
+- Ticking Volunteer or Lead becomes **required** to submit, in place of "at
+  least one box".
 - A 410 cannot go back to step 1, which would post without consent, so it calls
   `onRecordGone` and `SubscribeFlow` returns to its own form.
 
@@ -508,71 +510,88 @@ detail fields, written by the `intent === 'Volunteer' && hasVolunteerDetails`
 block in the action. That block is the list. Copying it here only creates a
 second one to keep in sync, which is how it came to be missing a field.
 
+## Email consents
+
+Every email a person can agree to on these forms has its own unticked box naming
+the organisation that will send it, and no consent is inferred from another
+answer (the legal approver's decision of 4 Dec 2026: an email needs a clear yes
+naming the sender; legal-pack #43 and #28). The boxes:
+
+- **The chapter's email:** "Email me updates from PauseAI UK (we'll pass your
+  name, email and location to them so they can)", with "PauseAI UK is a separate
+  organisation from PauseAI Global. You can change your mind at any time by
+  emailing privacy@pauseai.info." under it. One box, one answer, covering both
+  passing the details to the chapter and the chapter's email: there is no
+  separate sharing question any more. It is on step 2 of `/join` and the embed,
+  on the browse signup card and on `/subscribe`. It shows only where the country
+  has a named chapter; elsewhere nothing is shown, as a box cannot name a sender
+  that does not exist yet.
+- **PauseAI Global's email:** "Email me updates from PauseAI Global" on step 2
+  (`keep_informed`). The browse signup card is titled with the same words and
+  always posts it, as signing up there is that request; `/subscribe` exists to
+  sign up to PauseAI Global's newsletter, names it in its intro and microcopy,
+  and posts it too.
+- **The Substack:** "Subscribe to PauseAI Global's Substack" (`newsletter`).
+
+The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
+`CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated
+chapter that must be the organisation's own name, as it is the legal sender
+(legal-pack #28: PauseAI UK, and Pause IA in France).
+
+What is stored, per organisation:
+
+| field                           | what it holds                                                                                                                                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                       |
+| `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                    |
+| `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it; where no box was shown, a note saying so ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.") |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`)                                                                                                                                                                |
+| `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                          |
+| `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                 |
+
+Every form that shows the boxes, and the volunteer step, posts `consent_version`.
+The action stores `Consent version` and `Consent recorded at` on the signup (a
+create, or a resumed post) and on any post carrying a chapter answer (step 2
+submitted again after Back), never on the volunteer step or the `/subscribe`
+continuation, which only repost what was given. A post without a known
+`consent_version` comes from a form loaded before these boxes shipped: it is
+checked against version 2's wordings and stored as `Form version` 2 without a
+consent version, since what it showed followed version 2's rules. Change
+`CONSENT_VERSION` whenever any box's wording changes, keeping the old id in
+`PAST_CONSENT_VERSIONS`, so each stored id still points to the text shown.
+
+`Form version` 3 tells the CRM: PauseAI Global's email follows `Email
+subscription` alone, the chapter's email follows `GDPR chapter share permission`
+alone, and a volunteer for a country with a chapter goes to that chapter for
+coordination whatever its box says, without joining its mailing list
+(pauseai-civicrm #1503). That change, and the two new Members fields, have to
+ship first, as Airtable refuses a write naming an unknown field.
+
 ### Chapter sharing
 
-`GDPR chapter share permission` records whether the person agreed to their
-details being shared with the PauseAI chapter in their country, and
-`GDPR chapter share wording` the text they were shown when they answered: the
-heading, the explanation and the option they picked (`[chosen] …`), in the
-language shown. A No is stored with its wording too, as evidence of what was
-declined. Both are written together, in the same Airtable call as the rest of
-the row, and only from an explicit answer.
+`GDPR chapter share permission` and `GDPR chapter share wording` hold the
+chapter box's answer and the text shown with it (see "Email consents"). Rows
+from before version 3 hold version 2's question: whether the person agreed to
+their details being shared with the chapter in their country, with the heading,
+explanation and option picked (`[chosen] …`). Both fields are written together,
+in the same Airtable call as the rest of the row, and only from an explicit
+answer: an unticked box is a No and is posted as one, with its wording.
 
-Every form that creates a row asks the same question, with no default, after
-its other fields and directly above its submit button, once a country from the
-list is picked: step 1 of `/join`, the browse signup card, and `/subscribe`
-(whose Yes also covers chapter email, since nothing else on that form names the
-chapter as a sender). It fades and slides in when it appears or its variant
-changes with the country, with no animation under `prefers-reduced-motion`.
-Focus is never moved into it; it appears in the reading order after the fields
-just filled in. `ChapterShareQuestion.svelte` renders it
-and `chapterShare.ts` builds its text. The form that shows it posts
-`chapter_share` (`yes` or `no`) and `chapter_share_wording`, except on `/join`:
-step 1 posts nothing, so step 2, which creates the row, posts the step-1 answer
-and the wording shown with it as hidden inputs. Step 2's Keep me informed,
-Volunteer and Lead copy and the nudge follow that answer. An answer belongs to
-the country it was given for: changing the country asks again. Where the country has a
-chapter (it is in `/api/national-groups`) the question names it: "PauseAI <country>",
-or the chapter's own name from `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`
-(the chapter list holds no display name); elsewhere it asks about a chapter "when one starts". It
-waits for that lookup, and a failed lookup, or one taking over five seconds,
-counts as no chapter. The forms get that list through the CDN, which may
-serve it up to an hour old (the route's `max-age`). The action does not use the
-list to check a wording (see "Validation rules"), so a form on an older list is
-never refused for it; for up to that hour after a chapter is deactivated, a form
-may still name it, and the stored wording records that faithfully.
+Step 2 renders the box in its list; `ChapterShareQuestion.svelte` renders it on
+the browse card, `/subscribe` and the `/subscribe` continuation; `chapterShare.ts`
+builds the text. An answer belongs to the country it was given for: changing
+the country asks again. The box waits for the chapter list, and a failed
+lookup, or one taking over five seconds, counts as no chapter. The forms get
+that list through the CDN, which may serve it up to an hour old (the route's
+`max-age`). The action does not use the list to check a wording (see
+"Validation rules"), so a form on an older list is never refused for it; for up
+to that hour after a chapter is deactivated, a form may still name it, and the
+stored wording records that faithfully.
 
-The embed replaces this question, and the separate Privacy Policy checkbox
-(`agree_gdpr`), with a single checkbox when it detects it's iframed on that
-same chapter's own site: `/embed/onboarding-form/+page.svelte` matches
-`document.referrer`'s host against each national group's `website` field
-(`loadChapterSiteCountry`), and when that detected country is the one the
-visitor picked, `OnboardingFlow.svelte`'s `isChapterSiteQuestion` is true. The
-checkbox ("Share my details with PauseAI UK") is required, starts unticked, and
-has no heading. The line under it says what the tick means: "PauseAI UK's
-organisers will use your details to coordinate PauseAI's local activities.
-PauseAI UK may be a separate organisation from PauseAI Global. You can change
-your mind at any time by emailing privacy@pauseai.info."
-(`onboarding_chapter_site_body`). It promises no email, since chapter mail has
-its own opt-in. The Privacy Policy is not agreed to by the tick; it is linked
-on the next line, "Privacy Policy · Don't want PauseAI UK to see your details?
-Join PauseAI Global only.", whose two links open `/privacy` and `/join` in a new
-tab, since the form is iframed on the chapter's site
-(`onboarding_chapter_site_alternative`). `/join` is the alternative because it
-offers everything the chapter site does with the chapter question answerable
-No, so the alternative is a full signup without chapter sharing. Ticking it sets the chapter answer
-(always `yes`) and unticking clears it; that answer, not `gdprConsent`, is what
-`consentGiven` follows in this mode, so the post carries `agree_gdpr` as on any
-create, recording that the policy was shown and linked, and a tick here never
-pre-ticks the Privacy Policy checkbox after a switch to another country.
-The stored evidence is that line and the checkbox's text, without a blank line
-for the empty heading (`chapterShare.ts`, `'chapter-site'` form). When either
-changes, the old wording goes in `retiredChapterWordings` (`messages.ts`),
-which the action keeps accepting, so a form loaded before the change submits. Step 1's `chapterSiteConsentField` never actually posts — its
-form is intercepted client-side — so step 2 mirrors its answer into a hidden
-`agree_gdpr` input alongside the existing
-`chapter_share`/`chapter_share_wording` ones, and skips the normal Privacy
-Policy checkbox entirely in this mode.
+The embed shows the same form on a chapter's own site as anywhere else. Before
+version 3 it detected the chapter's site from the iframe's referrer and required
+a "Share my details with PauseAI UK" box there; under version 3 that box would
+have recorded chapter email for everyone signing up on the chapter's site.
 
 The country an answer is for is the posted `country`, or, on an update that
 posts none, the one the row holds. An update whose post leaves the answer to the
@@ -602,22 +621,14 @@ never asked, whichever post last changed the row's country. In stub mode there i
 row to read, so an update without an answer is let through, as it writes
 nothing.
 
-The answer is not a mail permission. Keep me informed is the only source of
-chapter mail and is never pre-ticked; after a Yes with Keep me informed
-unticked, step 2 points at it in a line under the "Want to do more?" options,
-whatever is picked there. The browse signup card always posts Keep me
-informed, and the `/subscribe` "do more" step hides its opt-ins, so neither
-shows it. Volunteer and Lead "will be in touch by email" means one-to-one
-follow-up about their request.
-
 The CRM matches no `Signup source` value. It reads two recorded facts instead:
 whether the question was asked is the stored `GDPR chapter share wording`, which
 the form writes only where it showed the question and clears where it is hidden
 (an unticked box with a wording is a No, without one never asked), and which
-rules the row follows is `Form version`. A version at least the CRM's
-`CRM_PauseaiCore_MemberRow::CURRENT_FORM_VERSION` (2) gets the current rules: the
-newsletter only on Keep me informed, the chapter answer and the memberships
-written at signup by intake, and a chapter only on a recorded Yes. A row without
+rules the row follows is `Form version` (3 for these forms, see "Email
+consents"; 2 for a form loaded before them: the newsletter only on Keep me
+informed, the chapter answer and the memberships written at signup by intake,
+and a chapter only on a recorded Yes). A row without
 one gets the legacy rules, except one carrying an October 2026 label, which
 predates the field and counts as version 2 (a closed list in the CRM). So a new
 form or a new `Signup source` label needs no CRM change. Bump `FORM_VERSION`, together with the CRM's constant, only when the
@@ -671,16 +682,20 @@ an update is in "Create versus update" above.
   variant when `subscribe_form=1`, `/join`'s otherwise, in any locale, either
   naming the chapter as the forms do when their list has one for the country
   (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry)
-  or as the no-chapter variant, plus the form's retired wordings naming the
-  chapter (`retiredChapterWordings`). `/join`'s set includes the chapter-site
-  checkbox's wording. The
+  or as the no-chapter variant. Which set depends on `consent_version` (see
+  "Email consents"): with a known one, only the chapter box's wordings; without,
+  version 2's question, plus its retired wordings naming the chapter
+  (`retiredChapterWordings`), `/join`'s including the chapter-site checkbox's,
+  and the default "PauseAI <country>" for a chapter that has since gained a
+  display name. The
   chapter list is not consulted, so the action and a form holding different
   copies of it cannot disagree. For the United States any posted answer is
   ignored and both fields are cleared. See "Chapter sharing".
 - GDPR consent (`agree_gdpr`) required **only on the create path** — step-3
   volunteer updates are exempt because consent was captured at step 2.
-  `/subscribe` posts it as a hidden field, since signing up on that form is
-  itself the privacy-policy consent, which its microcopy links.
+  Step 2 of `/join` and `/subscribe` post it as a hidden field, since submitting
+  them is itself the privacy-policy consent, which their microcopy links; the
+  browse signup card keeps its checkbox.
 - Volunteer path additionally requires: ≥1 language, a valid `hours` value, and
   both `agree_volunteer` and `agree_conduct` checkboxes.
 
