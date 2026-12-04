@@ -74,6 +74,7 @@
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
 	let chapterCountries = $state<string[] | null>(null)
 	let chapterLookupFailed = $state(false)
+	let launchNoticeFor = $state<string | null>(null)
 	const msgs = $derived(getMessages())
 	const chapterQ = $derived(
 		fields.country && COUNTRIES.includes(fields.country) && chapterCountries !== null
@@ -112,6 +113,7 @@
 		recordToken = ''
 		fields = blankFields()
 		chapterChoice = null
+		launchNoticeFor = null
 	})
 
 	// A newsletter signup elsewhere (e.g. the homepage box) hands off here via
@@ -288,6 +290,10 @@
 						() => chapterAnswer,
 						(answer: ChapterAnswer | null) =>
 							(chapterChoice = answer ? { country: fields.country, answer } : null)
+					}
+					bind:launchNotice={
+						() => launchNoticeFor === fields.country,
+						(ticked: boolean) => (launchNoticeFor = ticked ? fields.country : null)
 					}
 				/>
 			{/if}

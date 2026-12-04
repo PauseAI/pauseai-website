@@ -842,6 +842,26 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()['Form version']).toBe(LEGACY_FORM_VERSION)
 	})
 
+	it('records the launch notice box as its own field, and never infers it', async () => {
+		const portugal = {
+			...signup,
+			country: 'Portugal',
+			city: 'Lisbon',
+			chapter_share_wording: wording('box', 'Portugal', null, 'no')
+		}
+		await submit({ ...portugal, chapter_launch_notice: 'on' })
+		expect(created()).toMatchObject({
+			'Chapter launch notice': true,
+			'GDPR chapter share permission': false,
+			'Email subscription': false
+		})
+		await submit({ ...portugal, keep_informed: 'on' })
+		expect(created()['Chapter launch notice']).toBe(false)
+		// A form loaded before version 3 never showed it.
+		await submit(legacySignup)
+		expect(created()).not.toHaveProperty('Chapter launch notice')
+	})
+
 	it('records the consent for a US signup, which has no chapter box', async () => {
 		await submit({ ...usSignup, consent_version: CONSENT_VERSION, keep_informed: 'on' })
 		expect(created()).toMatchObject({

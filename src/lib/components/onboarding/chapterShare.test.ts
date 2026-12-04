@@ -41,9 +41,16 @@ describe('the chapter email box', () => {
 		}
 	})
 
-	it('shows nothing where the country has no named chapter, and stores a note saying so', () => {
+	it('shows the launch notice box where the country has no named chapter, and stores a note saying so', () => {
 		const question = chapterQuestion(en, 'box', 'Portugal', null)!
 		expect(question.kind).toBe('none')
+		expect(question.yes).toBe('Tell me when a PauseAI chapter starts in Portugal')
+		expect(question.body).toBe(
+			'PauseAI Global will email you once, with a link to sign up for their updates.'
+		)
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(chapterQuestion(msgs, 'box', 'Portugal', null)!.yes, locale).toContain('Portugal')
+		}
 		expect(chapterShareWording(question, 'no')).toBe(
 			'No PauseAI chapter in Portugal yet, so no chapter email box was shown.'
 		)
@@ -60,6 +67,8 @@ describe('the chapter email box', () => {
 	it('says the chapter list could not be read, rather than that there is no chapter', () => {
 		const question = chapterQuestion(en, 'box', 'United Kingdom', null, true)!
 		expect(question.kind).toBe('none')
+		// Whether there is a chapter is unknown, so no launch notice box either.
+		expect(question.yes).toBe('')
 		const note = chapterShareWording(question, 'no')
 		expect(note).toBe(
 			'The chapter list could not be loaded, so no chapter email box was shown for United Kingdom.'

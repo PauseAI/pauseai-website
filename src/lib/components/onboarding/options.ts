@@ -40,7 +40,7 @@ export const LEGACY_FORM_VERSION = 2
 // messages.ts as they stood under it. Change the id whenever any of them changes,
 // and keep the old one in PAST_CONSENT_VERSIONS with a pointer to its wording, so
 // every stored id can still be turned into the text the person saw.
-export const CONSENT_VERSION = 'join-2026-12-04.3'
+export const CONSENT_VERSION = 'join-2026-12-04.4'
 // Ids a form loaded before the last change may still post; each stays valid.
 const PAST_CONSENT_VERSIONS: readonly string[] = []
 

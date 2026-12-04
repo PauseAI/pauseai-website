@@ -14,12 +14,16 @@
 	let {
 		question,
 		answer = $bindable(),
+		launchNotice = $bindable(false),
 		postAnswer = true,
 		label = '',
 		level = 3
 	}: {
 		question: ChapterQuestion
 		answer: ChapterAnswer | null
+		// The launch notice box, shown in the chapter box's place for a country with
+		// no chapter yet (a 'none' question with a label).
+		launchNotice?: boolean
 		postAnswer?: boolean
 		// Section heading above the box, where the form has section headings; it is
 		// one level above the question's.
@@ -77,6 +81,29 @@
 			</button>
 		</div>
 	{/key}
+{:else if question.kind === 'none' && question.yes}
+	{#key question.yes}
+		<div class="reveal">
+			<button
+				type="button"
+				class="chapter-option chapter-box"
+				class:selected={launchNotice}
+				role="checkbox"
+				aria-checked={launchNotice}
+				aria-describedby="{id}-body"
+				onclick={() => (launchNotice = !launchNotice)}
+			>
+				<span class="checkbox-box" aria-hidden="true">{launchNotice ? '✓' : ''}</span>
+				<span class="box-text">
+					<span class="box-label">{question.yes}</span>
+					<span class="box-body" id="{id}-body">{question.body}</span>
+				</span>
+			</button>
+		</div>
+	{/key}
+	{#if launchNotice && postAnswer}
+		<input type="hidden" name="chapter_launch_notice" value="on" />
+	{/if}
 {:else if question.kind === 'choice'}
 	<!-- Keyed on the heading so a new variant (another country) reveals itself too.
 	     Focus is never moved here: the question sits in the reading order where it

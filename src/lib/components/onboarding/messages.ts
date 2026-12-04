@@ -43,6 +43,11 @@ interface ChapterShareMessages {
 	onboarding_chapter_box_unavailable: (country: string) => string
 	// The Volunteer and Lead options' sub-lines: who follows up. Lead applications go
 	// to PauseAI Global's form (OnboardingFlow's LEAD_APPLICATION_URL) everywhere.
+	// The box shown in the chapter's place where the country has no chapter yet: a
+	// single email from PauseAI Global when one starts (`Chapter launch notice`).
+	// Change CONSENT_VERSION with it.
+	onboarding_chapter_launch_label: (country: string) => string
+	onboarding_chapter_launch_body: string
 	onboarding_in_touch_volunteer: (chapter: string | null) => string
 	onboarding_in_touch_lead: string
 	onboarding_confirm_chapter_email: (chapter: string) => string
@@ -212,6 +217,10 @@ const chapterShareEn: ChapterShareMessages = {
 		`No PauseAI chapter in ${country} yet, so no chapter email box was shown.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`The chapter list could not be loaded, so no chapter email box was shown for ${country}.`,
+	onboarding_chapter_launch_label: (country) =>
+		`Tell me when a PauseAI chapter starts in ${country}`,
+	onboarding_chapter_launch_body:
+		'PauseAI Global will email you once, with a link to sign up for their updates.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
 			? `${chapter} will contact you about volunteering.`
@@ -254,6 +263,10 @@ const chapterShareDe: ChapterShareMessages = {
 		`Noch keine PauseAI-Gruppe in ${country}, daher wurde kein Kästchen für E-Mails einer Gruppe angezeigt.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`Die Liste der Gruppen konnte nicht geladen werden, daher wurde für ${country} kein Kästchen für E-Mails einer Gruppe angezeigt.`,
+	onboarding_chapter_launch_label: (country) =>
+		`Sag mir Bescheid, wenn in ${country} eine PauseAI-Gruppe startet`,
+	onboarding_chapter_launch_body:
+		'PauseAI Global schickt dir dann einmalig eine E-Mail mit einem Link, um dich für ihre Neuigkeiten anzumelden.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
 			? `${chapter} meldet sich bei dir wegen der Mitarbeit.`
@@ -294,6 +307,10 @@ const chapterShareFr: ChapterShareMessages = {
 		`Pas encore de groupe PauseAI en ${country}, donc aucune case pour les e-mails d'un groupe n'a été affichée.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`La liste des groupes n'a pas pu être chargée, donc aucune case pour les e-mails d'un groupe n'a été affichée pour ${country}.`,
+	onboarding_chapter_launch_label: (country) =>
+		`Me prévenir quand un groupe PauseAI démarre en ${country}`,
+	onboarding_chapter_launch_body:
+		"PauseAI Global t'enverra un seul e-mail, avec un lien pour t'inscrire à ses nouvelles.",
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
 			? `${chapter} te contactera au sujet du bénévolat.`
@@ -334,6 +351,10 @@ const chapterShareEs: ChapterShareMessages = {
 		`Aún no hay un grupo de PauseAI en ${country}, así que no se mostró ninguna casilla para correos de un grupo.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`No se pudo cargar la lista de grupos, así que no se mostró ninguna casilla para correos de un grupo para ${country}.`,
+	onboarding_chapter_launch_label: (country) =>
+		`Avisarme cuando empiece un grupo de PauseAI en ${country}`,
+	onboarding_chapter_launch_body:
+		'PauseAI Global te enviará un único correo, con un enlace para suscribirte a sus novedades.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
 			? `${chapter} se pondrá en contacto contigo sobre el voluntariado.`
@@ -374,6 +395,10 @@ const chapterShareIt: ChapterShareMessages = {
 		`Non c'è ancora un gruppo PauseAI in ${country}, quindi non è stata mostrata alcuna casella per le e-mail di un gruppo.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`Non è stato possibile caricare l'elenco dei gruppi, quindi non è stata mostrata alcuna casella per le e-mail di un gruppo per ${country}.`,
+	onboarding_chapter_launch_label: (country) =>
+		`Avvisami quando nasce un gruppo PauseAI in ${country}`,
+	onboarding_chapter_launch_body:
+		'PauseAI Global ti invierà una sola e-mail, con un link per iscriverti ai suoi aggiornamenti.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
 			? `${chapter} ti contatterà per il volontariato.`

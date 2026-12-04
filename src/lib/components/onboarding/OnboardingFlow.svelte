@@ -229,6 +229,9 @@
 	// Countries with a chapter; null until loaded, and the question waits for it.
 	let chapterCountries = $state<string[] | null>(null)
 	let chapterLookupFailed = $state(false)
+	// The launch notice box (a country with no chapter yet), with the country it was
+	// ticked for: another country starts unticked.
+	let launchNoticeFor = $state<string | null>(null)
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
 	let honeypot = $state('')
@@ -398,6 +401,7 @@
 	})
 
 	const chapter = $derived(chapterName(basics.country, chapterCountries ?? []))
+	const launchNotice = $derived(launchNoticeFor === basics.country)
 
 	// Step 1 and the browse form pick a saved row up only when they submit, but the
 	// question is asked before then, so whether that row already has an answer for
@@ -446,6 +450,7 @@
 		keepInformed ||
 			answerForCountry === 'yes' ||
 			(!askChapter && rowAnswer === 'yes') ||
+			(chapterQ?.kind === 'none' && !!chapterQ.yes && launchNotice) ||
 			volunteerTicked ||
 			leadTicked ||
 			basics.newsletter
@@ -770,6 +775,9 @@
 				(answer: ChapterAnswer | null) =>
 					(chapterChoice = answer ? { country: basics.country, answer } : null)
 			}
+			bind:launchNotice={
+				() => launchNotice, (ticked: boolean) => (launchNoticeFor = ticked ? basics.country : null)
+			}
 		/>
 	{/if}
 {/snippet}
@@ -970,6 +978,11 @@
 								})
 						)}
 					{/if}
+					{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
+						{@render choiceBox('📍', chapterQ.yes, chapterQ.body, launchNotice, () => {
+							launchNoticeFor = launchNotice ? null : basics.country
+						})}
+					{/if}
 					{#if !isContinuation}
 						{@render choiceBox(
 							'🔔',
@@ -1009,6 +1022,9 @@
 					{#if chapterQ && answerForCountry}
 						<input type="hidden" name="chapter_share" value={answerForCountry} />
 						<input type="hidden" name="chapter_share_wording" value={chapterWording} />
+					{/if}
+					{#if chapterQ?.kind === 'none' && chapterQ.yes && launchNotice}
+						<input type="hidden" name="chapter_launch_notice" value="on" />
 					{/if}
 					<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
 					<p class="helper">{msgs.onboarding_email_critical_notice}</p>

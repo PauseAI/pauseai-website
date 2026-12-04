@@ -23,8 +23,9 @@ export type LegacyChapterForm = 'join' | 'subscribe' | 'chapter-site'
 export type ChapterForm = 'box' | LegacyChapterForm
 
 // `kind` is how the form shows it: 'box' a checkbox (`yes` is its label, `body` the
-// line under it), 'none' nothing at all (`no` is the stored note), 'choice' version
-// 2's yes/no.
+// line under it), 'none' no chapter box (`no` is the stored note; `yes` and `body`
+// are the launch notice box shown in its place, empty when the lookup failed),
+// 'choice' version 2's yes/no.
 export type ChapterQuestion = {
 	kind: 'choice' | 'box' | 'none'
 	heading: string
@@ -78,8 +79,10 @@ export function chapterQuestion(
 			: {
 					kind: 'none',
 					heading: '',
-					body: '',
-					yes: '',
+					// In the chapter's place, the launch notice box, unless the lookup
+					// failed and whether there is a chapter is unknown.
+					body: lookupFailed ? '' : msgs.onboarding_chapter_launch_body,
+					yes: lookupFailed ? '' : msgs.onboarding_chapter_launch_label(country),
 					no: lookupFailed
 						? msgs.onboarding_chapter_box_unavailable(country)
 						: msgs.onboarding_chapter_box_none(country)

@@ -439,6 +439,10 @@ export const actions: Actions = {
 		if (namedConsents && rowFollowsNamedConsents && (isSignup || chapterAnswer !== null)) {
 			fields['Consent version'] = postedConsentVersion
 			fields['Consent recorded at'] = new Date().toISOString()
+			// The box in the chapter's place where the country has no chapter yet: one
+			// email from PauseAI Global when a chapter starts there. Written with the
+			// other answers, as that is when the form shows it.
+			fields['Chapter launch notice'] = data.get('chapter_launch_notice') === 'on'
 		}
 
 		// Verification vouches for one address (docs/join-form-flow.md, "Email verification
