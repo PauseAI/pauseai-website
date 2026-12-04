@@ -63,7 +63,9 @@ const SECTION_REDIRECTS: Record<string, string> = {
  * old paths are never prerendered.
  */
 export function handleRedirects(path: string, search: () => string = () => '') {
-	const permanent = REDIRECTS[path]
+	// Old links may end in a slash (e.g. /australia/); without a page there, nothing else strips it
+	const page = path.length > 1 ? path.replace(/\/$/, '') : path
+	const permanent = REDIRECTS[page]
 	if (permanent) throw redirectAsError(301, permanent)
 
 	for (const [from, to] of Object.entries(SECTION_REDIRECTS)) {
@@ -71,6 +73,6 @@ export function handleRedirects(path: string, search: () => string = () => '') {
 			throw redirectAsError(301, `${to}${path.slice(from.length)}${search()}`)
 	}
 
-	const temporary = TEMPORARY_REDIRECTS[path]
+	const temporary = TEMPORARY_REDIRECTS[page]
 	if (temporary) throw redirectAsError(302, temporary)
 }
