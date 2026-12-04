@@ -52,7 +52,8 @@ const COUNTRIES = [
 	'United Kingdom',
 	'United States',
 	'Sweden',
-	'Germany'
+	'Germany',
+	'Austria'
 ]
 // The promise of an occasional message whatever they opted in to, in each language it is made in.
 const ALERT_PROMISE =
@@ -317,6 +318,21 @@ describe('renderOnboardingEmail', () => {
 		}
 	})
 
+	it('sends PauseAI Österreich their own email, in German, the same for every intent', async () => {
+		const emails = await Promise.all(INTENTS.map((intent) => render('Austria', intent)))
+		for (const email of emails) {
+			expect(email.text).toBe(emails[0].text)
+			expect(email.html).toBe(emails[0].html)
+			expect(email.subject).toBe('Willkommen bei PauseAI Österreich, Alex!')
+			expect(email.html).toContain('<html lang="de">')
+			expect(email.html).toMatch(/luma\.com\/pauseAI_austria"[^>]*>ZUM CALL ANMELDEN<\/a>/)
+			expect(email.text).toContain('Selbst aktiv werden')
+			expect(email.text).toContain('https://pauseai.at/#mitmachen')
+			expect(email.text).toContain('Neuigkeiten von PauseAI (auf Englisch)')
+			expect(email.text).not.toMatch(/critical alert|If you opted in|pause-ai\.de|Deutschland/)
+		}
+	})
+
 	it('puts the German verification link on a button under the confirm line', async () => {
 		const email = await render('Germany', 'Act now')
 		expect(email.text).toMatch(
@@ -341,6 +357,8 @@ describe('renderOnboardingEmail', () => {
 			['Canada', 'Volunteer', 'Welcome to PauseAI Canada Alex!'],
 			['Germany', 'None', 'Willkommen bei PauseAI Deutschland, Alex!'],
 			['Germany', 'Volunteer', 'Willkommen bei PauseAI Deutschland, Alex!'],
+			['Austria', 'None', 'Willkommen bei PauseAI Österreich, Alex!'],
+			['Austria', 'Volunteer', 'Willkommen bei PauseAI Österreich, Alex!'],
 			['Sweden', 'None', 'Tack för att du har registrerat dig hos PauseAI'],
 			['Sweden', 'Volunteer', 'PauseAI Sverige - Volontär/lead inom PauseAI']
 		]
@@ -360,7 +378,14 @@ describe('renderOnboardingEmail', () => {
 		})
 
 		it('says the onboarding team will be in touch, not the chapter', async () => {
-			for (const country of ['United Kingdom', 'Canada', 'Germany', 'Netherlands', 'Belgium']) {
+			for (const country of [
+				'United Kingdom',
+				'Canada',
+				'Germany',
+				'Austria',
+				'Netherlands',
+				'Belgium'
+			]) {
 				const declined = await render(country, 'Volunteer', { chapterShare: false })
 				expect(declined.text, country).toContain('Our onboarding team will be in touch.')
 				expect(declined.text, country).not.toContain('will be in touch to invite you')
