@@ -26,6 +26,9 @@ describe('the chapter email box', () => {
 	it('names Pause IA for France, the incorporated French chapter', () => {
 		const name = chapterName('France', ['France'])
 		expect(name).toBe('Pause IA')
+		// Whatever case the chapter list spells the country in.
+		expect(chapterName('France', ['france'])).toBe('Pause IA')
+		expect(chapterName('united kingdom', ['United Kingdom'])).toBe('PauseAI UK')
 		const box = chapterQuestion(en, 'box', 'France', name)
 		expect(box?.yes).toBe('Email me updates from Pause IA')
 		expect(box?.body).toMatch(/^We'll share your name, email and location with Pause IA, /)

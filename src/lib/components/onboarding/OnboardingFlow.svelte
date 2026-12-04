@@ -442,7 +442,10 @@
 	)
 	// Whether the person ticked the chapter's email box on this form, for the
 	// confirmation. A row's earlier answer may be version 2's, which meant sharing only.
-	const chapterEmailAgreed = $derived(!!chapter && askChapter && answerForCountry === 'yes')
+	// Taken when the post starts: once it succeeds the row holds the answer, and the
+	// box (and with it askChapter) is gone before the confirmation renders.
+	const chapterEmailTicked = $derived(!!chapter && askChapter && answerForCountry === 'yes')
+	let chapterEmailAgreed = $state(false)
 	// Step 2 needs at least one box ticked, never a particular one.
 	// A row picked up again that already holds a Yes for this country shows no box,
 	// and that Yes counts.
@@ -474,7 +477,7 @@
 
 	function startBrowse() {
 		mode = 'browse'
-		intent = null
+		setIntent(null)
 		goToStep(3)
 	}
 
@@ -611,6 +614,7 @@
 					if (result.status === 400 && result.data?.chapterAnswerMissing === true) {
 						rowChapterAnswer = null
 						chapterChoice = null
+						launchNoticeFor = null
 						forgetChapterAnswer()
 						reaskChapter = true
 						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
@@ -634,6 +638,7 @@
 						dropRecord()
 						// The next post creates a row, so a re-shown question starts unanswered.
 						chapterChoice = null
+						launchNoticeFor = null
 						const next = afterRecordGone(mode, isContinuation)
 						if (next === 'step-1') step = 1
 						else if (next === 'signup-form') onRecordGone?.(saveError)
@@ -939,7 +944,7 @@
 				method="POST"
 				action="/embed/onboarding-form?/submit"
 				use:enhance={submitWith(
-					() => {},
+					() => (chapterEmailAgreed = chapterEmailTicked),
 					() => (step = 3)
 				)}
 			>
@@ -1094,7 +1099,7 @@
 							method="POST"
 							action="/embed/onboarding-form?/submit"
 							use:enhance={submitWith(
-								() => {},
+								() => (chapterEmailAgreed = chapterEmailTicked),
 								() => (browseSignedUp = true)
 							)}
 						>

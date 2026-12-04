@@ -562,10 +562,15 @@ Every form that shows the boxes, and the volunteer step, posts `consent_version`
 The action stores `Consent version` and `Consent recorded at` on the signup (a
 create, or a resumed post) and on any post carrying a chapter answer (step 2
 submitted again after Back), never on the volunteer step or the `/subscribe`
-continuation, which only repost what was given. On an Airtable row picked up
-again it stores them only if the row's `Form version` is 3: a version 2 row
-reads `Email subscription` by version 2's rules, so it must not claim version 3's
-wording (CiviCRM makes the same check for its contacts). A post without a known
+continuation, which only repost what was given. An Airtable row created before
+version 3 and picked up again by a version 3 form is a version 2 row: its stored
+chapter Yes meant sharing only, and its `Email subscription` also carried chapter
+mail. The signup is refused with the chapter answer missing until it carries a
+fresh chapter box answer, and that post then moves the row to `Form version` 3
+along with the consent fields. Other posts to a version 2 row (the volunteer step)
+write none of them. `Chapter launch notice` is written only from a post that
+showed it (one carrying the chapter answer), so a row picked up again with its
+answer held keeps its choice. A post without a known
 `consent_version` comes from a form loaded before these boxes shipped: it is
 checked against version 2's wordings and stored as `Form version` 2 without a
 consent version, since what it showed followed version 2's rules. Change

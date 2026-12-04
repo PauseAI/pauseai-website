@@ -350,6 +350,7 @@
 			saveError = message
 			phase = 'form'
 			chapterChoice = null
+			launchNoticeFor = null
 			recordId = ''
 			recordToken = ''
 		}}

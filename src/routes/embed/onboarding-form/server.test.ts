@@ -819,20 +819,54 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
 	})
 
-	it('writes no consent version on a version 2 row picked up again by a version 3 form', async () => {
-		// UK_ROW has no Form version: a row created before version 3.
+	it('asks a version 2 row picked up again for the chapter box, and moves it to version 3', async () => {
+		// UK_ROW has no Form version and a stored answer: a row created before version 3.
 		const first = await submit(signup)
+		const resumed = {
+			...update(String(first.recordToken)),
+			resumed: '1',
+			agree_gdpr: 'on',
+			keep_informed: 'on',
+			country: 'United Kingdom'
+		}
+		// Its stored chapter Yes meant sharing only: not enough for version 3.
+		updateRecord.mockClear()
+		const refused = await submit(resumed)
+		expect(refused.status).toBe(400)
+		expect(refused.data?.message).toBe(CHAPTER_ANSWER_MISSING)
+		expect(updateRecord).not.toHaveBeenCalled()
+		await submit({ ...resumed, chapter_share: 'yes', chapter_share_wording: BOX_UK_YES })
+		expect(writtenFields(updateRecord)).toMatchObject({
+			'Form version': FORM_VERSION,
+			'Consent version': CONSENT_VERSION,
+			'GDPR chapter share permission': true,
+			'Email subscription': true
+		})
+	})
+
+	it('leaves a version 2 row alone on a post that is not the signup', async () => {
+		const first = await submit(signup)
+		await submit({ ...update(String(first.recordToken)), intent: 'Volunteer' })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Form version')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent version')
+	})
+
+	it('keeps the launch notice choice on a post that did not show the box', async () => {
+		getRecord.mockResolvedValue({
+			...row('Portugal', false, wording('box', 'Portugal', null, 'no')),
+			'Form version': FORM_VERSION
+		})
+		const first = await submit(signup)
+		// A row picked up again with its answer held shows no chapter slot.
 		await submit({
 			...update(String(first.recordToken)),
 			resumed: '1',
 			agree_gdpr: 'on',
 			keep_informed: 'on',
-			country: 'United Kingdom',
-			chapter_share: 'yes',
-			chapter_share_wording: BOX_UK_YES
+			country: 'Portugal'
 		})
-		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent version')
-		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Chapter launch notice')
+		expect(writtenFields(updateRecord)).toHaveProperty('Consent version')
 	})
 
 	it('writes no consent version for a form loaded before version 3', async () => {

@@ -53,7 +53,11 @@ export function chapterName(country: string, chapterCountries: string[]): string
 	const trimmed = country.trim()
 	const match = chapterCountries.find((name) => name.toLowerCase() === trimmed.toLowerCase())
 	if (!match) return null
-	return CHAPTER_DISPLAY_NAMES[match] ?? `PauseAI ${trimmed}`
+	// Matched without regard to case, so the list's spelling cannot change the sender.
+	const displayKey = Object.keys(CHAPTER_DISPLAY_NAMES).find(
+		(key) => key.toLowerCase() === trimmed.toLowerCase()
+	)
+	return displayKey ? CHAPTER_DISPLAY_NAMES[displayKey] : `PauseAI ${trimmed}`
 }
 
 // `lookupFailed`: the chapter list could not be read, so whether the country has a

@@ -426,22 +426,41 @@ export const actions: Actions = {
 			if (!answered) return chapterAnswerMissing()
 		}
 
+		// A version 2 row (created before version 3, picked up again by a version 3
+		// form) holds answers read by version 2's rules: its chapter Yes meant sharing
+		// only, and Email subscription also carried chapter mail after it. The person's
+		// version 3 signup must not be mixed into that, so it is asked the chapter box
+		// again, and its answers move the row to version 3 below.
+		const storedFormVersion = Number(storedRow?.['Form version']) || 0
+		const upgradesRow =
+			namedConsents && isSignup && storedRow !== null && storedFormVersion < FORM_VERSION
+		if (
+			upgradesRow &&
+			chapterCountry &&
+			asksChapterQuestion(chapterCountry) &&
+			chapterAnswer === null
+		) {
+			return chapterAnswerMissing()
+		}
+		if (upgradesRow) fields['Form version'] = FORM_VERSION
+
 		// Proof of what the person agreed to by email, and when: the wording set the
 		// form showed and the server's clock, written wherever the post carries their
 		// answers (the signup, or a post that showed the chapter box again). The
 		// volunteer step and the /subscribe continuation only repost what was given.
-		// On an Airtable row only if the row follows version 3's rules: a version 2 row
-		// (one created before, picked up again) reads Email subscription as version 2
-		// did, so it must not claim version 3's wording. CiviCRM checks the same for its
-		// contacts (pauseai-civicrm #1503).
+		// Never on a version 2 row the post does not move to version 3. CiviCRM keeps
+		// its contacts' rules itself (pauseai-civicrm #1503).
 		const rowFollowsNamedConsents =
-			!existingRecordId || toCrm || Number(storedRow?.['Form version']) >= FORM_VERSION
+			!existingRecordId || toCrm || upgradesRow || storedFormVersion >= FORM_VERSION
 		if (namedConsents && rowFollowsNamedConsents && (isSignup || chapterAnswer !== null)) {
 			fields['Consent version'] = postedConsentVersion
 			fields['Consent recorded at'] = new Date().toISOString()
-			// The box in the chapter's place where the country has no chapter yet: one
-			// email from PauseAI Global when a chapter starts there. Written with the
-			// other answers, as that is when the form shows it.
+		}
+		// The box in the chapter's place where the country has no chapter yet: one
+		// email from PauseAI Global when a chapter starts there. Only from a post that
+		// showed it, which is one carrying the chapter answer; another post (a row
+		// picked up again with its answer held) leaves the stored choice alone.
+		if (namedConsents && rowFollowsNamedConsents && chapterAnswer !== null) {
 			fields['Chapter launch notice'] = data.get('chapter_launch_notice') === 'on'
 		}
 
