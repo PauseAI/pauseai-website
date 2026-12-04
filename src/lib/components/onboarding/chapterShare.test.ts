@@ -13,22 +13,22 @@ const en = onboardingMessages.en
 
 describe('the chapter email box', () => {
 	it('is one box naming the chapter as the sender, saying the details are passed to it', () => {
-		const question = chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')
-		expect(question).toEqual({
+		const label = 'Email me updates from PauseAI UK'
+		expect(chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')).toEqual({
 			kind: 'box',
 			heading: '',
-			body: 'PauseAI UK is a separate organisation from PauseAI Global. You can change your mind at any time by emailing privacy@pauseai.info.',
-			yes: "Email me updates from PauseAI UK (we'll pass your name, email and location to them so they can)",
-			no: "Email me updates from PauseAI UK (we'll pass your name, email and location to them so they can)"
+			body: "We'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.",
+			yes: label,
+			no: label
 		})
 	})
 
 	it('names Pause IA for France, the incorporated French chapter', () => {
 		const name = chapterName('France', ['France'])
 		expect(name).toBe('Pause IA')
-		expect(chapterQuestion(en, 'box', 'France', name)?.yes).toBe(
-			"Email me updates from Pause IA (we'll pass your name, email and location to them so they can)"
-		)
+		const box = chapterQuestion(en, 'box', 'France', name)
+		expect(box?.yes).toBe('Email me updates from Pause IA')
+		expect(box?.body).toMatch(/^We'll share your name, email and location with Pause IA, /)
 	})
 
 	it('names the chapter in every locale', () => {
@@ -36,7 +36,8 @@ describe('the chapter email box', () => {
 			const question = chapterQuestion(msgs, 'box', 'Germany', 'PauseAI Deutschland')!
 			expect(question.yes, locale).toContain('PauseAI Deutschland')
 			expect(question.body, locale).toContain('PauseAI Deutschland')
-			expect(question.body, locale).toContain('privacy@pauseai.info')
+			// Opting out is by the unsubscribe link, not by writing in.
+			expect(question.body, locale).not.toContain('privacy@pauseai.info')
 		}
 	})
 
@@ -54,6 +55,17 @@ describe('the chapter email box', () => {
 		expect(possibleWordings(['box'], 'Portugal', 'no')).toContain(
 			chapterShareWording(question, 'no')
 		)
+	})
+
+	it('says the chapter list could not be read, rather than that there is no chapter', () => {
+		const question = chapterQuestion(en, 'box', 'United Kingdom', null, true)!
+		expect(question.kind).toBe('none')
+		const note = chapterShareWording(question, 'no')
+		expect(note).toBe(
+			'The chapter list could not be loaded, so no chapter email box was shown for United Kingdom.'
+		)
+		expect(possibleWordings(['box'], 'United Kingdom', 'no')).toContain(note)
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes')).not.toContain(note)
 	})
 
 	it('reads an untouched box as a No, never a Yes', () => {
@@ -90,7 +102,8 @@ describe('the chapter email box', () => {
 		expect(inTouch(en, 'volunteer', null)).toBe(
 			'PauseAI Global will contact you about volunteering.'
 		)
-		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe('PauseAI UK will contact you about leading.')
+		// Lead applications go to PauseAI Global's form everywhere.
+		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe('PauseAI Global will contact you about leading.')
 	})
 
 	it('names PauseAI Global as the sender of its own email and Substack', () => {

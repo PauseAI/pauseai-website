@@ -55,11 +55,15 @@ export function chapterName(country: string, chapterCountries: string[]): string
 	return CHAPTER_DISPLAY_NAMES[match] ?? `PauseAI ${trimmed}`
 }
 
+// `lookupFailed`: the chapter list could not be read, so whether the country has a
+// chapter is unknown. No box is shown then either, and the stored note says why
+// rather than claiming there is no chapter.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,
 	country: string,
-	chapter: string | null
+	chapter: string | null,
+	lookupFailed = false
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
 	if (form === 'box') {
@@ -76,7 +80,9 @@ export function chapterQuestion(
 					heading: '',
 					body: '',
 					yes: '',
-					no: msgs.onboarding_chapter_box_none(country)
+					no: lookupFailed
+						? msgs.onboarding_chapter_box_unavailable(country)
+						: msgs.onboarding_chapter_box_none(country)
 				}
 	}
 	return legacyChapterQuestion(msgs, form, country, chapter)
@@ -178,6 +184,9 @@ export function possibleWordings(
 				if (form === 'chapter-site' && answer === 'no') return []
 				const question = chapterQuestion(msgs, form, country, name)
 				if (!question) return []
+				// Where the chapter list could not be read, the note says so instead.
+				const unavailable =
+					form === 'box' && !name ? [chapterQuestion(msgs, form, country, null, true)!] : []
 				// Where no box is shown there is nothing to tick.
 				if (question.kind === 'none' && answer === 'yes') return []
 				const retired =
@@ -188,15 +197,18 @@ export function possibleWordings(
 								no: question.no
 							}))
 						: []
-				return [question, ...retired].map((shown) => chapterShareWording(shown, answer))
+				return [question, ...unavailable, ...retired].map((shown) =>
+					chapterShareWording(shown, answer)
+				)
 			})
 		)
 	)
 }
 
-// Who follows up one to one on a Volunteer or Lead request, appended to their
-// option's sub-line: the chapter where the country has one, whatever its box says,
-// since coordinating a volunteer is not marketing; PauseAI Global elsewhere.
+// Who follows up one to one on a Volunteer or Lead request, their option's sub-line:
+// for volunteering, the chapter where the country has one, whatever its box says,
+// since coordinating a volunteer is not marketing, and PauseAI Global elsewhere; for
+// leading, PauseAI Global, whose application form the lead path opens.
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
@@ -204,29 +216,34 @@ export function inTouch(
 ): string {
 	return key === 'volunteer'
 		? msgs.onboarding_in_touch_volunteer(chapter)
-		: msgs.onboarding_in_touch_lead(chapter)
+		: msgs.onboarding_in_touch_lead
 }
 
 // The national groups list, fetched once per page load. A failed or slow lookup
-// counts as no chapters, as the lead path's copy already does: the question waits
-// for it, so a hung request must not leave Submit disabled.
+// counts as no chapters for the lead path's copy, and is reported as failed so the
+// chapter box's stored note can say so: the box waits for it, so a hung request
+// must not leave Submit disabled.
 const CHAPTER_LOOKUP_TIMEOUT_MS = 5000
-let nationalGroupsPromise: Promise<NationalGroupsApiResponse> | null = null
+let nationalGroupsPromise: Promise<NationalGroupsApiResponse | null> | null = null
 
-function loadNationalGroups(): Promise<NationalGroupsApiResponse> {
+function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 	nationalGroupsPromise ??= Promise.race([
 		fetch('/api/national-groups')
 			.then((response) =>
-				response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : []
+				response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : null
 			)
-			.catch(() => []),
-		new Promise<NationalGroupsApiResponse>((resolve) =>
-			setTimeout(() => resolve([]), CHAPTER_LOOKUP_TIMEOUT_MS)
-		)
+			.catch(() => null),
+		new Promise<null>((resolve) => setTimeout(() => resolve(null), CHAPTER_LOOKUP_TIMEOUT_MS))
 	])
 	return nationalGroupsPromise
 }
 
-export function loadChapterCountries(): Promise<string[]> {
-	return loadNationalGroups().then((groups) => groups.map((group) => group.name))
+export type ChapterLookup = { countries: string[]; failed: boolean }
+
+export function loadChapterLookup(): Promise<ChapterLookup> {
+	return loadNationalGroups().then((groups) =>
+		groups
+			? { countries: groups.map((group) => group.name), failed: false }
+			: { countries: [], failed: true }
+	)
 }

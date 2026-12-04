@@ -21,7 +21,7 @@
 	import CheckInbox from './CheckInbox.svelte'
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
-	import { chapterName, chapterQuestion, loadChapterCountries, shownAnswer } from './chapterShare'
+	import { chapterName, chapterQuestion, loadChapterLookup, shownAnswer } from './chapterShare'
 	import { getMessages } from './i18n.svelte'
 	import { saveSignupFromPost } from './signupResume'
 	import { turnstileSiteKey } from '$lib/turnstile'
@@ -43,7 +43,10 @@
 	// "could not load" error before it's removed again.
 	let onboardingModeKnown = $state(false)
 	onMount(async () => {
-		void loadChapterCountries().then((countries) => (chapterCountries = countries))
+		void loadChapterLookup().then((lookup) => {
+			chapterCountries = lookup.countries
+			chapterLookupFailed = lookup.failed
+		})
 		try {
 			const response = await fetch('/api/onboarding-mode')
 			if (!response.ok) return
@@ -70,10 +73,17 @@
 	// another country is another box.
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
 	let chapterCountries = $state<string[] | null>(null)
+	let chapterLookupFailed = $state(false)
 	const msgs = $derived(getMessages())
 	const chapterQ = $derived(
 		fields.country && COUNTRIES.includes(fields.country) && chapterCountries !== null
-			? chapterQuestion(msgs, 'box', fields.country, chapterName(fields.country, chapterCountries))
+			? chapterQuestion(
+					msgs,
+					'box',
+					fields.country,
+					chapterName(fields.country, chapterCountries),
+					chapterLookupFailed
+				)
 			: null
 	)
 	// Unticked is a No, so there is an answer as soon as the box is known.

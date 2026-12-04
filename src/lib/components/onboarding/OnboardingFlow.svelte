@@ -28,7 +28,7 @@
 		chapterQuestion,
 		chapterShareWording,
 		inTouch,
-		loadChapterCountries,
+		loadChapterLookup,
 		shownAnswer as answerShownFor
 	} from './chapterShare'
 	import {
@@ -139,7 +139,10 @@
 	// pages embedding the form can be prerendered (e.g. /join), so the runtime
 	// env isn't available at render time, ask the server instead.
 	onMount(async () => {
-		void loadChapterCountries().then((countries) => (chapterCountries = countries))
+		void loadChapterLookup().then((lookup) => {
+			chapterCountries = lookup.countries
+			chapterLookupFailed = lookup.failed
+		})
 		try {
 			const response = await fetch('/api/onboarding-mode')
 			if (!response.ok) return
@@ -183,8 +186,10 @@
 	function syncIntent() {
 		intent = leadTicked ? 'lead' : volunteerTicked ? 'volunteer' : null
 	}
+	// A row's 'act-now' (from the browse signup) has no box on step 2, so it starts
+	// unticked, and what step 2 posts is what it shows.
 	function setIntent(next: IntentKey | null) {
-		intent = next
+		intent = next === 'act-now' ? null : next
 		volunteerTicked = next === 'volunteer'
 		leadTicked = next === 'lead'
 	}
@@ -229,6 +234,7 @@
 	let reaskChapter = $state(false)
 	// Countries with a chapter; null until loaded, and the question waits for it.
 	let chapterCountries = $state<string[] | null>(null)
+	let chapterLookupFailed = $state(false)
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
 	let honeypot = $state('')
@@ -421,7 +427,7 @@
 	// and posts a No with a note saying so.
 	const chapterQ = $derived(
 		askChapter && chapterCountries !== null
-			? chapterQuestion(msgs, 'box', basics.country, chapter)
+			? chapterQuestion(msgs, 'box', basics.country, chapter, chapterLookupFailed)
 			: null
 	)
 	// Unticked is a No, so once the box is known there is always an answer; only the
@@ -436,14 +442,19 @@
 	const chapterWording = $derived(
 		chapterQ && answerForCountry ? chapterShareWording(chapterQ, answerForCountry) : ''
 	)
-	// Whether the person said yes to the chapter's email, for the confirmation: on
-	// this form, or on an earlier one for this row.
-	const chapterEmailAgreed = $derived(
-		!!chapter && (askChapter ? answerForCountry : rowAnswer) === 'yes'
-	)
+	// Whether the person ticked the chapter's email box on this form, for the
+	// confirmation. A row's earlier answer may be version 2's, which meant sharing only.
+	const chapterEmailAgreed = $derived(!!chapter && askChapter && answerForCountry === 'yes')
 	// Step 2 needs at least one box ticked, never a particular one.
+	// A row picked up again that already holds a Yes for this country shows no box,
+	// and that Yes counts.
 	const anyTicked = $derived(
-		keepInformed || answerForCountry === 'yes' || volunteerTicked || leadTicked || basics.newsletter
+		keepInformed ||
+			answerForCountry === 'yes' ||
+			(!askChapter && rowAnswer === 'yes') ||
+			volunteerTicked ||
+			leadTicked ||
+			basics.newsletter
 	)
 
 	// Lead path: if the country already has a chapter, offer regional/city
@@ -1003,10 +1014,8 @@
 						<input type="hidden" name="chapter_share" value={answerForCountry} />
 						<input type="hidden" name="chapter_share_wording" value={chapterWording} />
 					{/if}
-					<p class="helper">
-						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html msgs.onboarding_email_critical_notice}
-					</p>
+					<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
+					<p class="helper">{msgs.onboarding_email_critical_notice}</p>
 					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html msgs.onboarding_privacy_notice}

@@ -746,7 +746,9 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Form version': FORM_VERSION,
 			'Consent version': CONSENT_VERSION
 		})
-		expect(BOX_UK_YES).toMatch(/^\[ticked\] Email me updates from PauseAI UK \(we'll pass/)
+		expect(BOX_UK_YES).toBe(
+			"[ticked] Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you."
+		)
 		const at = Date.parse(String(created()['Consent recorded at']))
 		expect(at).toBeGreaterThanOrEqual(before)
 		expect(at).toBeLessThanOrEqual(Date.now())
@@ -797,6 +799,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 	})
 
 	it('writes the consent time on the signup and a post that showed the box again, not on later steps', async () => {
+		getRecord.mockResolvedValue({ ...UK_ROW, 'Form version': FORM_VERSION })
 		const first = await submit(signup)
 		const token = String(first.recordToken)
 		// The volunteer step reposts what was given; it shows no consent box.
@@ -814,6 +817,22 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		// A resumed signup is the person's signup.
 		await submit({ ...update(token), resumed: '1', agree_gdpr: 'on', keep_informed: 'on' })
 		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
+	})
+
+	it('writes no consent version on a version 2 row picked up again by a version 3 form', async () => {
+		// UK_ROW has no Form version: a row created before version 3.
+		const first = await submit(signup)
+		await submit({
+			...update(String(first.recordToken)),
+			resumed: '1',
+			agree_gdpr: 'on',
+			keep_informed: 'on',
+			country: 'United Kingdom',
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES
+		})
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent version')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
 	})
 
 	it('writes no consent version for a form loaded before version 3', async () => {

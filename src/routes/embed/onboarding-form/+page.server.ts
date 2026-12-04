@@ -276,8 +276,8 @@ export const actions: Actions = {
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,
-			// Signing up is itself the privacy-policy consent: the /join checkbox,
-			// the line under the chapter-site checkbox and the /subscribe microcopy
+			// Signing up is itself the privacy-policy consent: the line above /join's
+			// step 2 Submit, the browse card's checkbox and the /subscribe microcopy
 			// all link it.
 			'Data privacy policy agreed': true
 		}
@@ -430,7 +430,13 @@ export const actions: Actions = {
 		// form showed and the server's clock, written wherever the post carries their
 		// answers (the signup, or a post that showed the chapter box again). The
 		// volunteer step and the /subscribe continuation only repost what was given.
-		if (namedConsents && (isSignup || chapterAnswer !== null)) {
+		// On an Airtable row only if the row follows version 3's rules: a version 2 row
+		// (one created before, picked up again) reads Email subscription as version 2
+		// did, so it must not claim version 3's wording. CiviCRM checks the same for its
+		// contacts (pauseai-civicrm #1503).
+		const rowFollowsNamedConsents =
+			!existingRecordId || toCrm || Number(storedRow?.['Form version']) >= FORM_VERSION
+		if (namedConsents && rowFollowsNamedConsents && (isSignup || chapterAnswer !== null)) {
 			fields['Consent version'] = postedConsentVersion
 			fields['Consent recorded at'] = new Date().toISOString()
 		}

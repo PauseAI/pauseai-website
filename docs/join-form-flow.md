@@ -401,16 +401,18 @@ Step 1 asks only about the person, and Continue gates only on native
 validation. Step 2, "What would you like from us?", is a list of independent,
 unticked boxes (see "Email consents"): the chapter's email (only where the
 country has a named chapter), PauseAI Global's email, "I want to volunteer",
-"I want to lead or start a group" and the Substack, followed by the
-critical-alert disclosure and the line "By submitting you agree to our Privacy
+"I want to lead or start a group" and the Substack, followed by "You can
+unsubscribe from any of these at any time.", the critical-alert disclosure and
+the line "By submitting you agree to our Privacy
 Policy" (the post carries `agree_gdpr=on`). Submit needs at least one box
 ticked, never a particular one; with none, a line above it says "Tick at least
 one box to continue." It also waits for the chapter lookup, with a line saying
 so. The Volunteer and Lead boxes are independent, but the row holds one
 `Intent`: Lead when Lead is ticked (its application covers volunteering),
 Volunteer when only Volunteer is, `None` otherwise. Their sub-lines say who
-follows up: the chapter where the country has one, whatever its email box says,
-since coordinating a volunteer is not marketing, and PauseAI Global elsewhere.
+follows up: for Volunteer, the chapter where the country has one, whatever its email box says,
+since coordinating a volunteer is not marketing, and PauseAI Global elsewhere;
+for Lead, PauseAI Global, whose application form the lead path opens.
 
 ### Continuation mode
 
@@ -517,15 +519,16 @@ the organisation that will send it, and no consent is inferred from another
 answer (the legal approver's decision of 4 Dec 2026: an email needs a clear yes
 naming the sender; legal-pack #43 and #28). The boxes:
 
-- **The chapter's email:** "Email me updates from PauseAI UK (we'll pass your
-  name, email and location to them so they can)", with "PauseAI UK is a separate
-  organisation from PauseAI Global. You can change your mind at any time by
-  emailing privacy@pauseai.info." under it. One box, one answer, covering both
+- **The chapter's email:** "Email me updates from PauseAI UK", with "We'll share
+  your name, email and location with PauseAI UK, a separate organisation, so
+  they can email you." under it. One box, one answer, covering both
   passing the details to the chapter and the chapter's email: there is no
   separate sharing question any more. It is on step 2 of `/join` and the embed,
   on the browse signup card and on `/subscribe`. It shows only where the country
   has a named chapter; elsewhere nothing is shown, as a box cannot name a sender
-  that does not exist yet.
+  that does not exist yet. Where the chapter list could not be read (a failed or
+  slow lookup), nothing is shown either, and the stored note says the list could
+  not be loaded rather than that there is no chapter.
 - **PauseAI Global's email:** "Email me updates from PauseAI Global" on step 2
   (`keep_informed`). The browse signup card is titled with the same words and
   always posts it, as signing up there is that request; `/subscribe` exists to
@@ -540,20 +543,23 @@ chapter that must be the organisation's own name, as it is the legal sender
 
 What is stored, per organisation:
 
-| field                           | what it holds                                                                                                                                                                                                                        |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                       |
-| `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                    |
-| `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it; where no box was shown, a note saying so ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.") |
-| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`)                                                                                                                                                                |
-| `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                          |
-| `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                 |
+| field                           | what it holds                                                                                                                                                                                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                                                                      |
+| `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                   |
+| `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it; where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`)                                                                                                                                                                                                               |
+| `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                         |
+| `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                |
 
 Every form that shows the boxes, and the volunteer step, posts `consent_version`.
 The action stores `Consent version` and `Consent recorded at` on the signup (a
 create, or a resumed post) and on any post carrying a chapter answer (step 2
 submitted again after Back), never on the volunteer step or the `/subscribe`
-continuation, which only repost what was given. A post without a known
+continuation, which only repost what was given. On an Airtable row picked up
+again it stores them only if the row's `Form version` is 3: a version 2 row
+reads `Email subscription` by version 2's rules, so it must not claim version 3's
+wording (CiviCRM makes the same check for its contacts). A post without a known
 `consent_version` comes from a form loaded before these boxes shipped: it is
 checked against version 2's wordings and stored as `Form version` 2 without a
 consent version, since what it showed followed version 2's rules. Change
