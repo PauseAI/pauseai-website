@@ -7,12 +7,55 @@ description: A list of upcoming and past protests.
 
 **See our [events](/communities#events) for upcoming protests.**
 
+- [5th of December 2026, London](https://luma.com/1387rdxf) (PauseAI bloc at the March Against the Machines)
+- [5th of December 2026, Stockholm](https://luma.com/39ydlykg)
+- [13th of December 2026, Amsterdam](https://luma.com/jjvwvkuk)
+- [10th of April 2027, London](https://pauseai.uk/demonstrations/march-against-ai-extinction-apr-27) (March Against AI Extinction)
+
 ## Past Protests
+
+### 2026
+
+- [28th of November, Munich](https://luma.com/e27yijnw)
+- [21st of November, London](https://pauseai.uk/demonstrations/march-against-ai-extinction-nov-26) (March Against AI Extinction, 1,000+ people)
+- [21st of November, Madrid](https://luma.com/c969qkzo)
+- [14th of November, March for an AI Treaty](https://www.latintimes.com/protesters-demand-treaty-halt-advanced-ai-development-601363): [Paris](https://luma.com/stop-pjeb), [Berlin](https://luma.com/1k7hxuae), [Montréal](https://luma.com/g93q6ksk), [Toronto](https://luma.com/20vit6m2), San Francisco, New York, Washington DC (with Stop The AI Race)
+- [1st of November, Berlin, Brandenburg Gate](https://luma.com/ncr5ylrh)
+- [30th of October, ASML, Veldhoven](https://luma.com/wko1elj4)
+- [24th of October, Boise](https://luma.com/iw08xfsp)
+- [26th of September, Montréal](https://luma.com/d40dp5ed)
+- [25th of September, Grenoble](https://luma.com/e3mu0fnj)
+- [23rd of September, Station F, Paris](https://luma.com/q6hr8d2w)
+- [21st of September, Brussels](https://luma.com/s8bbku99)
+- [21st of September, Toulouse](https://luma.com/878b5hi1)
+- [19th of September, Washington, DC](https://luma.com/ucnncf7s) (People for a Pause)
+- [16th of September, Downing Street, London](https://luma.com/gjokfxob)
+- [15th of September, Berlin](https://luma.com/3pdqt325)
+- [14th of September, State Department, Washington, DC](https://luma.com/mxuvnerm)
+- [14th - 18th of September, Anthropic, Madrid](https://luma.com/29vob4mv)
+- [12th of September, Amsterdam](https://luma.com/17zr3639) (PauseAI marches for the Climate)
+- [8th of September, Australia AI Summit, Melbourne](https://luma.com/4jqbp20b)
+- [10th of August, Anchorage](https://www.alaskasnewssource.com/2026/08/18/alaskans-advocate-slowing-ai-advance/)
+- [11th of July, OpenAI, Anthropic & Google DeepMind, San Francisco](https://missionlocal.org/2026/07/san-francisco-protest-ai-openai-anthropic-google/) (with Stop The AI Race)
+- [2nd of May, Rhode Island State House, Providence](https://luma.com/5ogpkrwo)
+- [1st of May, Paris](https://luma.com/jqsi9hrk) and [Grenoble](https://luma.com/rtlg9u0g)
+- [13th of April, US Capitol, Washington, DC](https://luma.com/jogj70dj)
+- [21st of March, San Francisco](/stop-the-ai-race-march) (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
+- [28th of February, London](/protest-london-feb-2026) (with Pull the Plug, 300+ people)
+- [23rd of February, European Parliament, Brussels](/brussels-ep-protest-2026)
 
 ### 2025
 
 - [13th of December, Amsterdam](/amsterdam-protest-2025-december)
-- [30th of June, London](/deepmind-protest-2025)
+- [11th of October, New York](https://luma.com/asa28ws0) (vigil)
+- [9th of October, Pittsburgh](https://luma.com/brtorpxh) (vigil)
+- [8th of October, Phoenix](https://luma.com/rw8803di) (vigil)
+- [6th of October, Washington, DC](https://luma.com/be3cxl2o) (March for an AI Treaty)
+- [30th of June, Google DeepMind, London](/deepmind-protest-2025)
+- [28th of February, Arizona State Capitol, Phoenix](https://luma.com/kbbtxd1z)
+- [28th of February, Pittsburgh](https://luma.com/m4t0jjrl)
+- [15th of February, Lund](https://luma.com/dki73vtt)
+- [14th of February, Dario Amodei talk, Oxford](https://luma.com/ow38eomw)
 - [7th - 11th of February, 15+ cities](/2025-february)
 
 ### 2024
