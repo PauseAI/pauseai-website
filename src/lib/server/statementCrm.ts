@@ -14,7 +14,7 @@ import {
 	verifyLinkInCrm,
 	type CrmVerifyResult
 } from '$lib/server/crmIntake'
-import { COUNTRY_BY_ISO_CODE } from '$lib/server/countryCodes'
+import { ISO_CODE_BY_COUNTRY } from '$lib/server/countryCodes'
 
 export type StatementBackend = 'airtable' | 'civicrm'
 
@@ -27,10 +27,6 @@ export const statementBackend = (): StatementBackend =>
 
 /** The wording people sign, stored with each signature as its consent record. */
 export const STATEMENT_VERSION = '2023-statement-v1'
-
-const ISO_CODE_BY_COUNTRY = new Map(
-	Object.entries(COUNTRY_BY_ISO_CODE).map(([code, country]) => [country, code])
-)
 
 /**
  * The email languages a signer can ask for. CiviCRM sends the email in it; Airtable picks the

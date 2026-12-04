@@ -256,3 +256,8 @@ export const COUNTRY_BY_ISO_CODE: Readonly<Record<string, string>> = {
 	ZW: 'Zimbabwe',
 	XK: 'Kosovo'
 }
+
+/** The reverse of COUNTRY_BY_ISO_CODE: a country's name as this website spells it -> its code. */
+export const ISO_CODE_BY_COUNTRY: ReadonlyMap<string, string> = new Map(
+	Object.entries(COUNTRY_BY_ISO_CODE).map(([code, country]) => [country, code])
+)
