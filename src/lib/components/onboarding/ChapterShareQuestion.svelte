@@ -1,11 +1,14 @@
 <!--
-	The chapter-sharing yes/no, with no default. Once answered it posts
-	`chapter_share` and the text shown as `chapter_share_wording`, unless the host
-	posts them from another form (/join step 1 is client-only; step 2 posts them).
-	The host keeps its submit disabled until it is answered. Rules: docs/join-form-flow.md, "Chapter sharing".
+	The chapter's consent (chapterShare.ts). A 'box' question is one unticked
+	checkbox naming the chapter; unticked is a No. A 'none' question (no named
+	chapter) shows nothing. Either way it posts `chapter_share` and the text shown
+	as `chapter_share_wording`, unless the host posts them itself. A 'choice'
+	question (version 2's yes/no, kept for its tests and any host still using it)
+	has no default, and the host keeps its submit disabled until it is answered.
+	Rules: docs/join-form-flow.md, "Email consents" and "Chapter sharing".
 -->
 <script lang="ts">
-	import { chapterShareWording, type ChapterQuestion } from './chapterShare'
+	import { chapterShareWording, shownAnswer, type ChapterQuestion } from './chapterShare'
 	import type { ChapterAnswer } from './options'
 
 	let {
@@ -31,6 +34,7 @@
 		{ value: 'no' as const, text: question.no }
 	])
 	let buttons: HTMLButtonElement[] = $state([])
+	const posted = $derived(shownAnswer(question, answer))
 
 	// Radio-group keyboard pattern: one tab stop, arrow keys move and select.
 	function onKeydown(event: KeyboardEvent, index: number) {
@@ -49,49 +53,75 @@
 	}
 </script>
 
-<!-- Keyed on the heading so a new variant (another country) reveals itself too.
-     Focus is never moved here: the question sits in the reading order where it
-     appears, after the fields the person has just filled in. -->
-{#key question.heading}
-	<div class="reveal">
-		{#if label}
-			<svelte:element this={`h${level - 1}`} class="section-label">{label}</svelte:element>
-		{/if}
-		<div
-			class="chapter-question"
-			role="radiogroup"
-			aria-required="true"
-			aria-labelledby="{id}-heading"
-			aria-describedby="{id}-body"
-		>
-			<svelte:element this={`h${level}`} id="{id}-heading" class="chapter-heading">
-				{question.heading}
-			</svelte:element>
-			<p id="{id}-body">{question.body}</p>
-			<div class="chapter-options">
-				{#each options as option, index (option.value)}
-					<button
-						type="button"
-						class="chapter-option"
-						class:selected={answer === option.value}
-						role="radio"
-						aria-checked={answer === option.value}
-						tabindex={answer === option.value || (!answer && index === 0) ? 0 : -1}
-						bind:this={buttons[index]}
-						onclick={() => (answer = option.value)}
-						onkeydown={(event) => onKeydown(event, index)}
-					>
-						<span class="radio-box" aria-hidden="true"><span class="radio-dot"></span></span>
-						<span>{option.text}</span>
-					</button>
-				{/each}
+{#if question.kind === 'box'}
+	<!-- Keyed on the label so another chapter (another country) reveals itself too. -->
+	{#key question.yes}
+		<div class="reveal">
+			{#if label}
+				<svelte:element this={`h${level - 1}`} class="section-label">{label}</svelte:element>
+			{/if}
+			<button
+				type="button"
+				class="chapter-option chapter-box"
+				class:selected={answer === 'yes'}
+				role="checkbox"
+				aria-checked={answer === 'yes'}
+				aria-describedby="{id}-body"
+				onclick={() => (answer = answer === 'yes' ? 'no' : 'yes')}
+			>
+				<span class="checkbox-box" aria-hidden="true">{answer === 'yes' ? '✓' : ''}</span>
+				<span class="box-text">
+					<span class="box-label">{question.yes}</span>
+					<span class="box-body" id="{id}-body">{question.body}</span>
+				</span>
+			</button>
+		</div>
+	{/key}
+{:else if question.kind === 'choice'}
+	<!-- Keyed on the heading so a new variant (another country) reveals itself too.
+	     Focus is never moved here: the question sits in the reading order where it
+	     appears, after the fields the person has just filled in. -->
+	{#key question.heading}
+		<div class="reveal">
+			{#if label}
+				<svelte:element this={`h${level - 1}`} class="section-label">{label}</svelte:element>
+			{/if}
+			<div
+				class="chapter-question"
+				role="radiogroup"
+				aria-required="true"
+				aria-labelledby="{id}-heading"
+				aria-describedby="{id}-body"
+			>
+				<svelte:element this={`h${level}`} id="{id}-heading" class="chapter-heading">
+					{question.heading}
+				</svelte:element>
+				<p id="{id}-body">{question.body}</p>
+				<div class="chapter-options">
+					{#each options as option, index (option.value)}
+						<button
+							type="button"
+							class="chapter-option"
+							class:selected={answer === option.value}
+							role="radio"
+							aria-checked={answer === option.value}
+							tabindex={answer === option.value || (!answer && index === 0) ? 0 : -1}
+							bind:this={buttons[index]}
+							onclick={() => (answer = option.value)}
+							onkeydown={(event) => onKeydown(event, index)}
+						>
+							<span class="radio-box" aria-hidden="true"><span class="radio-dot"></span></span>
+							<span>{option.text}</span>
+						</button>
+					{/each}
+				</div>
 			</div>
 		</div>
-	</div>
-{/key}
-{#if answer && postAnswer}
-	<input type="hidden" name="chapter_share" value={answer} />
-	<input type="hidden" name="chapter_share_wording" value={chapterShareWording(question, answer)} />
+	{/key}
+{/if}
+{#if posted && postAnswer}
+	<input type="hidden" name="chapter_share" value={posted} />
+	<input type="hidden" name="chapter_share_wording" value={chapterShareWording(question, posted)} />
 {/if}
 
 <style>
@@ -182,6 +212,44 @@
 	.chapter-option.selected {
 		border-color: var(--brand);
 		outline: 2px solid var(--brand);
+	}
+
+	.chapter-box {
+		width: 100%;
+		align-items: flex-start;
+		margin: 0.5rem 0 0.75rem;
+	}
+
+	.box-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.box-body {
+		font-weight: normal;
+		font-size: 0.85rem;
+		opacity: 0.8;
+	}
+
+	.checkbox-box {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 1.3rem;
+		height: 1.3rem;
+		border: 2px solid var(--brand-subtle);
+		border-radius: 4px;
+		background-color: var(--bg);
+		color: var(--bg);
+		font-size: 0.85rem;
+		line-height: 1;
+	}
+
+	.selected .checkbox-box {
+		border-color: var(--brand);
+		background-color: var(--brand);
 	}
 
 	.radio-box {

@@ -1,30 +1,46 @@
-// The chapter-sharing question on /join, the browse signup and /subscribe, and the
-// copy that depends on its answer. Rules: docs/join-form-flow.md, "Chapter sharing".
+// The chapter email box on /join, the browse signup and /subscribe, and the copy
+// that depends on it. Rules: docs/join-form-flow.md, "Email consents" and "Chapter
+// sharing".
 import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
 import { onboardingMessages, retiredChapterWordings, type OnboardingMessages } from './messages'
 import { asksChapterQuestion, type ChapterAnswer } from './options'
 
 const CHOSEN_PREFIX = '[chosen] '
+const TICKED_PREFIX = '[ticked] '
+const NOT_TICKED_PREFIX = '[not ticked] '
 
-// 'chapter-site' replaces 'join' while embedded on that same chapter's own
-// site (detected by matching the iframe's referrer host against the chapter's
-// website field, OnboardingFlow.svelte's isChapterSiteQuestion). There the
-// question is a single required checkbox, not a yes/no choice: ticking it
-// lets the chapter's organisers see the person's details (answer `yes`), and
-// the Privacy Policy, otherwise a checkbox of its own, is a link under it
-// beside /subscribe as the alternative. Unticked blocks the signup, as
-// declining the Privacy Policy checkbox does elsewhere. Its `heading` is empty
-// (nothing is shown above the checkbox, and chapterShareWording skips it in the
-// stored evidence); its `body` is the line under the checkbox.
-export type ChapterForm = 'join' | 'subscribe' | 'chapter-site'
+// 'box' is what every form shows (Form version 3, docs/join-form-flow.md "Email
+// consents"): one unticked checkbox naming the chapter, whose tick both passes the
+// person's details to that chapter and lets it email them. Unticked is a No. Where
+// the country has no named chapter (none yet, or the lookup failed) nothing is
+// shown, and the stored wording says so.
+//
+// The others are the forms version 2 showed, a yes/no question about sharing alone,
+// kept so a form loaded before version 3 shipped can still post what it showed
+// (possibleWordings, legacy); no form renders them. 'chapter-site' was the
+// required checkbox on a chapter's own site.
+export type LegacyChapterForm = 'join' | 'subscribe' | 'chapter-site'
+export type ChapterForm = 'box' | LegacyChapterForm
 
-export type ChapterQuestion = { heading: string; body: string; yes: string; no: string }
+// `kind` is how the form shows it: 'box' a checkbox (`yes` is its label, `body` the
+// line under it), 'none' nothing at all (`no` is the stored note), 'choice' version
+// 2's yes/no.
+export type ChapterQuestion = {
+	kind: 'choice' | 'box' | 'none'
+	heading: string
+	body: string
+	yes: string
+	no: string
+}
 
 // The chapter list names a chapter only by its country, so a chapter
 // whose own name is not "PauseAI <country>" is listed here, keyed by that country.
 // Add one when a chapter goes by another name: the name is part of the wording
-// stored on each record, so it must be the one the chapter uses.
+// stored on each record, so it must be the one the chapter uses. It is also the
+// sender the chapter email box names, so for a separately incorporated chapter it
+// must be the organisation's own name (legal-pack #28: PauseAI UK and Pause IA).
 const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
+	France: 'Pause IA',
 	Germany: 'PauseAI Deutschland',
 	Sweden: 'PauseAI Sverige',
 	'United Kingdom': 'PauseAI UK'
@@ -39,8 +55,6 @@ export function chapterName(country: string, chapterCountries: string[]): string
 	return CHAPTER_DISPLAY_NAMES[match] ?? `PauseAI ${trimmed}`
 }
 
-// /subscribe's Yes also covers email, since nothing else on that form names the
-// chapter as a sender; /join leaves chapter mail to Keep me informed.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,
@@ -48,10 +62,39 @@ export function chapterQuestion(
 	chapter: string | null
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
+	if (form === 'box') {
+		return chapter
+			? {
+					kind: 'box',
+					heading: '',
+					body: msgs.onboarding_chapter_box_body(chapter),
+					yes: msgs.onboarding_chapter_box_label(chapter),
+					no: msgs.onboarding_chapter_box_label(chapter)
+				}
+			: {
+					kind: 'none',
+					heading: '',
+					body: '',
+					yes: '',
+					no: msgs.onboarding_chapter_box_none(country)
+				}
+	}
+	return legacyChapterQuestion(msgs, form, country, chapter)
+}
+
+// Version 2's question. /subscribe's Yes also covered email; /join left chapter
+// mail to Keep me informed.
+function legacyChapterQuestion(
+	msgs: OnboardingMessages,
+	form: LegacyChapterForm,
+	country: string,
+	chapter: string | null
+): ChapterQuestion {
 	const subscribe = form === 'subscribe'
 	if (chapter) {
 		if (form === 'chapter-site') {
 			return {
+				kind: 'choice',
 				heading: '',
 				body: msgs.onboarding_chapter_site_body(chapter),
 				yes: msgs.onboarding_chapter_site_label(chapter),
@@ -59,6 +102,7 @@ export function chapterQuestion(
 			}
 		}
 		return {
+			kind: 'choice',
 			heading: subscribe
 				? msgs.onboarding_chapter_subscribe_heading(chapter)
 				: msgs.onboarding_chapter_heading(chapter),
@@ -72,6 +116,7 @@ export function chapterQuestion(
 		}
 	}
 	return {
+		kind: 'choice',
 		heading: subscribe
 			? msgs.onboarding_chapter_none_subscribe_heading(country)
 			: msgs.onboarding_chapter_none_heading(country),
@@ -81,85 +126,85 @@ export function chapterQuestion(
 	}
 }
 
-// What `GDPR chapter share wording` stores: the text the person saw, with the
-// option they picked, in the language it was shown in. Laid out as in the mock-up
-// the wording was agreed on. An empty heading or body (chapter-site's checkbox
-// has no heading) is left out rather than stored as a blank line.
+// The answer a form holds for a question it shows: a box nobody ticked is a No, and
+// where no box is shown the answer is No too. Only version 2's yes/no could be left
+// unanswered. `chosen` is what the person picked, if anything.
+export function shownAnswer(
+	question: ChapterQuestion | null,
+	chosen: ChapterAnswer | null
+): ChapterAnswer | null {
+	if (!question) return null
+	if (question.kind === 'none') return 'no'
+	if (question.kind === 'box') return chosen ?? 'no'
+	return chosen
+}
+
+// What `GDPR chapter share wording` stores: the text the person saw, with what they
+// picked, in the language it was shown in. For a box, its label marked ticked or not
+// and the line under it; where no box was shown, the note saying so; for version 2's
+// question, the heading, the explanation and the option picked, as in the mock-up the
+// wording was agreed on. An empty heading or body is left out rather than stored as a
+// blank line.
 export function chapterShareWording(question: ChapterQuestion, answer: ChapterAnswer): string {
+	if (question.kind === 'none') return question.no
+	if (question.kind === 'box') {
+		return [`${answer === 'yes' ? TICKED_PREFIX : NOT_TICKED_PREFIX}${question.yes}`, question.body]
+			.filter(Boolean)
+			.join('\n')
+	}
 	const chosen = `${CHOSEN_PREFIX}${answer === 'yes' ? question.yes : question.no}`
 	return [question.heading, question.body, chosen].filter(Boolean).join('\n')
 }
 
 // Every wording a form can show for `country` and store with `answer`, in each
 // locale: naming the chapter as the form would if its list has one for `country`,
-// or as the none-yet variant, plus its retired wordings (retiredChapterWordings).
-// Independent of any chapter list, so a form and the server holding different
-// copies of it cannot disagree. The server stores a posted wording only if it is
-// one of these.
+// or as the none-yet variant, plus, for the legacy forms, their retired wordings
+// (retiredChapterWordings). Independent of any chapter list, so a form and the
+// server holding different copies of it cannot disagree. The server stores a posted
+// wording only if it is one of these.
 export function possibleWordings(
 	forms: readonly ChapterForm[],
 	country: string,
 	answer: ChapterAnswer
 ): string[] {
-	const names = [chapterName(country, [country]), null]
+	const named = chapterName(country, [country])
+	// A legacy form named a chapter missing from CHAPTER_DISPLAY_NAMES at the time
+	// by the default "PauseAI <country>", which a form loaded then still posts.
+	const legacyNames = [...new Set([named, `PauseAI ${country.trim()}`])]
 	return Object.entries(onboardingMessages).flatMap(([locale, msgs]) =>
 		forms.flatMap((form) =>
-			names.flatMap((name) => {
-				// The chapter-site checkbox can only be ticked, so it never posts a No.
+			[...(form === 'box' ? [named] : legacyNames), null].flatMap((name) => {
+				// The chapter-site checkbox could only be ticked, so it never posted a No.
 				if (form === 'chapter-site' && answer === 'no') return []
 				const question = chapterQuestion(msgs, form, country, name)
 				if (!question) return []
-				const retired = name
-					? (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({
-							...wording(name),
-							no: question.no
-						}))
-					: []
+				// Where no box is shown there is nothing to tick.
+				if (question.kind === 'none' && answer === 'yes') return []
+				const retired =
+					name && form !== 'box'
+						? (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({
+								...wording(name),
+								kind: 'choice' as const,
+								no: question.no
+							}))
+						: []
 				return [question, ...retired].map((shown) => chapterShareWording(shown, answer))
 			})
 		)
 	)
 }
 
-// The answer the copy below the question follows. Where the question is not asked
-// (the United States), the copy is the not-shared one.
-export function effectiveAnswer(
-	country: string,
-	answer: ChapterAnswer | null
-): ChapterAnswer | null {
-	return asksChapterQuestion(country) ? answer : 'no'
-}
-
-export function keepInformedSub(
-	msgs: OnboardingMessages,
-	answer: ChapterAnswer | null,
-	chapter: string | null
-): string {
-	if (answer === 'no') return msgs.onboarding_keep_informed_sub_not_shared
-	if (answer === 'yes') return msgs.onboarding_keep_informed_sub_shared(chapter)
-	return msgs.onboarding_keep_informed_sub_unanswered(chapter)
-}
-
 // Who follows up one to one on a Volunteer or Lead request, appended to their
-// option's sub-line.
+// option's sub-line: the chapter where the country has one, whatever its box says,
+// since coordinating a volunteer is not marketing; PauseAI Global elsewhere.
 export function inTouch(
 	msgs: OnboardingMessages,
-	answer: ChapterAnswer | null,
+	key: 'volunteer' | 'lead',
 	chapter: string | null
 ): string {
-	if (answer === 'no') return msgs.onboarding_in_touch_not_shared
-	if (answer === 'yes') return msgs.onboarding_in_touch_shared(chapter)
-	return msgs.onboarding_in_touch_unanswered
-}
-
-export function keepInformedConfirmation(
-	msgs: OnboardingMessages,
-	answer: ChapterAnswer | null,
-	chapter: string | null
-): string {
-	return answer === 'yes'
-		? msgs.onboarding_confirm_keep_informed_shared(chapter)
-		: msgs.onboarding_confirm_keep_informed_not_shared
+	return key === 'volunteer'
+		? msgs.onboarding_in_touch_volunteer(chapter)
+		: msgs.onboarding_in_touch_lead(chapter)
 }
 
 // The national groups list, fetched once per page load. A failed or slow lookup
@@ -184,26 +229,4 @@ function loadNationalGroups(): Promise<NationalGroupsApiResponse> {
 
 export function loadChapterCountries(): Promise<string[]> {
 	return loadNationalGroups().then((groups) => groups.map((group) => group.name))
-}
-
-function hostOf(url: string): string | null {
-	try {
-		return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname
-			.replace(/^www\./, '')
-			.toLowerCase()
-	} catch {
-		return null
-	}
-}
-
-// The chapter, if any, whose own website matches `host` — the iframe's
-// referrer host when the embed is on a chapter's own site. Null for the
-// global site, an unknown host, or a chapter with no website on record.
-export function loadChapterSiteCountry(host: string): Promise<string | null> {
-	const cleanHost = host.replace(/^www\./, '').toLowerCase()
-	if (!cleanHost) return Promise.resolve(null)
-	return loadNationalGroups().then((groups) => {
-		const match = groups.find((group) => group.website && hostOf(group.website) === cleanHost)
-		return match?.name ?? null
-	})
 }

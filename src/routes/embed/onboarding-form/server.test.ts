@@ -36,7 +36,8 @@ const { actions } = await import('./+page.server.js')
 const { TOKEN_TTL_SECONDS } = await import('$lib/server/onboardingContinuation')
 const { chapterQuestion, chapterShareWording } =
 	await import('$lib/components/onboarding/chapterShare')
-const { FORM_VERSION, signupSource } = await import('$lib/components/onboarding/options')
+const { CONSENT_VERSION, FORM_VERSION, LEGACY_FORM_VERSION, signupSource } =
+	await import('$lib/components/onboarding/options')
 const { onboardingMessages, retiredChapterWordings } =
 	await import('$lib/components/onboarding/messages')
 
@@ -75,7 +76,7 @@ async function submit(fields: Record<string, string>, platform?: unknown): Promi
 
 // The wording the form renders, built the way the form builds it.
 function wording(
-	form: 'join' | 'subscribe' | 'chapter-site',
+	form: 'box' | 'join' | 'subscribe' | 'chapter-site',
 	country: string,
 	chapter: string | null,
 	answer: 'yes' | 'no',
@@ -90,6 +91,8 @@ function wording(
 const WORDING_YES_DE = wording('join', 'Germany', 'PauseAI Deutschland', 'yes')
 const WORDING_YES_PT = wording('join', 'Portugal', null, 'yes')
 const WORDING_UK = wording('join', 'United Kingdom', 'PauseAI UK', 'no')
+// What every form posts now (Form version 3): the chapter's email box, unticked.
+const BOX_UK = wording('box', 'United Kingdom', 'PauseAI UK', 'no')
 
 // A stored Members row's chapter fields, as getRecord returns them.
 const row = (Country: string, permission: boolean, chapterWording: string) => ({
@@ -100,7 +103,9 @@ const row = (Country: string, permission: boolean, chapterWording: string) => ({
 })
 const UK_ROW = row('United Kingdom', false, WORDING_UK)
 
-const signup = {
+// A signup from a form loaded before Form version 3 shipped: version 2's chapter
+// question, and no consent_version.
+const legacySignup = {
 	full_name: 'Ada Lovelace',
 	email: 'ada@example.org',
 	country: 'United Kingdom',
@@ -110,6 +115,7 @@ const signup = {
 	chapter_share: 'no',
 	chapter_share_wording: WORDING_UK
 }
+const signup = { ...legacySignup, chapter_share_wording: BOX_UK, consent_version: CONSENT_VERSION }
 
 const SESSION_EXPIRED = 'Your signup session has expired. Please fill in the form again.'
 
@@ -255,7 +261,9 @@ function writtenFields(mock: typeof createRecord | typeof updateRecord): Record<
 const CHAPTER_FIELDS = ['GDPR chapter share permission', 'GDPR chapter share wording']
 const CLEARED = { 'GDPR chapter share permission': false, 'GDPR chapter share wording': '' }
 
+// Version 2's chapter question, still accepted from a form loaded before version 3.
 describe('onboarding submit: chapter sharing', () => {
+	const signup = legacySignup
 	beforeEach(() => {
 		for (const key of Object.keys(env)) delete env[key]
 		env.ONBOARDING_LIVE = 'true'

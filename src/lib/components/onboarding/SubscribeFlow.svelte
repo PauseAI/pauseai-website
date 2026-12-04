@@ -21,11 +21,11 @@
 	import CheckInbox from './CheckInbox.svelte'
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
-	import { chapterName, chapterQuestion, loadChapterCountries } from './chapterShare'
+	import { chapterName, chapterQuestion, loadChapterCountries, shownAnswer } from './chapterShare'
 	import { getMessages } from './i18n.svelte'
 	import { saveSignupFromPost } from './signupResume'
 	import { turnstileSiteKey } from '$lib/turnstile'
-	import { COUNTRIES, asksChapterQuestion, type ChapterAnswer } from './options'
+	import { CONSENT_VERSION, COUNTRIES, asksChapterQuestion, type ChapterAnswer } from './options'
 
 	let {
 		initialEmail = '',
@@ -66,23 +66,19 @@
 		wantsSubstack: false
 	})
 	let fields = $state({ ...blankFields(), email: initialEmail, country: initialCountry })
-	// The chapter-sharing answer with the country it was given for, as on /join:
-	// another country is another question.
+	// The chapter email box's answer with the country it was given for, as on /join:
+	// another country is another box.
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
 	let chapterCountries = $state<string[] | null>(null)
 	const msgs = $derived(getMessages())
 	const chapterQ = $derived(
 		fields.country && COUNTRIES.includes(fields.country) && chapterCountries !== null
-			? chapterQuestion(
-					msgs,
-					'subscribe',
-					fields.country,
-					chapterName(fields.country, chapterCountries)
-				)
+			? chapterQuestion(msgs, 'box', fields.country, chapterName(fields.country, chapterCountries))
 			: null
 	)
+	// Unticked is a No, so there is an answer as soon as the box is known.
 	const chapterAnswer = $derived(
-		chapterChoice?.country === fields.country ? chapterChoice.answer : null
+		shownAnswer(chapterQ, chapterChoice?.country === fields.country ? chapterChoice.answer : null)
 	)
 	let recordId = $state('')
 	let recordToken = $state('')
@@ -125,7 +121,7 @@
 			!!fields.email.trim() &&
 			!!fields.country.trim() &&
 			!!fields.city.trim() &&
-			// Required wherever it is asked, and it waits for the chapter lookup.
+			// Waits for the chapter lookup wherever the box is asked.
 			(!asksChapterQuestion(fields.country) || !!chapterAnswer) &&
 			// No widget to wait for without a configured site key (e.g. local dev).
 			// Required only when the submission writes, matching the server — otherwise
@@ -195,8 +191,8 @@
 	<h1>{phase === 'more' ? 'Get involved' : 'Subscribe'}</h1>
 	{#if phase === 'form'}
 		<p class="subscribe-intro">
-			Sign up to our newsletter and receive updates about how to support our movement, from getting
-			involved in the current campaign to taking part in a local event.
+			Sign up to PauseAI Global's newsletter and receive updates about how to support our movement,
+			from getting involved in the current campaign to taking part in a local event.
 		</p>
 	{/if}
 </div>
@@ -205,14 +201,17 @@
 	<div class="subscribe-card">
 		<SaveError message={saveError} />
 		<form method="POST" action="/embed/onboarding-form?/submit" use:enhance={submit}>
-			<!-- Fixed for the newsletter entry: global newsletter opt-in, and the
-			     privacy-policy consent is the act of signing up (see the microcopy
-			     below). subscribe_form=1 picks this form's Signup source. -->
+			<!-- Fixed for the newsletter entry: signing up to PauseAI Global's newsletter,
+			     named in the intro and the microcopy below, is this form's purpose, so
+			     the act of signing up is both that opt-in and the privacy-policy consent.
+			     The chapter's email has its own unticked box. subscribe_form=1 picks
+			     this form's Signup source. -->
 			<input type="hidden" name="subscribe_form" value="1" />
 			<input type="hidden" name="mode" value="contact" />
 			<input type="hidden" name="intent" value="None" />
 			<input type="hidden" name="keep_informed" value="on" />
 			<input type="hidden" name="agree_gdpr" value="on" />
+			<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
 
 			<!-- Honeypot: real people leave this empty. -->
 			<div class="field honey" aria-hidden="true">
@@ -286,7 +285,7 @@
 			<label class="opt-in">
 				<input type="checkbox" name="newsletter" bind:checked={fields.wantsSubstack} />
 				<span>
-					<span class="opt-in-label">Also sign me up to the PauseAI Substack</span>
+					<span class="opt-in-label">Also sign me up to PauseAI Global's Substack</span>
 					<span class="opt-in-sub">Expert analysis on AI developments.</span>
 				</span>
 			</label>
@@ -303,8 +302,8 @@
 				</button>
 				<p class="submit-disclaimer">
 					By signing up you agree to our
-					<LinkWithoutIcon href="/privacy">Privacy Policy</LinkWithoutIcon>. We'll use your details
-					to keep you updated on PauseAI, and you can unsubscribe anytime.
+					<LinkWithoutIcon href="/privacy">Privacy Policy</LinkWithoutIcon>, and PauseAI Global will
+					email you its newsletter. You can unsubscribe anytime.
 				</p>
 			</div>
 		</form>

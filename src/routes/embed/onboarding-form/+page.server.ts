@@ -40,8 +40,10 @@ import {
 	SKILLS,
 	WEEKLY_HOURS,
 	FORM_VERSION,
+	LEGACY_FORM_VERSION,
 	asksChapterQuestion,
 	isChapterAnswer,
+	isConsentVersion,
 	isValidUKPostcode,
 	normaliseUKPostcode,
 	signupSource,
@@ -222,6 +224,11 @@ export const actions: Actions = {
 		const chapterAnswer = isChapterAnswer(postedAnswer) ? postedAnswer : null
 		// Multipart encoding turns the wording's line breaks into CRLF; stored as LF.
 		const chapterWording = getString(data, 'chapter_share_wording').replace(/\r\n?/g, '\n')
+		// The email consent wordings the form showed (docs/join-form-flow.md, "Email
+		// consents"). A form loaded before they shipped posts none: it showed version 2's
+		// chapter question and Keep me informed, so its row follows version 2's rules.
+		const postedConsentVersion = getString(data, 'consent_version')
+		const namedConsents = isConsentVersion(postedConsentVersion)
 
 		// Creates (both forms) require all four fields; an update (the volunteer
 		// step, or the subscribe "do more" hand-off) patches an existing record and
@@ -291,7 +298,7 @@ export const actions: Actions = {
 		// yet, so a retried create whose first attempt never landed is still whole.
 		if (!existingRecordId || toCrm) {
 			fields['Signup source'] = signupSource(isSubscribeForm ? 'subscribe' : 'join', country)
-			fields['Form version'] = FORM_VERSION
+			fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
 			// CiviCRM sends the signup emails only for rows marked as its own. Create-only, so
 			// a row's sender is fixed when it is created and no later post can change it.
 			fields['Signup emails sent by'] = 'CiviCRM'
@@ -396,11 +403,12 @@ export const actions: Actions = {
 			fields['GDPR chapter share permission'] = false
 			fields['GDPR chapter share wording'] = ''
 		} else if (chapterCountry && chapterAnswer !== null) {
-			// 'chapter-site' is 'join' with softer wording shown while embedded on
-			// that chapter's own site (chapterShare.ts) — either may legitimately
-			// be what the visitor saw, and the post doesn't say which.
+			// A version 3 form shows the chapter's email box; an older one version 2's
+			// question, where 'chapter-site' was 'join' with the wording shown while
+			// embedded on that chapter's own site (chapterShare.ts), and the post
+			// doesn't say which.
 			const offered = possibleWordings(
-				isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
+				namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
 				chapterCountry,
 				chapterAnswer
 			)
@@ -416,6 +424,15 @@ export const actions: Actions = {
 				storedWording.trim() !== '' &&
 				storedCountry.toLowerCase() === chapterCountry.toLowerCase()
 			if (!answered) return chapterAnswerMissing()
+		}
+
+		// Proof of what the person agreed to by email, and when: the wording set the
+		// form showed and the server's clock, written wherever the post carries their
+		// answers (the signup, or a post that showed the chapter box again). The
+		// volunteer step and the /subscribe continuation only repost what was given.
+		if (namedConsents && (isSignup || chapterAnswer !== null)) {
+			fields['Consent version'] = postedConsentVersion
+			fields['Consent recorded at'] = new Date().toISOString()
 		}
 
 		// Verification vouches for one address (docs/join-form-flow.md, "Email verification

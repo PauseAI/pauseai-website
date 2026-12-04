@@ -3,26 +3,123 @@ import {
 	chapterName,
 	chapterQuestion,
 	chapterShareWording,
-	effectiveAnswer,
 	inTouch,
-	keepInformedSub,
-	possibleWordings
+	possibleWordings,
+	shownAnswer
 } from './chapterShare.js'
 import { onboardingMessages, retiredChapterWordings } from './messages.js'
 
 const en = onboardingMessages.en
 
-describe('chapterQuestion', () => {
+describe('the chapter email box', () => {
+	it('is one box naming the chapter as the sender, saying the details are passed to it', () => {
+		const question = chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')
+		expect(question).toEqual({
+			kind: 'box',
+			heading: '',
+			body: 'PauseAI UK is a separate organisation from PauseAI Global. You can change your mind at any time by emailing privacy@pauseai.info.',
+			yes: "Email me updates from PauseAI UK (we'll pass your name, email and location to them so they can)",
+			no: "Email me updates from PauseAI UK (we'll pass your name, email and location to them so they can)"
+		})
+	})
+
+	it('names Pause IA for France, the incorporated French chapter', () => {
+		const name = chapterName('France', ['France'])
+		expect(name).toBe('Pause IA')
+		expect(chapterQuestion(en, 'box', 'France', name)?.yes).toBe(
+			"Email me updates from Pause IA (we'll pass your name, email and location to them so they can)"
+		)
+	})
+
+	it('names the chapter in every locale', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const question = chapterQuestion(msgs, 'box', 'Germany', 'PauseAI Deutschland')!
+			expect(question.yes, locale).toContain('PauseAI Deutschland')
+			expect(question.body, locale).toContain('PauseAI Deutschland')
+			expect(question.body, locale).toContain('privacy@pauseai.info')
+		}
+	})
+
+	it('shows nothing where the country has no named chapter, and stores a note saying so', () => {
+		const question = chapterQuestion(en, 'box', 'Portugal', null)!
+		expect(question.kind).toBe('none')
+		expect(chapterShareWording(question, 'no')).toBe(
+			'No PauseAI chapter in Portugal yet, so no chapter email box was shown.'
+		)
+		// Nothing to tick, so the note is never accepted with a Yes. (A box naming a
+		// chapter is, for any country: a form on a newer chapter list may show one.)
+		expect(possibleWordings(['box'], 'Portugal', 'yes')).not.toContain(
+			chapterShareWording(question, 'no')
+		)
+		expect(possibleWordings(['box'], 'Portugal', 'no')).toContain(
+			chapterShareWording(question, 'no')
+		)
+	})
+
+	it('reads an untouched box as a No, never a Yes', () => {
+		const box = chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')
+		expect(shownAnswer(box, null)).toBe('no')
+		expect(shownAnswer(box, 'yes')).toBe('yes')
+		expect(shownAnswer(chapterQuestion(en, 'box', 'Portugal', null), 'yes')).toBe('no')
+		// Version 2's yes/no had no default.
+		expect(shownAnswer(chapterQuestion(en, 'join', 'Germany', 'PauseAI Germany'), null)).toBeNull()
+		expect(shownAnswer(null, 'yes')).toBeNull()
+	})
+
+	it('stores the label marked ticked or not, and the line under it', () => {
+		const box = chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')!
+		expect(chapterShareWording(box, 'yes')).toBe(`[ticked] ${box.yes}\n${box.body}`)
+		expect(chapterShareWording(box, 'no')).toBe(`[not ticked] ${box.yes}\n${box.body}`)
+	})
+
+	it('accepts only the box wordings for the box, and none of version 2', () => {
+		const box = possibleWordings(['box'], 'United Kingdom', 'yes')
+		expect(box).toContain(
+			chapterShareWording(chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')!, 'yes')
+		)
+		expect(box).not.toContain(
+			chapterShareWording(chapterQuestion(en, 'join', 'United Kingdom', 'PauseAI UK')!, 'yes')
+		)
+		expect(possibleWordings(['join'], 'United Kingdom', 'yes')).not.toContain(box[0])
+	})
+
+	it('says who follows up on a Volunteer or Lead request, whatever the box says', () => {
+		expect(inTouch(en, 'volunteer', 'PauseAI UK')).toBe(
+			'PauseAI UK will contact you about volunteering.'
+		)
+		expect(inTouch(en, 'volunteer', null)).toBe(
+			'PauseAI Global will contact you about volunteering.'
+		)
+		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe('PauseAI UK will contact you about leading.')
+	})
+
+	it('names PauseAI Global as the sender of its own email and Substack', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(msgs.onboarding_intent_keep_informed_label, locale).toContain('PauseAI Global')
+			expect(msgs.onboarding_browse_keep_informed_title, locale).toContain('PauseAI Global')
+			expect(msgs.onboarding_intent_newsletter_label, locale).toContain('PauseAI Global')
+		}
+	})
+})
+
+describe('chapterQuestion, version 2 (accepted from forms loaded before version 3)', () => {
 	it('names the chapter where the country has one', () => {
-		expect(chapterName('France', ['Germany', 'france'])).toBe('PauseAI France')
+		expect(chapterName('Italy', ['Germany', 'italy'])).toBe('PauseAI Italy')
 		expect(chapterName('Portugal', ['Germany', 'France'])).toBeNull()
 		const question = chapterQuestion(en, 'join', 'Germany', 'PauseAI Germany')
 		expect(question).toEqual({
+			kind: 'choice',
 			heading: 'Share your details with PauseAI Germany?',
 			body: "If you say yes, PauseAI Germany's organisers will use your details to coordinate PauseAI's local activities. PauseAI Germany may be a separate organisation from PauseAI Global. You can change your mind at any time by emailing privacy@pauseai.info.",
 			yes: 'Yes, share my details with PauseAI Germany',
 			no: 'No, only PauseAI Global'
 		})
+	})
+
+	it('accepts the default "PauseAI <country>" a form loaded before a display name was added posted', () => {
+		const old = chapterShareWording(chapterQuestion(en, 'join', 'France', 'PauseAI France')!, 'yes')
+		expect(possibleWordings(['join'], 'France', 'yes')).toContain(old)
+		expect(possibleWordings(['box'], 'France', 'yes')).not.toContain(old)
 	})
 
 	it("uses a chapter's own name where it is not PauseAI <country>", () => {
@@ -73,21 +170,6 @@ describe('chapterQuestion', () => {
 		)
 	})
 
-	it('links the Privacy Policy and /join under the chapter-site checkbox, in a new tab', () => {
-		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			const line = msgs.onboarding_chapter_site_alternative('PauseAI UK')
-			expect(line, locale).toContain('PauseAI UK')
-			for (const href of ['/privacy', '/join']) {
-				expect(line, locale).toContain(
-					`<a target="_blank" rel="noopener noreferrer" href="${href}">`
-				)
-			}
-		}
-		expect(en.onboarding_chapter_site_alternative('PauseAI UK')).toBe(
-			'<a target="_blank" rel="noopener noreferrer" href="/privacy">Privacy Policy</a> · Don\'t want PauseAI UK to see your details? <a target="_blank" rel="noopener noreferrer" href="/join">Join PauseAI Global only</a>.'
-		)
-	})
-
 	it("uses /subscribe's variant, whose Yes covers email", () => {
 		expect(chapterQuestion(en, 'subscribe', 'Germany', 'PauseAI Germany')).toMatchObject({
 			heading: 'Hear from PauseAI Germany too?',
@@ -96,10 +178,9 @@ describe('chapterQuestion', () => {
 		})
 	})
 
-	it('is not asked in the United States, whose copy reads as not shared', () => {
+	it('is not asked in the United States', () => {
 		expect(chapterQuestion(en, 'join', 'United States', null)).toBeNull()
-		expect(effectiveAnswer('United States', null)).toBe('no')
-		expect(effectiveAnswer('Portugal', null)).toBeNull()
+		expect(chapterQuestion(en, 'box', 'United States', null)).toBeNull()
 	})
 })
 
@@ -114,7 +195,7 @@ describe('possibleWordings', () => {
 			expect(retiredForLocale.length, locale).toBeGreaterThan(0)
 			for (const retired of retiredForLocale) {
 				expect(offered, locale).toContain(
-					chapterShareWording({ ...retired('PauseAI UK'), no: question.no }, 'yes')
+					chapterShareWording({ ...retired('PauseAI UK'), kind: 'choice', no: question.no }, 'yes')
 				)
 			}
 		}
@@ -144,7 +225,7 @@ describe('possibleWordings', () => {
 					for (const wording of retired) {
 						expect(offered, `${locale} ${form} ${answer}`).toContain(
 							chapterShareWording(
-								{ ...wording('PauseAI UK'), no: msgs.onboarding_chapter_no },
+								{ ...wording('PauseAI UK'), kind: 'choice', no: msgs.onboarding_chapter_no },
 								answer
 							)
 						)
@@ -180,26 +261,6 @@ describe('chapterShareWording', () => {
 		)
 		expect(chapterShareWording(question, 'yes')).toMatch(
 			/\n\[chosen\] Yes, share my details with PauseAI Germany$/
-		)
-	})
-})
-
-describe('copy that follows the answer', () => {
-	it('says who will be in touch', () => {
-		expect(inTouch(en, null, 'PauseAI Germany')).toBe("We'll email you about it.")
-		expect(inTouch(en, 'yes', 'PauseAI Germany')).toBe('PauseAI Germany will email you about it.')
-		expect(inTouch(en, 'yes', null)).toBe(
-			'PauseAI Global will email you about it, and your chapter will too once one starts.'
-		)
-		expect(inTouch(en, 'no', 'PauseAI Germany')).toBe('PauseAI Global will email you about it.')
-	})
-
-	it('says what Keep me informed brings', () => {
-		expect(keepInformedSub(en, 'yes', 'PauseAI Germany')).toBe(
-			'Global campaign updates, plus news and ways to help from PauseAI Germany.'
-		)
-		expect(keepInformedSub(en, 'no', 'PauseAI Germany')).toBe(
-			'Global campaign updates and ways to help.'
 		)
 	})
 })
