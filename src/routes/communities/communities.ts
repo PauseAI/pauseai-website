@@ -2,6 +2,7 @@ import type { StrictPost } from '$lib/types'
 import adjacentCommunitiesJson from './adjacent-communities.json'
 import pauseAICommunitiesJson from './pauseai-communities.json'
 import nationalChaptersJson from '$lib/data/national-chapters.json'
+import type { ChapterCommunity } from './chapter-feeds'
 
 export type CommunitiesConfiguration = {
 	communities: RawCommunity[]
@@ -41,14 +42,16 @@ const LINK_PLACEHOLDERS = {
 	$$WEBSITE_US$$: 'https://www.pauseai-us.org/local-groups/'
 }
 
-const pauseAICommunities: Community[] = (
-	pauseAICommunitiesJson satisfies CommunitiesConfiguration
-).communities.map((c) => ({
+const toLocal = (c: RawCommunity): Community => ({
 	...c,
 	type: 'local',
 	country:
 		nationalChaptersJson.communities.find((n) => c.parent_name?.includes(n.name))?.name || undefined // Use undefined instead of null
-}))
+})
+
+const staticPauseAICommunities: RawCommunity[] = (
+	pauseAICommunitiesJson satisfies CommunitiesConfiguration
+).communities
 
 const adjacentCommunities: Community[] = (
 	adjacentCommunitiesJson satisfies CommunitiesConfiguration
@@ -73,7 +76,11 @@ function resolveLink(community: Community): string {
 	return parent?.link.length ? parent.link : GLOBAL_DISCORD_URL
 }
 
-for (const community of [...adjacentCommunities, ...pauseAICommunities, ...nationalChapters]) {
+for (const community of [
+	...adjacentCommunities,
+	...staticPauseAICommunities.map(toLocal),
+	...nationalChapters
+]) {
 	if (!(
 		community.link.startsWith('http') ||
 		community.link.startsWith('mailto') ||
@@ -84,12 +91,28 @@ for (const community of [...adjacentCommunities, ...pauseAICommunities, ...natio
 	}
 }
 
-/** All communities, PauseAI communities last to render them on top */
-export const communities: Community[] = [
-	...adjacentCommunities.sort((a, b) => b.lat - a.lat),
-	...pauseAICommunities.sort((a, b) => b.lat - a.lat),
-	...nationalChapters.sort((a, b) => b.lat - a.lat)
-].map((community) => ({
-	...community,
-	link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
-}))
+/**
+ * All communities, PauseAI communities last to render them on top.
+ *
+ * `chapterCommunities`: local groups read from national chapters' own feeds (chapter-feeds.ts).
+ * For a chapter listed there, its feed replaces its entries in pauseai-communities.json; every
+ * other chapter keeps the static list.
+ */
+export function buildCommunities(
+	chapterCommunities: ReadonlyMap<string, ChapterCommunity[]> = new Map()
+): Community[] {
+	const fedChapter = (c: RawCommunity) =>
+		[...chapterCommunities.keys()].some((chapter) => c.parent_name?.includes(chapter))
+	const pauseAICommunities: Community[] = [
+		...staticPauseAICommunities.filter((c) => !fedChapter(c)),
+		...[...chapterCommunities.values()].flat()
+	].map(toLocal)
+	return [
+		...[...adjacentCommunities].sort((a, b) => b.lat - a.lat),
+		...pauseAICommunities.sort((a, b) => b.lat - a.lat),
+		...[...nationalChapters].sort((a, b) => b.lat - a.lat)
+	].map((community) => ({
+		...community,
+		link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
+	}))
+}
