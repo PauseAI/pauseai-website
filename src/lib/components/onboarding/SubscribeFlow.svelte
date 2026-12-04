@@ -21,7 +21,14 @@
 	import CheckInbox from './CheckInbox.svelte'
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
-	import { chapterName, chapterQuestion, loadChapterLookup, shownAnswer } from './chapterShare'
+	import {
+		chapterName,
+		chapterQuestion,
+		loadChapterLookup,
+		shownAnswer,
+		chapterIsOwnEntity,
+		type ChapterLookup
+	} from './chapterShare'
 	import { getMessages } from './i18n.svelte'
 	import { saveSignupFromPost } from './signupResume'
 	import { turnstileSiteKey } from '$lib/turnstile'
@@ -46,6 +53,7 @@
 		void loadChapterLookup().then((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
+			chapterLookup = lookup
 		})
 		try {
 			const response = await fetch('/api/onboarding-mode')
@@ -74,6 +82,7 @@
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
 	let chapterCountries = $state<string[] | null>(null)
 	let chapterLookupFailed = $state(false)
+	let chapterLookup = $state<ChapterLookup | null>(null)
 	let launchNoticeFor = $state<string | null>(null)
 	const msgs = $derived(getMessages())
 	const chapterQ = $derived(
@@ -83,7 +92,8 @@
 					'box',
 					fields.country,
 					chapterName(fields.country, chapterCountries),
-					chapterLookupFailed
+					chapterLookupFailed,
+					chapterIsOwnEntity(fields.country, chapterLookup)
 				)
 			: null
 	)
@@ -224,6 +234,7 @@
 			<input type="hidden" name="keep_informed" value="on" />
 			<input type="hidden" name="agree_gdpr" value="on" />
 			<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+			<input type="hidden" name="consent_shown" value="1" />
 
 			<!-- Honeypot: real people leave this empty. -->
 			<div class="field honey" aria-hidden="true">

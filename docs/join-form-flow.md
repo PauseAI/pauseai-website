@@ -239,24 +239,22 @@ that country.
   Another email after Back starts a row of its own, and drops the opt-in and
   intent restored for the previous one. An id created in this mount is not
   bound, as before: fixing a typo in the email after Back corrects that row.
-- It restores `keepInformed` and preselects the stored intent, replacing any
-  pick made before, so the update doesn't clear the subscription (see the
-  hazard below) or reset the intent. A stored `None` or `Act now`, which step 2
+- It preselects the stored intent, replacing any pick made before. Every
+  consent box starts unticked, as on a first visit, since the post is stamped
+  as the person's consent and the row's earlier tick may be version 2's Keep me
+  informed (see "Email consents"): what the update writes is what is ticked. A stored `None` or `Act now`, which step 2
   does not offer, preselects nothing, so step 2's
   update writes `None` unless the person picks Volunteer or Lead. The browse
   form, which always posts `Act now`, never lowers a Volunteer or Lead the row
   holds. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
   post as this form's signup: consent is required and a Substack opt-in counts.
-  The chapter question is shown unless the stored row has an answer for the
-  country now selected; otherwise the earlier answer stands and the post carries
-  none. A row with no answer (a US row, or one from before the question), or one
-  answered for another country, is asked again, and the update writes the new
-  answer and wording. The form takes the answer each successful post leaves on
-  the row as the one it holds, so after answering for another country, Back and
-  the first country asks again. The server checks the same thing against the
-  row itself (see "Chapter sharing"), and where the two disagree its 400
-  carries `chapterAnswerMissing`: the form then drops the answer it holds, in
+  Step 2 and the browse form always show the chapter box, so the post carries
+  a fresh answer; the server refuses a resumed version 3 signup without one.
+  The `/subscribe` continuation shows the box only when the server finds no
+  answer for the row's country. Where the server asks again, its 400 carries
+  `chapterAnswerMissing` (the form says "Please check your choices again and
+  submit"): the form then drops the answer it holds, in
   memory and in `sessionStorage` (`forgetChapterAnswer`), and goes back to the
   question (`afterChapterAnswerMissing`): step 2, the browse form where it is,
   or the `/subscribe` continuation's step 2, which shows the box only then.
@@ -524,7 +522,10 @@ naming the sender; legal-pack #43 and #28). The boxes:
 
 - **The chapter's email:** "Email me updates from PauseAI UK", with "We'll share
   your name, email and location with PauseAI UK, a separate organisation, so
-  they can email you." under it. One box, one answer, covering both
+  they can email you." under it where the chapter is its own legal entity, and
+  "PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share
+  your name, email and location with its organisers so they can email you."
+  where it is not. One box, one answer, covering both
   passing the details to the chapter and the chapter's email: there is no
   separate sharing question any more. It is on step 2 of `/join` and the embed,
   on the browse signup card and on `/subscribe`. It shows only where the country
@@ -544,7 +545,10 @@ naming the sender; legal-pack #43 and #28). The boxes:
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated
 chapter that must be the organisation's own name, as it is the legal sender
-(legal-pack #28: PauseAI UK, and Pause IA in France).
+(legal-pack #28: PauseAI UK, and Pause IA in France). Whether a chapter is its
+own legal entity is CiviCRM's "Own legal entity", read from the chapter list's
+`ownLegalEntity` (`chapterIsOwnEntity`); until the chapter directory serves it
+(pauseai-civicrm #1503), the UK and France are.
 
 What is stored, per organisation:
 
@@ -558,24 +562,35 @@ What is stored, per organisation:
 | `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                         |
 | `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                |
 
-Every form that shows the boxes, and the volunteer step, posts `consent_version`.
-The action stores `Consent version` and `Consent recorded at` on the signup (a
-create, or a resumed post) and on any post carrying a chapter answer (step 2
-submitted again after Back), never on the volunteer step or the `/subscribe`
-continuation, which only repost what was given. An Airtable row created before
-version 3 and picked up again by a version 3 form is a version 2 row: its stored
-chapter Yes meant sharing only, and its `Email subscription` also carried chapter
-mail. The signup is refused with the chapter answer missing until it carries a
-fresh chapter box answer, and that post then moves the row to `Form version` 3
-along with the consent fields. Other posts to a version 2 row (the volunteer step)
-write none of them. `Chapter launch notice` is written only from a post that
-showed it (one carrying the chapter answer), so a row picked up again with its
-answer held keeps its choice. A post without a known
-`consent_version` comes from a form loaded before these boxes shipped: it is
-checked against version 2's wordings and stored as `Form version` 2 without a
-consent version, since what it showed followed version 2's rules. Change
-`CONSENT_VERSION` whenever any box's wording changes, keeping the old id in
-`PAST_CONSENT_VERSIONS`, so each stored id still points to the text shown.
+Every form that shows the boxes, and the volunteer step, posts `consent_version`,
+and the forms that show the boxes (step 2 of `/join`, the browse card,
+`/subscribe`) post `consent_shown=1`. The action stores `Consent version` and
+`Consent recorded at` on every post that carries `consent_shown`, whatever changed
+on it, and on a `/subscribe` continuation that showed the chapter box again;
+never on the volunteer step, which only reposts what was given. It also refuses
+a post from those forms with no box ticked (no email, no chapter Yes, no launch
+notice, no Substack, no Volunteer or Lead), as the form does.
+
+An Airtable row created before version 3 and picked up again by a version 3 form
+is a version 2 row: its stored chapter Yes meant sharing only, and its `Email
+subscription` also carried chapter mail. The resumed signup carries a fresh
+chapter box answer (it is refused without one), and moves the row to `Form
+version` 3 along with the consent fields. Other posts to a version 2 row (the
+volunteer step) write none of them. The reverse is refused: a form loaded before
+version 3 shipped answers 409 "This form is out of date" on a row that already
+follows version 3, rather than write version 2 answers into it.
+
+`Chapter launch notice` is written only from a post whose chapter answer is the
+no-chapter note, the one case where the box is shown, so a crafted post cannot
+record it, and a post that showed no chapter slot leaves the stored choice alone.
+
+A post without a known `consent_version` comes from a form loaded before these
+boxes shipped: it is checked against version 2's wordings and stored as `Form
+version` 2 without a consent version, since what it showed followed version 2's
+rules. Change `CONSENT_VERSION` whenever any box's wording changes, keep the old
+id in `PAST_CONSENT_VERSIONS` and the old box text in `retiredBoxWordings`
+(`messages.ts`), so a form loaded before the change still submits and each stored
+id still points to the text shown.
 
 `Form version` 3 tells the CRM: PauseAI Global's email follows `Email
 subscription` alone, the chapter's email follows `GDPR chapter share permission`

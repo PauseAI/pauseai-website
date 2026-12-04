@@ -29,6 +29,8 @@
 		chapterShareWording,
 		inTouch,
 		loadChapterLookup,
+		chapterIsOwnEntity,
+		type ChapterLookup,
 		shownAnswer as answerShownFor
 	} from './chapterShare'
 	import {
@@ -138,6 +140,7 @@
 		void loadChapterLookup().then((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
+			chapterLookup = lookup
 		})
 		try {
 			const response = await fetch('/api/onboarding-mode')
@@ -229,6 +232,7 @@
 	// Countries with a chapter; null until loaded, and the question waits for it.
 	let chapterCountries = $state<string[] | null>(null)
 	let chapterLookupFailed = $state(false)
+	let chapterLookup = $state<ChapterLookup | null>(null)
 	// The launch notice box (a country with no chapter yet), with the country it was
 	// ticked for: another country starts unticked.
 	let launchNoticeFor = $state<string | null>(null)
@@ -414,9 +418,12 @@
 					chapterAnswerFor(pendingPickup?.chapterAnswer ?? null, basics.country))
 	)
 	// Asked once a country from the list is picked, as on /subscribe.
+	// Step 2 of /join and the browse form always show the box: every answer there is
+	// given on this form, never carried over from a row picked up again (whose answer
+	// may be version 2's, and whose box the person would not see). The /subscribe
+	// continuation asks only when the server found no answer for the row's country.
 	const askChapter = $derived(
-		(!isContinuation || reaskChapter) &&
-			rowAnswer === null &&
+		(isContinuation ? reaskChapter && rowAnswer === null : true) &&
 			COUNTRIES.includes(basics.country) &&
 			asksChapterQuestion(basics.country)
 	)
@@ -425,7 +432,14 @@
 	// and posts a No with a note saying so.
 	const chapterQ = $derived(
 		askChapter && chapterCountries !== null
-			? chapterQuestion(msgs, 'box', basics.country, chapter, chapterLookupFailed)
+			? chapterQuestion(
+					msgs,
+					'box',
+					basics.country,
+					chapter,
+					chapterLookupFailed,
+					chapterIsOwnEntity(basics.country, chapterLookup)
+				)
 			: null
 	)
 	// Unticked is a No, so once the box is known there is always an answer; only the
@@ -502,9 +516,10 @@
 		pickedUpFor = email
 		rowIntent = saved.intent
 		resumed = true
-		// The update rewrites Email subscription from the post, so the form must
-		// start from what the row holds, not from the unticked default.
-		keepInformed = saved.keepInformed
+		// Every box starts unticked, as on a first visit: what step 2 posts is what the
+		// person ticks on it, and the post is stamped as their consent. A row's earlier
+		// tick may be version 2's Keep me informed, which also carried chapter mail.
+		keepInformed = false
 		rowChapterAnswer = saved.chapterAnswer
 		return saved
 	}
@@ -619,7 +634,10 @@
 						reaskChapter = true
 						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
 					}
-					saveError = String(result.data?.message || msgs.onboarding_error_generic)
+					saveError =
+						result.data?.chapterAnswerMissing === true
+							? msgs.onboarding_check_choices
+							: String(result.data?.message || msgs.onboarding_error_generic)
 					const kept: unknown = result.data?.recordId
 					const keptToken: unknown = result.data?.recordToken
 					if (
@@ -959,6 +977,10 @@
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
 				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+				{#if !isContinuation}
+					<!-- This post shows the consent boxes: the server stamps its answers. -->
+					<input type="hidden" name="consent_shown" value="1" />
+				{/if}
 				<!-- Submitting is the Privacy Policy agreement (the line above Submit), so
 				     step 2 requires no particular box, only at least one. -->
 				{#if !isContinuation}
@@ -1108,6 +1130,7 @@
 							<input type="hidden" name="intent" value="Act now" />
 							<input type="hidden" name="keep_informed" value="on" />
 							<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+							<input type="hidden" name="consent_shown" value="1" />
 							{#if initialSource}
 								<input type="hidden" name="source" value={initialSource} />
 							{/if}

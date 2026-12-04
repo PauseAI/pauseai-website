@@ -2,7 +2,12 @@
 // that depends on it. Rules: docs/join-form-flow.md, "Email consents" and "Chapter
 // sharing".
 import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
-import { onboardingMessages, retiredChapterWordings, type OnboardingMessages } from './messages'
+import {
+	onboardingMessages,
+	retiredBoxWordings,
+	retiredChapterWordings,
+	type OnboardingMessages
+} from './messages'
 import { asksChapterQuestion, type ChapterAnswer } from './options'
 
 const CHOSEN_PREFIX = '[chosen] '
@@ -47,6 +52,19 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	'United Kingdom': 'PauseAI UK'
 }
 
+// Chapters that are their own legal entity, used until the chapter list says so
+// itself (CiviCRM's "Own legal entity", not yet in /api/national-groups; see
+// pauseai-civicrm #1503): legal-pack #28.
+const OWN_ENTITY_FALLBACK = ['United Kingdom', 'France']
+
+// Whether `country`'s chapter is its own legal entity: the chapter list's
+// `ownLegalEntity` where the list carries the field, else OWN_ENTITY_FALLBACK.
+export function chapterIsOwnEntity(country: string, lookup: ChapterLookup | null): boolean {
+	const key = country.trim().toLowerCase()
+	if (lookup?.entities) return lookup.entities.some((name) => name.toLowerCase() === key)
+	return OWN_ENTITY_FALLBACK.some((name) => name.toLowerCase() === key)
+}
+
 // `chapter` is the chapter's name where the country has one, or null where it has
 // none yet.
 export function chapterName(country: string, chapterCountries: string[]): string | null {
@@ -63,12 +81,16 @@ export function chapterName(country: string, chapterCountries: string[]): string
 // `lookupFailed`: the chapter list could not be read, so whether the country has a
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
+// `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
+// the box names it as the sender and says it is a separate organisation. Otherwise
+// the box calls it PauseAI's local chapter, without claiming a separate organisation.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,
 	country: string,
 	chapter: string | null,
-	lookupFailed = false
+	lookupFailed = false,
+	separate = true
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
 	if (form === 'box') {
@@ -76,7 +98,9 @@ export function chapterQuestion(
 			? {
 					kind: 'box',
 					heading: '',
-					body: msgs.onboarding_chapter_box_body(chapter),
+					body: separate
+						? msgs.onboarding_chapter_box_body(chapter)
+						: msgs.onboarding_chapter_box_body_local(chapter, country),
 					yes: msgs.onboarding_chapter_box_label(chapter),
 					no: msgs.onboarding_chapter_box_label(chapter)
 				}
@@ -191,24 +215,42 @@ export function possibleWordings(
 				if (form === 'chapter-site' && answer === 'no') return []
 				const question = chapterQuestion(msgs, form, country, name)
 				if (!question) return []
+				// Whether the chapter is its own legal entity comes from the chapter list,
+				// which the server does not consult: either variant may have been shown.
+				const local =
+					form === 'box' && name ? [chapterQuestion(msgs, form, country, name, false, false)!] : []
 				// Where the chapter list could not be read, the note says so instead.
 				const unavailable =
 					form === 'box' && !name ? [chapterQuestion(msgs, form, country, null, true)!] : []
 				// Where no box is shown there is nothing to tick.
 				if (question.kind === 'none' && answer === 'yes') return []
-				const retired =
-					name && form !== 'box'
-						? (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({
+				const retired = !name
+					? []
+					: form === 'box'
+						? (retiredBoxWordings[locale] ?? []).flatMap((wording) =>
+								[true, false].map((separate) => {
+									const { yes, body } = wording(name, country, separate)
+									return { kind: 'box' as const, heading: '', body, yes, no: yes }
+								})
+							)
+						: (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({
 								...wording(name),
 								kind: 'choice' as const,
 								no: question.no
 							}))
-						: []
-				return [question, ...unavailable, ...retired].map((shown) =>
+				return [question, ...local, ...unavailable, ...retired].map((shown) =>
 					chapterShareWording(shown, answer)
 				)
 			})
 		)
+	)
+}
+
+// Whether a posted chapter wording is the note for a country with no chapter yet,
+// the one case where the form shows the launch notice box.
+export function offersLaunchNotice(country: string, wording: string): boolean {
+	return Object.values(onboardingMessages).some(
+		(msgs) => msgs.onboarding_chapter_box_none(country) === wording
 	)
 }
 
@@ -245,12 +287,20 @@ function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 	return nationalGroupsPromise
 }
 
-export type ChapterLookup = { countries: string[]; failed: boolean }
+// `entities`: the countries whose chapter is its own legal entity, or null while the
+// list does not carry `ownLegalEntity` (chapterIsOwnEntity falls back then).
+export type ChapterLookup = { countries: string[]; failed: boolean; entities: string[] | null }
 
 export function loadChapterLookup(): Promise<ChapterLookup> {
-	return loadNationalGroups().then((groups) =>
-		groups
-			? { countries: groups.map((group) => group.name), failed: false }
-			: { countries: [], failed: true }
-	)
+	return loadNationalGroups().then((groups) => {
+		if (!groups) return { countries: [], failed: true, entities: null }
+		const known = groups.some((group) => typeof group.ownLegalEntity === 'boolean')
+		return {
+			countries: groups.map((group) => group.name),
+			failed: false,
+			entities: known
+				? groups.filter((group) => group.ownLegalEntity).map((group) => group.name)
+				: null
+		}
+	})
 }

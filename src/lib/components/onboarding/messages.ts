@@ -35,6 +35,11 @@ interface ChapterShareMessages {
 	// change CONSENT_VERSION (options.ts) with it.
 	onboarding_chapter_box_label: (chapter: string) => string
 	onboarding_chapter_box_body: (chapter: string) => string
+	// The line under the box for a chapter that is not its own legal entity: no
+	// claim of a separate organisation.
+	onboarding_chapter_box_body_local: (chapter: string, country: string) => string
+	// Shown when the server asks for the boxes again (a row picked up again).
+	onboarding_check_choices: string
 	// Stored, never shown, where no box was shown because the country has no named
 	// chapter.
 	onboarding_chapter_box_none: (country: string) => string
@@ -64,6 +69,18 @@ export type RetiredChapterWording = (chapter: string) => {
 	body: string
 	yes: string
 }
+// The chapter email box's earlier wordings (Form version 3), by locale, word for word,
+// for a form loaded before a change: its `consent_version` stays in
+// PAST_CONSENT_VERSIONS (options.ts) and its box text is listed here, as
+// retiredChapterWordings does for version 2. `separate` picks the line under the box
+// for a chapter that is its own legal entity.
+export type RetiredBoxWording = (
+	chapter: string,
+	country: string,
+	separate: boolean
+) => { yes: string; body: string }
+export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {}
+
 export const retiredChapterWordings: Record<
 	string,
 	Partial<Record<'join' | 'subscribe' | 'chapter-site', RetiredChapterWording[]>>
@@ -213,6 +230,9 @@ const chapterShareEn: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Email me updates from ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`We'll share your name, email and location with ${chapter}, a separate organisation, so they can email you.`,
+	onboarding_chapter_box_body_local: (chapter, country) =>
+		`${chapter} is PauseAI's local chapter in ${country}. We'll share your name, email and location with its organisers so they can email you.`,
+	onboarding_check_choices: 'Please check your choices again and submit.',
 	onboarding_chapter_box_none: (country) =>
 		`No PauseAI chapter in ${country} yet, so no chapter email box was shown.`,
 	onboarding_chapter_box_unavailable: (country) =>
@@ -259,6 +279,9 @@ const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Schick mir Neuigkeiten von ${chapter} per E-Mail`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, eine eigenständige Organisation, damit sie dir E-Mails schicken kann.`,
+	onboarding_chapter_box_body_local: (chapter, country) =>
+		`${chapter} ist die lokale Gruppe von PauseAI in ${country}. Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ihr Orga-Team weiter, damit es dir E-Mails schicken kann.`,
+	onboarding_check_choices: 'Bitte prüfe deine Auswahl noch einmal und sende sie ab.',
 	onboarding_chapter_box_none: (country) =>
 		`Noch keine PauseAI-Gruppe in ${country}, daher wurde kein Kästchen für E-Mails einer Gruppe angezeigt.`,
 	onboarding_chapter_box_unavailable: (country) =>
@@ -303,6 +326,9 @@ const chapterShareFr: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Recevoir par e-mail les nouvelles de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à ${chapter}, une organisation distincte, pour qu'elle puisse t'envoyer des e-mails.`,
+	onboarding_chapter_box_body_local: (chapter, country) =>
+		`${chapter} est le groupe local de PauseAI en ${country}. Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à son équipe organisatrice pour qu'elle puisse t'envoyer des e-mails.`,
+	onboarding_check_choices: 'Vérifie tes choix et envoie à nouveau.',
 	onboarding_chapter_box_none: (country) =>
 		`Pas encore de groupe PauseAI en ${country}, donc aucune case pour les e-mails d'un groupe n'a été affichée.`,
 	onboarding_chapter_box_unavailable: (country) =>
@@ -347,6 +373,9 @@ const chapterShareEs: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Enviarme por correo novedades de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Compartiremos tu nombre, correo electrónico y ubicación con ${chapter}, una organización independiente, para que pueda enviarte correos.`,
+	onboarding_chapter_box_body_local: (chapter, country) =>
+		`${chapter} es el grupo local de PauseAI en ${country}. Compartiremos tu nombre, correo electrónico y ubicación con su equipo organizador para que pueda enviarte correos.`,
+	onboarding_check_choices: 'Revisa tus opciones y vuelve a enviar.',
 	onboarding_chapter_box_none: (country) =>
 		`Aún no hay un grupo de PauseAI en ${country}, así que no se mostró ninguna casilla para correos de un grupo.`,
 	onboarding_chapter_box_unavailable: (country) =>
@@ -391,6 +420,9 @@ const chapterShareIt: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Inviami via e-mail aggiornamenti da ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con ${chapter}, un'organizzazione indipendente, così potrà inviarti e-mail.`,
+	onboarding_chapter_box_body_local: (chapter, country) =>
+		`${chapter} è il gruppo locale di PauseAI in ${country}. Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con il suo team organizzativo, così potrà inviarti e-mail.`,
+	onboarding_check_choices: 'Controlla di nuovo le tue scelte e invia.',
 	onboarding_chapter_box_none: (country) =>
 		`Non c'è ancora un gruppo PauseAI in ${country}, quindi non è stata mostrata alcuna casella per le e-mail di un gruppo.`,
 	onboarding_chapter_box_unavailable: (country) =>

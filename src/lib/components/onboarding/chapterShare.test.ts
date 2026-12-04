@@ -4,6 +4,7 @@ import {
 	chapterQuestion,
 	chapterShareWording,
 	inTouch,
+	chapterIsOwnEntity,
 	possibleWordings,
 	shownAnswer
 } from './chapterShare.js'
@@ -21,6 +22,40 @@ describe('the chapter email box', () => {
 			yes: label,
 			no: label
 		})
+	})
+
+	it('says a separate organisation only for a chapter that is its own legal entity', () => {
+		const local = chapterQuestion(en, 'box', 'Netherlands', 'PauseAI Netherlands', false, false)!
+		expect(local.yes).toBe('Email me updates from PauseAI Netherlands')
+		expect(local.body).toBe(
+			"PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share your name, email and location with its organisers so they can email you."
+		)
+		for (const msgs of Object.values(onboardingMessages)) {
+			const body = chapterQuestion(
+				msgs,
+				'box',
+				'Germany',
+				'PauseAI Deutschland',
+				false,
+				false
+			)!.body
+			expect(body).toContain('PauseAI Deutschland')
+		}
+		// Until the chapter list carries it: the UK and France (legal-pack #28).
+		expect(chapterIsOwnEntity('United Kingdom', null)).toBe(true)
+		expect(chapterIsOwnEntity('france', null)).toBe(true)
+		expect(chapterIsOwnEntity('Germany', null)).toBe(false)
+		// Once it does, the list decides.
+		const lookup = {
+			countries: ['Germany', 'United Kingdom'],
+			failed: false,
+			entities: ['Germany']
+		}
+		expect(chapterIsOwnEntity('Germany', lookup)).toBe(true)
+		expect(chapterIsOwnEntity('United Kingdom', lookup)).toBe(false)
+		// The server accepts either line, as it does not read the list.
+		const offered = possibleWordings(['box'], 'Netherlands', 'yes')
+		expect(offered).toContain(chapterShareWording(local, 'yes'))
 	})
 
 	it('names Pause IA for France, the incorporated French chapter', () => {
