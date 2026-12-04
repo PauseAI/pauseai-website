@@ -3,90 +3,69 @@ import { MAPBOX_KEY } from '../routes/communities/constants.js'
 export type Coordinate = { latitude: number; longitude: number }
 
 function geocodeUrl(searchText: string, countries?: string): string {
-	const countryParam = countries ? `&country=${encodeURIComponent(countries)}` : ''
-	return `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-		searchText
-	)}.json?access_token=${MAPBOX_KEY}&limit=10${countryParam}`
+	const params = new URLSearchParams({ q: searchText, access_token: MAPBOX_KEY, limit: '10' })
+	if (countries) params.set('country', countries)
+	return `https://api.mapbox.com/search/searchbox/v1/forward?${params}`
 }
 
-interface MapboxFeature {
-	center: [number, number]
-	// Mapbox's 0–1 match confidence for a feature.
-	relevance?: number
-	text?: string
-	place_name?: string
-	context?: { id: string; text: string }[]
+interface SearchBoxFeature {
+	geometry?: { coordinates?: [number, number] }
+	properties?: {
+		name?: string
+		full_address?: string
+		place_formatted?: string
+		context?: {
+			place?: { name?: string }
+			locality?: { name?: string }
+			district?: { name?: string }
+		}
+	}
 }
 
-interface MapboxResponse {
-	features?: MapboxFeature[]
+interface SearchBoxResponse {
+	features?: SearchBoxFeature[]
 }
 
-// Below this, Mapbox's own ranking no longer considers the result a
-// credible match for what was asked; accepting it risks pins on same-named
-// places in other cities. Matches at or above it still vary in precision
-// (city vs. rooftop), which consumers already tolerate.
-const MIN_RELEVANCE = 0.5
-// Ambiguity check: relevance scores how well the query matches *each*
-// candidate, so an ambiguity tie (e.g. "náměstí Svobody" in five Czech
-// towns) scores near 1.0 across several results of different cities. A
-// near-tie is only safe when the runner-up sits in the winner's own
-// (larger) municipality — e.g. the same Prague address matched as both the
-// street "Mariánské Náměstí 98/1" and the venue "Municipal Library".
-const NEAR_TIE_GAP = 0.05
-
-function cityOf(feature: MapboxFeature): string | undefined {
-	return feature.context?.find((entry) => entry.id.startsWith('place.'))?.text
+function cityOf(feature: SearchBoxFeature): string | undefined {
+	const context = feature.properties?.context
+	return context?.place?.name ?? context?.locality?.name ?? context?.district?.name
 }
 
 const geocodeCache = new Map<string, Coordinate | undefined>()
 
 /**
- * Accepts/rejects the top of a single forward response, shared by single and
- * batched callers: results below the relevance threshold or cross-city ties
- * between the top and runner-up are rejected so ambiguous strings produce no
- * coordinate instead of a wrong-city pin.
+ * Search Box does not provide Geocoding v5's numeric relevance score. To avoid
+ * placing a pin in the wrong city, reject results when its two highest-ranked
+ * candidates name different municipalities. Other results use Search Box's
+ * ranking, and its geometry coordinates are [longitude, latitude].
  */
-function pickCoordinate(location: string, data: MapboxResponse): Coordinate | undefined {
+function pickCoordinate(location: string, data: SearchBoxResponse): Coordinate | undefined {
 	const features = data.features ?? []
 	const top = features[0]
-	// Mapbox feature centers are [lon, lat].
-	const coordinate: Coordinate | undefined =
-		top && (top.relevance ?? 0) >= MIN_RELEVANCE
-			? { latitude: top.center[1], longitude: top.center[0] }
-			: undefined
-	if (!coordinate) {
-		console.warn(
-			`Mapbox geocoding ${
-				top ? 'relevance ' + top.relevance + ' below threshold' : 'matched nothing'
-			} for "${location}"`
-		)
+	const coordinates = top?.geometry?.coordinates
+	if (!coordinates || coordinates.length < 2) {
+		console.warn(`Mapbox Search Box matched no usable location for "${location}"`)
 		return undefined
 	}
+
 	const runnerUp = features[1]
-	if (
-		runnerUp &&
-		(runnerUp.relevance ?? 0) > (top.relevance ?? 0) - NEAR_TIE_GAP &&
-		cityOf(runnerUp) !== cityOf(top)
-	) {
+	const topCity = top ? cityOf(top) : undefined
+	const runnerUpCity = runnerUp ? cityOf(runnerUp) : undefined
+	if (topCity && runnerUpCity && topCity !== runnerUpCity) {
 		console.warn(
-			`Mapbox geocoding ambiguous: "${location}" ties between "${cityOf(top)}" and "${cityOf(
-				runnerUp
-			)}" (relevances ${top.relevance} / ${runnerUp.relevance}); dropping all matches`
+			`Mapbox Search Box ambiguous: "${location}" matched "${topCity}" and "${runnerUpCity}"; dropping all matches`
 		)
 		return undefined
 	}
-	return coordinate
+
+	return { latitude: coordinates[1], longitude: coordinates[0] }
 }
 
 /**
- * Resolves free-form location strings to coordinates through the Mapbox
- * geocoding API. Uncached locations are fetched in one parallel wave
- * (Mapbox v5 has no batch endpoint; v6's batch API serves no numeric
- * relevance, which the ambiguity guard depends on). Results — hits and
- * failures alike — are cached per calendar process, so the repeat occurrences
- * of a recurring event cost nothing and an unresolvable string cannot turn
- * into an API exhaustion loop.
+ * Resolves free-form locations, including points of interest, through Mapbox
+ * Search Box. Uncached locations are fetched in parallel. Results — hits and
+ * failures alike — are cached per calendar process, so recurring events do
+ * not repeatedly call the API and unresolvable strings cannot exhaust it.
  */
 export async function geocodeAll(
 	locations: string[],
@@ -107,12 +86,12 @@ export async function geocodeAll(
 			try {
 				const response = await fetch(geocodeUrl(location, countries))
 				if (response.ok) {
-					coordinate = pickCoordinate(location, (await response.json()) as MapboxResponse)
+					coordinate = pickCoordinate(location, (await response.json()) as SearchBoxResponse)
 				} else {
-					console.warn(`Mapbox geocoding failed with HTTP ${response.status}: "${location}"`)
+					console.warn(`Mapbox Search Box failed with HTTP ${response.status}: "${location}"`)
 				}
 			} catch (error) {
-				console.warn(`Mapbox geocoding failed: "${location}"`, error)
+				console.warn(`Mapbox Search Box failed: "${location}"`, error)
 			}
 			geocodeCache.set(location, coordinate)
 			results.set(location, coordinate)
@@ -120,3 +99,4 @@ export async function geocodeAll(
 	)
 	return results
 }
+
