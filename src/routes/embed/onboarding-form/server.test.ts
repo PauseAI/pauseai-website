@@ -266,10 +266,10 @@ const CLEARED = { 'GDPR chapter share permission': false, 'GDPR chapter share wo
 // Version 2's chapter question, still accepted from a form loaded before version 3.
 describe('onboarding submit: chapter sharing', () => {
 	const signup = legacySignup
-	const update = (recordToken?: string) => {
-		const { consent_version: _, ...legacy } = currentUpdate(recordToken)
-		return legacy
-	}
+	const update = (recordToken?: string) =>
+		Object.fromEntries(
+			Object.entries(currentUpdate(recordToken)).filter(([name]) => name !== 'consent_version')
+		)
 	beforeEach(() => {
 		for (const key of Object.keys(env)) delete env[key]
 		env.ONBOARDING_LIVE = 'true'
