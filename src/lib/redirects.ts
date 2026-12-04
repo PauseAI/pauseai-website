@@ -28,7 +28,12 @@ const REDIRECTS: Record<string, string> = {
 	'/contact': '/contact-us',
 	'/summits': '/summit',
 	'/privacy-policy': '/privacy',
-	'/australia-wins': '/australia-progress', // moved
+	// PauseAI Australia moved to its own site
+	'/australia': 'https://pauseai.org.au/',
+	'/australia-detail': 'https://pauseai.org.au/detail/',
+	'/australia-progress': 'https://pauseai.org.au/progress/',
+	'/australia-wins': 'https://pauseai.org.au/progress/',
+	'/australia-story': 'https://pauseai.org.au/',
 	// UK MP email tool moved to PauseAI UK's own site
 	'/uk-email-mp': 'https://pauseai.uk/campaigns/',
 	'/embed/uk-email-mp': 'https://pauseai.uk/campaigns/',

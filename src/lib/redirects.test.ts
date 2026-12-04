@@ -18,6 +18,18 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/selfie')).toEqual({ status: 301, location: '/sayno' })
 	})
 
+	it("sends the old Australia pages to the matching page on PauseAI Australia's own site", () => {
+		const expected = {
+			'/australia': 'https://pauseai.org.au/',
+			'/australia-detail': 'https://pauseai.org.au/detail/',
+			'/australia-progress': 'https://pauseai.org.au/progress/',
+			'/australia-wins': 'https://pauseai.org.au/progress/',
+			'/australia-story': 'https://pauseai.org.au/'
+		}
+		for (const [from, location] of Object.entries(expected))
+			expect(redirectOf(from), from).toEqual({ status: 301, location })
+	})
+
 	it('moves the collateral maker to the materials maker, keeping subpaths and the query string', () => {
 		expect(redirectOf('/tools/collateral')).toEqual({ status: 301, location: '/tools/materials' })
 		expect(redirectOf('/tools/collateral/', '?utm_source=qr')).toEqual({
