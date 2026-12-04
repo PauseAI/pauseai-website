@@ -44,12 +44,17 @@
 		volunteered: false,
 		volunteer_history: '',
 		had_grant: false,
-		grant_history: ''
+		grant_history: '',
+		/** The chosen files' names. The files themselves are never stored in the browser. */
+		quote_names: [] as string[],
+		/** The CRM already holds this submission id with other details. */
+		conflict: false
 	})
 	type Answers = ReturnType<typeof emptyAnswers>
 
 	// The answers are kept in this browser until the application is sent, the submission id
-	// with them, so sending again after a failure is a retry of the same application.
+	// with them, so sending again after a failure is a retry of the same application. Only
+	// startNewApplication replaces the id.
 	let answers = $state<Answers>(emptyAnswers())
 	let restored = false
 	onMount(() => {
@@ -60,6 +65,7 @@
 			// Start empty.
 		}
 		if (!answers.submission_id) answers.submission_id = newSubmissionId()
+		if (!Array.isArray(answers.quote_names)) answers.quote_names = []
 		restored = true
 	})
 	$effect(() => {
@@ -73,14 +79,23 @@
 	let fieldErrors = $state<MicrograntFieldErrors>({})
 	let agreed = $state(false)
 	let fileInput = $state<HTMLInputElement>()
+	// A file input cannot be refilled from storage, so a restored draft whose files are named
+	// but not chosen again in this page cannot be sent until they are.
+	let filesChosenHere = $state(0)
+	const filesToChooseAgain = $derived(
+		filesChosenHere === 0 && answers.quote_names.length > 0 ? answers.quote_names : []
+	)
 
 	let turnstileToken = $state('')
 	// Tokens are single-use: bumped after each post to remount the widget.
 	let turnstileNonce = $state(0)
 	const waitingForTurnstile = $derived(!submitting && !!turnstileSiteKey && turnstileToken === '')
-	const canSubmit = $derived(!submitting && !waitingForTurnstile)
+	// Resending under the same id with these answers would be refused again: the applicant
+	// either finds the confirmation or starts a new application.
+	const canSubmit = $derived(!submitting && !waitingForTurnstile && !answers.conflict)
 
 	let errorSummary = $state<HTMLElement>()
+	let conflictNotice = $state<HTMLElement>()
 	let thanks = $state<HTMLElement>()
 
 	const megabytes = (bytes: number) => bytes / 1_000_000
@@ -99,8 +114,25 @@
 	}
 
 	function onQuotesChange() {
-		const problem = checkQuotes()
-		fieldErrors = { ...fieldErrors, quotes: problem }
+		const files = [...(fileInput?.files ?? [])]
+		filesChosenHere = files.length
+		answers.quote_names = files.map((file) => file.name)
+		fieldErrors = { ...fieldErrors, quotes: checkQuotes() }
+	}
+
+	function removeRestoredQuotes() {
+		answers.quote_names = []
+		fieldErrors = { ...fieldErrors, quotes: undefined }
+	}
+
+	const chooseAgainMessage = (names: string[]) =>
+		`Please choose your files again before sending (${names.join(', ')}), or remove them.`
+
+	/** The answers stay; only the id changes, so the next send is a new application. */
+	function startNewApplication() {
+		answers.submission_id = newSubmissionId()
+		answers.conflict = false
+		errorMessage = ''
 	}
 
 	async function focusFirstError() {
@@ -111,12 +143,14 @@
 
 	// Never calls SvelteKit's update(), which would reset the form: on a failure everything the
 	// person entered stays in place.
-	const submit: SubmitFunction = ({ cancel }) => {
+	// The controls are disabled while a post runs, so what was sent is what is on screen.
+	const submit: SubmitFunction = ({ cancel, formData }) => {
 		if (submitting) {
 			cancel()
 			return
 		}
-		const quotesProblem = checkQuotes()
+		const quotesProblem =
+			filesToChooseAgain.length > 0 ? chooseAgainMessage(filesToChooseAgain) : checkQuotes()
 		if (quotesProblem) {
 			cancel()
 			errorMessage = 'Please check the highlighted fields.'
@@ -124,6 +158,8 @@
 			void focusFirstError()
 			return
 		}
+		const email = formData.get('email')
+		const sentTo = typeof email === 'string' ? email.trim() : ''
 		submitting = true
 		errorMessage = ''
 		fieldErrors = {}
@@ -132,17 +168,23 @@
 			turnstileToken = ''
 			turnstileNonce += 1
 			if (result.type === 'success' && result.data?.success) {
-				sent = { reference: (result.data.reference as number | null) ?? null, email: answers.email }
+				sent = { reference: (result.data.reference as number | null) ?? null, email: sentTo }
 				answers = emptyAnswers()
+				filesChosenHere = 0
 				agreed = false
 				await tick()
 				thanks?.focus()
 				return
 			}
+			if (result.type === 'failure' && result.data?.newSubmission) {
+				answers.conflict = true
+				await tick()
+				conflictNotice?.focus()
+				return
+			}
 			if (result.type === 'failure') {
 				errorMessage = String(result.data?.message ?? GENERIC_ERROR)
 				fieldErrors = (result.data?.fields as MicrograntFieldErrors | undefined) ?? {}
-				if (result.data?.newSubmission) answers.submission_id = newSubmissionId()
 			} else {
 				errorMessage = GENERIC_ERROR
 			}
@@ -215,278 +257,163 @@
 				/>
 			</div>
 
-			<fieldset>
-				<legend>About you</legend>
-				<div class="field">
-					<label class="field-label" for="microgrant-name">Full name *</label>
-					<input
-						type="text"
-						id="microgrant-name"
-						name="name"
-						autocomplete="name"
-						required
-						maxlength={LIMITS.name.max}
-						bind:value={answers.name}
-						aria-invalid={!!fieldErrors.name}
-						aria-describedby={errorId('name')}
-					/>
-					{#if fieldErrors.name}
-						<p class="field-error" id="microgrant-name-error">{fieldErrors.name}</p>
-					{/if}
-				</div>
-				<div class="field">
-					<label class="field-label" for="microgrant-email">Email *</label>
-					<input
-						type="email"
-						id="microgrant-email"
-						name="email"
-						autocomplete="email"
-						required
-						maxlength={LIMITS.email.max}
-						bind:value={answers.email}
-						aria-invalid={!!fieldErrors.email}
-						aria-describedby={describedBy('microgrant-email-hint', errorId('email'))}
-					/>
-					<p class="hint" id="microgrant-email-hint">Use the one you joined PauseAI with.</p>
-					{#if fieldErrors.email}
-						<p class="field-error" id="microgrant-email-error">{fieldErrors.email}</p>
-					{/if}
-				</div>
-				<div class="field">
-					<label class="field-label" for="microgrant-country">Country *</label>
-					<Combobox
-						id="microgrant-country"
-						name="country"
-						options={COUNTRIES}
-						required
-						placeholder="Select your country"
-						bind:value={answers.country}
-						invalid={!!fieldErrors.country}
-						describedBy={errorId('country')}
-					/>
-					{#if fieldErrors.country}
-						<p class="field-error" id="microgrant-country-error">{fieldErrors.country}</p>
-					{/if}
-				</div>
-				<div class="field">
-					<label class="field-label" for="microgrant-city">City *</label>
-					<input
-						type="text"
-						id="microgrant-city"
-						name="city"
-						autocomplete="address-level2"
-						required
-						maxlength={LIMITS.city.max}
-						bind:value={answers.city}
-						aria-invalid={!!fieldErrors.city}
-						aria-describedby={errorId('city')}
-					/>
-					{#if fieldErrors.city}
-						<p class="field-error" id="microgrant-city-error">{fieldErrors.city}</p>
-					{/if}
-				</div>
-			</fieldset>
-
-			<fieldset>
-				<legend>Project</legend>
-				<div class="field">
-					<label class="field-label" for="microgrant-title">Title *</label>
-					<input
-						type="text"
-						id="microgrant-title"
-						name="title"
-						required
-						maxlength={LIMITS.title.max}
-						bind:value={answers.title}
-						aria-invalid={!!fieldErrors.title}
-						aria-describedby={errorId('title')}
-					/>
-					{#if fieldErrors.title}
-						<p class="field-error" id="microgrant-title-error">{fieldErrors.title}</p>
-					{/if}
-				</div>
-				<div class="field">
-					<label class="field-label" for="microgrant-amount">Requested amount, EUR *</label>
-					<input
-						type="number"
-						id="microgrant-amount"
-						name="amount"
-						inputmode="decimal"
-						required
-						min="0.01"
-						max={MAX_AMOUNT_EUR}
-						step="0.01"
-						bind:value={answers.amount}
-						aria-invalid={!!fieldErrors.amount}
-						aria-describedby={errorId('amount')}
-					/>
-					{#if fieldErrors.amount}
-						<p class="field-error" id="microgrant-amount-error">{fieldErrors.amount}</p>
-					{/if}
-				</div>
-				<div class="dates">
+			<fieldset class="controls" disabled={submitting}>
+				<fieldset>
+					<legend>About you</legend>
 					<div class="field">
-						<label class="field-label" for="microgrant-start">Start *</label>
+						<label class="field-label" for="microgrant-name">Full name *</label>
 						<input
-							type="date"
-							id="microgrant-start"
-							name="start_date"
+							type="text"
+							id="microgrant-name"
+							name="name"
+							autocomplete="name"
 							required
-							min="2020-01-01"
-							max="2100-12-31"
-							bind:value={answers.start_date}
-							aria-invalid={!!fieldErrors.start_date}
-							aria-describedby={errorId('start_date')}
+							maxlength={LIMITS.name.max}
+							bind:value={answers.name}
+							aria-invalid={!!fieldErrors.name}
+							aria-describedby={errorId('name')}
 						/>
-						{#if fieldErrors.start_date}
-							<p class="field-error" id="microgrant-start_date-error">{fieldErrors.start_date}</p>
+						{#if fieldErrors.name}
+							<p class="field-error" id="microgrant-name-error">{fieldErrors.name}</p>
 						{/if}
 					</div>
 					<div class="field">
-						<label class="field-label" for="microgrant-end">Project end date *</label>
+						<label class="field-label" for="microgrant-email">Email *</label>
 						<input
-							type="date"
-							id="microgrant-end"
-							name="end_date"
+							type="email"
+							id="microgrant-email"
+							name="email"
+							autocomplete="email"
 							required
-							min={answers.start_date || '2020-01-01'}
-							max="2100-12-31"
-							bind:value={answers.end_date}
-							aria-invalid={!!fieldErrors.end_date}
-							aria-describedby={describedBy('microgrant-end-hint', errorId('end_date'))}
+							maxlength={LIMITS.email.max}
+							bind:value={answers.email}
+							aria-invalid={!!fieldErrors.email}
+							aria-describedby={describedBy('microgrant-email-hint', errorId('email'))}
 						/>
-						{#if fieldErrors.end_date}
-							<p class="field-error" id="microgrant-end_date-error">{fieldErrors.end_date}</p>
+						<p class="hint" id="microgrant-email-hint">Use the one you joined PauseAI with.</p>
+						{#if fieldErrors.email}
+							<p class="field-error" id="microgrant-email-error">{fieldErrors.email}</p>
 						{/if}
 					</div>
-				</div>
-				<p class="hint" id="microgrant-end-hint">
-					On the end date we email you a short report form. The report and receipts are due within a
-					month of it. If the project runs late, tell us and we move the date.
-				</p>
-				{#each PLAN_QUESTIONS as [field, label] (field)}
 					<div class="field">
-						<label class="field-label" for="microgrant-{field}">{label} *</label>
-						<textarea
-							id="microgrant-{field}"
-							name={field}
-							rows="4"
+						<label class="field-label" for="microgrant-country">Country *</label>
+						<Combobox
+							id="microgrant-country"
+							name="country"
+							options={COUNTRIES}
 							required
-							maxlength={LIMITS[field].max}
-							bind:value={answers[field]}
-							aria-invalid={!!fieldErrors[field]}
-							aria-describedby={errorId(field)}></textarea>
-						{#if fieldErrors[field]}
-							<p class="field-error" id="microgrant-{field}-error">{fieldErrors[field]}</p>
+							placeholder="Select your country"
+							bind:value={answers.country}
+							invalid={!!fieldErrors.country}
+							describedBy={errorId('country')}
+						/>
+						{#if fieldErrors.country}
+							<p class="field-error" id="microgrant-country-error">{fieldErrors.country}</p>
 						{/if}
 					</div>
-				{/each}
-				<div class="field">
-					<label class="field-label" for="microgrant-quotes">
-						Price quotes <span class="optional">(PDF, JPEG or PNG)</span>
-					</label>
-					<input
-						type="file"
-						id="microgrant-quotes"
-						name="quotes"
-						multiple
-						accept={QUOTE_ACCEPT}
-						bind:this={fileInput}
-						onchange={onQuotesChange}
-						aria-invalid={!!fieldErrors.quotes}
-						aria-describedby={describedBy('microgrant-quotes-hint', errorId('quotes'))}
-					/>
-					<p class="hint" id="microgrant-quotes-hint">
-						A supplier's offer or a screenshot of a shop page. Up to {MAX_QUOTES} files, at most {megabytes(
-							MAX_QUOTE_BYTES
-						)} MB each and {megabytes(MAX_QUOTES_TOTAL_BYTES)} MB together.
-					</p>
-					{#if fieldErrors.quotes}
-						<p class="field-error" id="microgrant-quotes-error">{fieldErrors.quotes}</p>
-					{/if}
-				</div>
-				{#each OUTCOME_QUESTIONS as [field, label] (field)}
 					<div class="field">
-						<label class="field-label" for="microgrant-{field}">{label} *</label>
-						<textarea
-							id="microgrant-{field}"
-							name={field}
-							rows="4"
+						<label class="field-label" for="microgrant-city">City *</label>
+						<input
+							type="text"
+							id="microgrant-city"
+							name="city"
+							autocomplete="address-level2"
 							required
-							maxlength={LIMITS[field].max}
-							bind:value={answers[field]}
-							aria-invalid={!!fieldErrors[field]}
-							aria-describedby={errorId(field)}></textarea>
-						{#if fieldErrors[field]}
-							<p class="field-error" id="microgrant-{field}-error">{fieldErrors[field]}</p>
+							maxlength={LIMITS.city.max}
+							bind:value={answers.city}
+							aria-invalid={!!fieldErrors.city}
+							aria-describedby={errorId('city')}
+						/>
+						{#if fieldErrors.city}
+							<p class="field-error" id="microgrant-city-error">{fieldErrors.city}</p>
 						{/if}
 					</div>
-				{/each}
-			</fieldset>
+				</fieldset>
 
-			<fieldset aria-describedby={errorId('payment_type')}>
-				<legend>Payment *</legend>
-				<label class="choice">
-					<input
-						type="radio"
-						name="payment_type"
-						value="reimbursement"
-						required
-						bind:group={answers.payment_type}
-					/>
-					<span>
-						Reimbursement: you pay the costs, we repay them after your report and receipts
-					</span>
-				</label>
-				<label class="choice">
-					<input
-						type="radio"
-						name="payment_type"
-						value="advance"
-						bind:group={answers.payment_type}
-					/>
-					<span>Advance: we pay before you spend (tell us why you need it upfront)</span>
-				</label>
-				{#if fieldErrors.payment_type}
-					<p class="field-error" id="microgrant-payment_type-error">{fieldErrors.payment_type}</p>
-				{/if}
-				{#if answers.payment_type === 'advance'}
+				<fieldset>
+					<legend>Project</legend>
 					<div class="field">
-						<label class="field-label" for="microgrant-advance_reason">
-							Why do you need the money upfront? *
-						</label>
-						<textarea
-							id="microgrant-advance_reason"
-							name="advance_reason"
-							rows="3"
+						<label class="field-label" for="microgrant-title">Title *</label>
+						<input
+							type="text"
+							id="microgrant-title"
+							name="title"
 							required
-							maxlength={LIMITS.advance_reason.max}
-							bind:value={answers.advance_reason}
-							aria-invalid={!!fieldErrors.advance_reason}
-							aria-describedby={errorId('advance_reason')}></textarea>
-						{#if fieldErrors.advance_reason}
-							<p class="field-error" id="microgrant-advance_reason-error">
-								{fieldErrors.advance_reason}
-							</p>
+							maxlength={LIMITS.title.max}
+							bind:value={answers.title}
+							aria-invalid={!!fieldErrors.title}
+							aria-describedby={errorId('title')}
+						/>
+						{#if fieldErrors.title}
+							<p class="field-error" id="microgrant-title-error">{fieldErrors.title}</p>
 						{/if}
 					</div>
-				{/if}
-			</fieldset>
-
-			<fieldset>
-				<legend>Volunteering history with PauseAI</legend>
-				{#each HISTORY_QUESTIONS as [box, field, label, question] (field)}
-					<label class="choice">
-						<input type="checkbox" name={box} bind:checked={answers[box]} />
-						<span>{label}</span>
-					</label>
-					{#if answers[box]}
+					<div class="field">
+						<label class="field-label" for="microgrant-amount">Requested amount, EUR *</label>
+						<input
+							type="number"
+							id="microgrant-amount"
+							name="amount"
+							inputmode="decimal"
+							required
+							min="0.01"
+							max={MAX_AMOUNT_EUR}
+							step="0.01"
+							bind:value={answers.amount}
+							aria-invalid={!!fieldErrors.amount}
+							aria-describedby={errorId('amount')}
+						/>
+						{#if fieldErrors.amount}
+							<p class="field-error" id="microgrant-amount-error">{fieldErrors.amount}</p>
+						{/if}
+					</div>
+					<div class="dates">
 						<div class="field">
-							<label class="field-label" for="microgrant-{field}">{question} *</label>
+							<label class="field-label" for="microgrant-start">Start *</label>
+							<input
+								type="date"
+								id="microgrant-start"
+								name="start_date"
+								required
+								min="2020-01-01"
+								max="2100-12-31"
+								bind:value={answers.start_date}
+								aria-invalid={!!fieldErrors.start_date}
+								aria-describedby={errorId('start_date')}
+							/>
+							{#if fieldErrors.start_date}
+								<p class="field-error" id="microgrant-start_date-error">{fieldErrors.start_date}</p>
+							{/if}
+						</div>
+						<div class="field">
+							<label class="field-label" for="microgrant-end">Project end date *</label>
+							<input
+								type="date"
+								id="microgrant-end"
+								name="end_date"
+								required
+								min={answers.start_date || '2020-01-01'}
+								max="2100-12-31"
+								bind:value={answers.end_date}
+								aria-invalid={!!fieldErrors.end_date}
+								aria-describedby={describedBy('microgrant-end-hint', errorId('end_date'))}
+							/>
+							{#if fieldErrors.end_date}
+								<p class="field-error" id="microgrant-end_date-error">{fieldErrors.end_date}</p>
+							{/if}
+						</div>
+					</div>
+					<p class="hint" id="microgrant-end-hint">
+						On the end date we email you a short report form. The report and receipts are due within
+						a month of it. If the project runs late, tell us and we move the date.
+					</p>
+					{#each PLAN_QUESTIONS as [field, label] (field)}
+						<div class="field">
+							<label class="field-label" for="microgrant-{field}">{label} *</label>
 							<textarea
 								id="microgrant-{field}"
 								name={field}
-								rows="3"
+								rows="4"
 								required
 								maxlength={LIMITS[field].max}
 								bind:value={answers[field]}
@@ -496,71 +423,210 @@
 								<p class="field-error" id="microgrant-{field}-error">{fieldErrors[field]}</p>
 							{/if}
 						</div>
-					{/if}
-				{/each}
-			</fieldset>
-
-			<fieldset>
-				<legend>Agreements</legend>
-				<ul class="agreements">
-					<li>
-						This request covers resources and/or investment, not volunteer time (we have salaried
-						employees and a <Link href="/volunteer-stipends" target="_blank">stipend system</Link> for
-						this)
-					</li>
-					<li>I will provide receipts and a success review within one month of completion</li>
-					<li>
-						I've filled out the <Link href="/join" target="_blank">join form</Link> previously
-					</li>
-				</ul>
-				<label class="choice">
-					<input
-						type="checkbox"
-						name="agreed"
-						required
-						bind:checked={agreed}
-						aria-invalid={!!fieldErrors.agreed}
-						aria-describedby={errorId('agreed')}
-					/>
-					<span>I agree to the above statements *</span>
-				</label>
-				{#if fieldErrors.agreed}
-					<p class="field-error" id="microgrant-agreed-error">{fieldErrors.agreed}</p>
-				{/if}
-			</fieldset>
-
-			{#key turnstileNonce}
-				<Turnstile bind:token={turnstileToken} />
-			{/key}
-
-			<!-- The field errors are repeated for screen readers, which can't see them highlighted. -->
-			<div role="alert">
-				{#if errorMessage}
-					<p class="form-error" tabindex="-1" bind:this={errorSummary}>
-						{errorMessage}
-						{#each Object.entries(fieldErrors) as [field, fieldError] (field)}
-							{#if fieldError}
-								<span class="visually-hidden">{fieldError}</span>
+					{/each}
+					<div class="field">
+						<label class="field-label" for="microgrant-quotes">
+							Price quotes <span class="optional">(PDF, JPEG or PNG)</span>
+						</label>
+						<input
+							type="file"
+							id="microgrant-quotes"
+							name="quotes"
+							multiple
+							accept={QUOTE_ACCEPT}
+							bind:this={fileInput}
+							onchange={onQuotesChange}
+							aria-invalid={!!fieldErrors.quotes}
+							aria-describedby={describedBy('microgrant-quotes-hint', errorId('quotes'))}
+						/>
+						<p class="hint" id="microgrant-quotes-hint">
+							A supplier's offer or a screenshot of a shop page. Up to {MAX_QUOTES} files, at most {megabytes(
+								MAX_QUOTE_BYTES
+							)} MB each and {megabytes(MAX_QUOTES_TOTAL_BYTES)} MB together.
+						</p>
+						{#if filesToChooseAgain.length > 0}
+							<p class="hint">
+								Choose these files again before sending: {filesToChooseAgain.join(', ')}.
+								<button type="button" class="link" onclick={removeRestoredQuotes}>
+									Remove them
+								</button>
+							</p>
+						{/if}
+						{#if fieldErrors.quotes}
+							<p class="field-error" id="microgrant-quotes-error">{fieldErrors.quotes}</p>
+						{/if}
+					</div>
+					{#each OUTCOME_QUESTIONS as [field, label] (field)}
+						<div class="field">
+							<label class="field-label" for="microgrant-{field}">{label} *</label>
+							<textarea
+								id="microgrant-{field}"
+								name={field}
+								rows="4"
+								required
+								maxlength={LIMITS[field].max}
+								bind:value={answers[field]}
+								aria-invalid={!!fieldErrors[field]}
+								aria-describedby={errorId(field)}></textarea>
+							{#if fieldErrors[field]}
+								<p class="field-error" id="microgrant-{field}-error">{fieldErrors[field]}</p>
 							{/if}
-						{/each}
-					</p>
-				{/if}
-			</div>
+						</div>
+					{/each}
+				</fieldset>
 
-			<button
-				type="submit"
-				disabled={!canSubmit}
-				aria-describedby={waitingForTurnstile ? 'microgrant-submit-hint' : undefined}
-			>
-				{submitting ? 'Sending…' : 'Submit application'}
-			</button>
-			<div role="status">
-				{#if waitingForTurnstile}
-					<p class="hint" id="microgrant-submit-hint">
-						You can submit once the anti-spam check above has finished.
-					</p>
+				<fieldset aria-describedby={errorId('payment_type')}>
+					<legend>Payment *</legend>
+					<label class="choice">
+						<input
+							type="radio"
+							name="payment_type"
+							value="reimbursement"
+							required
+							bind:group={answers.payment_type}
+						/>
+						<span>
+							Reimbursement: you pay the costs, we repay them after your report and receipts
+						</span>
+					</label>
+					<label class="choice">
+						<input
+							type="radio"
+							name="payment_type"
+							value="advance"
+							bind:group={answers.payment_type}
+						/>
+						<span>Advance: we pay before you spend (tell us why you need it upfront)</span>
+					</label>
+					{#if fieldErrors.payment_type}
+						<p class="field-error" id="microgrant-payment_type-error">{fieldErrors.payment_type}</p>
+					{/if}
+					{#if answers.payment_type === 'advance'}
+						<div class="field">
+							<label class="field-label" for="microgrant-advance_reason">
+								Why do you need the money upfront? *
+							</label>
+							<textarea
+								id="microgrant-advance_reason"
+								name="advance_reason"
+								rows="3"
+								required
+								maxlength={LIMITS.advance_reason.max}
+								bind:value={answers.advance_reason}
+								aria-invalid={!!fieldErrors.advance_reason}
+								aria-describedby={errorId('advance_reason')}></textarea>
+							{#if fieldErrors.advance_reason}
+								<p class="field-error" id="microgrant-advance_reason-error">
+									{fieldErrors.advance_reason}
+								</p>
+							{/if}
+						</div>
+					{/if}
+				</fieldset>
+
+				<fieldset>
+					<legend>Volunteering history with PauseAI</legend>
+					{#each HISTORY_QUESTIONS as [box, field, label, question] (field)}
+						<label class="choice">
+							<input type="checkbox" name={box} bind:checked={answers[box]} />
+							<span>{label}</span>
+						</label>
+						{#if answers[box]}
+							<div class="field">
+								<label class="field-label" for="microgrant-{field}">{question} *</label>
+								<textarea
+									id="microgrant-{field}"
+									name={field}
+									rows="3"
+									required
+									maxlength={LIMITS[field].max}
+									bind:value={answers[field]}
+									aria-invalid={!!fieldErrors[field]}
+									aria-describedby={errorId(field)}></textarea>
+								{#if fieldErrors[field]}
+									<p class="field-error" id="microgrant-{field}-error">{fieldErrors[field]}</p>
+								{/if}
+							</div>
+						{/if}
+					{/each}
+				</fieldset>
+
+				<fieldset>
+					<legend>Agreements</legend>
+					<ul class="agreements">
+						<li>
+							This request covers resources and/or investment, not volunteer time (we have salaried
+							employees and a <Link href="/volunteer-stipends" target="_blank">stipend system</Link> for
+							this)
+						</li>
+						<li>I will provide receipts and a success review within one month of completion</li>
+						<li>
+							I've filled out the <Link href="/join" target="_blank">join form</Link> previously
+						</li>
+					</ul>
+					<label class="choice">
+						<input
+							type="checkbox"
+							name="agreed"
+							required
+							bind:checked={agreed}
+							aria-invalid={!!fieldErrors.agreed}
+							aria-describedby={errorId('agreed')}
+						/>
+						<span>I agree to the above statements *</span>
+					</label>
+					{#if fieldErrors.agreed}
+						<p class="field-error" id="microgrant-agreed-error">{fieldErrors.agreed}</p>
+					{/if}
+				</fieldset>
+
+				{#key turnstileNonce}
+					<Turnstile bind:token={turnstileToken} />
+				{/key}
+
+				<!-- The field errors are repeated for screen readers, which can't see them highlighted. -->
+				<div role="alert">
+					{#if errorMessage}
+						<p class="form-error" tabindex="-1" bind:this={errorSummary}>
+							{errorMessage}
+							{#each Object.entries(fieldErrors) as [field, fieldError] (field)}
+								{#if fieldError}
+									<span class="visually-hidden">{fieldError}</span>
+								{/if}
+							{/each}
+						</p>
+					{/if}
+				</div>
+
+				{#if answers.conflict}
+					<div class="form-error" tabindex="-1" bind:this={conflictNotice}>
+						<p>
+							We may already have this application, sent earlier with different details. Please
+							check your inbox for our confirmation with a reference: if it is there, there is
+							nothing more to send. To send these answers as a new application instead, start a new
+							one.
+						</p>
+						<button type="button" class="secondary" onclick={startNewApplication}>
+							Start a new application
+						</button>
+					</div>
 				{/if}
-			</div>
+
+				<button
+					type="submit"
+					disabled={!canSubmit}
+					aria-describedby={waitingForTurnstile ? 'microgrant-submit-hint' : undefined}
+				>
+					{submitting ? 'Sending…' : 'Submit application'}
+				</button>
+				<div role="status">
+					{#if waitingForTurnstile}
+						<p class="hint" id="microgrant-submit-hint">
+							You can submit once the anti-spam check above has finished.
+						</p>
+					{/if}
+				</div>
+			</fieldset>
 		</form>
 	{/if}
 </section>
@@ -605,6 +671,11 @@
 		margin: 0;
 		padding: 0;
 		border: none;
+	}
+
+	.controls {
+		gap: 1.5rem;
+		min-width: 0;
 	}
 
 	legend {
@@ -749,6 +820,21 @@
 		border-radius: 50px;
 		cursor: pointer;
 		transition: opacity 0.2s;
+	}
+
+	.form-error p {
+		margin: 0 0 0.75rem;
+	}
+
+	button.link {
+		display: inline;
+		padding: 0;
+		color: var(--brand);
+		font-size: inherit;
+		font-weight: normal;
+		text-decoration: underline;
+		background: none;
+		border-radius: 0;
 	}
 
 	button.secondary {
