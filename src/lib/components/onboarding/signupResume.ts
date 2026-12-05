@@ -150,14 +150,10 @@ export function afterRecordGone(
 
 // Where the form goes when the server finds no chapter answer for the row's country
 // (the row's answer is for another country, or it holds none): back to the question.
-// The browse form shows it itself; the contact flow asks it on step 1; a /subscribe
-// continuation, which has no step 1, asks it on its intent step.
-export function afterChapterAnswerMissing(
-	mode: 'contact' | 'browse',
-	isContinuation: boolean
-): 'stay' | 'step-1' | 'step-2' {
-	if (mode === 'browse') return 'stay'
-	return isContinuation ? 'step-2' : 'step-1'
+// The browse form shows it itself; the contact flow, the /subscribe continuation
+// included, shows the chapter box on its step 2.
+export function afterChapterAnswerMissing(mode: 'contact' | 'browse'): 'stay' | 'step-2' {
+	return mode === 'browse' ? 'stay' : 'step-2'
 }
 
 // Drops the stored answer, keeping the row: the server says it does not hold one for

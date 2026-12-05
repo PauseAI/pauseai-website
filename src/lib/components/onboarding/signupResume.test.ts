@@ -139,10 +139,9 @@ describe('signupResume', () => {
 	})
 
 	it('sends a missing chapter answer back to wherever the question can be shown', () => {
-		expect(afterChapterAnswerMissing('browse', false)).toBe('stay')
-		expect(afterChapterAnswerMissing('contact', false)).toBe('step-1')
-		// The /subscribe continuation has no step 1; it asks on its intent step.
-		expect(afterChapterAnswerMissing('contact', true)).toBe('step-2')
+		expect(afterChapterAnswerMissing('browse')).toBe('stay')
+		// The chapter box is on step 2, for /join and the /subscribe continuation alike.
+		expect(afterChapterAnswerMissing('contact')).toBe('step-2')
 	})
 
 	it('forgets only the stored chapter answer, keeping the row', () => {

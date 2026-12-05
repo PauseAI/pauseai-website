@@ -30,7 +30,7 @@ import { subscribeToSubstackNewsletter } from '$lib/server/substack'
 import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/server/memberCrm'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
-import { possibleWordings } from '$lib/components/onboarding/chapterShare'
+import { offersLaunchNotice, possibleWordings } from '$lib/components/onboarding/chapterShare'
 import {
 	COUNTRIES,
 	DISCOVERY_OPTIONS,
@@ -40,8 +40,10 @@ import {
 	SKILLS,
 	WEEKLY_HOURS,
 	FORM_VERSION,
+	LEGACY_FORM_VERSION,
 	asksChapterQuestion,
 	isChapterAnswer,
+	isConsentVersion,
 	isValidUKPostcode,
 	normaliseUKPostcode,
 	signupSource,
@@ -222,6 +224,14 @@ export const actions: Actions = {
 		const chapterAnswer = isChapterAnswer(postedAnswer) ? postedAnswer : null
 		// Multipart encoding turns the wording's line breaks into CRLF; stored as LF.
 		const chapterWording = getString(data, 'chapter_share_wording').replace(/\r\n?/g, '\n')
+		// The email consent wordings the form showed (docs/join-form-flow.md, "Email
+		// consents"). A form loaded before they shipped posts none: it showed version 2's
+		// chapter question and Keep me informed, so its row follows version 2's rules.
+		const postedConsentVersion = getString(data, 'consent_version')
+		const namedConsents = isConsentVersion(postedConsentVersion)
+		// Set by the forms that show the consent boxes (/join step 2, the browse card,
+		// /subscribe): their answers are given on this post, so it is stamped.
+		const consentShown = namedConsents && data.get('consent_shown') === '1'
 
 		// Creates (both forms) require all four fields; an update (the volunteer
 		// step, or the subscribe "do more" hand-off) patches an existing record and
@@ -269,8 +279,8 @@ export const actions: Actions = {
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,
-			// Signing up is itself the privacy-policy consent: the /join checkbox,
-			// the line under the chapter-site checkbox and the /subscribe microcopy
+			// Signing up is itself the privacy-policy consent: the line above /join's
+			// step 2 Submit, the browse card's checkbox and the /subscribe microcopy
 			// all link it.
 			'Data privacy policy agreed': true
 		}
@@ -291,7 +301,7 @@ export const actions: Actions = {
 		// yet, so a retried create whose first attempt never landed is still whole.
 		if (!existingRecordId || toCrm) {
 			fields['Signup source'] = signupSource(isSubscribeForm ? 'subscribe' : 'join', country)
-			fields['Form version'] = FORM_VERSION
+			fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
 			// CiviCRM sends the signup emails only for rows marked as its own. Create-only, so
 			// a row's sender is fixed when it is created and no later post can change it.
 			fields['Signup emails sent by'] = 'CiviCRM'
@@ -396,11 +406,12 @@ export const actions: Actions = {
 			fields['GDPR chapter share permission'] = false
 			fields['GDPR chapter share wording'] = ''
 		} else if (chapterCountry && chapterAnswer !== null) {
-			// 'chapter-site' is 'join' with softer wording shown while embedded on
-			// that chapter's own site (chapterShare.ts) — either may legitimately
-			// be what the visitor saw, and the post doesn't say which.
+			// A version 3 form shows the chapter's email box; an older one version 2's
+			// question, where 'chapter-site' was 'join' with the wording shown while
+			// embedded on that chapter's own site (chapterShare.ts), and the post
+			// doesn't say which.
 			const offered = possibleWordings(
-				isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
+				namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
 				chapterCountry,
 				chapterAnswer
 			)
@@ -416,6 +427,68 @@ export const actions: Actions = {
 				storedWording.trim() !== '' &&
 				storedCountry.toLowerCase() === chapterCountry.toLowerCase()
 			if (!answered) return chapterAnswerMissing()
+		}
+
+		// A form loaded before version 3 shipped must not write version 2 answers into a
+		// row that already follows version 3's rules: its sharing-only Yes would be read
+		// as chapter email. (CiviCRM makes the same check for its contacts,
+		// pauseai-civicrm #1503.)
+		const storedFormVersion = Number(storedRow?.['Form version']) || 0
+		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
+			return fail(409, {
+				message: 'This form is out of date. Please reload the page and try again.'
+			})
+		}
+		// A version 3 signup that picks a row up again (resumed) always shows the
+		// chapter box, so it must carry a fresh answer: the row's own may be version 2's,
+		// which meant sharing only. On either backend, whatever the row's version.
+		if (
+			namedConsents &&
+			isSignup &&
+			existingRecordId &&
+			chapterCountry &&
+			asksChapterQuestion(chapterCountry) &&
+			chapterAnswer === null
+		) {
+			return chapterAnswerMissing()
+		}
+		// Its answers then move a version 2 Airtable row to version 3, so they are read
+		// by version 3's rules. (CiviCRM is sent Form version on every post.)
+		const upgradesRow =
+			namedConsents && isSignup && storedRow !== null && storedFormVersion < FORM_VERSION
+		if (upgradesRow) fields['Form version'] = FORM_VERSION
+
+		// Proof of what the person agreed to by email, and when: the wording set the
+		// form showed and the server's clock, written on every post from a form that
+		// shows the boxes (whatever changed on it), and on a /subscribe continuation
+		// that showed the chapter box again. The volunteer step only reposts what was
+		// given. Never on a version 2 row the post does not move to version 3.
+		const rowFollowsNamedConsents =
+			!existingRecordId || toCrm || upgradesRow || storedFormVersion >= FORM_VERSION
+		if (namedConsents && rowFollowsNamedConsents && (consentShown || chapterAnswer !== null)) {
+			fields['Consent version'] = postedConsentVersion
+			fields['Consent recorded at'] = new Date().toISOString()
+		}
+		// The box in the chapter's place where the country has no chapter yet: one
+		// email from PauseAI Global when a chapter starts there. Only from a post that
+		// showed it: one carrying the no-chapter note as its chapter answer.
+		if (namedConsents && rowFollowsNamedConsents && chapterAnswer !== null) {
+			fields['Chapter launch notice'] =
+				data.get('chapter_launch_notice') === 'on' &&
+				offersLaunchNotice(chapterCountry, chapterWording)
+		}
+		// At least one box: the form's rule, also here, so no signup stores someone's
+		// details for nothing they asked for.
+		if (
+			consentShown &&
+			isSignup &&
+			!keepInformed &&
+			!newsletter &&
+			chapterAnswer !== 'yes' &&
+			fields['Chapter launch notice'] !== true &&
+			intent === 'None'
+		) {
+			return fail(400, { message: 'Please tick at least one box.' })
 		}
 
 		// Verification vouches for one address (docs/join-form-flow.md, "Email verification

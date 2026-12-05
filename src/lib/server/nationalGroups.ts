@@ -56,7 +56,9 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		lumaLink: text(row.luma),
 		substackLink: text(row.substack),
 		public: true,
-		image: text(row.image) || undefined
+		image: text(row.image) || undefined,
+		// Served once the directory has it (pauseai-civicrm #1503); absent until then.
+		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined
 	}
 }
 

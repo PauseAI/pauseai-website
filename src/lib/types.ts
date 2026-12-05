@@ -111,6 +111,8 @@ export type NationalGroup = {
 	image?: string
 	id: string
 	public: boolean
+	// CiviCRM's "Own legal entity", once the chapter directory serves it.
+	ownLegalEntity?: boolean
 } & Record<NationalGroupLink, string | undefined>
 
 export type NationalGroupLink =
