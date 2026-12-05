@@ -72,7 +72,7 @@ _Focus: Create materials, set up platforms_
 - **Flyers**: Make them with our [materials maker](/tools/materials) or adapt from Figma; find photos in our [image Drive folder](https://drive.google.com/drive/folders/1zpBbJ6WOEjqtuPJWC1eEXTsh7R6xJ118?usp=sharing)
 - **Website**: Choose one approach:
 
-  - Page on pauseai.info (e.g., [PauseAI Australia](https://pauseai.info/australia))
+  - Page on pauseai.info
   - Clone the [GitHub repo](https://github.com/PauseAI/pauseai-website) and translate
   - Custom site (like [PauseIA France](https://pauseia.fr/))
 

@@ -48,7 +48,7 @@ Flow on `/join`:
 | `src/routes/embed/onboarding-form/stub/+page.svelte`    | Stub inspection page rendered when `ONBOARDING_LIVE` is not `true`.                                                                           |
 | `src/routes/embed/onboarding-form/stub/+page.server.ts` | `load` function returning in-memory stub submissions.                                                                                         |
 
-The embed wrapper does five things the `/join` route does not:
+The embed wrapper does six things the `/join` route does not:
 
 1. **Query-param prefill** — reads `?country=`, `?city=`, `?languages=` and
    passes them to `OnboardingFlow` as `initialCountry` / `initialCity` /
@@ -76,6 +76,9 @@ The embed wrapper does five things the `/join` route does not:
    on every layout change so the host can resize the iframe. The wrapper also
    drops its `min-height: 100dvh` in embedded mode so the reported height can
    shrink as well as grow.
+1. **No browse option** — passes `offerBrowse={false}`, so step 1 has no
+   "I just want to take action now" button that skips signing up. Step 2's
+   choice of the same name stays; it signs the person up.
 
 ### Route 3 — `/subscribe` (newsletter-only signup)
 
@@ -356,7 +359,7 @@ stateDiagram-v2
     [*] --> Step1
     Step1: Step 1 — Basic info<br/>(name, email, country, city,<br/>optional UK postcode and university<br/>when country = United Kingdom,<br/>then the chapter question)
     Step1 --> Step2: Continue (client-side, mode=contact)
-    Step1 --> Browse: "I just want to take action now" (mode=browse)
+    Step1 --> Browse: "I just want to take action now" (mode=browse, not on the embed)
     Browse: Browse mode<br/>(act-now, no signup)<br/>includes ActionCards
 
     Step2: Step 2 — Opt-ins + intent<br/>(opt-ins: keep informed / newsletter;<br/>intent: act-now / volunteer / lead)

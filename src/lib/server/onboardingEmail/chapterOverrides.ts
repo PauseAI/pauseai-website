@@ -45,8 +45,10 @@ function chapterLink(chapter: ChapterBlockData | null, label: string): string | 
 // Both UK emails are ported from the welcome emails PauseAI UK's director sent as MailerSend
 // tests on 2026-09-15, wording kept as written. Every link is fixed here at the chapter's
 // request rather than drawn from the chapter list, which this section does not read,
-// so keeping the WhatsApp invite and the calendar current is an edit to this file.
-const UK_WHATSAPP_URL = 'https://chat.whatsapp.com/F0nj2RjLNeB1P1hyoDFsTz'
+// so keeping the WhatsApp link and the calendar current is an edit to this file.
+// The WhatsApp link is the chapter's own page, not a group invite: after a bot check it opens
+// a chat with the UK number, which replies with the community link.
+const UK_WHATSAPP_URL = 'https://pauseai.uk/whatsapp'
 const UK_EVENTS_CALENDAR_URL = 'https://luma.com/pauseai.uk'
 const UK_INTRO_CALL = 'https://calendar.app.google/w5t7EgCFwCGKcnAS7'
 const UK_CAMPAIGNS_URL = 'https://pauseai.uk/campaigns'
@@ -94,7 +96,7 @@ function ukActionBlocks(): EmailBlock[] {
  *  front, everyone else hears of it only here. */
 function ukSignoff(closing: string[], withWhatsApp: boolean): EmailBlock[] {
 	const communityLine = withWhatsApp
-		? `Join the [PauseAI UK WhatsApp community](${UK_WHATSAPP_URL}) and subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
+		? `[Message PauseAI UK on WhatsApp](${UK_WHATSAPP_URL}) to join our community, and subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
 		: `Subscribe to our [events calendar](${UK_EVENTS_CALENDAR_URL}).`
 	return [
 		{ type: 'signoff', lines: closing },
@@ -139,7 +141,7 @@ const uk: ChapterOverride = {
 				{ type: 'heading', text: 'Join the community' },
 				{
 					type: 'paragraph',
-					text: `If you're interested in volunteering for PauseAI, please join the [PauseAI UK WhatsApp community](${UK_WHATSAPP_URL}), find your local group chat (or suggest a new one) and introduce yourself.`
+					text: `If you're interested in volunteering for PauseAI, please [message PauseAI UK on WhatsApp](${UK_WHATSAPP_URL}) for the link to our community, then find your local group chat (or suggest a new one) and introduce yourself.`
 				},
 				{ type: 'heading', text: 'Upcoming events' },
 				...ukActionBlocks()
@@ -482,31 +484,31 @@ const GERMANY_ONBOARDING_CALL_URL = `${GERMANY_SITE}/mitmachen`
 
 /** One of the "Außerdem" items: a bold title, the text, and its link on a line of its own. Only
  *  each email's main step is a button, so the confirm button is not lost among a row of them. */
-function germanyItem(title: string, text: string, label: string, url: string): EmailBlock {
+function germanItem(title: string, text: string, label: string, url: string): EmailBlock {
 	return { type: 'paragraph', text: `**${title}**\n${text}\n[${label}](${url})` }
 }
 
-/** The community items every German email lists, in the chapter's order. */
+/** The community items every PauseAI Deutschland email lists, in the chapter's order. */
 const GERMANY_COMMUNITY: EmailBlock[] = [
-	germanyItem(
+	germanItem(
 		'Unsere Discord-Community',
 		'Wir kommunizieren und arbeiten hauptsächlich über Discord. Komm rein und sag Hallo.',
 		'Discord beitreten',
 		'https://discord.gg/VuVVyJQ37M'
 	),
-	germanyItem(
+	germanItem(
 		'Lokalgruppen',
 		'Werde Teil einer Lokalgruppe in Deiner Nähe. Gemeinsam organisieren wir Infoabende, Stammtische und Aktionen vor Ort.',
 		'Lokalgruppen finden',
 		`${GERMANY_SITE}/lokalgruppen`
 	),
-	germanyItem(
+	germanItem(
 		'Unsere WhatsApp-Community',
 		'Tritt unserer Gruppe bei, um Dich mit anderen auszutauschen und Neuigkeiten mitzubekommen.',
 		'Zur WhatsApp-Gruppe',
 		'https://chat.whatsapp.com/C7p9cdH41IE1MQwPHQLWCX?mode=ems_share_t'
 	),
-	germanyItem(
+	germanItem(
 		'Wöchentliches virtuelles Treffen',
 		'Jeden Donnerstag ein Thema rund um KI. Jeder ist willkommen.',
 		'Zu den Veranstaltungen',
@@ -517,7 +519,7 @@ const GERMANY_COMMUNITY: EmailBlock[] = [
 const GERMANY_NON_VOLUNTEER_REST: EmailBlock[] = [
 	{ type: 'button', text: 'WAS DU TUN KANNST', url: GERMANY_ACTIONS_URL },
 	{ type: 'heading', text: 'Außerdem' },
-	germanyItem(
+	germanItem(
 		'Onboarding-Call',
 		GERMANY_ONBOARDING_CALL_TEXT,
 		'Termin aussuchen',
@@ -581,7 +583,7 @@ const germany: ChapterOverride = {
 				{ type: 'button', text: 'TERMIN AUSSUCHEN', url: GERMANY_ONBOARDING_CALL_URL },
 				{ type: 'heading', text: 'Außerdem' },
 				...GERMANY_COMMUNITY,
-				germanyItem(
+				germanItem(
 					'Auf eigene Faust',
 					'Du willst lieber selbst loslegen? Es gibt viele Möglichkeiten, direkt aktiv zu werden.',
 					'Was Du tun kannst',
@@ -591,12 +593,81 @@ const germany: ChapterOverride = {
 	}
 }
 
+// PauseAI Österreich's email. The chapter's links are fixed here, as its row in the chapter list
+// has none, so keeping them in step with pauseai.at is an edit to this file. The call link must
+// stay the Luma calendar, not one week's event, which expires after that Thursday.
+const AUSTRIA_SITE = 'https://pauseai.at'
+const AUSTRIA_CALL_URL = 'https://luma.com/pauseAI_austria'
+// The newsletter an Austrian signup opts in to is PauseAI Global's monthly update, in English.
+const AUSTRIA_NEWSLETTER =
+	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter abonniert hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch). In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
+
+function austriaWelcome(firstName: string): EmailContent {
+	const welcome = `Willkommen bei PauseAI Österreich, ${firstName}!`
+	return {
+		subject: welcome,
+		greeting: [{ type: 'heading', level: 1, text: welcome }],
+		body: [
+			{ type: 'heading', text: 'Danke' },
+			{
+				type: 'paragraph',
+				text: 'Wir freuen uns, dass Du dabei bist, egal ob Du nur auf dem Laufenden bleiben oder selbst aktiv werden willst.'
+			},
+			{ type: 'heading', text: 'Wenn Du mitmachen willst: unser Online-Call' },
+			{
+				type: 'paragraph',
+				text: 'Jeden Donnerstag treffen wir uns online, um neue Leute kennenzulernen, Neuigkeiten auszutauschen und Aktionen zu planen. Der einfachste Einstieg: einmal vorbeischauen, zuhören, Fragen stellen.'
+			},
+			{ type: 'button', text: 'ZUM CALL ANMELDEN', url: AUSTRIA_CALL_URL },
+			{ type: 'heading', text: 'Außerdem' },
+			germanItem(
+				'Unsere WhatsApp-Gruppe',
+				'Hier erreichst Du uns am schnellsten und bekommst alle Neuigkeiten mit.',
+				'Zur WhatsApp-Gruppe',
+				'https://chat.whatsapp.com/JxvFMVZ1MMQ5mFDlwAmSYH'
+			),
+			germanItem(
+				'Discord',
+				'Du findest uns auch im Kanal #austria auf dem internationalen Discord-Server von PauseAI.',
+				'Discord beitreten',
+				'https://discord.gg/AyApBrrD7E'
+			),
+			germanItem(
+				'Selbst aktiv werden',
+				'Eine persönliche Nachricht an Deine Abgeordneten wirkt: Schreib ihnen, warum Dir KI-Sicherheit wichtig ist. Auf unserer Webseite findest Du dafür den E-Mail-Baukasten von PauseAI (auf Englisch) und weitere Möglichkeiten, direkt aktiv zu werden.',
+				'Was Du tun kannst',
+				`${AUSTRIA_SITE}/#mitmachen`
+			)
+		],
+		newsletter: AUSTRIA_NEWSLETTER,
+		signoff: [
+			{ type: 'paragraph', text: 'Fragen? Schreib uns an austria@pauseai.info.' },
+			{ type: 'signoff', lines: ['Liebe Grüße', 'PauseAI Österreich'] },
+			{
+				type: 'paragraph',
+				text: `[Impressum](${AUSTRIA_SITE}/impressum.html)  ·  [Datenschutz](${AUSTRIA_SITE}/datenschutz.html)`
+			},
+			{
+				type: 'paragraph',
+				text: 'Falls Du Dich nicht angemeldet hast, kannst Du diese Nachricht ignorieren.'
+			}
+		]
+	}
+}
+
+const austria: ChapterOverride = {
+	name: 'PauseAI Österreich',
+	language: 'de',
+	content: { none: austriaWelcome, 'act-now': austriaWelcome, volunteer: austriaWelcome }
+}
+
 // In match order. Countries are matched as the live script matches them, with `includes`.
 const OVERRIDES: [country: string, override: ChapterOverride | null][] = [
 	['United Kingdom', uk],
 	['Canada', canada],
 	['Sweden', SWEDISH_COPY_APPROVED ? sweden : null],
-	['Germany', germany]
+	['Germany', germany],
+	['Austria', austria]
 ]
 
 /** The countries whose chapter's own email is in use. Exported for tests that cover every one. */

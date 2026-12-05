@@ -19,6 +19,8 @@ the bare domain instead of the page (see [Attribution](#attribution-signup-sourc
 It sends the full URL only between HTTPS origins, and the query string is
 dropped on our side.
 
+Unlike `/join`, the embed has no "I just want to take action now" button on its first step, which skips signing up: a visitor on the host's page came there to join, so signing up is the only path offered. Step 2's choice of the same name stays; it signs the person up.
+
 The page reports its height so the host can resize the iframe as the form's steps change: see [Resizing the iframe](#resizing-the-iframe).
 
 When someone completes a new signup, the page also posts `{ event: 'onboarding_signup_complete', version: 1 }` to the host (e.g. so the host can fire a conversion tag). It carries no form data and fires once per new signup, when the server confirms the record was created. It does not fire for later updates to that record (the volunteer details step), for silently dropped spam, or on the standalone page (not iframed). The height messages are unchanged, so tell the messages apart by shape:
