@@ -130,9 +130,7 @@ describe('renderOnboardingEmailV2', () => {
 						const email = await render({ language, routing, intent, keepInformed })
 						const where = `${language} / ${routing.kind === 'chapter' ? routing.country : 'global'} / ${intent || '(empty)'} / ${keepInformed}`
 						expect(email.text, where).toContain(LINK)
-						expect(email.html, where).toMatch(
-							new RegExp(`href="${escapeRegExp(escapeHtml(LINK))}(&amp;chapter=[^"&]+)?"`)
-						)
+						expect(email.html, where).toContain(`href="${escapeHtml(LINK)}"`)
 						variants++
 					}
 				}
@@ -210,41 +208,6 @@ describe('renderOnboardingEmailV2', () => {
 		}
 	})
 
-	describe('the chapter hint on the verification link', () => {
-		// pauseai-civicrm's SignupMail::verifyLink: the CRM refuses to send a rendered welcome
-		// whose bodies don't match it.
-		const CRM_LINK_CHECK =
-			/\/verify\?table=join&(?:amp;)?verificationKey=Test1234567890&(?:amp;)?token=[^\s"'<>()[\]&]+/
-
-		it('names the routed chapter after the token, where the CRM check still finds the link', async () => {
-			const email = await render({ intent: 'Volunteer', routing: chapter('United Kingdom') })
-			expect(email.text).toContain(`${LINK}&chapter=United%20Kingdom`)
-			expect(email.html).toContain(`href="${escapeHtml(LINK)}&amp;chapter=United%20Kingdom"`)
-			expect(email.text).toMatch(CRM_LINK_CHECK)
-			expect(email.html).toMatch(CRM_LINK_CHECK)
-		})
-
-		it('names the routed chapter even when its links cannot be read', async () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {})
-			callCrmRows.mockResolvedValue({ ok: false, cause: 'http', httpStatus: 500 })
-			const email = await render({ intent: 'Volunteer', routing: chapter('Netherlands') })
-			expect(email.text).toContain(`${LINK}&chapter=Netherlands`)
-		})
-
-		it.each([
-			['routed to global onboarding', { routing: { kind: 'global' } as const }],
-			[
-				'a Spanish speaker, whose email names no chapter',
-				{ routing: chapter('Netherlands'), language: 'es' as const }
-			]
-		])('names none for a member %s', async (_, params) => {
-			const email = await render({ intent: 'Volunteer', ...params })
-			expect(email.text).toContain(LINK)
-			expect(email.text).not.toContain('chapter=')
-			expect(email.html).not.toContain('chapter=')
-		})
-	})
-
 	it('links a signup key whole, with a token bound to it', async () => {
 		const key = 'memAbCdEfGhIjKlMnOpQrStUv'
 		const email = await render({ recordId: key })
@@ -318,7 +281,7 @@ describe('renderOnboardingEmailV2', () => {
 
 		const german = await render({ intent: 'Volunteer', routing: chapter('Germany') })
 		expect(german.language).toBe('de')
-		expect(german.html).toContain(`href="${escapeHtml(LINK)}&amp;chapter=Germany"`)
+		expect(german.html).toContain(`href="${escapeHtml(LINK)}"`)
 
 		// A UK member routed to global onboarding gets the shared copy.
 		const fallback = await render({ intent: 'Volunteer', routing: { kind: 'global' } })

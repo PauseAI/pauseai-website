@@ -1,4 +1,4 @@
-import { url, verificationChapterParameter } from '$lib/config.js'
+import { url } from '$lib/config.js'
 import { mintVerificationToken, verificationLink } from '$lib/server/emailVerification'
 import { flushReports, reportError } from '$lib/server/sentry'
 import { baseContent } from './copy.js'
@@ -114,23 +114,10 @@ export async function renderOnboardingEmail(
 	if (!params.airtable_id) {
 		throw new Error('airtable_id is required to build the verification link')
 	}
-	const { resolution, override } = await resolve(params)
-	const link = withChapterHint(
-		params.verificationLink ?? verificationLink(params.airtable_id),
-		resolution.chapter
-	)
-	return compose(resolution, override, params.firstName, link, params.subscribed, params.htmlStyle)
-}
+	const link = params.verificationLink ?? verificationLink(params.airtable_id)
 
-/**
- * Appends the chapter whose links the email shows, so /verify can show the same ones. It goes
- * last: pauseai-civicrm's SignupMail::verifyLink checks the rendered email for the link up to
- * and including its token, and refuses to send one where anything comes between them.
- */
-function withChapterHint(link: string, chapter: ChapterBlockData | null): string {
-	return chapter
-		? `${link}&${verificationChapterParameter}=${encodeURIComponent(chapter.name)}`
-		: link
+	const { resolution, override } = await resolve(params)
+	return compose(resolution, override, params.firstName, link, params.subscribed, params.htmlStyle)
 }
 
 /**
@@ -167,7 +154,7 @@ export async function renderOnboardingEmailV2(
 		resolution,
 		override,
 		params.firstName,
-		withChapterHint(link, resolution.chapter),
+		link,
 		params.keepInformed,
 		undefined,
 		params.unsubscribeUrl

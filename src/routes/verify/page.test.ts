@@ -46,47 +46,15 @@ describe('/verify', () => {
 		expect(body).toMatch(/aria-live="polite"/)
 	})
 
-	it('tells a confirmed signup there is nothing more to do', () => {
+	it('tells a confirmed signup they are all set, with no way to sign up again', () => {
 		const { body } = render(SignupConfirmed)
 		expect(body).toMatch(/<h1[^>]*>You're all set<\/h1>/)
 		expect(body).toMatch(
-			/Your\s+email\s+is\s+confirmed\.\s+You're\s+signed\s+up,\s+and\s+there's\s+nothing\s+more\s+to\s+do\s+here\.\s+The\s+email\s+you\s+just\s+opened\s+has\s+your\s+next\s+steps\./
+			/Your\s+email\s+is\s+confirmed\.\s+The\s+email\s+you\s+just\s+opened\s+has\s+your\s+next\s+steps\./
 		)
+		// People who sign up again from here end up as duplicate signups.
+		expect(body).not.toMatch(/href=/)
 	})
-
-	it("shows the chapter's links when the email named a chapter", () => {
-		const chapterLinks = [
-			{ label: 'Website', url: 'https://pauseai.fr/' },
-			{ label: 'Discord', url: 'https://discord.gg/france' }
-		]
-		const { body } = render(SignupConfirmed, { props: { chapterLinks } })
-		expect(body).toMatch(/Meet people near you/)
-		expect(body).toMatch(/<a href="https:\/\/pauseai.fr\/"[^>]*>(<!---->)?Website/)
-		expect(body).toMatch(/<a href="https:\/\/discord.gg\/france"[^>]*>(<!---->)?Discord/)
-		expect(body).not.toMatch(/Meet other people in PauseAI|communities#events/)
-	})
-
-	it.each([
-		['no chapter', null],
-		['a chapter without links', []]
-	])('shows events and the Discord for %s', (_, chapterLinks) => {
-		const { body } = render(SignupConfirmed, { props: { chapterLinks } })
-		expect(body).toMatch(/Meet other people in PauseAI/)
-		expect(body).toMatch(/<a href="\/communities#events"[^>]*>(<!---->)?Upcoming events/)
-		expect(body).toMatch(/<a href="https:\/\/discord.gg\/2XXWXvErfA"/)
-		expect(body).not.toMatch(/Meet people near you/)
-	})
-
-	// People who sign up again from here end up as duplicate signups.
-	it.each([null, [{ label: 'Website', url: 'https://pauseai.fr/' }]])(
-		'offers no way to sign up again (chapter links %j)',
-		(chapterLinks) => {
-			const { body } = render(SignupConfirmed, { props: { chapterLinks } })
-			expect(body).not.toMatch(/href="(https:\/\/pauseai\.info)?\/(join|subscribe|action)\b/)
-			// Only true for people who agreed to chapter sharing, which this page doesn't know.
-			expect(body).not.toMatch(/in touch/)
-		}
-	)
 
 	it('server-renders no invite on first load', () => {
 		const { body } = render(Page)
@@ -112,35 +80,6 @@ describe('/verify start-up', () => {
 		vi.unstubAllGlobals()
 		sentry.captureException.mockClear()
 		sentry.captureMessage.mockClear()
-	})
-
-	const okFetch = () =>
-		vi.fn((input: string) =>
-			Promise.resolve(
-				input === '/api/national-groups'
-					? Response.json([{ id: 'France', name: 'France', public: true }])
-					: new Response('OK')
-			)
-		)
-
-	it('reads the chapter hint but leaves it out of what it posts', async () => {
-		const fetch = okFetch()
-		vi.stubGlobal('fetch', fetch)
-		await openPage('?table=join&verificationKey=abc&token=v1.1.sig&chapter=United%20Kingdom')
-		expect(fetch).toHaveBeenCalledWith('/api/national-groups')
-		const [, init] = fetch.mock.calls.find(([input]) => input === '/api/verify') as unknown as [
-			string,
-			RequestInit
-		]
-		expect(init.body).toBe('table=join&verificationKey=abc&token=v1.1.sig')
-	})
-
-	it('reads no chapter directory for a link without a chapter hint', async () => {
-		const fetch = okFetch()
-		vi.stubGlobal('fetch', fetch)
-		await openPage('?table=join&verificationKey=abc&token=v1.1.sig')
-		expect(fetch).toHaveBeenCalledOnce()
-		expect(fetch).toHaveBeenCalledWith('/api/verify', expect.anything())
 	})
 
 	it.each(['', '?table=statement'])(
