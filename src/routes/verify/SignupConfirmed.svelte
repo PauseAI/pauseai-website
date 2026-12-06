@@ -7,11 +7,9 @@
 	$effect(() => heading.focus())
 </script>
 
-<h1 tabindex="-1" bind:this={heading}>You're all set</h1>
+<h1 tabindex="-1" bind:this={heading}>You're signed up</h1>
 <p>
-	Your email is confirmed, and the welcome email has more from us. While you're here, read <Link
-		href="/proposal"
-	>
+	Your email is confirmed. You can go back to our welcome email, or read <Link href="/proposal">
 		what we're calling for
 	</Link>.
 </p>

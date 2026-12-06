@@ -40,17 +40,17 @@ describe('/verify', () => {
 	it('invites a confirmed signer to join PauseAI and to share the statement', () => {
 		const { body } = render(SignatureConfirmed)
 		expect(body).toMatch(
-			/Get involved[\s\S]*Not\s+signed\s+up\s+with\s+PauseAI\s+yet\?\s+Join\s+to\s+volunteer[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
+			/Get involved[\s\S]*Haven't\s+joined\s+PauseAI\s+yet\?\s+Join\s+to\s+hear\s+about\s+upcoming\s+actions[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
 		)
 		expect(body).toMatch(/Spread the word[\s\S]*<button[^>]*>Copy link<\/button>/)
 		expect(body).toMatch(/aria-live="polite"/)
 	})
 
-	it('tells a confirmed signup they are all set, and offers no way to sign up again', () => {
+	it('tells a confirmed signup they are signed up, and offers no way to sign up again', () => {
 		const { body } = render(SignupConfirmed)
-		expect(body).toMatch(/<h1[^>]*>You're all set<\/h1>/)
+		expect(body).toMatch(/<h1[^>]*>You're signed up<\/h1>/)
 		expect(body).toMatch(
-			/Your\s+email\s+is\s+confirmed,\s+and\s+the\s+welcome\s+email\s+has\s+more\s+from\s+us\./
+			/Your\s+email\s+is\s+confirmed\.\s+You\s+can\s+go\s+back\s+to\s+our\s+welcome\s+email/
 		)
 		expect(body).toMatch(/<a href="\/proposal"[^>]*>(<!---->)?what we're calling for/)
 		// A sign-up link here gets people signing up twice.

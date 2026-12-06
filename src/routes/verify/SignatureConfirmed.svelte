@@ -39,8 +39,7 @@
 	<section class="tile" aria-labelledby="tile-involved">
 		<h2 id="tile-involved" class="toc-exclude">Get involved</h2>
 		<p>
-			Not signed up with PauseAI yet? Join to volunteer, come to events and hear from your local
-			group.
+			Haven't joined PauseAI yet? Join to hear about upcoming actions and events, or to volunteer.
 		</p>
 		<JoinInvite />
 	</section>
