@@ -34,8 +34,8 @@
 		| 'notFound'
 		| 'expired'
 		| 'failed'
-		| 'confirmed'
-		| 'signedUp'
+		| 'signatureConfirmed'
+		| 'signupConfirmed'
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
@@ -72,13 +72,13 @@
 		const params = new URLSearchParams(linkParameters)
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params)) status = 'awaitingClick'
-		else if (await verify(linkParameters)) status = 'signedUp'
+		else if (await verify(linkParameters)) status = 'signupConfirmed'
 	}
 
 	async function confirm() {
 		status = 'processing'
 		if (await verify(`${linkParameters}&${verificationConfirmedParameter}=true`))
-			status = 'confirmed'
+			status = 'signatureConfirmed'
 	}
 
 	// Never throws: start() and confirm() leave rejections unhandled.
@@ -112,9 +112,9 @@
 	}
 </script>
 
-{#if status === 'confirmed'}
+{#if status === 'signatureConfirmed'}
 	<SignatureConfirmed />
-{:else if status === 'signedUp'}
+{:else if status === 'signupConfirmed'}
 	<SignupConfirmed />
 {:else if status === 'awaitingClick'}
 	<h1>Confirm your signature</h1>

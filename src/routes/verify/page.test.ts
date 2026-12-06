@@ -40,20 +40,21 @@ describe('/verify', () => {
 	it('invites a confirmed signer to join PauseAI and to share the statement', () => {
 		const { body } = render(SignatureConfirmed)
 		expect(body).toMatch(
-			/Get involved[\s\S]*Not signed up with PauseAI yet\? Join to volunteer[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
+			/Get involved[\s\S]*Not\s+signed\s+up\s+with\s+PauseAI\s+yet\?\s+Join\s+to\s+volunteer[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
 		)
 		expect(body).toMatch(/Spread the word[\s\S]*<button[^>]*>Copy link<\/button>/)
 		expect(body).toMatch(/aria-live="polite"/)
 	})
 
-	it('tells a confirmed signup they are all set, with no way to sign up again', () => {
+	it('tells a confirmed signup they are all set, and offers no way to sign up again', () => {
 		const { body } = render(SignupConfirmed)
 		expect(body).toMatch(/<h1[^>]*>You're all set<\/h1>/)
 		expect(body).toMatch(
-			/Your\s+email\s+is\s+confirmed\.\s+The\s+email\s+you\s+just\s+opened\s+has\s+your\s+next\s+steps\./
+			/Your\s+email\s+is\s+confirmed,\s+and\s+the\s+welcome\s+email\s+has\s+more\s+from\s+us\./
 		)
-		// People who sign up again from here end up as duplicate signups.
-		expect(body).not.toMatch(/href=/)
+		expect(body).toMatch(/<a href="\/proposal"[^>]*>(<!---->)?what we're calling for/)
+		// A sign-up link here gets people signing up twice.
+		expect(body).not.toMatch(/href="(https:\/\/pauseai\.info)?\/(join|subscribe|action)\b/)
 	})
 
 	it('server-renders no invite on first load', () => {
