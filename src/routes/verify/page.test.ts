@@ -54,7 +54,9 @@ describe('/verify', () => {
 		)
 		expect(body).toMatch(/<a href="\/proposal"[^>]*>(<!---->)?what we're calling for/)
 		// A sign-up link here gets people signing up twice.
-		expect(body).not.toMatch(/href="(https:\/\/pauseai\.info)?\/(join|subscribe|action)\b/)
+		expect(body).not.toMatch(
+			/href="(https:\/\/pauseai\.info)?(\/[a-z]{2})?\/(join|subscribe|action)\b/
+		)
 	})
 
 	it('server-renders no invite on first load', () => {
