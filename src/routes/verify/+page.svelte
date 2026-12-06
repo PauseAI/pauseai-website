@@ -1,19 +1,22 @@
 <script lang="ts">
 	import * as Sentry from '@sentry/svelte'
-	import { afterNavigate, goto, replaceState } from '$app/navigation'
+	import { afterNavigate, replaceState } from '$app/navigation'
 	import { page } from '$app/state'
+	import { chapterLinks, findChapter, type ChapterLink } from '$lib/chapterLinks'
 	import {
+		verificationChapterParameter,
 		verificationConfirmedParameter,
 		verificationNeedsClick,
 		verificationParameter
 	} from '$lib/config'
+	import { fetchNationalGroups } from '$lib/nationalGroups'
 	import { StatusCodes } from 'http-status-codes'
-	import toast from 'svelte-french-toast'
 	import Button from '$lib/components/Button.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import Processing from '$lib/components/Processing.svelte'
 	import LinkProblem from './LinkProblem.svelte'
 	import SignatureConfirmed from './SignatureConfirmed.svelte'
+	import SignupConfirmed from './SignupConfirmed.svelte'
 
 	const NEW_LINK_MAIL =
 		'mailto:info@pauseai.info?subject=' +
@@ -27,11 +30,22 @@
 	const FAILED_MESSAGE =
 		'Verification failed. Check your connection, then open the link from your email again.'
 
+	// Past this the success screen shows the PauseAI-wide links rather than keep waiting.
+	const CHAPTER_WAIT_MS = 3000
+
 	type Status =
-		'processing' | 'awaitingClick' | 'linkMissing' | 'notFound' | 'expired' | 'failed' | 'confirmed'
+		| 'processing'
+		| 'awaitingClick'
+		| 'linkMissing'
+		| 'notFound'
+		| 'expired'
+		| 'failed'
+		| 'confirmed'
+		| 'signedUp'
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
+	let nearbyLinks: ChapterLink[] | null = $state(null)
 
 	// replaceState needs the router started. On a direct load onMount runs while
 	// SvelteKit is still constructing the root component (in production that
@@ -49,7 +63,12 @@
 	async function start() {
 		// Take the link's query out of the address bar, and so out of history and of
 		// anything an error report reads from the page's URL.
-		linkParameters = page.url.search.slice(1)
+		const query = [...new URLSearchParams(page.url.search)]
+		const chapter = query.find(([name]) => name === verificationChapterParameter)?.[1]
+		const params = new URLSearchParams(
+			query.filter(([name]) => name !== verificationChapterParameter)
+		)
+		linkParameters = params.toString()
 		await Promise.resolve()
 		// The strip is only hygiene: if it fails (say a SvelteKit upgrade changes
 		// the router timing this relies on), report it and carry on with the
@@ -62,13 +81,25 @@
 			Sentry.captureException(error)
 		}
 		// The strip above means a reload, a restored tab or Back lands here with no query.
-		const params = new URLSearchParams(linkParameters)
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params)) status = 'awaitingClick'
-		else if (await verify(linkParameters)) {
-			toast.success('Your email has been verified!')
-			void goto('/')
+		else {
+			const links = chapter ? linksOf(chapter) : Promise.resolve(null)
+			if (await verify(linkParameters)) {
+				nearbyLinks = await links
+				status = 'signedUp'
+			}
 		}
+	}
+
+	// Never rejects: fetchNationalGroups answers a failed read with no chapters.
+	async function linksOf(country: string): Promise<ChapterLink[] | null> {
+		const groups = await Promise.race([
+			fetchNationalGroups(),
+			new Promise<[]>((resolve) => setTimeout(() => resolve([]), CHAPTER_WAIT_MS))
+		])
+		const group = findChapter(groups, country)
+		return group ? chapterLinks(group) : null
 	}
 
 	async function confirm() {
@@ -110,6 +141,8 @@
 
 {#if status === 'confirmed'}
 	<SignatureConfirmed />
+{:else if status === 'signedUp'}
+	<SignupConfirmed chapterLinks={nearbyLinks} />
 {:else if status === 'awaitingClick'}
 	<h1>Confirm your signature</h1>
 	<p>

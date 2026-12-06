@@ -25,7 +25,7 @@
 		update it.
 	</p>
 	<div class="invite">
-		<strong>Want to do more?</strong>
+		<strong>Not signed up with PauseAI yet?</strong>
 		<JoinInvite {embedded} />
 	</div>
 </div>

@@ -1,3 +1,4 @@
+import type { ChapterLink } from '$lib/chapterLinks.js'
 import type { Intent } from '$lib/components/onboarding/options.js'
 
 export type { Intent }
@@ -66,10 +67,7 @@ export type IntentBucket = 'none' | 'act-now' | 'volunteer'
 export type IntentGroup = 'volunteer' | 'non-volunteer'
 
 /** A single link rendered in the chapter's link/social row. */
-export type ChapterLink = {
-	label: string
-	url: string
-}
+export type { ChapterLink }
 
 export type ChapterBlockData = {
 	/** Chapter/country display name, e.g. "France". */

@@ -337,12 +337,42 @@ describe('renderOnboardingEmail', () => {
 		const email = await render('Germany', 'Act now')
 		expect(email.text).toMatch(
 			new RegExp(
-				`Bitte bestätige zuerst Deine E-Mail-Adresse:\\s+\\[E-MAIL BESTÄTIGEN\\]\\(\\S+verificationKey=${RECORD_ID}\\)`
+				`Bitte bestätige zuerst Deine E-Mail-Adresse:\\s+\\[E-MAIL BESTÄTIGEN\\]\\(\\S+verificationKey=${RECORD_ID}&chapter=Germany\\)`
 			)
 		)
 		expect(email.html).toMatch(
-			new RegExp(`verificationKey=${RECORD_ID}"[^>]*>E-MAIL BESTÄTIGEN</a>`)
+			new RegExp(`verificationKey=${RECORD_ID}&amp;chapter=Germany"[^>]*>E-MAIL BESTÄTIGEN</a>`)
 		)
+	})
+
+	describe('the chapter hint on the verification link', () => {
+		const LINK =
+			'https://pauseai.info/verify?table=join&verificationKey=Test1234567890&token=v1.1.sig'
+
+		it.each([true, false])(
+			'names the chapter whose links the email shows, after the token (chapter sharing %s)',
+			async (chapterShare) => {
+				const email = await render('United Kingdom', 'Volunteer', {
+					chapterShare,
+					verificationLink: LINK
+				})
+				expect(email.text).toContain(`${LINK}&chapter=United%20Kingdom`)
+				expect(email.html).toContain(
+					`href="${LINK.replaceAll('&', '&amp;')}&amp;chapter=United%20Kingdom"`
+				)
+			}
+		)
+
+		it.each([
+			['a country without a chapter', 'Mexico', undefined],
+			['no country', '', undefined],
+			['a Spanish speaker, whose email names no chapter', 'Netherlands', 'es' as const]
+		])('names none for %s', async (_, country, languageOverride) => {
+			const email = await render(country, 'Volunteer', { verificationLink: LINK, languageOverride })
+			expect(email.text).toContain(LINK)
+			expect(email.text).not.toContain('chapter=')
+			expect(email.html).not.toContain('chapter=')
+		})
 	})
 
 	it("does not let a signup's name render as a link", async () => {

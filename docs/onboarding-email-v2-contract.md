@@ -121,7 +121,7 @@ The website builds the verification link and signs it; the CRM holds no verifica
 
 `https://pauseai.info/verify?table=join&verificationKey=<record id without rec>&token=<token>`
 
-where the token is minted with the website's `EMAIL_VERIFICATION_SECRET` over `record_id` and the normalised `to_email`, and expires 90 days after the render. `/api/verify` accepts it only for that row while the row's `Email` still normalises to the same address. The token format, the normalisation and the verifier are described in `docs/join-form-flow.md`, "Email verification link".
+followed, when the email shows a chapter's links, by `&chapter=<that chapter's country, URL-encoded>`, which `/verify` uses to show the same links once the address is confirmed. It is not signed and is never posted to `/api/verify`. It always comes after the token, so a check for the link up to its token, such as the CRM's, still finds it. The token is minted with the website's `EMAIL_VERIFICATION_SECRET` over `record_id` and the normalised `to_email`, and expires 90 days after the render. `/api/verify` accepts it only for that row while the row's `Email` still normalises to the same address. The token format, the normalisation and the verifier are described in `docs/join-form-flow.md`, "Email verification link".
 
 `to_email` is never rendered into the email, never returned and never treated as a recipient: the caller still chooses every recipient itself. It must be the address the email is sent to, or the link will not verify.
 
