@@ -7,7 +7,9 @@
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import { getItem, setItem } from '$lib/localStorage'
 	import {
-		MAX_AMOUNT_EUR,
+		DEFAULT_MICROGRANT_CURRENCY,
+		MAX_AMOUNT,
+		MICROGRANT_CURRENCIES,
 		MAX_QUOTE_BYTES,
 		MAX_QUOTES,
 		MAX_QUOTES_TOTAL_BYTES,
@@ -33,6 +35,7 @@
 		city: '',
 		title: '',
 		amount: '',
+		currency: DEFAULT_MICROGRANT_CURRENCY as string,
 		start_date: '',
 		end_date: '',
 		summary: '',
@@ -65,6 +68,9 @@
 			// Start empty.
 		}
 		if (!answers.submission_id) answers.submission_id = newSubmissionId()
+		if (!MICROGRANT_CURRENCIES.some(([code]) => code === answers.currency)) {
+			answers.currency = DEFAULT_MICROGRANT_CURRENCY
+		}
 		if (!Array.isArray(answers.quote_names)) answers.quote_names = []
 		restored = true
 	})
@@ -348,24 +354,47 @@
 							<p class="field-error" id="microgrant-title-error">{fieldErrors.title}</p>
 						{/if}
 					</div>
-					<div class="field">
-						<label class="field-label" for="microgrant-amount">Requested amount, EUR *</label>
-						<input
-							type="number"
-							id="microgrant-amount"
-							name="amount"
-							inputmode="decimal"
-							required
-							min="0.01"
-							max={MAX_AMOUNT_EUR}
-							step="0.01"
-							bind:value={answers.amount}
-							aria-invalid={!!fieldErrors.amount}
-							aria-describedby={errorId('amount')}
-						/>
-						{#if fieldErrors.amount}
-							<p class="field-error" id="microgrant-amount-error">{fieldErrors.amount}</p>
-						{/if}
+					<div class="dates">
+						<div class="field">
+							<label class="field-label" for="microgrant-amount">Requested amount *</label>
+							<input
+								type="number"
+								id="microgrant-amount"
+								name="amount"
+								inputmode="decimal"
+								required
+								min="0.01"
+								max={MAX_AMOUNT}
+								step="0.01"
+								bind:value={answers.amount}
+								aria-invalid={!!fieldErrors.amount}
+								aria-describedby={errorId('amount')}
+							/>
+							{#if fieldErrors.amount}
+								<p class="field-error" id="microgrant-amount-error">{fieldErrors.amount}</p>
+							{/if}
+						</div>
+						<div class="field">
+							<label class="field-label" for="microgrant-currency">Currency *</label>
+							<select
+								id="microgrant-currency"
+								name="currency"
+								required
+								bind:value={answers.currency}
+								aria-invalid={!!fieldErrors.currency}
+								aria-describedby={describedBy('microgrant-currency-hint', errorId('currency'))}
+							>
+								{#each MICROGRANT_CURRENCIES as [code, name] (code)}
+									<option value={code}>{code} ({name})</option>
+								{/each}
+							</select>
+							<p class="hint" id="microgrant-currency-hint">
+								The currency you'll pay your costs in
+							</p>
+							{#if fieldErrors.currency}
+								<p class="field-error" id="microgrant-currency-error">{fieldErrors.currency}</p>
+							{/if}
+						</div>
 					</div>
 					<div class="dates">
 						<div class="field">
@@ -708,6 +737,7 @@
 	}
 
 	.field input,
+	.field select,
 	.field textarea {
 		box-sizing: border-box;
 		width: 100%;
@@ -725,12 +755,14 @@
 	}
 
 	.field input:focus,
+	.field select:focus,
 	.field textarea:focus {
 		outline: 2px solid var(--brand);
 		border-color: transparent;
 	}
 
 	.field > input[aria-invalid='true'],
+	.field > select[aria-invalid='true'],
 	.field > textarea[aria-invalid='true'] {
 		border: 2px solid var(--lookup-error);
 	}

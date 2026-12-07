@@ -4,7 +4,8 @@ import { ADDR_SPEC, NON_ASCII } from '$lib/server/addrSpec'
 import { ISO_CODE_BY_COUNTRY } from '$lib/server/countryCodes'
 import type { MicrograntQuote, MicrograntRequest } from '$lib/server/micrograntCrm'
 import {
-	MAX_AMOUNT_EUR,
+	MAX_AMOUNT,
+	MICROGRANT_CURRENCIES,
 	MAX_QUOTE_BYTES,
 	MAX_QUOTES,
 	MAX_QUOTES_TOTAL_BYTES,
@@ -18,6 +19,7 @@ export type MicrograntField =
 	| MicrograntTextField
 	| 'country'
 	| 'amount'
+	| 'currency'
 	| 'start_date'
 	| 'end_date'
 	| 'payment_type'
@@ -50,7 +52,7 @@ const LABELS: Record<MicrograntTextField, string> = {
 // in the others.
 const CONTROL_CHARACTER = /\p{Cc}/u
 const CONTROL_CHARACTER_IN_TEXT = /[^\P{Cc}\t\n]/u
-const AMOUNT = /^\d{1,6}(\.\d{1,2})?$/
+const AMOUNT = /^\d{1,9}(\.\d{1,2})?$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const EARLIEST_DATE = '2020-01-01'
 const LATEST_DATE = '2100-12-31'
@@ -177,8 +179,13 @@ export async function readMicrograntForm(data: FormData): Promise<MicrograntForm
 	if (!country) fields.country = 'Please select your country from the list.'
 
 	const amount = text('amount').trim()
-	if (!AMOUNT.test(amount) || Number(amount) <= 0 || Number(amount) > MAX_AMOUNT_EUR) {
-		fields.amount = `Please enter an amount in euros above 0 and up to ${MAX_AMOUNT_EUR.toLocaleString('en-US')}, with at most two decimals.`
+	if (!AMOUNT.test(amount) || Number(amount) <= 0 || Number(amount) > MAX_AMOUNT) {
+		fields.amount = `Please enter an amount above 0 and up to ${MAX_AMOUNT.toLocaleString('en-US')}, with at most two decimals.`
+	}
+
+	const currency = text('currency')
+	if (!MICROGRANT_CURRENCIES.some(([code]) => code === currency)) {
+		fields.currency = 'Please select the currency from the list.'
 	}
 
 	const startDate = text('start_date')
@@ -209,6 +216,7 @@ export async function readMicrograntForm(data: FormData): Promise<MicrograntForm
 			city: values.city!,
 			title: values.title!,
 			amount,
+			currency,
 			start_date: startDate,
 			end_date: endDate,
 			summary: values.summary!,

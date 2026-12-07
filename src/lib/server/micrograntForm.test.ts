@@ -20,6 +20,7 @@ const ANSWERS: Record<string, string> = {
 	city: 'Leipzig',
 	title: 'Street stall kit',
 	amount: '204',
+	currency: 'EUR',
 	start_date: '2026-12-10',
 	end_date: '2027-01-20',
 	summary: 'Folding table,\r\nbanner and leaflets',
@@ -63,6 +64,7 @@ describe('readMicrograntForm', () => {
 				city: 'Leipzig',
 				title: 'Street stall kit',
 				amount: '204',
+				currency: 'EUR',
 				start_date: '2026-12-10',
 				end_date: '2027-01-20',
 				summary: 'Folding table,\nbanner and leaflets',
@@ -183,13 +185,21 @@ describe('readMicrograntForm', () => {
 		expect(await fieldsOf({ country: 'DE' })).toHaveProperty('country')
 	})
 
-	it('takes an amount in euros above 0 and up to 100,000, with at most two decimals', async () => {
-		for (const amount of ['0', '0.00', '1.234', '100000.01', '1e3', '-5', '1,50', 'abc']) {
+	it('takes an amount above 0 and up to 100,000,000, with at most two decimals', async () => {
+		for (const amount of ['0', '0.00', '1.234', '100000000.01', '1e3', '-5', '1,50', 'abc']) {
 			expect(await fieldsOf({ amount })).toHaveProperty('amount')
 		}
-		for (const amount of ['0.01', '1999.5', '100000', ' 204.00 ']) {
+		for (const amount of ['0.01', '1999.5', '100000', '2100000', '100000000', ' 204.00 ']) {
 			expect((await read({ amount })).ok).toBe(true)
 		}
+	})
+
+	it('takes a currency only from the list, and sends it', async () => {
+		for (const currency of ['', 'XXX', 'eur', 'Euro']) {
+			expect(await fieldsOf({ currency })).toHaveProperty('currency')
+		}
+		const result = await read({ currency: 'PLN', amount: '1300' })
+		expect(result.ok && result.request.currency).toBe('PLN')
 	})
 
 	it('takes real dates within range, the end not before the start', async () => {

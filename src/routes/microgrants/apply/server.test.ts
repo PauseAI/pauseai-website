@@ -39,6 +39,7 @@ const VALID: Record<string, string> = {
 	city: 'Leipzig',
 	title: 'Street stall kit',
 	amount: '204.00',
+	currency: 'EUR',
 	start_date: '2026-12-10',
 	end_date: '2027-01-20',
 	summary: 'Folding table, banner and leaflets',

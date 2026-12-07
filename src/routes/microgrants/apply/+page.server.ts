@@ -28,6 +28,7 @@ const FORM_FIELDS: ReadonlySet<string> = new Set<MicrograntField>([
 	'city',
 	'title',
 	'amount',
+	'currency',
 	'start_date',
 	'end_date',
 	'summary',

@@ -24,7 +24,35 @@ export const MICROGRANT_TEXT_FIELDS = {
 
 export type MicrograntTextField = keyof typeof MICROGRANT_TEXT_FIELDS
 
-export const MAX_AMOUNT_EUR = 100_000
+// The most the CRM takes in any currency: a typical grant is several million in some of them.
+export const MAX_AMOUNT = 100_000_000
+
+/**
+ * The currencies an applicant can ask in, the CRM's own list: it refuses a code that is not
+ * on its list, so add or remove a currency there first.
+ */
+export const MICROGRANT_CURRENCIES = [
+	['EUR', 'Euro'],
+	['GBP', 'Pound sterling'],
+	['USD', 'US dollar'],
+	['CAD', 'Canadian dollar'],
+	['SEK', 'Swedish krona'],
+	['NOK', 'Norwegian krone'],
+	['DKK', 'Danish krone'],
+	['PLN', 'Polish zloty'],
+	['CZK', 'Czech koruna'],
+	['CHF', 'Swiss franc'],
+	['NGN', 'Nigerian naira'],
+	['KES', 'Kenyan shilling'],
+	['UGX', 'Ugandan shilling'],
+	['GHS', 'Ghanaian cedi'],
+	['PHP', 'Philippine peso'],
+	['ZMW', 'Zambian kwacha'],
+	['AUD', 'Australian dollar']
+] as const
+
+export type MicrograntCurrency = (typeof MICROGRANT_CURRENCIES)[number][0]
+export const DEFAULT_MICROGRANT_CURRENCY: MicrograntCurrency = 'EUR'
 export const MAX_QUOTES = 5
 // The CRM's own cap per file, in decimal megabytes.
 export const MAX_QUOTE_BYTES = 5_000_000

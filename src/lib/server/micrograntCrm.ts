@@ -23,8 +23,10 @@ export type MicrograntRequest = {
 	country: string
 	city: string
 	title: string
-	/** EUR, digits with at most two decimals. */
+	/** Digits with at most two decimals, in `currency`. */
 	amount: string
+	/** ISO 4217, one of MICROGRANT_CURRENCIES: the currency the applicant will pay their costs in. */
+	currency: string
 	/** YYYY-MM-DD. */
 	start_date: string
 	/** YYYY-MM-DD. */
