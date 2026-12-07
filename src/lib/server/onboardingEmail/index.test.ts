@@ -130,7 +130,9 @@ describe('renderOnboardingEmail', () => {
 	it('keeps a chapter its own email when the signup also speaks Spanish', async () => {
 		const email = await renderSpeaking('United Kingdom', 'Volunteer', ['English', 'Spanish'])
 		expect(email.subject).toBe('Welcome to PauseAI UK Alex!')
-		expect(email.text).toContain('https://pauseai.uk/whatsapp?utm_source=welcome-email-volunteer')
+		expect(email.text).toContain(
+			'https://pauseai.uk/whatsapp?utm_source=pauseai-info-welcome-email-volunteer'
+		)
 	})
 
 	it('says less about the newsletter inside an email a chapter wrote', async () => {
@@ -204,9 +206,9 @@ describe('renderOnboardingEmail', () => {
 		// joiners from this email apart from its own site's. It must stay lower case, [a-z0-9-]
 		// and at most 40 characters, or pauseai.uk falls back to `site`.
 		const sources = {
-			None: 'welcome-email',
-			'Act now': 'welcome-email',
-			Volunteer: 'welcome-email-volunteer'
+			None: 'pauseai-info-welcome-email',
+			'Act now': 'pauseai-info-welcome-email',
+			Volunteer: 'pauseai-info-welcome-email-volunteer'
 		}
 		for (const [intent, source] of Object.entries(sources)) {
 			expect(source).toMatch(/^[a-z0-9-]{1,40}$/)

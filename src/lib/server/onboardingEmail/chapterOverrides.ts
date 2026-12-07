@@ -52,8 +52,8 @@ function chapterLink(chapter: ChapterBlockData | null, label: string): string | 
 // site's. pauseai.uk only accepts lower case [a-z0-9-], up to 40 characters, and shows
 // anything else as `site`.
 const UK_WHATSAPP_URL = 'https://pauseai.uk/whatsapp'
-const UK_WHATSAPP_NON_VOLUNTEER = `${UK_WHATSAPP_URL}?utm_source=welcome-email`
-const UK_WHATSAPP_VOLUNTEER = `${UK_WHATSAPP_URL}?utm_source=welcome-email-volunteer`
+const UK_WHATSAPP_NON_VOLUNTEER = `${UK_WHATSAPP_URL}?utm_source=pauseai-info-welcome-email`
+const UK_WHATSAPP_VOLUNTEER = `${UK_WHATSAPP_URL}?utm_source=pauseai-info-welcome-email-volunteer`
 const UK_EVENTS_CALENDAR_URL = 'https://luma.com/pauseai.uk'
 const UK_INTRO_CALL = 'https://calendar.app.google/w5t7EgCFwCGKcnAS7'
 const UK_CAMPAIGNS_URL = 'https://pauseai.uk/campaigns'
