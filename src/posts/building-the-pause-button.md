@@ -59,7 +59,7 @@ A complete Pause Button also needs:
 
 - **A chip registry and chain of custody**, so every AI chip has an identity and a location. Feasible now.
 - **Cloud know-your-customer rules**, so large compute rentals are traceable. Feasible now.
-- **On-chip governance**: firmware licensing, location attestation, and eventually [FlexHEGs](https://yoshuabengio.org/wp-content/uploads/2024/09/FlexHEG-Interim-Report_2024.pdf). Research [estimates](https://arxiv.org/abs/2604.04712) put this at 18 months to four years of development, then about four more years to deploy widely ([Aarne et al., CNAS, 2024](https://www.cnas.org/publications/reports/secure-governable-chips)).
+- **On-chip governance**: firmware licensing, location attestation, and eventually [FlexHEGs](https://arxiv.org/abs/2506.15093). Research [estimates](https://arxiv.org/abs/2604.04712) put this at 18 months to four years of development, then about four more years to deploy widely ([Aarne et al., CNAS, 2024](https://www.cnas.org/publications/reports/secure-governable-chips)).
 - **An international agency**, modeled on the IAEA, to hold the keys, run inspections, and grant licenses for training runs. See our [proposal](/proposal).
 - **Limits on publishing algorithmic breakthroughs**, because efficiency gains shrink the compute needed. This is the hardest part, and it is covered on the [archived page](/building-the-pause-button-2025#software-governance).
 
