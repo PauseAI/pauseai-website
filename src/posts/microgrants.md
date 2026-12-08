@@ -23,7 +23,7 @@ Here are some examples of projects we might fund:
 ### Purpose and Scope
 
 - MicroGrants are one-off grants from PauseAI Global's budget to fund **specific projects with defined deliverables and a clear end date.**
-- They are not intended to compensate ongoing regular work for PauseAI. If you are looking for support for sustained volunteering, see our [Volunteer Stipend](/volunteer-stipends) program. If your proposal is effectively ongoing work rather than a bounded project, we may discuss a contractor arrangement instead.
+- They are not intended to compensate ongoing regular work for PauseAI. If your proposal is effectively ongoing work rather than a bounded project, we may discuss a contractor arrangement instead.
 - Projects must directly relate to PauseAI Global's [mission](/proposal), [strategy](/theory-of-change), and activities.
 
 ### Eligibility Requirements
