@@ -61,12 +61,12 @@ async function submit(fields: Record<string, string> = VALID): Promise<Result> {
 beforeEach(() => {
 	switchState.on = true
 	checkNotSpam.mockReset().mockResolvedValue({ drop: false })
-	sendMicrograntToCrm.mockReset().mockResolvedValue({ status: 'ok', reference: 52 })
+	sendMicrograntToCrm.mockReset().mockResolvedValue({ status: 'ok', reference: 'MG-2026-0052' })
 })
 
 describe('MicroGrant application action', () => {
 	it('sends a valid application and answers its reference', async () => {
-		expect(await submit()).toEqual({ success: true, reference: 52 })
+		expect(await submit()).toEqual({ success: true, reference: 'MG-2026-0052' })
 		expect(sendMicrograntToCrm).toHaveBeenCalledOnce()
 		expect(sendMicrograntToCrm.mock.calls[0][0]).toMatchObject({
 			submission_id: VALID.submission_id,

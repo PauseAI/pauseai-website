@@ -72,7 +72,7 @@ beforeEach(() => {
 	env.CRM_URL = 'https://crm.example.org'
 	env.CRM_KEY = KEY
 	fetchMock.mockReset()
-	answerRow({ status: 'ok', reference: 52 })
+	answerRow({ status: 'ok', reference: 52, reference_code: 'MG-2026-0052' })
 	vi.stubGlobal('fetch', fetchMock)
 	reportError.mockReset().mockResolvedValue()
 	flushReports.mockReset().mockResolvedValue()
@@ -86,7 +86,7 @@ afterEach(() => {
 
 describe('sendMicrograntToCrm', () => {
 	it('sends the application to PauseaiGrant.apply as it is and answers the reference', async () => {
-		expect(await send()).toEqual({ status: 'ok', reference: 52 })
+		expect(await send()).toEqual({ status: 'ok', reference: 'MG-2026-0052' })
 
 		expect(fetchMock).toHaveBeenCalledOnce()
 		expect(fetchMock.mock.calls[0][0]).toBe(
@@ -135,9 +135,11 @@ describe('sendMicrograntToCrm', () => {
 	it("retries the CRM's locked once, with the same submission id", async () => {
 		fetchMock
 			.mockImplementationOnce(() => reply({ values: [{ status: 'error', reason: 'locked' }] }))
-			.mockImplementationOnce(() => reply({ values: [{ status: 'ok', reference: 52 }] }))
+			.mockImplementationOnce(() =>
+				reply({ values: [{ status: 'ok', reference: 52, reference_code: 'MG-2026-0052' }] })
+			)
 
-		expect(await sendThroughRetries()).toEqual({ status: 'ok', reference: 52 })
+		expect(await sendThroughRetries()).toEqual({ status: 'ok', reference: 'MG-2026-0052' })
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(sentParams(1)).toEqual(sentParams(0))
 		expect(reportError).not.toHaveBeenCalled()
@@ -175,6 +177,26 @@ describe('sendMicrograntToCrm', () => {
 			reason: 'locked',
 			attempt: 2
 		})
+	})
+
+	it('answers a reference with letters as it is', async () => {
+		answerRow({ status: 'ok', reference: 6, reference_code: 'MG-2026-MTL-006' })
+		expect(await send()).toEqual({ status: 'ok', reference: 'MG-2026-MTL-006' })
+	})
+
+	it('answers ok with no reference when the answer has none to show', async () => {
+		for (const reference_code of [
+			undefined,
+			52,
+			'',
+			'52',
+			'MG-2026-',
+			`MG-2026-${'0'.repeat(30)}`
+		]) {
+			answerRow({ status: 'ok', reference: 52, reference_code })
+			expect(await send()).toEqual({ status: 'ok' })
+		}
+		expect(reportError).not.toHaveBeenCalled()
 	})
 
 	it('fails on an ok without a usable reference, or an answer of unknown shape', async () => {

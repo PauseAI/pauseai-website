@@ -16,8 +16,9 @@
 
 {#if form?.success}
 	<p>
-		Thank you. We have your application{#if form.reference}, reference {form.reference}{/if}. We
-		will email you our decision.
+		Thank you. We have your application{#if form.reference}, reference <span class="reference">
+				{form.reference}
+			</span>{/if}. We will email you our decision.
 	</p>
 {:else}
 	{#if form?.message}
@@ -25,3 +26,10 @@
 	{/if}
 	<p><Link href="/microgrants#apply">Go to the MicroGrants page to apply.</Link></p>
 {/if}
+
+<style>
+	/* A reference stays on one line: a narrow screen would break it at a dash. */
+	.reference {
+		white-space: nowrap;
+	}
+</style>

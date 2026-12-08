@@ -80,7 +80,7 @@
 	})
 
 	let submitting = $state(false)
-	let sent = $state<{ reference: number | null; email: string } | undefined>()
+	let sent = $state<{ reference: string | null; email: string } | undefined>()
 	let errorMessage = $state('')
 	let fieldErrors = $state<MicrograntFieldErrors>({})
 	let agreed = $state(false)
@@ -174,7 +174,7 @@
 			turnstileToken = ''
 			turnstileNonce += 1
 			if (result.type === 'success' && result.data?.success) {
-				sent = { reference: (result.data.reference as number | null) ?? null, email: sentTo }
+				sent = { reference: (result.data.reference as string | null) ?? null, email: sentTo }
 				answers = emptyAnswers()
 				filesChosenHere = 0
 				agreed = false
@@ -682,6 +682,11 @@
 	/* Focused from code to carry on after the form goes, never reached by keyboard. */
 	.thanks:focus {
 		outline: none;
+	}
+
+	/* A reference stays on one line: a narrow screen would break it at a dash. */
+	.thanks strong {
+		white-space: nowrap;
 	}
 
 	form {

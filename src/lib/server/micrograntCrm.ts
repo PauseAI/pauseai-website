@@ -45,11 +45,19 @@ export type MicrograntRequest = {
 }
 
 export type MicrograntResult =
-	/** `reference` is the application number; absent when nothing was sent (a test server). */
-	| { status: 'ok'; reference?: number }
+	/**
+	 * `reference` is what the applicant quotes, the same as in their confirmation email; absent
+	 * when nothing was sent (a test server) or the answer carried none.
+	 */
+	| { status: 'ok'; reference?: string }
 	/** `field` names the first parameter the CRM refused, when it says. */
 	| { status: 'refused'; reason: string; field?: string }
 	| { status: 'failed' }
+
+// A reference as the page may show it, such as MG-2026-0052.
+const REFERENCE = /^MG-\d{4}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
+const asReference = (value: unknown) =>
+	typeof value === 'string' && value.length <= 32 && REFERENCE.test(value) ? value : undefined
 
 // The CRM's reasons and field names are codes; anything else is reported as unknown, so a
 // report can never carry free text.
@@ -94,9 +102,10 @@ export async function sendMicrograntToCrm(
 			report('error', { ...failureDetails(answer), attempt }, 'error')
 		)
 	}
-	const { status, reason, field, reference } = answer.row
+	const { status, reason, field, reference, reference_code } = answer.row
 	if (status === 'ok' && typeof reference === 'number' && Number.isSafeInteger(reference)) {
-		return { status: 'ok', reference }
+		const shown = asReference(reference_code)
+		return shown === undefined ? { status: 'ok' } : { status: 'ok', reference: shown }
 	}
 	if (status === 'refused') {
 		const refused = {
