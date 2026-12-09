@@ -1,18 +1,3 @@
-/**
- * Strip HTML comments, repeating until none are left so that removing one
- * comment cannot leave behind a new `<!--` (e.g. `<!<!-- x -->-- ... -->`).
- * @param {string} html
- */
-export function stripHtmlComments(html) {
-	let previous
-	let current = html
-	do {
-		previous = current
-		current = current.replace(/<!--[\s\S]*?-->/g, '')
-	} while (current !== previous)
-	return current
-}
-
 /** @type {import('@eslint/markdown').MarkdownRuleDefinition} */
 const noScriptWithSrc = {
 	meta: {
@@ -30,13 +15,17 @@ const noScriptWithSrc = {
 	create(context) {
 		return {
 			html(node) {
-				const value = stripHtmlComments(node.value || '')
-				const tagRegex = /<(\/?)([a-z0-9-]+)([^>]*?)(\/?)>/gi
+				const value = node.value || ''
+				// Match comments and tags in one left-to-right scan and skip the
+				// comments, rather than deleting comments first: deleting can join
+				// the text around a comment into something that hides a real tag.
+				const tokenRegex = /<!--[\s\S]*?-->|<(\/?)([a-z0-9-]+)([^>]*?)(\/?)>/gi
 				let match
 				let depth = 0
 
-				while ((match = tagRegex.exec(value)) !== null) {
+				while ((match = tokenRegex.exec(value)) !== null) {
 					const [_, isClosing, tagName, attr, isSelfClosing] = match
+					if (tagName === undefined) continue
 					const lowerTagName = tagName.toLowerCase()
 
 					if (lowerTagName === 'script' && !isClosing) {

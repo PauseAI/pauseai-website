@@ -132,19 +132,13 @@ export function preprocessMarkdown(source: string): string {
 		MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_HEADINGS ||
 		MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_LINKS
 	) {
-		// Repeat until nothing changes: removing one comment can join the text
-		// around it into a new comment that also needs checking.
-		let previous: string
-		do {
-			previous = processed
-			processed = processed.replaceAll(/<!--([\S\s]*?)-->/g, (_0, _1: string) => {
-				if (MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_HEADINGS && _1.match(/# /g))
-					return ''
-				if (MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_LINKS && _1.match(/\]\(/g))
-					return ''
-				return _0
-			})
-		} while (processed !== previous)
+		processed = processed.replaceAll(/<!--([\S\s]*?)-->/g, (_0, _1: string) => {
+			if (MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_HEADINGS && _1.match(/# /g))
+				return ''
+			if (MARKDOWN_CONFIG.PREPROCESSING_REMOVE_COMMENTS_WITH_MD_LINKS && _1.match(/\]\(/g))
+				return ''
+			return _0
+		})
 	}
 	for (const { pattern, comment, lineBreakAfterComment } of PREPROCESSING_COMMENT_AFTER_PATTERN) {
 		processed = processed.replace(
