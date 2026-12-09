@@ -12,7 +12,8 @@ type FakeWindow = {
 	googleTagManagerLoaded?: boolean
 }
 
-function runLoader(stored: string | null | 'blocked') {
+// 'blocked' makes localStorage throw, as where site data is blocked.
+function runLoader(stored: string | null) {
 	const scripts: { src?: string; async?: boolean }[] = []
 	const window: FakeWindow & Record<string, unknown> = {
 		document: {
@@ -92,6 +93,9 @@ describe("app.html's Google Tag Manager loader", () => {
 		window.dataLayer!.push({ event: 'banner_dismiss' })
 		window.loadGoogleTagManager!()
 		expect(dataLayer()).not.toContainEqual({ event: 'banner_dismiss' })
-		expect(JSON.parse(JSON.stringify(dataLayer()[0])).slice(0, 2)).toEqual(['consent', 'default'])
+		expect((JSON.parse(JSON.stringify(dataLayer()[0])) as unknown[]).slice(0, 2)).toEqual([
+			'consent',
+			'default'
+		])
 	})
 })
