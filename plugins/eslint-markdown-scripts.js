@@ -1,3 +1,18 @@
+/**
+ * Strip HTML comments, repeating until none are left so that removing one
+ * comment cannot leave behind a new `<!--` (e.g. `<!<!-- x -->-- ... -->`).
+ * @param {string} html
+ */
+export function stripHtmlComments(html) {
+	let previous
+	let current = html
+	do {
+		previous = current
+		current = current.replace(/<!--[\s\S]*?-->/g, '')
+	} while (current !== previous)
+	return current
+}
+
 /** @type {import('@eslint/markdown').MarkdownRuleDefinition} */
 const noScriptWithSrc = {
 	meta: {
@@ -15,7 +30,7 @@ const noScriptWithSrc = {
 	create(context) {
 		return {
 			html(node) {
-				const value = (node.value || '').replace(/<!--[\s\S]*?-->/g, '')
+				const value = stripHtmlComments(node.value || '')
 				const tagRegex = /<(\/?)([a-z0-9-]+)([^>]*?)(\/?)>/gi
 				let match
 				let depth = 0
