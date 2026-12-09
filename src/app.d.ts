@@ -30,6 +30,10 @@ declare global {
 		selectBanners(): void
 		applyTheme(): void
 		dataLayer?: unknown[]
+		// Defined by app.html, except on embed pages
+		gtag?: (...args: unknown[]) => void
+		loadGoogleTagManager?: () => void
+		googleTagManagerLoaded?: boolean
 		turnstile?: TurnstileApi
 		onPauseAITurnstileLoad?: () => void
 	}

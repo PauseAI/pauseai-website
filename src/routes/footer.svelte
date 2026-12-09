@@ -5,6 +5,7 @@
 	import WithdrawWidgetConsent from '$lib/components/widget-consent/WithdrawWidgetConsent.svelte'
 	import Socials from '$lib/components/Socials.svelte'
 	import * as m from '$lib/paraglide/messages.js'
+	import { cookieSettingsOpen } from '$lib/cookieConsent'
 </script>
 
 <footer>
@@ -23,6 +24,9 @@
 			<Link href="/press">{m.footer_info_press()}</Link>
 			<Link href="/partnerships">{m.footer_info_partnerships()}</Link>
 			<Link href="/privacy">{m.footer_info_privacy()}</Link>
+			<button type="button" class="button-to-link" onclick={() => ($cookieSettingsOpen = true)}>
+				{m.footer_cookie_settings()}
+			</button>
 			<Link href="/safeguarding-protocol">Safeguarding</Link>
 			<Link href="/legal">
 				{m.footer_info_legal()} <br />

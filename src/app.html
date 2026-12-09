@@ -8,16 +8,37 @@
 
 		<!-- Google Tag Manager -->
 		<script>
-			;(function (w, d, s, l, i) {
-				w[l] = w[l] || []
-				w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' })
-				var f = d.getElementsByTagName(s)[0],
-					j = d.createElement(s),
-					dl = l != 'dataLayer' ? '&l=' + l : ''
-				j.async = true
-				j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl
-				f.parentNode.insertBefore(j, f)
-			})(window, document, 'script', 'dataLayer', 'GTM-MZS328RW')
+			// Nothing of Google's loads until the visitor accepts cookies (CookieConsent.svelte stores the
+			// choice under this key and calls loadGoogleTagManager on Accept). Consent Mode v2, basic:
+			// the default (all denied) goes first in the dataLayer, before any Google script.
+			window.dataLayer = window.dataLayer || []
+			window.gtag = function () {
+				window.dataLayer.push(arguments)
+			}
+			window.loadGoogleTagManager = function () {
+				if (window.googleTagManagerLoaded) return
+				window.googleTagManagerLoaded = true
+				// Events pushed before consent (e.g. banner dismissals) aren't sent.
+				window.dataLayer.length = 0
+				window.gtag('consent', 'default', {
+					ad_storage: 'denied',
+					analytics_storage: 'denied',
+					ad_user_data: 'denied',
+					ad_personalization: 'denied'
+				})
+				// The banner asks about analytics only, so the ad types stay denied.
+				window.gtag('consent', 'update', { analytics_storage: 'granted' })
+				window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' })
+				var script = document.createElement('script')
+				script.async = true
+				script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MZS328RW'
+				document.head.appendChild(script)
+			}
+			try {
+				if (localStorage.getItem('cookie-consent') === 'accepted') window.loadGoogleTagManager()
+			} catch (e) {
+				// Storage blocked: no stored choice, so nothing loads.
+			}
 		</script>
 		<!-- End Google Tag Manager -->
 
@@ -25,16 +46,6 @@
 	</head>
 
 	<body data-sveltekit-preload-data="hover">
-		<!-- Google Tag Manager (noscript) -->
-		<noscript
-			><iframe
-				src="https://www.googletagmanager.com/ns.html?id=GTM-ABCDEFGH"
-				height="0"
-				width="0"
-				style="display: none; visibility: hidden"
-			></iframe
-		></noscript>
-		<!-- End Google Tag Manager (noscript) -->
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>
