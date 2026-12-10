@@ -130,7 +130,7 @@ Notably, some of these companies use relatively outdated processes to produce th
 
 - The article ["Secure, Governable Chips"](https://www.cnas.org/publications/reports/secure-governable-chips) proposes a new approach to AI governance.
 - **[Server reporting](https://www.lesswrong.com/posts/uSSPuttae5GHfsNQL/ai-compute-governance-verifying-ai-chip-location)**. Chips could respond to messages from trusted servers to prove they are within a certain distance of a trusted location. This can be accurate to within tens of kilometers.
-- **[flexHEGs](https://yoshuabengio.org/wp-content/uploads/2024/09/FlexHEG-Interim-Report_2024.pdf)**: A new type of chip that can be programmed to self-destruct when certain conditions are met. This is still in the research phase and could take a long time to develop.
+- **[flexHEGs](https://arxiv.org/abs/2506.15093)**: A new type of chip that can be programmed to self-destruct when certain conditions are met. This is still in the research phase and could take a long time to develop.
 - **[Firmware-based reporting](https://arxiv.org/abs/2404.18308)**: By installing a custom firmware on GPUs, users would be required to get a license to use the GPU for more than x cycles. This is a more near-term solution, and could be implemented "within a year"
 
 1. **[GPS tracking](https://arxiv.org/abs/2408.16074)**: By installing a custom firmware on GPUs, users would be required to get a license to use the GPU for more than x cycles. This is a more near-term solution, and could be implemented "within a year"
@@ -199,5 +199,5 @@ The same enforcement mechanisms could be used to regulate dangerous AI software.
 - [Hardware-Enabled Governance Mechanisms](https://www.rand.org/pubs/working_papers/WRA3056-1.html)
 - [Verification methods for international AI agreements](https://arxiv.org/abs/2408.16074)
 - [Secure, Governable Chips](https://www.cnas.org/publications/reports/secure-governable-chips)
-- [FlexHEGs](https://yoshuabengio.org/wp-content/uploads/2024/09/FlexHEG-Interim-Report_2024.pdf)
+- [FlexHEGs](https://arxiv.org/abs/2506.15093)
 - [Firmware-based reporting](https://arxiv.org/abs/2404.18308)
