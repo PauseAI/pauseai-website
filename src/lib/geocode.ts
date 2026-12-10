@@ -18,6 +18,7 @@ interface SearchBoxFeature {
 			place?: { name?: string }
 			locality?: { name?: string }
 			district?: { name?: string }
+			region?: { name?: string }
 		}
 	}
 }
@@ -31,13 +32,55 @@ function cityOf(feature: SearchBoxFeature): string | undefined {
 	return context?.place?.name ?? context?.locality?.name ?? context?.district?.name
 }
 
+/**
+ * Everything Mapbox says about where a feature sits. Formatted addresses
+ * append the enclosing municipalities ("Ruzyně, Prague 6, ..."), so a district
+ * result still names the city it belongs to.
+ */
+function areaText(feature: SearchBoxFeature): string {
+	const properties = feature.properties
+	const context = properties?.context
+	return [
+		properties?.full_address,
+		properties?.place_formatted,
+		context?.place?.name,
+		context?.locality?.name,
+		context?.district?.name,
+		context?.region?.name
+	]
+		.filter((part): part is string => !!part)
+		.join(' ')
+		.toLowerCase()
+}
+
+function liesWithin(feature: SearchBoxFeature, city: string): boolean {
+	const escaped = city.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+	return new RegExp(`\\b${escaped}\\b`).test(areaText(feature))
+}
+
+/**
+ * Mapbox models city districts and outlying branches as places of their own
+ * (Prague's Ruzyně library, Brno's Veveří faculty), so two candidates naming
+ * different places still describe one municipality when either one's formatted
+ * address or region names the other's city.
+ */
+function sameMunicipality(
+	top: SearchBoxFeature,
+	topCity: string,
+	runnerUp: SearchBoxFeature,
+	runnerUpCity: string
+): boolean {
+	return topCity === runnerUpCity || liesWithin(runnerUp, topCity) || liesWithin(top, runnerUpCity)
+}
+
 const geocodeCache = new Map<string, Coordinate | undefined>()
 
 /**
  * Search Box does not provide Geocoding v5's numeric relevance score. To avoid
  * placing a pin in the wrong city, reject results when its two highest-ranked
- * candidates name different municipalities. Other results use Search Box's
- * ranking, and its geometry coordinates are [longitude, latitude].
+ * candidates are municipalities of their own rather than one city's districts.
+ * Other results use Search Box's ranking, and its geometry coordinates are
+ * [longitude, latitude].
  */
 function pickCoordinate(location: string, data: SearchBoxResponse): Coordinate | undefined {
 	const features = data.features ?? []
@@ -51,7 +94,13 @@ function pickCoordinate(location: string, data: SearchBoxResponse): Coordinate |
 	const runnerUp = features[1]
 	const topCity = top ? cityOf(top) : undefined
 	const runnerUpCity = runnerUp ? cityOf(runnerUp) : undefined
-	if (topCity && runnerUpCity && topCity !== runnerUpCity) {
+	if (
+		top &&
+		runnerUp &&
+		topCity &&
+		runnerUpCity &&
+		!sameMunicipality(top, topCity, runnerUp, runnerUpCity)
+	) {
 		console.warn(
 			`Mapbox Search Box ambiguous: "${location}" matched "${topCity}" and "${runnerUpCity}"; dropping all matches`
 		)
@@ -99,4 +148,3 @@ export async function geocodeAll(
 	)
 	return results
 }
-

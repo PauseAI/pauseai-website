@@ -8,15 +8,12 @@ function searchBoxResponse(features: unknown) {
 	}
 }
 
-function feature(
-	name: string,
-	coordinates: [number, number],
-	city?: string
-) {
+function feature(name: string, coordinates: [number, number], city?: string, address?: string) {
 	return {
 		geometry: { coordinates },
 		properties: {
 			name,
+			full_address: address,
 			context: city ? { place: { name: city } } : undefined
 		}
 	}
@@ -35,11 +32,9 @@ afterEach(() => {
 
 describe('geocodeAll', () => {
 	it('uses the Search Box forward endpoint and includes the country restriction', async () => {
-		fetchMock.mockResolvedValue(
-			searchBoxResponse([feature('Brno', [16.608, 49.195], 'Brno')])
-		)
+		fetchMock.mockResolvedValue(searchBoxResponse([feature('Brno', [16.608, 49.195], 'Brno')]))
 		await geocodeAll(['Brno'], { countries: 'cz' })
-		const url = new URL(fetchMock.mock.calls[0][0])
+		const url = new URL(String(fetchMock.mock.calls[0][0]))
 		expect(url.pathname).toBe('/search/searchbox/v1/forward')
 		expect(url.searchParams.get('q')).toBe('Brno')
 		expect(url.searchParams.get('country')).toBe('cz')
@@ -51,7 +46,10 @@ describe('geocodeAll', () => {
 			searchBoxResponse([feature('Municipal Library', [14.405, 50.0855], 'Prague')])
 		)
 		const result = await geocodeAll(['Municipal Library, Prague'])
-		expect(result.get('Municipal Library, Prague')).toEqual({ latitude: 50.0855, longitude: 14.405 })
+		expect(result.get('Municipal Library, Prague')).toEqual({
+			latitude: 50.0855,
+			longitude: 14.405
+		})
 	})
 
 	it('rejects top-ranked results from different cities', async () => {
@@ -65,10 +63,31 @@ describe('geocodeAll', () => {
 		expect(result.get('Slovákova 359/10')).toBeUndefined()
 	})
 
+	it('accepts a runner-up in a district of the winner’s city', async () => {
+		fetchMock.mockResolvedValue(
+			searchBoxResponse([
+				feature(
+					'Municipal Library of Prague',
+					[14.41739209, 50.08733772],
+					'Prague',
+					'Mariánské nám. 98/1, 110 00 Prague, Czech Republic'
+				),
+				feature(
+					'Municipal Library of Prague, Dědina branch',
+					[14.3091325, 50.0902175],
+					'Ruzyně',
+					'Ruzyně, Prague 6, Czech Republic'
+				)
+			])
+		)
+		const location = 'Municipal Library of Prague, Mariánské nám. 98/1, 110 00 Praha 1'
+		const result = await geocodeAll([location])
+		expect(result.get(location)).toEqual({ latitude: 50.08733772, longitude: 14.41739209 })
+	})
+
 	it('rejects a response without usable coordinates', async () => {
 		fetchMock.mockResolvedValue(searchBoxResponse([{}]))
 		const result = await geocodeAll(['No coordinates here'])
 		expect(result.get('No coordinates here')).toBeUndefined()
 	})
 })
-
