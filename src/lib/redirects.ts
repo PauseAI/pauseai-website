@@ -46,9 +46,7 @@ const OUR_XRISK_INTROS_YOUTUBE_PLAYLIST =
 /** Temporary redirects (302) - for time-limited campaigns, A/B tests, etc. */
 const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/see-why': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	// Out of date; an operational-volunteer form will replace it
-	'/join-operations': '/join'
+	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST
 }
 
 /**

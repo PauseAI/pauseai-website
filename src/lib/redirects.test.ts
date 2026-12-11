@@ -30,10 +30,6 @@ describe('handleRedirects', () => {
 			expect(redirectOf(from), from).toEqual({ status: 301, location })
 	})
 
-	it('sends the retired operations team page to the join form, temporarily', () => {
-		expect(redirectOf('/join-operations')).toEqual({ status: 302, location: '/join' })
-	})
-
 	it('redirects single pages with a trailing slash too', () => {
 		expect(redirectOf('/australia/')).toEqual({ status: 301, location: 'https://pauseai.org.au/' })
 		expect(redirectOf('/selfie/')).toEqual({ status: 301, location: '/sayno' })
