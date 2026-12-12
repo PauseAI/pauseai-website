@@ -2,7 +2,7 @@ import { redirectAsError } from '$lib/utils'
 
 /** Permanent redirects (301) */
 const REDIRECTS: Record<string, string> = {
-	'/2025-feb': '/2025-february',
+	'/2025-feb': '/events/2025-february',
 	'/collages/manual_bootstrap.jpg': '/api/images/collages/manual_bootstrap.jpg',
 	'/selfie': '/sayno',
 	'/people': '/about',
@@ -23,6 +23,26 @@ const REDIRECTS: Record<string, string> = {
 	'/dangers': '/risks',
 	'/polls': '/polls-and-surveys',
 	'/surveys': '/polls-and-surveys',
+	// Pages about past events moved to /events/<name>
+	'/2023-august-nl': '/events/2023-august-nl',
+	'/2023-july-london-18th': '/events/2023-july-london-18th',
+	'/2023-july-london-13th': '/events/2023-july-london-13th',
+	'/2023-june-london': '/events/2023-june-london',
+	'/2023-june-london-office-for-ai': '/events/2023-june-london-office-for-ai',
+	'/2023-june-melbourne': '/events/2023-june-melbourne',
+	'/2023-may-deepmind-london': '/events/2023-may-deepmind-london',
+	'/2023-november-uk': '/events/2023-november-uk',
+	'/2023-oct': '/events/2023-oct',
+	'/2024-may': '/events/2024-may',
+	'/2024-november': '/events/2024-november',
+	'/2025-february': '/events/2025-february',
+	'/amsterdam-protest-2025-december': '/events/amsterdam-protest-2025-december',
+	'/brussels-ep-protest-2026': '/events/brussels-ep-protest-2026',
+	'/brussels-microsoft-protest': '/events/brussels-microsoft-protest',
+	'/deepmind-protest-2025': '/events/deepmind-protest-2025',
+	'/pauseconlondon26': '/events/pausecon-london-2026',
+	'/india-summit-2026': '/events/india-summit-2026',
+	'/if-anyone-builds-it-campaign': '/events/if-anyone-builds-it-campaign',
 	// The public volunteer stipend programme ended in December 2026
 	'/stipends': '/microgrants',
 	'/volunteer-stipends': '/microgrants',
@@ -48,7 +68,16 @@ const OUR_XRISK_INTROS_YOUTUBE_PLAYLIST =
 /** Temporary redirects (302) - for time-limited campaigns, A/B tests, etc. */
 const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/see-why': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST
+	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
+	// US action now goes through People for a Pause, via /us-take-action; these pages' sources are in docs/archived-posts/
+	'/openai-protest': '/us-take-action',
+	'/nyc-un-vigil': '/us-take-action',
+	'/2023-july-nyc': '/us-take-action',
+	'/2024-february': '/us-take-action',
+	'/stop-the-ai-race-march': '/us-take-action',
+	'/nyc-action': '/us-take-action',
+	'/unprotest': '/us-take-action',
+	'/pghflyer': '/us-take-action'
 }
 
 /**

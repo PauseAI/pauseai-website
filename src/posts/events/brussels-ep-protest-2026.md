@@ -1,13 +1,19 @@
 ---
 title: PauseAI Demonstration at the European Parliament - February 23rd, Brussels
 slug: brussels-ep-protest-2026
-description: Join us outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.
+description: PauseAI demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.
 date: '2026-02-23'
 image: /protests-san-francisco-cropped.jpeg
 news: true
 ---
 
-**Join us outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
+<script>
+	import PastEventNote from '$lib/components/PastEventNote.svelte'
+</script>
+
+<PastEventNote date="23 February 2026" location="Brussels" />
+
+**We demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
 
 This demonstration is the culminating event of [PauseCon Brussels 2026](https://pausecon.org/), following our conference inside the European Parliament earlier that day.
 
@@ -18,8 +24,6 @@ This demonstration is the culminating event of [PauseCon Brussels 2026](https://
 - **Date:** Monday, 23 February 2026
 - **Time:** 15:30 - 16:30 CET
 - **Location:** [Place du Luxembourg](https://www.google.com/maps/place/Place+du+Luxembourg,+1050+Ixelles,+Belgium), 1050 Ixelles, Brussels - directly outside the European Parliament (2-minute walk from the Parliament entrance)
-
-[RSVP on Luma](https://lu.ma/6msceffo?tk=ok8GD3)
 
 ---
 
@@ -64,11 +68,7 @@ The demonstration immediately follows the Parliament conference, carrying the en
 
 ### How You Can Help
 
-**Come in person.** Even if you haven't attended PauseCon, you are welcome at the demonstration. Every person standing in the square sends a message to lawmakers.
-
-**Spread the word.** Share this page and the [Luma event](https://lu.ma/6msceffo?tk=ok8GD3) with your network. Invite friends, colleagues, and anyone who cares about the future of AI governance.
-
-**Sign the statement.** Can't make it to Brussels? [Sign the PauseAI statement](/statement) to add your name to the call for a global pause.
+**Sign the statement.** [Sign the PauseAI statement](/statement) to add your name to the call for a global pause.
 
 **Join PauseAI.** This protest is one moment in a growing international movement. [Join your local chapter](/communities) or [start one](/join).
 
@@ -89,8 +89,8 @@ For any questions, visit our [contact page](/contact).
 
 ---
 
-_The development of superintelligent AI may be the most consequential event in human history. We believe humanity deserves a say in whether and how it happens. Join us in Brussels._
+_The development of superintelligent AI may be the most consequential event in human history. We believe humanity deserves a say in whether and how it happens._
 
 ---
 
-**[RSVP on Luma](https://lu.ma/6msceffo?tk=ok8GD3)** | **[Sign the Statement](/statement)** | **[Join PauseAI](/join)** | **[Donate](/donate)**
+**[Sign the Statement](/statement)** | **[Join PauseAI](/join)** | **[Donate](/donate)**

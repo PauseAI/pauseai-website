@@ -40,49 +40,49 @@ description: A list of upcoming and past protests.
 - [2nd of May, Rhode Island State House, Providence](https://luma.com/5ogpkrwo)
 - [1st of May, Paris](https://luma.com/jqsi9hrk) and [Grenoble](https://luma.com/rtlg9u0g)
 - [13th of April, US Capitol, Washington, DC](https://luma.com/jogj70dj)
-- [21st of March, San Francisco](/stop-the-ai-race-march) (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
+- 21st of March, San Francisco (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
 - [28th of February, London](/protest-london-feb-2026) (with Pull the Plug, 300+ people)
-- [23rd of February, European Parliament, Brussels](/brussels-ep-protest-2026)
+- [23rd of February, European Parliament, Brussels](/events/brussels-ep-protest-2026)
 
 ### 2025
 
-- [13th of December, Amsterdam](/amsterdam-protest-2025-december)
+- [13th of December, Amsterdam](/events/amsterdam-protest-2025-december)
 - [11th of October, New York](https://luma.com/asa28ws0) (vigil)
 - [9th of October, Pittsburgh](https://luma.com/brtorpxh) (vigil)
 - [8th of October, Phoenix](https://luma.com/rw8803di) (vigil)
 - [6th of October, Washington, DC](https://luma.com/be3cxl2o) (March for an AI Treaty)
-- [30th of June, Google DeepMind, London](/deepmind-protest-2025)
+- [30th of June, Google DeepMind, London](/events/deepmind-protest-2025)
 - [28th of February, Arizona State Capitol, Phoenix](https://luma.com/kbbtxd1z)
 - [28th of February, Pittsburgh](https://luma.com/m4t0jjrl)
 - [15th of February, Lund](https://luma.com/dki73vtt)
 - [14th of February, Dario Amodei talk, Oxford](https://luma.com/ow38eomw)
-- [7th - 11th of February, 15+ cities](/2025-february)
+- [7th - 11th of February, 15+ cities](/events/2025-february)
 
 ### 2024
 
-- [21st of November, 10+ cities](/2024-november)
+- [21st of November, 10+ cities](/events/2024-november)
 - [22nd of September, NYC](https://www.eventbrite.com/e/pauseai-nyc-summit-of-the-future-protest-tickets-905766862067)
 - [30th of July, Washington, DC](https://www.facebook.com/events/2528518090675538) (World Pause Coalition)
 - [23rd of July, San Francisco, London, Paris](https://x.com/PauseAI/status/1816550279095238711)
-- [13th of May, San Francisco, London, Stockholm, Berlin, Den Haag, Rome, Paris...](/2024-may)
-- [12th of February, OpenAI, SF](/2024-february)
+- [13th of May, San Francisco, London, Stockholm, Berlin, Den Haag, Rome, Paris...](/events/2024-may)
+- 12th of February, OpenAI, SF
 
 ### 2023
 
-- [1st of November, Bletchley Park, UK](/2023-november-uk)
-- [21st of October, International protest](/2023-oct)
+- [1st of November, Bletchley Park, UK](/events/2023-november-uk)
+- [21st of October, International protest](/events/2023-oct)
 - [29th of September, San Francisco](https://metaprotest.org/) (not officially PauseAI)
-- [11th of August, Netherlands](/2023-august-nl)
-- [18th of July, London](/2023-july-london-18th)
-- [13th of July, London](/2023-july-london-13th)
-- [29th of June, London](/2023-june-london-office-for-ai)
-- [16th of June, Melbourne, Australia](/2023-june-melbourne)
-- [8th of June, Parliament Square, London](/2023-june-london)
-- [3rd of June, NYC, UN Building](/nyc-un-vigil)
+- [11th of August, Netherlands](/events/2023-august-nl)
+- [18th of July, London](/events/2023-july-london-18th)
+- [13th of July, London](/events/2023-july-london-13th)
+- [29th of June, London](/events/2023-june-london-office-for-ai)
+- [16th of June, Melbourne, Australia](/events/2023-june-melbourne)
+- [8th of June, Parliament Square, London](/events/2023-june-london)
+- 3rd of June, NYC, UN Building
 - [24th of May, London, UCL](https://twitter.com/GFuterman/status/1660648998863028230?s=20) (not officially PauseAI)
-- [23rd of May, Microsoft, Brussels](/brussels-microsoft-protest)
-- [20th of May, OpenAI, San Francisco](/openai-protest)
-- [19th - 22nd of May, Google DeepMind, London](/2023-may-deepmind-london)
+- [23rd of May, Microsoft, Brussels](/events/brussels-microsoft-protest)
+- 20th of May, OpenAI, San Francisco
+- [19th - 22nd of May, Google DeepMind, London](/events/2023-may-deepmind-london)
 
 ## Organize a protest
 

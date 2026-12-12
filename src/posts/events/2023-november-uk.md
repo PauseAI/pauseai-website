@@ -1,14 +1,14 @@
 ---
 title: PauseAI Protest @ Bletchley Park - November 1st
-description: We are organising a protest at Bletchley Park, during the AI Safety Summit
+description: PauseAI protested at Bletchley Park, during the AI Safety Summit
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
 
-- [Facebook event](https://www.facebook.com/events/347499967619516/347499967619516)
-- [Sign up](https://www.mixily.com/event/4419031774197158693)
+<PastEventNote date="1 November 2023" location="Bletchley Park" />
 
 ![AI-Safety-Summit-Logo](https://github.com/joepio/pauseai/assets/47218308/4b8fe05f-3f8f-4f71-87a6-d273d67ae599)
 
@@ -41,7 +41,7 @@ _FOR RELEASE ON NOVEMBER 1ST 2023_
 
 ### Protest During AI Safety Summit Calls For a Halt to Dangerous AI Development
 
-**November 1st:** [**PauseAI**](https://pauseai.info/) **is holding a** [**protest in Bletchley Park, during the AI Safety Summit**](https://pauseai.info/2023-oct) **urging policymakers and AI Safety Summit attendees to ban the creation of a superintelligent AI immediately.**
+**November 1st:** [**PauseAI**](https://pauseai.info/) **is holding a** [**protest in Bletchley Park, during the AI Safety Summit**](https://pauseai.info/events/2023-november-uk) **urging policymakers and AI Safety Summit attendees to ban the creation of a superintelligent AI immediately.**
 
 In March this year many notable figures signed [a letter](https://futureoflife.org/open-letter/pause-giant-ai-experiments/#:~:text=We%20call%20on%20all%20AI,more%20powerful%20than%20GPT%2D4.&text=AI%20systems%20with%20human%2Dcompetitive,acknowledged%20by%20top%20AI%20labs.) calling for a six-month halt on the development of their frontier AI models. In May, hundreds of AI scientists signed [a statement](https://www.safe.ai/statement-on-ai-risk) saying “Mitigating the risk of extinction from AI should be a global priority alongside other societal-scale risks such as pandemics and nuclear war.”
 

@@ -35,6 +35,35 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/stipends')).toEqual({ status: 301, location: '/microgrants' })
 	})
 
+	it('sends past event pages to their new home under /events', () => {
+		expect(redirectOf('/2024-may')).toEqual({ status: 301, location: '/events/2024-may' })
+		expect(redirectOf('/brussels-ep-protest-2026/')).toEqual({
+			status: 301,
+			location: '/events/brussels-ep-protest-2026'
+		})
+		expect(redirectOf('/pauseconlondon26')).toEqual({
+			status: 301,
+			location: '/events/pausecon-london-2026'
+		})
+		expect(redirectOf('/2025-feb')).toEqual({ status: 301, location: '/events/2025-february' })
+		expect(redirectOf('/events')).toEqual({ status: 301, location: '/communities#events' })
+		expect(redirectOf('/events/2024-may')).toBeNull()
+	})
+
+	it('sends the retired US event pages to US take action for now', () => {
+		for (const from of [
+			'/openai-protest',
+			'/nyc-un-vigil',
+			'/2023-july-nyc',
+			'/2024-february',
+			'/stop-the-ai-race-march',
+			'/nyc-action',
+			'/unprotest',
+			'/pghflyer'
+		])
+			expect(redirectOf(from), from).toEqual({ status: 302, location: '/us-take-action' })
+	})
+
 	it('redirects single pages with a trailing slash too', () => {
 		expect(redirectOf('/australia/')).toEqual({ status: 301, location: 'https://pauseai.org.au/' })
 		expect(redirectOf('/selfie/')).toEqual({ status: 301, location: '/sayno' })

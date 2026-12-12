@@ -251,7 +251,7 @@
 			artificial general intelligence. The campaign draws its urgency from this critical message.
 		</p>
 		<p>
-			<Link href="/if-anyone-builds-it-campaign">Learn more about the campaign →</Link>
+			<Link href="/events/if-anyone-builds-it-campaign">Learn more about the campaign →</Link>
 		</p>
 
 		<div id="info" class="collage-info">
@@ -267,7 +267,7 @@
 					class="collage-thumbnail"
 				/>
 			</Link>
-			<Link href="/if-anyone-builds-it-campaign#say-no-to-superintelligent-ai" class="link">
+			<Link href="/events/if-anyone-builds-it-campaign#say-no-to-superintelligent-ai" class="link">
 				<p class="collage-caption">View the full collage and campaign details →</p>
 			</Link>
 			<p>

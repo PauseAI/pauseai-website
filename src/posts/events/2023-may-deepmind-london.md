@@ -1,11 +1,14 @@
 ---
 title: PauseAI Protest @ Google DeepMind - May 19th - 22nd
-description: We are organising a protest at Google DeepMind to demand a summit to pause AI development.
+description: PauseAI protested at Google DeepMind to demand a summit to pause AI development.
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="19–22 May 2023" location="London" />
 
 <WidgetConsent>
 <div>
@@ -24,7 +27,6 @@ When & where:
 - 1200-1400 Fri 19 May outside Google DeepMind
 - 1200-1400 Sat 20 and Sun 21 May outside EAG London
 - 1700-2000 Mon 22 May outside Google DeepMind
-- In the future: regular (weekly?) protest?
 
 Exact locations:
 
@@ -58,7 +60,6 @@ Press/media/publicity:
 - Alistair will write a press release and share with newspapers etc.
 - Alistair will post on the EA Forum, Alignment Forum and LessWrong
 - Please share as far as you can on social media, by word of mouth etc.!
-- Facebook event [here](https://fb.me/e/Tc3BBimH)
 
 ## Messaging & narrative
 

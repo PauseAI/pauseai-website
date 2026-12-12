@@ -1,10 +1,16 @@
 ---
 title: 'PauseAI Presents: The Google DeepMind Protest'
 slug: deepmind-protest-2025
-description: We are organising a protest to hold Google DeepMind to account for
+description: PauseAI protested to hold Google DeepMind to account for
   their broken promises.
 date: 2025-06-30T17:00:00.000Z
 ---
+
+<script>
+	import PastEventNote from '$lib/components/PastEventNote.svelte'
+</script>
+
+<PastEventNote date="30 June 2025" location="London" />
 
 PauseAI held its biggest protest yet outside Google DeepMind's London office.
 
@@ -50,5 +56,3 @@ Read the whole timeline of Google DeepMind's broken promises [here](https://paus
 1. ​**Establish clear definitions** of "deployment" that align with common understanding - when a model is publicly accessible, it is deployed.
 2. ​**Publish a specific timeline** for when safety evaluation reports will be released for all future models.
 3. ​**Clarify unambiguously**, for each model release, which government agencies and independent third-parties are involved in testing, and the exact timelines of their testing procedures.
-
-Join us in London on Monday, the 30th of June, by signing up [here](https://lu.ma/bvffgzmb).

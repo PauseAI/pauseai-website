@@ -27,6 +27,10 @@
 	})
 	let editUrl: string | null = $derived.by(() => {
 		if (!relativePath) return null
+		// Event pages sit in a subfolder (src/posts/events/), which the CMS posts collection doesn't list
+		if (relativePath.startsWith('/src/posts/events/')) {
+			return GITHUB_BASE_URL + relativePath.substring('/src/'.length)
+		}
 		if (relativePath.endsWith('.md')) {
 			// Always point to the original English content in the CMS
 			return DECAP_BASE_URL + englishPath

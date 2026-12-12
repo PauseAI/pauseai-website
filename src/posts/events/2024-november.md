@@ -1,22 +1,27 @@
 ---
 title: International PauseAI Protest November 2024
-description: We are organizing a protest to demand a pause on dangerous AI development.
+description: PauseAI protested to demand a pause on dangerous AI development.
 ---
+
+<script>
+	import PastEventNote from '$lib/components/PastEventNote.svelte'
+</script>
+
+<PastEventNote date="20–22 November 2024" location="cities around the world" />
 
 ## November 20th-22nd, in over 10 cities
 
-- **[San Francisco, US](https://facebook.com/events/s/tell-anthropic-to-pause-ai/917486370313748/)**
-- **[London, UK](https://lu.ma/qtlk8l6y)**
+- **San Francisco, US**
+- **London, UK**
 - **Oxford, UK**
-- **[Osnabrück, Germany](https://lu.ma/glguga9k)**
-- **[Paris, France](https://lu.ma/0tjhnnf9)**
-- **[Oslo, Norway](https://fb.me/e/5OYXuGCj4)**
-- **[Kristiansand, Norway](https://facebook.com/events/s/internasjonal-protest-kristian/920543192766699/)**
-- **[Zürich, Switzerland](https://lu.ma/t031iy9r)**
-- **[Kinshasa, Congo](https://lu.ma/klejgi5p)**
-- **[Milan, Italy](https://chat.whatsapp.com/Cue9aeK6kpJFoDxT3xV9Zx)**
-- **[Skopelos, Greece](https://lu.ma/lpl93rlo)**
-- Organize in your area! [Join our Discord server](https://discord.gg/2XXWXvErfA) and coordinate.
+- **Osnabrück, Germany**
+- **Paris, France**
+- **Oslo, Norway**
+- **Kristiansand, Norway**
+- **Zürich, Switzerland**
+- **Kinshasa, Congo**
+- **Milan, Italy**
+- **Skopelos, Greece**
 
 ## Narrative & core messages
 
