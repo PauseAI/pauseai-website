@@ -9,7 +9,7 @@ news: true
 
 **Join us outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
 
-This demonstration is the culminating event of [PauseCon Brussels 2026](https://pausecon.org/), following our conference inside the European Parliament earlier that day.
+This demonstration is the culminating event of [PauseCon Brussels 2026](https://pausecon.org/brussels-2026), following our conference inside the European Parliament earlier that day.
 
 ---
 
@@ -50,7 +50,7 @@ This is a **peaceful, lawful, and authorized** demonstration. Police authorizati
 
 ### Context: PauseCon Brussels 2026
 
-This protest caps off an extraordinary weekend. PauseCon Brussels (Feb 21-23) brings together volunteers and organizers from PauseAI chapters across Europe and beyond for:
+This protest caps off an extraordinary weekend. [PauseCon Brussels](https://pausecon.org/brussels-2026) (Feb 21-23) brings together volunteers and organizers from PauseAI chapters across Europe and beyond for:
 
 - **Training workshops** on campaign strategy, communications, and community organizing
 - **A keynote from Professor Stuart Russell**, world-renowned AI researcher and author of _Human Compatible_
@@ -58,7 +58,7 @@ This protest caps off an extraordinary weekend. PauseCon Brussels (Feb 21-23) br
 
 The demonstration immediately follows the Parliament conference, carrying the energy and the message from inside the institution to the public square outside it.
 
-[Learn more about PauseCon Brussels](https://pausecon.org/)
+[Learn more about PauseCon Brussels](https://pausecon.org/brussels-2026)
 
 ---
 
