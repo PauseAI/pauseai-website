@@ -1,6 +1,6 @@
 ---
 title: International PauseAI Protest November 2024
-description: We are organizing a protest to demand a pause on dangerous AI development.
+description: PauseAI protested to demand a pause on dangerous AI development.
 ---
 
 <script>

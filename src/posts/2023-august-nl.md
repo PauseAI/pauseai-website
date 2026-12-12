@@ -1,6 +1,6 @@
 ---
 title: PauseAI Protest @ The Hague, Netherlands - August 11th
-description: We are organizing a protest to demand a pause on dangerous AI development.
+description: PauseAI protested to demand a pause on dangerous AI development.
 ---
 
 <script>

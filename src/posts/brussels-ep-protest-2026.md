@@ -1,7 +1,7 @@
 ---
 title: PauseAI Demonstration at the European Parliament - February 23rd, Brussels
 slug: brussels-ep-protest-2026
-description: Join us outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.
+description: PauseAI demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.
 date: '2026-02-23'
 image: /protests-san-francisco-cropped.jpeg
 news: true
@@ -13,7 +13,7 @@ news: true
 
 <PastEventNote date="23 February 2026" location="Brussels" />
 
-**Join us outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
+**We demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
 
 This demonstration is the culminating event of [PauseCon Brussels 2026](https://pausecon.org/), following our conference inside the European Parliament earlier that day.
 

@@ -1,7 +1,7 @@
 ---
 title: 'PauseAI Presents: The Google DeepMind Protest'
 slug: deepmind-protest-2025
-description: We are organising a protest to hold Google DeepMind to account for
+description: PauseAI protested to hold Google DeepMind to account for
   their broken promises.
 date: 2025-06-30T17:00:00.000Z
 ---
