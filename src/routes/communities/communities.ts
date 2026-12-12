@@ -1,5 +1,6 @@
 import type { StrictPost } from '$lib/types'
 import escape from 'escape-html'
+import type { ChatLink } from '$lib/chapterChatLinks'
 import adjacentCommunitiesJson from './adjacent-communities.json'
 import pauseAICommunitiesJson from './pauseai-communities.json'
 import nationalChaptersJson from '$lib/data/national-chapters.json'
@@ -16,14 +17,8 @@ type RawCommunity = {
 	link: string
 	parent_name?: string
 	country_local?: string
-	/** Extra chat groups shown next to the main link, e.g. one per language */
+	/** Chat groups shown next to the main link, e.g. one per language; filled by the chapter sync */
 	chatLinks?: ChatLink[]
-}
-
-export type ChatLink = {
-	/** Short label shown on the link, e.g. the group's language */
-	label: string
-	url: string
 }
 
 export type Community = RawCommunity & {
