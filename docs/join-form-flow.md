@@ -381,8 +381,8 @@ stateDiagram-v2
     Close: /close<br/>(closes the tab)
     Submit3 --> Step4: success
 
-    Step3Lead: Step 3 — Lead role description<br/>(mailto link to Organizing Director)
-    Step3Lead --> [*]: No server submission<br/>(email hand-off)
+    Step3Lead: Step 3 — Lead role description<br/>(link to PauseAI Global's application form)
+    Step3Lead --> [*]: No further submission<br/>(the application form is external)
 
     Step3Confirm: Step 3 — Confirmation<br/>+ nextStepBlock + ActionCards
     Step4: Step 4 — Volunteer confirmation<br/>+ nextStepBlock (link to /action)
@@ -603,9 +603,10 @@ id still points to the text shown.
 
 `Form version` 3 tells the CRM: PauseAI Global's email follows `Email
 subscription` alone, the chapter's email follows `GDPR chapter share permission`
-alone, and a volunteer for a country with a chapter goes to that chapter for
-coordination whatever its box says, without joining its mailing list
-(pauseai-civicrm #1503). That change, and the three new Members fields, have to
+alone, and a volunteer or a would-be lead (`Intent` Volunteer or Lead) for a
+country with a chapter goes to that chapter's organisers whatever its box says,
+without joining its mailing list (pauseai-civicrm #1503; leads in #1559, which
+must ship before the form says so). That change, and the three new Members fields, have to
 ship first, as Airtable refuses a write naming an unknown field.
 
 ### Chapter sharing
@@ -818,13 +819,15 @@ The mail a new signup triggers (the welcome with its verification link, and the 
 - **What is written.** Every row either form creates gets `Signup emails sent by` = `CiviCRM`, next to `Signup source` and `Form version`. In stub mode the field is only recorded in the stub submission, like the rest of the row.
 - **Fixed at creation.** The field is never written on an update: not the volunteer step, the `/subscribe` continuation, or a resumed post. Rows created any other way (staff entries in Airtable) are never marked, so CiviCRM sends them no signup emails.
 
-## Lead path (no submission)
+## Lead path (no further submission)
 
-When `intent = 'lead'`, step 3 renders a role description and a `mailto:` link
-to the Organizing Director (Irina@pauseai.info). The country is checked against
+When `intent = 'lead'`, step 2's submit stores the signup with `Intent` Lead, and
+step 3 renders a role description and a link to PauseAI Global's application
+form (`LEAD_APPLICATION_URL`, a Notion form). The country is checked against
 `/api/national-groups` to decide between "National Group Lead" (no existing
-chapter) and "Regional Group Lead" (chapter exists). No POST is made; the
-hand-off happens off-platform via email.
+chapter) and "Regional Group Lead" (chapter exists); where there is a chapter,
+the next steps say its organisers will be in touch. Step 3 posts nothing; the
+application's answers stay in the Notion form.
 
 ## Paying member opt-in (volunteer step)
 

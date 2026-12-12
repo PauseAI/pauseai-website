@@ -165,7 +165,7 @@ describe('the chapter email box', () => {
 		// A chapter usually contacts a would-be lead about a local group, so a lead's
 		// details go to it too; PauseAI Global where there is none.
 		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe(
-			"PauseAI UK will contact you about leading or starting a local group, so we'll pass your name, contact details and what you tell us to its organisers."
+			"PauseAI UK will contact you about leading or starting a local group, so we'll pass your name, contact details and location to its organisers."
 		)
 		expect(inTouch(en, 'lead', null)).toBe('PauseAI Global will contact you about leading.')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
@@ -174,6 +174,15 @@ describe('the chapter email box', () => {
 				msgs.onboarding_in_touch_lead(null)
 			)
 			expect(inTouch(msgs, 'lead', 'PauseAI UK'), locale).toContain('PauseAI UK')
+		}
+	})
+
+	it('tells a would-be lead on step 3 that their chapter follows up, where there is one', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const text = msgs.onboarding_lead_next_steps_chapter('Pause IA')
+			expect(text, locale).toContain('Pause IA')
+			// Not PauseAI Global's director, as step 2 said the chapter would be in touch.
+			expect(text, locale).not.toContain('Irina')
 		}
 	})
 

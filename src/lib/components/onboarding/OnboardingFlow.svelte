@@ -1492,8 +1492,13 @@
 				<h3>{msgs.onboarding_lead_support_title}</h3>
 				<p>{msgs.onboarding_lead_support}</p>
 				<h3>{msgs.onboarding_lead_next_steps_title}</h3>
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				<p>{@html msgs.onboarding_lead_next_steps}</p>
+				{#if chapter}
+					<!-- Plain text: it carries the chapter's name. -->
+					<p>{msgs.onboarding_lead_next_steps_chapter(chapter)}</p>
+				{:else}
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<p>{@html msgs.onboarding_lead_next_steps}</p>
+				{/if}
 			</div>
 			<LinkWithoutIcon class="apply-button" href={LEAD_APPLICATION_URL} target="_blank">
 				{msgs.onboarding_lead_apply_btn}

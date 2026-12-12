@@ -256,10 +256,10 @@ const chapterShareEn: ChapterShareMessages = {
 		"If PauseAI has a chapter in your country, it coordinates volunteering, so we'll pass your name, contact details and what you tell us about volunteering to its organisers. Otherwise PauseAI Global will contact you.",
 	onboarding_in_touch_lead: (chapter) =>
 		chapter
-			? `${chapter} will contact you about leading or starting a local group, so we'll pass your name, contact details and what you tell us to its organisers.`
+			? `${chapter} will contact you about leading or starting a local group, so we'll pass your name, contact details and location to its organisers.`
 			: 'PauseAI Global will contact you about leading.',
 	onboarding_in_touch_lead_unknown:
-		"If PauseAI has a chapter in your country, it will contact you about leading or starting a local group, so we'll pass your name, contact details and what you tell us to its organisers. Otherwise PauseAI Global will contact you about leading.",
+		"If PauseAI has a chapter in your country, it will contact you about leading or starting a local group, so we'll pass your name, contact details and location to its organisers. Otherwise PauseAI Global will contact you about leading.",
 	onboarding_confirm_chapter_email: (chapter) => `You'll get updates from ${chapter}.`
 }
 
@@ -312,10 +312,10 @@ const chapterShareDe: ChapterShareMessages = {
 		'Gibt es in deinem Land eine PauseAI-Gruppe, koordiniert sie die Mitarbeit. Dann geben wir deinen Namen, deine Kontaktdaten und deine Angaben zur Mitarbeit an ihr Orga-Team weiter. Sonst meldet sich PauseAI Global bei dir.',
 	onboarding_in_touch_lead: (chapter) =>
 		chapter
-			? `${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe. Deshalb geben wir deinen Namen, deine Kontaktdaten und deine Angaben an ihr Orga-Team weiter.`
+			? `${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe. Deshalb geben wir deinen Namen, deine Kontaktdaten und deinen Wohnort an ihr Orga-Team weiter.`
 			: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_in_touch_lead_unknown:
-		'Gibt es in deinem Land eine PauseAI-Gruppe, meldet sie sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe. Dann geben wir deinen Namen, deine Kontaktdaten und deine Angaben an ihr Orga-Team weiter. Sonst meldet sich PauseAI Global bei dir wegen der Leitung.',
+		'Gibt es in deinem Land eine PauseAI-Gruppe, meldet sie sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe. Dann geben wir deinen Namen, deine Kontaktdaten und deinen Wohnort an ihr Orga-Team weiter. Sonst meldet sich PauseAI Global bei dir wegen der Leitung.',
 	onboarding_confirm_chapter_email: (chapter) => `Du bekommst Neuigkeiten von ${chapter}.`
 }
 
@@ -366,10 +366,10 @@ const chapterShareFr: ChapterShareMessages = {
 		"Si PauseAI a un groupe dans ton pays, c'est lui qui coordonne le bénévolat : nous transmettrons alors ton nom, tes coordonnées et tes réponses sur le bénévolat à son équipe organisatrice. Sinon, PauseAI Global te contactera.",
 	onboarding_in_touch_lead: (chapter) =>
 		chapter
-			? `${chapter} te contactera au sujet de la direction ou de la création d'un groupe local : nous transmettrons donc ton nom, tes coordonnées et ce que tu nous dis à son équipe organisatrice.`
+			? `${chapter} te contactera au sujet de la direction ou de la création d'un groupe local : nous transmettrons donc ton nom, tes coordonnées et ton lieu de résidence à son équipe organisatrice.`
 			: 'PauseAI Global te contactera au sujet de ton rôle de responsable.',
 	onboarding_in_touch_lead_unknown:
-		"Si PauseAI a un groupe dans ton pays, il te contactera au sujet de la direction ou de la création d'un groupe local : nous transmettrons alors ton nom, tes coordonnées et ce que tu nous dis à son équipe organisatrice. Sinon, PauseAI Global te contactera au sujet de ton rôle de responsable.",
+		"Si PauseAI a un groupe dans ton pays, il te contactera au sujet de la direction ou de la création d'un groupe local : nous transmettrons alors ton nom, tes coordonnées et ton lieu de résidence à son équipe organisatrice. Sinon, PauseAI Global te contactera au sujet de ton rôle de responsable.",
 	onboarding_confirm_chapter_email: (chapter) => `Tu recevras les nouvelles de ${chapter}.`
 }
 
@@ -420,10 +420,10 @@ const chapterShareEs: ChapterShareMessages = {
 		'Si PauseAI tiene un grupo en tu país, es quien coordina el voluntariado, así que compartiremos tu nombre, tus datos de contacto y tus respuestas sobre el voluntariado con su equipo organizador. Si no, PauseAI Global se pondrá en contacto contigo.',
 	onboarding_in_touch_lead: (chapter) =>
 		chapter
-			? `${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local, así que compartiremos tu nombre, tus datos de contacto y lo que nos cuentes con su equipo organizador.`
+			? `${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local, así que compartiremos tu nombre, tus datos de contacto y tu ubicación con su equipo organizador.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_in_touch_lead_unknown:
-		'Si PauseAI tiene un grupo en tu país, se pondrá en contacto contigo para dirigir o crear un grupo local, así que compartiremos tu nombre, tus datos de contacto y lo que nos cuentes con su equipo organizador. Si no, PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
+		'Si PauseAI tiene un grupo en tu país, se pondrá en contacto contigo para dirigir o crear un grupo local, así que compartiremos tu nombre, tus datos de contacto y tu ubicación con su equipo organizador. Si no, PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_confirm_chapter_email: (chapter) => `Recibirás novedades de ${chapter}.`
 }
 
@@ -474,10 +474,10 @@ const chapterShareIt: ChapterShareMessages = {
 		'Se PauseAI ha un gruppo nel tuo paese, è il gruppo a coordinare il volontariato, quindi condivideremo il tuo nome, i tuoi contatti e le tue risposte sul volontariato con il suo team organizzativo. Altrimenti ti contatterà PauseAI Global.',
 	onboarding_in_touch_lead: (chapter) =>
 		chapter
-			? `${chapter} ti contatterà per guidare o avviare un gruppo locale, quindi condivideremo il tuo nome, i tuoi contatti e ciò che ci dici con il suo team organizzativo.`
+			? `${chapter} ti contatterà per guidare o avviare un gruppo locale, quindi condivideremo il tuo nome, i tuoi contatti e il tuo luogo di residenza con il suo team organizzativo.`
 			: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_in_touch_lead_unknown:
-		'Se PauseAI ha un gruppo nel tuo paese, ti contatterà per guidare o avviare un gruppo locale, quindi condivideremo il tuo nome, i tuoi contatti e ciò che ci dici con il suo team organizzativo. Altrimenti ti contatterà PauseAI Global per il ruolo di responsabile.',
+		'Se PauseAI ha un gruppo nel tuo paese, ti contatterà per guidare o avviare un gruppo locale, quindi condivideremo il tuo nome, i tuoi contatti e il tuo luogo di residenza con il suo team organizzativo. Altrimenti ti contatterà PauseAI Global per il ruolo di responsabile.',
 	onboarding_confirm_chapter_email: (chapter) => `Riceverai aggiornamenti da ${chapter}.`
 }
 
@@ -596,6 +596,9 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_lead_support: string
 	onboarding_lead_next_steps_title: string
 	onboarding_lead_next_steps: string
+	// In place of onboarding_lead_next_steps where the country has a chapter, which
+	// usually follows up about a local group (see onboarding_in_touch_lead).
+	onboarding_lead_next_steps_chapter: (chapter: string) => string
 	onboarding_lead_apply_btn: string
 	onboarding_discovery_pauseai_social: string
 	onboarding_discovery_other_social: string
@@ -804,6 +807,8 @@ const en: OnboardingMessages = {
 	onboarding_lead_next_steps_title: 'Next steps',
 	onboarding_lead_next_steps:
 		'If this sounds like you, please fill in our lead application form below. Our PauseAI Global organising director Irina Tavera reviews every application and will be in touch about next steps.',
+	onboarding_lead_next_steps_chapter: (chapter) =>
+		`If this sounds like you, please fill in our lead application form below. ${chapter}'s organisers will be in touch about leading or starting a local group.`,
 	onboarding_lead_apply_btn: 'Apply to become a lead',
 	onboarding_discovery_pauseai_social: 'PauseAI affiliated social media',
 	onboarding_discovery_other_social: 'Non-PauseAI affiliated social media',
@@ -1021,6 +1026,8 @@ const de: OnboardingMessages = {
 	onboarding_lead_next_steps_title: 'Nächste Schritte',
 	onboarding_lead_next_steps:
 		'Wenn das zu dir passt, fülle bitte unten unser Bewerbungsformular aus. Irina Tavera, die globale Organizing Director von PauseAI, prüft jede Bewerbung und meldet sich bei dir wegen der nächsten Schritte.',
+	onboarding_lead_next_steps_chapter: (chapter) =>
+		`Wenn das zu dir passt, fülle bitte unten unser Bewerbungsformular aus. Das Orga-Team von ${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`,
 	onboarding_lead_apply_btn: 'Als Leitung bewerben',
 	onboarding_discovery_pauseai_social: 'PauseAI Social Media',
 	onboarding_discovery_other_social: 'Andere Social Media',
@@ -1242,6 +1249,8 @@ const fr: OnboardingMessages = {
 	onboarding_lead_next_steps_title: 'Prochaines étapes',
 	onboarding_lead_next_steps:
 		"Si cela te correspond, remplis notre formulaire de candidature ci-dessous. Notre directrice de l'organisation chez PauseAI Global, Irina Tavera, examine chaque candidature et te recontactera pour les prochaines étapes.",
+	onboarding_lead_next_steps_chapter: (chapter) =>
+		`Si cela te correspond, remplis notre formulaire de candidature ci-dessous. L'équipe organisatrice de ${chapter} te contactera au sujet de la direction ou de la création d'un groupe local.`,
 	onboarding_lead_apply_btn: 'Postuler pour devenir responsable',
 	onboarding_discovery_pauseai_social: 'Réseaux sociaux affiliés à PauseAI',
 	onboarding_discovery_other_social: 'Réseaux sociaux non affiliés à PauseAI',
@@ -1461,6 +1470,8 @@ const es: OnboardingMessages = {
 	onboarding_lead_next_steps_title: 'Siguientes pasos',
 	onboarding_lead_next_steps:
 		'Si encajas con este perfil, rellena abajo nuestro formulario de solicitud. Irina Tavera, directora de organización de PauseAI Global, revisa cada solicitud y se pondrá en contacto contigo sobre los siguientes pasos.',
+	onboarding_lead_next_steps_chapter: (chapter) =>
+		`Si encajas con este perfil, rellena abajo nuestro formulario de solicitud. El equipo organizador de ${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local.`,
 	onboarding_lead_apply_btn: 'Solicita liderar un grupo',
 	onboarding_discovery_pauseai_social: 'Redes sociales de PauseAI',
 	onboarding_discovery_other_social: 'Otras redes sociales',
@@ -1677,6 +1688,8 @@ const it: OnboardingMessages = {
 	onboarding_lead_next_steps_title: 'Prossimi passi',
 	onboarding_lead_next_steps:
 		"Se ti rispecchi in questa descrizione, compila il nostro modulo di candidatura qui sotto. La direttrice dell'organizzazione di PauseAI Global, Irina Tavera, esamina ogni candidatura e ti contatterà per i prossimi passi.",
+	onboarding_lead_next_steps_chapter: (chapter) =>
+		`Se ti rispecchi in questa descrizione, compila il nostro modulo di candidatura qui sotto. Il team organizzativo di ${chapter} ti contatterà per guidare o avviare un gruppo locale.`,
 	onboarding_lead_apply_btn: 'Candidati come leader',
 	onboarding_discovery_pauseai_social: 'Social media affiliati a PauseAI',
 	onboarding_discovery_other_social: 'Social media non affiliati a PauseAI',
