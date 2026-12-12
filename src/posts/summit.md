@@ -33,7 +33,7 @@ For months, it was unclear what the scope of this Seoul summit would be.
 All that we knew, was that it was going to be a ["virtual mini summit"](https://www.bracknellnews.co.uk/news/national/23898764.ai-safety-institute-will-make-uk-global-hub-rishi-sunak-says/).
 A rather unambitious way to deal with the highly alarming calls for regulation.
 In April 2024, the second AI safety summit was [officially announced](https://www.gov.uk/government/news/uk-and-republic-of-korea-to-build-on-legacy-of-bletchley-park) by the UK government.
-We [organized a protest on May 13th](/2024-may) to convince our ministers to attend the summit (some were [not planning on even attending](https://www.reuters.com/technology/second-global-ai-safety-summit-faces-tough-questions-lower-turnout-2024-04-29/)) and initialize treaty negotiations toward a pause.
+We [organized a protest on May 13th](/events/2024-may) to convince our ministers to attend the summit (some were [not planning on even attending](https://www.reuters.com/technology/second-global-ai-safety-summit-faces-tough-questions-lower-turnout-2024-04-29/)) and initialize treaty negotiations toward a pause.
 
 The Summit led to the following things:
 
@@ -58,7 +58,7 @@ During the 2023 Bletchley summit, France opted to host the next major one in Nov
 France postponed it to February 2025.
 It was also renamed to "AI _Action_ Summit", dropping the all-important "Safety" focus.
 It was led by AI-sceptic Anne Bouverot, who is [dismissive](https://legrandcontinent-eu.translate.goog/es/2023/12/08/la-ia-no-nos-sustituira-una-conversacion-con-anne-bouverot-yann-le-cun-y-alexandre-viros/?_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=sc) of "alarmist discourse", comparing AI with calculators and comparing AI safety concerns with Y2K concerns, being certain that "AI is not going to replace us, but rather help us".
-We [protested](/2025-february) the missing safety focus of the summit.
+We [protested](/events/2025-february) the missing safety focus of the summit.
 
 The summit has been widely criticized by the AI safety community.
 We recommend reading [the Zvi's article](https://thezvi.substack.com/p/the-paris-ai-anti-safety-summit) about the ["Anti-AI Safety Summit"](https://thezvi.substack.com/p/the-paris-ai-anti-safety-summit).
@@ -66,7 +66,7 @@ We recommend reading [the Zvi's article](https://thezvi.substack.com/p/the-paris
 ### 2026 India AI Impact Summit (February 16th-20th)
 
 The third major international AI summit, following Bletchley Park and Paris, was held in New Delhi from February 16-20, 2026.
-Ahead of the summit, we launched an [international campaign](/india-summit-2026) calling on world leaders to enact mandatory safety evaluations and international oversight.
+Ahead of the summit, we launched an [international campaign](/events/india-summit-2026) calling on world leaders to enact mandatory safety evaluations and international oversight.
 
 ### 2026 AI for Good Global Summit (July)
 

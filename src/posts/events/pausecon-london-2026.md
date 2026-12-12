@@ -1,6 +1,6 @@
 ---
 title: PauseCon London ‘26
-slug: pauseconlondon26
+slug: pausecon-london-2026
 description: Applications for PauseCon London '26 are now closed.
 image: /pausecon-applynow.png
 date: 2026-07-06T16:56:00.000+01:00
