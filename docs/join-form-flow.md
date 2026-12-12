@@ -534,7 +534,8 @@ Volunteer and Lead copy and the nudge follow that answer. An answer belongs to
 the country it was given for: changing the country asks again. Where the country has a
 chapter (it is in `/api/national-groups`) the question names it: "PauseAI <country>",
 or the chapter's own name from `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`
-(the chapter list holds no display name); elsewhere it asks about a chapter "when one starts". It
+(the chapter list holds no display name; a name it replaces goes in
+`FORMER_CHAPTER_NAMES`, see "Validation rules"); elsewhere it asks about a chapter "when one starts". It
 waits for that lookup, and a failed lookup, or one taking over five seconds,
 counts as no chapter. The forms get that list through the CDN, which may
 serve it up to an hour old (the route's `max-age`). The action does not use the
@@ -670,9 +671,10 @@ an update is in "Create versus update" above.
   (`possibleWordings` in `chapterShare.ts`), else the same 400: `/subscribe`'s
   variant when `subscribe_form=1`, `/join`'s otherwise, in any locale, either
   naming the chapter as the forms do when their list has one for the country
-  (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry)
-  or as the no-chapter variant, plus the form's retired wordings naming the
-  chapter (`retiredChapterWordings`). `/join`'s set includes the chapter-site
+  (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry,
+  plus any former name in `FORMER_CHAPTER_NAMES`, which a page loaded before a
+  rename still shows) or as the no-chapter variant, plus the form's retired
+  wordings naming the chapter (`retiredChapterWordings`). `/join`'s set includes the chapter-site
   checkbox's wording. The
   chapter list is not consulted, so the action and a form holding different
   copies of it cannot disagree. For the United States any posted answer is

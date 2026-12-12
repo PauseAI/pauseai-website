@@ -26,8 +26,9 @@ describe('chapterQuestion', () => {
 	})
 
 	it("uses a chapter's own name where it is not PauseAI <country>", () => {
-		const chapters = ['Germany', 'Sweden', 'United Kingdom']
+		const chapters = ['Austria', 'Germany', 'Sweden', 'United Kingdom']
 		expect(chapterName('United Kingdom', chapters)).toBe('PauseAI UK')
+		expect(chapterName('Austria', chapters)).toBe('PauseAI Österreich')
 		expect(chapterName('Germany', chapters)).toBe('PauseAI Deutschland')
 		expect(chapterName('Sweden', chapters)).toBe('PauseAI Sverige')
 	})
@@ -104,6 +105,30 @@ describe('chapterQuestion', () => {
 })
 
 describe('possibleWordings', () => {
+	it("accepts a chapter's current and former name, from a page loaded before it changed", () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const form of ['join', 'subscribe', 'chapter-site'] as const) {
+				const forms =
+					form === 'subscribe' ? (['subscribe'] as const) : (['join', 'chapter-site'] as const)
+				// The chapter-site checkbox can only be ticked.
+				const answers = form === 'chapter-site' ? (['yes'] as const) : (['yes', 'no'] as const)
+				for (const answer of answers) {
+					const offered = possibleWordings(forms, 'Austria', answer)
+					for (const name of ['PauseAI Österreich', 'PauseAI Austria']) {
+						const where = `${locale} ${form} ${answer} ${name}`
+						const question = chapterQuestion(msgs, form, 'Austria', name)!
+						expect(offered, where).toContain(chapterShareWording(question, answer))
+						for (const retired of retiredChapterWordings[locale]?.[form] ?? []) {
+							expect(offered, where).toContain(
+								chapterShareWording({ ...retired(name), no: question.no }, answer)
+							)
+						}
+					}
+				}
+			}
+		}
+	})
+
 	it("accepts the chapter-site checkbox's current and retired wordings, in every locale", () => {
 		const offered = possibleWordings(['join', 'chapter-site'], 'United Kingdom', 'yes')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
