@@ -25,11 +25,12 @@ Since February 2024, PauseAI is a [registered non-profit foundation](/legal).
 
 ## What have we already achieved
 
-- 1000+ people who have [joined](/join) PauseAI, many of whom are actively working on various projects
+- 8,000+ subscribers to our updates
+- 5,000+ people who have [joined](/join) PauseAI to volunteer, many of whom are actively working on various projects
 - 100+ projects in our Discord server (websites, workshops, videos, responses to government consultations, etc.)
-- Organized 15+ [protests](/protests) in 7 countries.
+- Organized 110+ [protests](/protests) in 20+ countries.
 - 100+ other types of [events](/communities#events) (lobby workshops, flyering sessions, action meetings, etc.)
-- 30+ [Media appearances](/press) on major news outlets, podcasts, documentaries, TV and more.
+- 40+ [Media appearances](/press) on major news outlets, podcasts, documentaries, TV and more.
 - Many meetings with politicians and other stakeholders.
 
 ## Who is funding PauseAI
