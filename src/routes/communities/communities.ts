@@ -1,4 +1,5 @@
 import type { StrictPost } from '$lib/types'
+import escape from 'escape-html'
 import adjacentCommunitiesJson from './adjacent-communities.json'
 import pauseAICommunitiesJson from './pauseai-communities.json'
 import nationalChaptersJson from '$lib/data/national-chapters.json'
@@ -15,6 +16,14 @@ type RawCommunity = {
 	link: string
 	parent_name?: string
 	country_local?: string
+	/** Extra chat groups shown next to the main link, e.g. one per language */
+	chatLinks?: ChatLink[]
+}
+
+export type ChatLink = {
+	/** Short label shown on the link, e.g. the group's language */
+	label: string
+	url: string
 }
 
 export type Community = RawCommunity & {
@@ -32,7 +41,7 @@ export const communitiesMeta: StrictPost = {
 
 // Placeholders kept out of the JSON files; a community with a real link of its own points
 // there directly. PauseAI Global's own Discord invite.
-export const GLOBAL_DISCORD_URL = 'https://discord.gg/CR5u5BTBwy'
+const GLOBAL_DISCORD_URL = 'https://discord.gg/CR5u5BTBwy'
 
 const LINK_PLACEHOLDERS = {
 	$$DISCORD_GERMANY$$: 'https://discord.gg/VuVVyJQ37M',
@@ -82,6 +91,11 @@ for (const community of [...adjacentCommunities, ...pauseAICommunities, ...natio
 	)) {
 		throw Error('Invalid link for community: ' + community.name)
 	}
+	for (const chatLink of community.chatLinks ?? []) {
+		if (!chatLink.url.startsWith('https://') || chatLink.label.trim().length === 0) {
+			throw Error('Invalid chat link for community: ' + community.name)
+		}
+	}
 }
 
 /** All communities, PauseAI communities last to render them on top */
@@ -93,3 +107,14 @@ export const communities: Community[] = [
 	...community,
 	link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
 }))
+
+/** The HTML of a community's map popup: its name linking to its main link, then any chat groups */
+export function popupHtml(community: Community): string {
+	const chatLinks = (community.chatLinks ?? [])
+		.map((c) => `<a href="${escape(c.url)}">${escape(c.label)}</a>`)
+		.join(' · ')
+	return (
+		`<h3><a href="${escape(community.link || GLOBAL_DISCORD_URL)}">${escape(community.name)}</a></h3>` +
+		(chatLinks ? `<p>Chat: ${chatLinks}</p>` : '')
+	)
+}
