@@ -20,7 +20,7 @@ describe('Force mode integration tests', () => {
 			'action.md': 'src/posts/action.md',
 			'faq.md': 'src/posts/faq.md',
 			'2024-november.md': 'src/posts/2024-november.md',
-			'2024-february.md': 'src/posts/2024-february.md'
+			'2024-may.md': 'src/posts/2024-may.md'
 		}
 	}
 
@@ -67,7 +67,7 @@ describe('Force mode integration tests', () => {
 		it('resolves prefix patterns like "2024-*"', async () => {
 			const result = await resolveForcePatterns(['2024-*'], MARKDOWN_SOURCE)
 			expect(result).toContain('2024-november.md')
-			expect(result).toContain('2024-february.md')
+			expect(result).toContain('2024-may.md')
 			expect(result).not.toContain('join.md')
 			expect(result).not.toContain('en.json')
 			// All results should start with "2024-"
@@ -79,7 +79,7 @@ describe('Force mode integration tests', () => {
 			expect(result).toContain('en.json')
 			expect(result).toContain('donate.md')
 			expect(result).toContain('2024-november.md')
-			expect(result).toContain('2024-february.md')
+			expect(result).toContain('2024-may.md')
 		})
 
 		it('handles non-existent files gracefully', async () => {
