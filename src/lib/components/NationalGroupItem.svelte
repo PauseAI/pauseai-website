@@ -4,6 +4,7 @@
 	import { typedEntries } from '$lib/utils'
 	import { DEFAULT_CHAPTER_IMAGE, useDefaultChapterImage } from '$lib/chapterImage'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
+	import { CHAT_LINK_FIELDS, httpsLink } from '$lib/chapterChatLinks'
 
 	// Custom icons
 	import TikTok from '$lib/components/icons/tiktok.svelte'
@@ -16,6 +17,7 @@
 	import Bluesky from '$lib/components/icons/bluesky.svelte'
 	import Substack from '$lib/components/icons/substack.svelte'
 	import Whatsapp from '$lib/components/icons/whatsapp.svelte'
+	import KakaoTalk from '$lib/components/icons/kakaotalk.svelte'
 
 	// Lucide icons for missing ones
 	import { Globe, Link, Calendar, Mail } from '@lucide/svelte'
@@ -41,8 +43,15 @@
 		youtubeLink: Youtube,
 		linkedinLink: Linkedin,
 		lumaLink: Calendar,
-		substackLink: Substack
+		substackLink: Substack,
+		kakaotalkKoLink: KakaoTalk,
+		kakaotalkEnLink: KakaoTalk
 	}
+
+	// Chat groups can share a platform (one per language), so they show their language,
+	// and name the platform in their accessible name
+	const chatFields: Partial<Record<NationalGroupLink, { platform: string; label: string }>> =
+		Object.fromEntries(CHAT_LINK_FIELDS.map(({ field, ...rest }) => [field, rest]))
 
 	const linkEntries = typedEntries(iconMap)
 
@@ -89,14 +98,22 @@
 				<div class="section">
 					<div class="list-row">
 						{#each linkEntries as [key, Icon]}
-							{#if nationalGroup[key]}
+							{@const chat = chatFields[key]}
+							<!-- Chat links get the same https check the chapter sync gives them -->
+							{@const href = chat ? httpsLink(nationalGroup[key]) : nationalGroup[key]}
+							{#if href}
 								<LinkWithoutIcon
-									href={nationalGroup[key]}
+									{href}
 									target="_blank"
 									rel="noopener noreferrer"
 									class="link-item icon-link"
+									title={chat && `${chat.platform} ${chat.label} chat group`}
+									aria-label={chat && `${chat.platform} ${chat.label} chat group`}
 								>
 									<Icon />
+									{#if chat}
+										<span class="chat-label">{chat.label}</span>
+									{/if}
 								</LinkWithoutIcon>
 							{/if}
 						{/each}
@@ -228,6 +245,11 @@
 		padding: 0.25rem;
 		border-radius: 4px;
 		transition: background-color 0.2s;
+	}
+
+	.chat-label {
+		margin-left: 0.25rem;
+		font-size: 0.9rem;
 	}
 
 	:global(.icon-link:hover) {
