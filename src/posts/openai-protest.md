@@ -4,11 +4,13 @@ title: "San Francisco's 3-Day Picket: Demanding Pause on Advanced AI Development
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="20–22 May 2023" location="San Francisco" />
 
 - May 20th, 2023, starting at 1 PM. Duration: 3 days.
 - [OpenAI Headquarters, 3180 18th St, San Francisco, CA 94110, United States](https://goo.gl/maps/8mEdEwRhp1UyoTJi8?coh=178571&entry=tt)
-- [Sign up here](https://discord.gg/Epg6AsmQ?event=1103338741906550844)
 - [Join the Discord channel](https://discord.gg/anXWYCCdH5)
 
 ## Who are we?

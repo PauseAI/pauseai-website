@@ -68,9 +68,13 @@ We recommend reading [the Zvi's article](https://thezvi.substack.com/p/the-paris
 The third major international AI summit, following Bletchley Park and Paris, was held in New Delhi from February 16-20, 2026.
 Ahead of the summit, we launched an [international campaign](/india-summit-2026) calling on world leaders to enact mandatory safety evaluations and international oversight.
 
+### 2026 AI for Good Global Summit (July)
+
+The UN organized the [AI For Good summit](https://aiforgood.itu.int/) in Switzerland in July 2026.
+
 ## Coming Summits
 
-- The UN organizes The [AI For Good summit](https://aiforgood.itu.int/) in Switzerland, July 2026.
+- Switzerland [will host the next global AI summit](https://www.swissinfo.ch/eng/swiss-ai/the-federal-council-sets-out-the-broad-outlines-of-the-2027-ai-summit/91886723) in Geneva in June 2027.
 
 ## What we're missing
 

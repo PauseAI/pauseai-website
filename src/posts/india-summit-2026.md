@@ -8,6 +8,12 @@ showImage: false
 news: true
 ---
 
+<script>
+	import PastEventNote from '$lib/components/PastEventNote.svelte'
+</script>
+
+<PastEventNote date="16–20 February 2026" location="New Delhi" />
+
 **World leaders meet in India on February 16-20 to shape the future of AI governance. Make sure they hear from you before they sit down at that table.**
 
 <div style="max-width: 500px">
@@ -18,42 +24,11 @@ news: true
 
 ## Take action
 
-There are two things you can do, and both take about one minute.
-
-### Sign the petition
-
 We are calling on world leaders to take AI safety seriously at this summit and beyond.
 
 👉 **[Sign the international petition](https://www.change.org/p/ai-summits-need-to-take-safety-seriously-again-05bc73f4-918b-4b81-b261-5c136ad18bc9)**
 
 The petition is also available in other languages - look for the flags at the top of the petition page and sign the version for your country if available.
-
-### Email your country's policymakers
-
-Using our campaign tool, you can send a personalized email to the people who influence your country's position on AI governance - directly from your own email address. You answer a couple of questions, review the drafted message, and send. It takes about one minute.
-
-**Choose your country:**
-
-- 🇬🇧 [United Kingdom](https://app.activoice.org/campaign/india-ai-summit-pauseai-uk/)
-- 🇫🇷 [France](https://app.activoice.org/campaign/faites-entendre-votre-voix-au-sommet-de-lia-en-inde-pause-ia/)
-- 🇪🇸 [Spain](https://app.activoice.org/campaign/cumbre-ia-india-pauseai-spanish/)
-- 🇮🇹 [Italy](https://app.activoice.org/campaign/ai-impact-summit-india-2026/)
-- 🇳🇱 [Netherlands](https://app.activoice.org/campaign/laat-je-stem-horen-op-de-ai-impact-summit/)
-- 🇸🇪 [Sweden](https://app.activoice.org/campaign/gor-din-rost-hord-om-ai-sakerhet/)
-- 🇷🇴 [Romania](https://app.activoice.org/campaign/fa-ti-vocea-auzita-la-summitul-ia-din-india/)
-- 🇷🇸 [Serbia](https://app.activoice.org/campaign/world-leaders-meet-in-india-demand-binding-ai-safety-standards/)
-- 🇨🇿 [Czechia](https://app.activoice.org/campaign/indian-ai-summit-cz/)
-- 🇸🇰 [Slovakia](https://app.activoice.org/campaign/indian-ai-summit-sr/)
-- 🇦🇺 [Australia](https://app.activoice.org/campaign/aus-ai-summit-india/)
-- 🇨🇦 [Canada](https://app.activoice.org/campaign/make-your-voice-heard-at-the-india-ai-summit-pauseai-canada)
-- 🇳🇬 [Nigeria](https://app.activoice.org/campaign/india-ai-action-summit-call-for-a-binding-international-ai-safety-treaty/)
-- 🇩🇪 Germany - campaign in construction, coming soon!
-
-Don't see your country? If you speak the language of one of the countries listed above, you can still participate. And if you'd like to set up a campaign for your country, [get in touch with us](mailto:info@pauseai.info).
-
-### Done those? Share this campaign!
-
-The most valuable thing you can do after signing and sending is to **share this page**. Send it to friends, post it on social media, forward it to group chats. Every additional person who participates makes this campaign harder to ignore.
 
 ---
 
