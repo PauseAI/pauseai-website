@@ -153,7 +153,7 @@ This type of knowledge has never been so accessible, and we do not have the safe
 
 Additionally, some AI models can be used to design completely new hazardous pathogens.
 A model called MegaSyn designed [40,000 new chemical weapons / toxic molecules in less than six hours](https://www.theverge.com/2022/3/17/22983197/ai-new-possible-chemical-weapons-generative-models-vx).
-The revolutionary AlphaFold model can predict the structure of proteins, which is also a [dual-use technology](https://unicri.it/sites/default/files/2021-12/21_dual_use.pdf).
+The revolutionary AlphaFold model can predict the structure of proteins, which is also a [dual-use technology](https://unicri.org/sites/default/files/2021-12/21_dual_use.pdf).
 Predicting protein structures can be used to "discover disease-causing mutations using one individual’s genome sequence".
 Scientists are now even creating [fully autonomous chemical labs, where AI systems can synthesize new chemicals on their own](https://twitter.com/andrewwhite01/status/1670794000398184451).
 
