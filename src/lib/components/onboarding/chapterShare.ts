@@ -258,14 +258,18 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // for volunteering, the chapter where the country has one, whatever its box says,
 // since coordinating a volunteer is not marketing, and PauseAI Global elsewhere; for
 // leading, PauseAI Global, whose application form the lead path opens.
+// Where the chapter list could not be read, whether there is a chapter is unknown,
+// but the CRM still passes a volunteer to their country's chapter, so the line says so.
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
-	chapter: string | null
+	chapter: string | null,
+	lookupFailed = false
 ): string {
-	return key === 'volunteer'
-		? msgs.onboarding_in_touch_volunteer(chapter)
-		: msgs.onboarding_in_touch_lead
+	if (key === 'lead') return msgs.onboarding_in_touch_lead
+	return !chapter && lookupFailed
+		? msgs.onboarding_in_touch_volunteer_unknown
+		: msgs.onboarding_in_touch_volunteer(chapter)
 }
 
 // The national groups list, fetched once per page load. A failed or slow lookup

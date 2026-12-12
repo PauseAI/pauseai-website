@@ -104,8 +104,9 @@ const chapterAnswerMissing = () =>
 	fail(400, { message: CHAPTER_ANSWER_MISSING, chapterAnswerMissing: true })
 // A form loaded before the row's Form version, found here or by CiviCRM
 // (`form_outdated`): its answers would be read by the wrong rules. `formOutdated`
-// has the form show its own localised copy of this. The row and id stay: a reload
-// picks the signup up again.
+// has the form show its own localised copy of this. On an update the row and id
+// stay, so a reload picks the signup up again; a create returns no id, so the
+// person fills the reloaded form in again.
 const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
 const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: true })
 // Far above the longest wording any locale renders; only stops a bloated post.

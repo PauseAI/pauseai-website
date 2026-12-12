@@ -1021,7 +1021,7 @@
 						{@render choiceBox(
 							option.icon,
 							option.label,
-							inTouch(msgs, option.key, chapter),
+							inTouch(msgs, option.key, chapter, chapterLookupFailed),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
 							() => {
 								if (option.key === 'volunteer') volunteerTicked = !volunteerTicked

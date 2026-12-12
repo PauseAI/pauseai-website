@@ -53,10 +53,12 @@ interface ChapterShareMessages {
 	onboarding_chapter_launch_body: string
 	// The Volunteer and Lead options' sub-lines: who follows up. Lead applications go
 	// to PauseAI Global's form (OnboardingFlow's LEAD_APPLICATION_URL) everywhere.
-	// Where a chapter exists, the Volunteer line also says the volunteer's name and
-	// contact details go to its organisers, whatever the chapter email box says:
-	// the national chapter coordinates volunteering (pauseai-civicrm #1559).
+	// Where a chapter exists, the Volunteer line also says the volunteer's details go
+	// to its organisers, whatever the chapter email box says: the chapter coordinates
+	// volunteering (pauseai-civicrm #1503). `_unknown` is the line where the chapter
+	// list could not be read, as the CRM still routes by country then.
 	onboarding_in_touch_volunteer: (chapter: string | null) => string
+	onboarding_in_touch_volunteer_unknown: string
 	onboarding_in_touch_lead: string
 	onboarding_confirm_chapter_email: (chapter: string) => string
 }
@@ -246,8 +248,10 @@ const chapterShareEn: ChapterShareMessages = {
 		'PauseAI Global will email you once, with a link to sign up for their updates.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} will contact you about volunteering. Volunteering is coordinated by your national chapter, so we'll pass your name and contact details to its organisers.`
+			? `${chapter} coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you.`
 			: 'PauseAI Global will contact you about volunteering.',
+	onboarding_in_touch_volunteer_unknown:
+		"If PauseAI has a chapter in your country, it coordinates volunteering, so we'll pass your name, contact details and what you tell us about volunteering to its organisers. Otherwise PauseAI Global will contact you.",
 	onboarding_in_touch_lead: 'PauseAI Global will contact you about leading.',
 	onboarding_confirm_chapter_email: (chapter) => `You'll get updates from ${chapter}.`
 }
@@ -295,8 +299,10 @@ const chapterShareDe: ChapterShareMessages = {
 		'PauseAI Global schickt dir dann einmalig eine E-Mail mit einem Link, um dich für ihre Neuigkeiten anzumelden.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} meldet sich bei dir wegen der Mitarbeit. Die Mitarbeit koordiniert deine nationale Gruppe, deshalb geben wir deinen Namen und deine Kontaktdaten an ihr Orga-Team weiter.`
+			? `${chapter} koordiniert die Mitarbeit in deinem Land. Deshalb geben wir deinen Namen, deine Kontaktdaten und deine Angaben zur Mitarbeit an das Orga-Team weiter, das sich bei dir meldet.`
 			: 'PauseAI Global meldet sich bei dir wegen der Mitarbeit.',
+	onboarding_in_touch_volunteer_unknown:
+		'Gibt es in deinem Land eine PauseAI-Gruppe, koordiniert sie die Mitarbeit. Dann geben wir deinen Namen, deine Kontaktdaten und deine Angaben zur Mitarbeit an ihr Orga-Team weiter. Sonst meldet sich PauseAI Global bei dir.',
 	onboarding_in_touch_lead: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_confirm_chapter_email: (chapter) => `Du bekommst Neuigkeiten von ${chapter}.`
 }
@@ -342,8 +348,10 @@ const chapterShareFr: ChapterShareMessages = {
 		"PauseAI Global t'enverra un seul e-mail, avec un lien pour t'inscrire à ses nouvelles.",
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} te contactera au sujet du bénévolat. Le bénévolat est coordonné par ton groupe national, donc nous transmettrons ton nom et tes coordonnées à son équipe organisatrice.`
+			? `${chapter} coordonne le bénévolat dans ton pays : nous transmettrons donc ton nom, tes coordonnées et tes réponses sur le bénévolat à son équipe organisatrice, qui te contactera.`
 			: 'PauseAI Global te contactera au sujet du bénévolat.',
+	onboarding_in_touch_volunteer_unknown:
+		"Si PauseAI a un groupe dans ton pays, c'est lui qui coordonne le bénévolat : nous transmettrons alors ton nom, tes coordonnées et tes réponses sur le bénévolat à son équipe organisatrice. Sinon, PauseAI Global te contactera.",
 	onboarding_in_touch_lead: 'PauseAI Global te contactera au sujet de ton rôle de responsable.',
 	onboarding_confirm_chapter_email: (chapter) => `Tu recevras les nouvelles de ${chapter}.`
 }
@@ -389,8 +397,10 @@ const chapterShareEs: ChapterShareMessages = {
 		'PauseAI Global te enviará un único correo, con un enlace para suscribirte a sus novedades.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} se pondrá en contacto contigo sobre el voluntariado. El voluntariado lo coordina tu grupo nacional, así que compartiremos tu nombre y tus datos de contacto con su equipo organizador.`
+			? `${chapter} coordina el voluntariado en tu país, así que compartiremos tu nombre, tus datos de contacto y tus respuestas sobre el voluntariado con su equipo organizador, que se pondrá en contacto contigo.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el voluntariado.',
+	onboarding_in_touch_volunteer_unknown:
+		'Si PauseAI tiene un grupo en tu país, es quien coordina el voluntariado, así que compartiremos tu nombre, tus datos de contacto y tus respuestas sobre el voluntariado con su equipo organizador. Si no, PauseAI Global se pondrá en contacto contigo.',
 	onboarding_in_touch_lead: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_confirm_chapter_email: (chapter) => `Recibirás novedades de ${chapter}.`
 }
@@ -436,8 +446,10 @@ const chapterShareIt: ChapterShareMessages = {
 		'PauseAI Global ti invierà una sola e-mail, con un link per iscriverti ai suoi aggiornamenti.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} ti contatterà per il volontariato. Il volontariato è coordinato dal tuo gruppo nazionale, quindi condivideremo il tuo nome e i tuoi contatti con il suo team organizzativo.`
+			? `${chapter} coordina il volontariato nel tuo paese, quindi condivideremo il tuo nome, i tuoi contatti e le tue risposte sul volontariato con il suo team organizzativo, che ti contatterà.`
 			: 'PauseAI Global ti contatterà per il volontariato.',
+	onboarding_in_touch_volunteer_unknown:
+		'Se PauseAI ha un gruppo nel tuo paese, è il gruppo a coordinare il volontariato, quindi condivideremo il tuo nome, i tuoi contatti e le tue risposte sul volontariato con il suo team organizzativo. Altrimenti ti contatterà PauseAI Global.',
 	onboarding_in_touch_lead: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_confirm_chapter_email: (chapter) => `Riceverai aggiornamenti da ${chapter}.`
 }

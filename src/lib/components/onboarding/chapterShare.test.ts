@@ -146,8 +146,19 @@ describe('the chapter email box', () => {
 		// Where there is a chapter it coordinates volunteering, so it gets the volunteer's
 		// details even with its email box unticked; the line says so.
 		expect(inTouch(en, 'volunteer', 'PauseAI UK')).toBe(
-			"PauseAI UK will contact you about volunteering. Volunteering is coordinated by your national chapter, so we'll pass your name and contact details to its organisers."
+			"PauseAI UK coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you."
 		)
+		// A failed chapter lookup does not stop the CRM passing a volunteer to their
+		// country's chapter, so the line must not promise PauseAI Global alone.
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(inTouch(msgs, 'volunteer', null, true), locale).toBe(
+				msgs.onboarding_in_touch_volunteer_unknown
+			)
+			expect(inTouch(msgs, 'volunteer', null, true), locale).not.toBe(
+				msgs.onboarding_in_touch_volunteer(null)
+			)
+		}
+		expect(inTouch(en, 'volunteer', 'PauseAI UK', true)).toContain('PauseAI UK coordinates')
 		expect(inTouch(en, 'volunteer', null)).toBe(
 			'PauseAI Global will contact you about volunteering.'
 		)

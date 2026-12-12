@@ -40,9 +40,13 @@ export const LEGACY_FORM_VERSION = 2
 // messages.ts as they stood under it. Change the id whenever any of them changes,
 // and keep the old one in PAST_CONSENT_VERSIONS with a pointer to its wording, so
 // every stored id can still be turned into the text the person saw.
-export const CONSENT_VERSION = 'join-2026-12-04.5'
+// The Volunteer line's notice that a volunteer's details go to their chapter is part
+// of the set, so a record shows which notice a volunteer saw.
+export const CONSENT_VERSION = 'join-2026-12-12.1'
 // Ids a form loaded before the last change may still post; each stays valid.
-const PAST_CONSENT_VERSIONS: readonly string[] = []
+// join-2026-12-04.5: the same boxes; the Volunteer line said only who would be in
+// touch ("PauseAI UK will contact you about volunteering.").
+const PAST_CONSENT_VERSIONS: readonly string[] = ['join-2026-12-04.5']
 
 export function isConsentVersion(value: unknown): value is string {
 	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)

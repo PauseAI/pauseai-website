@@ -30,7 +30,7 @@
 		type ChapterLookup
 	} from './chapterShare'
 	import { getMessages } from './i18n.svelte'
-	import { saveSignupFromPost } from './signupResume'
+	import { failureMessage, saveSignupFromPost } from './signupResume'
 	import { turnstileSiteKey } from '$lib/turnstile'
 	import { CONSENT_VERSION, COUNTRIES, asksChapterQuestion, type ChapterAnswer } from './options'
 
@@ -187,8 +187,7 @@
 				}
 				phase = 'thanks'
 			} else {
-				saveError =
-					result.type === 'failure' ? String(result.data?.message || ERROR_MESSAGE) : ERROR_MESSAGE
+				saveError = result.type === 'failure' ? failureMessage(result.data, msgs) : ERROR_MESSAGE
 				if (result.type === 'failure') {
 					const kept: unknown = result.data?.recordId
 					const keptToken: unknown = result.data?.recordToken

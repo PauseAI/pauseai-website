@@ -759,6 +759,18 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(at).toBeLessThanOrEqual(Date.now())
 	})
 
+	it('keeps a form loaded before the Volunteer notice working, recording the id it showed', async () => {
+		// The Volunteer line changed on 12 Dec; the boxes did not, so a form loaded
+		// before it posts the old id with a box wording that is still current.
+		expect(CONSENT_VERSION).not.toBe('join-2026-12-04.5')
+		const result = await submit({ ...signup, consent_version: 'join-2026-12-04.5' })
+		expect(result.status).toBeUndefined()
+		expect(created()).toMatchObject({
+			'Form version': FORM_VERSION,
+			'Consent version': 'join-2026-12-04.5'
+		})
+	})
+
 	it('records an unticked box as a No, and infers no consent from any other answer', async () => {
 		// Volunteering and the chapter box say nothing about PauseAI Global's email, and
 		// PauseAI Global's email says nothing about the chapter's.
