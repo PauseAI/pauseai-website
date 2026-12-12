@@ -317,10 +317,13 @@ export async function signStatement(
 	return { status: 'accepted' }
 }
 
-/** Reads a request body, or returns null once it passes MAX_BODY_BYTES. */
-export async function readLimitedBody(request: Request): Promise<Uint8Array | null> {
+/** Reads a request body, or returns null once it passes `maxBytes`. */
+export async function readLimitedBody(
+	request: Request,
+	maxBytes = MAX_BODY_BYTES
+): Promise<Uint8Array | null> {
 	const declared = Number(request.headers.get('content-length'))
-	if (declared > MAX_BODY_BYTES) return null
+	if (declared > maxBytes) return null
 	if (!request.body) return new Uint8Array()
 
 	const reader = request.body.getReader()
@@ -330,7 +333,7 @@ export async function readLimitedBody(request: Request): Promise<Uint8Array | nu
 		const { done, value } = await reader.read()
 		if (done) break
 		total += value.byteLength
-		if (total > MAX_BODY_BYTES) {
+		if (total > maxBytes) {
 			await reader.cancel()
 			return null
 		}

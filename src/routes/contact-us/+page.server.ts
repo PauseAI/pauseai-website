@@ -1,5 +1,6 @@
 import { fail, type Action } from '@sveltejs/kit'
 import type { Actions } from './$types'
+import { ADDR_SPEC, NON_ASCII } from '$lib/server/addrSpec'
 import { CRM_REQUEST_DEADLINE_MS } from '$lib/server/crmIntake'
 import {
 	CONTACT_INBOXES,
@@ -31,12 +32,6 @@ type Field = keyof typeof FIELDS
 const MULTILINE_FIELDS: ReadonlySet<Field> = new Set(['message', 'details'])
 const CONTROL_CHARACTER = /\p{Cc}/u
 const CONTROL_CHARACTER_IN_TEXT = /[^\P{Cc}\t\n]/u
-
-// The CRM's addr-spec (ChapterMailConfig::parseAddrSpec): plain ASCII, dot-atom local part, and
-// a domain of letters, digits and hyphens with a TLD of two or more letters.
-const ADDR_SPEC =
-	/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/
-const NON_ASCII = /\P{ASCII}/u
 
 /**
  * The submitted text fields: one-line fields trimmed, a message's line breaks made `\n`, as
