@@ -35,6 +35,19 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/stipends')).toEqual({ status: 301, location: '/microgrants' })
 	})
 
+	it('sends the retired US event pages to US take action for now', () => {
+		for (const from of [
+			'/openai-protest',
+			'/nyc-un-vigil',
+			'/2023-july-nyc',
+			'/2024-february',
+			'/stop-the-ai-race-march',
+			'/nyc-action',
+			'/unprotest'
+		])
+			expect(redirectOf(from), from).toEqual({ status: 302, location: '/us-take-action' })
+	})
+
 	it('redirects single pages with a trailing slash too', () => {
 		expect(redirectOf('/australia/')).toEqual({ status: 301, location: 'https://pauseai.org.au/' })
 		expect(redirectOf('/selfie/')).toEqual({ status: 301, location: '/sayno' })

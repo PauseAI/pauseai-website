@@ -17,7 +17,7 @@ What started as one person's call to action has grown into a global grassroots m
 ## Key Milestones
 
 - November 2023: Protested outside the inaugural [AI Safety Summit at Bletchley Park](/2023-november-uk).
-- February 2024: [Gathered outside OpenAI's headquarters in San Francisco](/2024-february)
+- February 2024: Gathered outside OpenAI's headquarters in San Francisco
 - May 2024: Organized coordinated protests across thirteen countries—including the US, UK, Brazil, Germany, Australia, and Norway ahead of the [AI Seoul Summit](/2024-may).
 - February 2025: Coordinated an event larger global protest for the [French AI Summit](/2025-february), adding Kenya and DRC to the mix.
 - June 2025: Led our [biggest protest yet outside Google DeepMind's London office](/deepmind-protest-2025), holding them accountable for breaking their safety commitments and hosted the first ever PauseCon training event.

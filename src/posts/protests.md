@@ -40,7 +40,7 @@ description: A list of upcoming and past protests.
 - [2nd of May, Rhode Island State House, Providence](https://luma.com/5ogpkrwo)
 - [1st of May, Paris](https://luma.com/jqsi9hrk) and [Grenoble](https://luma.com/rtlg9u0g)
 - [13th of April, US Capitol, Washington, DC](https://luma.com/jogj70dj)
-- [21st of March, San Francisco](/stop-the-ai-race-march) (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
+- 21st of March, San Francisco (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
 - [28th of February, London](/protest-london-feb-2026) (with Pull the Plug, 300+ people)
 - [23rd of February, European Parliament, Brussels](/brussels-ep-protest-2026)
 
@@ -65,7 +65,7 @@ description: A list of upcoming and past protests.
 - [30th of July, Washington, DC](https://www.facebook.com/events/2528518090675538) (World Pause Coalition)
 - [23rd of July, San Francisco, London, Paris](https://x.com/PauseAI/status/1816550279095238711)
 - [13th of May, San Francisco, London, Stockholm, Berlin, Den Haag, Rome, Paris...](/2024-may)
-- [12th of February, OpenAI, SF](/2024-february)
+- 12th of February, OpenAI, SF
 
 ### 2023
 
@@ -78,10 +78,10 @@ description: A list of upcoming and past protests.
 - [29th of June, London](/2023-june-london-office-for-ai)
 - [16th of June, Melbourne, Australia](/2023-june-melbourne)
 - [8th of June, Parliament Square, London](/2023-june-london)
-- [3rd of June, NYC, UN Building](/nyc-un-vigil)
+- 3rd of June, NYC, UN Building
 - [24th of May, London, UCL](https://twitter.com/GFuterman/status/1660648998863028230?s=20) (not officially PauseAI)
 - [23rd of May, Microsoft, Brussels](/brussels-microsoft-protest)
-- [20th of May, OpenAI, San Francisco](/openai-protest)
+- 20th of May, OpenAI, San Francisco
 - [19th - 22nd of May, Google DeepMind, London](/2023-may-deepmind-london)
 
 ## Organize a protest

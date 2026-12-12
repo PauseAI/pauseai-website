@@ -48,7 +48,15 @@ const OUR_XRISK_INTROS_YOUTUBE_PLAYLIST =
 /** Temporary redirects (302) - for time-limited campaigns, A/B tests, etc. */
 const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/see-why': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST
+	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
+	// US action now goes through People for a Pause, via /us-take-action; these pages' sources are in docs/archived-posts/
+	'/openai-protest': '/us-take-action',
+	'/nyc-un-vigil': '/us-take-action',
+	'/2023-july-nyc': '/us-take-action',
+	'/2024-february': '/us-take-action',
+	'/stop-the-ai-race-march': '/us-take-action',
+	'/nyc-action': '/us-take-action',
+	'/unprotest': '/us-take-action'
 }
 
 /**
