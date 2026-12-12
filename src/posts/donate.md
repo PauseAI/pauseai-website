@@ -41,6 +41,8 @@ See our [roadmap](/roadmap) for more details.
 
 ## How to donate to PauseAI
 
+Whether your donation is tax-deductible depends on your country: see [tax-deductible donations](/tax-deductible-donations).
+
 ### IBAN Bank transfer (no fees)
 
 This is **probably the cheapest way** to transfer money to us.

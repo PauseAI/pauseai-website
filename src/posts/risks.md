@@ -18,7 +18,7 @@ They can create fake videos, fake audio, fake text, and fake images.
 Creating fake media is not new, but AI makes it much cheaper and much more realistic.
 These capabilities are improving rapidly.
 
-Just two years ago, we laughed at the horribly unrealistic Dall-E images, but now we have [deepfake images winning photography contests](https://www.theguardian.com/technology/2023/apr/17/photographer-admits-prize-winning-image-was-ai-generated).
+In 2022, we laughed at the horribly unrealistic Dall-E images, but by 2023 we had [deepfake images winning photography contests](https://www.theguardian.com/technology/2023/apr/17/photographer-admits-prize-winning-image-was-ai-generated).
 An AI-generated image of an explosion caused [panic sells in Wall Street](https://www.euronews.com/next/2023/05/23/fake-news-about-an-explosion-at-the-pentagon-spreads-on-verified-accounts-on-twitter).
 A 10-second audio clip or a single picture can be enough to create a convincing deepfake.
 Perhaps even more dangerous than the deepfakes themselves, is how the existence of convincing deepfakes destroys trust.
@@ -152,7 +152,7 @@ AI can make knowledge more accessible, which also includes knowledge about how t
 This type of knowledge has never been so accessible, and we do not have the safeguards in place to deal with the potential consequences.
 
 Additionally, some AI models can be used to design completely new hazardous pathogens.
-A model called MegaSyn designed [40,000 new chemical weapons / toxic molecules in one hour](https://www.theverge.com/2022/3/17/22983197/ai-new-possible-chemical-weapons-generative-models-vx).
+A model called MegaSyn designed [40,000 new chemical weapons / toxic molecules in less than six hours](https://www.theverge.com/2022/3/17/22983197/ai-new-possible-chemical-weapons-generative-models-vx).
 The revolutionary AlphaFold model can predict the structure of proteins, which is also a [dual-use technology](https://unicri.it/sites/default/files/2021-12/21_dual_use.pdf).
 Predicting protein structures can be used to "discover disease-causing mutations using one individual’s genome sequence".
 Scientists are now even creating [fully autonomous chemical labs, where AI systems can synthesize new chemicals on their own](https://twitter.com/andrewwhite01/status/1670794000398184451).

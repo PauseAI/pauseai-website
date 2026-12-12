@@ -103,8 +103,8 @@ Would you enter that plane? Because right now, we're all boarding the AI plane.
 
 It might take months, it might take decades, nobody knows for sure.
 However, we do know that the pace of AI progress is often grossly underestimated.
-Just three years ago we thought we'd have SAT-passing AI systems in 2055.
-We got there in April 2023.
+In 2020, forecasters expected SAT-passing AI systems around 2055.
+GPT-4 got there in March 2023.
 We should act as if we have very little time left because we don't want to be caught off guard.
 
 [Read more about urgency](/urgency).
@@ -125,7 +125,6 @@ this should be something that China will want to see as well.
 
 We applaud [OpenAI](https://openai.com/blog/governance-of-superintelligence) and [Google](https://www.ft.com/content/8be1a975-e5e0-417d-af51-78af17ef4b79) for their calls for international regulation of AI.
 However, we believe that the current proposals are not enough to prevent an AI catastrophe.
-Google and Microsoft have not yet publicly stated anything about the existential risk of AI.
 Only OpenAI [explicitly mentions the risk of extinction](https://openai.com/blog/governance-of-superintelligence), and again we applaud them for taking this risk seriously.
 However, their strategy is quite explicit: a Pause is impossible, we need to get to superintelligence first.
 The problem with this, however, is that they [do not believe they have solved the alignment problem](https://youtu.be/L_Guz73e6fw?t=1478).
