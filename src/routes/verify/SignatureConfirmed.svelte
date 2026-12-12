@@ -38,7 +38,9 @@
 <div class="tiles">
 	<section class="tile" aria-labelledby="tile-involved">
 		<h2 id="tile-involved" class="toc-exclude">Get involved</h2>
-		<p>Volunteer, come to events and hear from your local group.</p>
+		<p>
+			Haven't joined PauseAI yet? Join to hear about upcoming actions and events, or to volunteer.
+		</p>
 		<JoinInvite />
 	</section>
 	<section class="tile" aria-labelledby="tile-spread">

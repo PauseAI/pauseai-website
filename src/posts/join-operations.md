@@ -13,22 +13,9 @@ Yes, we are happy to use language models to accelerate our development.
 
 ## Get started
 
-Browse our code and open issues on [GitHub](https://github.com/PauseAI).
+Sign up with the [join form](/join), choose **I want to volunteer regularly**, and tick **Software Development** under **Skills & interests**. We'll get in touch.
 
-The best way to get an idea of what any team does is to read recent messages in their Discord channel. To unlock [#operations-team](https://discord.com/channels/1100491867675709580/1222902730083799120):
-
-1. Fill in the [join form](/join) — make sure you read and confirm the volunteer agreement. This grants you the volunteer role on Discord.
-2. Visit the [pinned post in #volunteers](https://discord.com/channels/1100491867675709580/1185555491024273489/1288188514701148174) and click the button to grant yourself the "view team channels" role.
-3. Join [#operations-team](https://discord.com/channels/1100491867675709580/1222902730083799120).
-
-If you can't see #volunteers, you don't have the volunteer role on Discord yet. You can either fill in the [join form](/join) again (making sure to confirm the volunteer agreement this time), or ask whoever onboarded you to set the role for you.
-
-## Get in touch
-
-- **Book a chat** with our current operations lead: [antb.me/meet](http://antb.me/meet)
-- **Come to a meeting** — Wednesdays 5-6pm UTC on [Google Meet](https://meet.google.com/nxa-rwko-sog)
-
-If you already have a CV, LinkedIn, or website that tells us something about your experience, by all means link it — but don't feel like you need to write one.
+Browse our code and open issues on [GitHub](https://github.com/PauseAI) to start contributing straight away.
 
 ## What helps
 
