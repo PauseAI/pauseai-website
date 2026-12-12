@@ -30,6 +30,11 @@ describe('handleRedirects', () => {
 			expect(redirectOf(from), from).toEqual({ status: 301, location })
 	})
 
+	it('sends the retired stipend pages to microgrants for now', () => {
+		expect(redirectOf('/volunteer-stipends')).toEqual({ status: 302, location: '/microgrants' })
+		expect(redirectOf('/stipends')).toEqual({ status: 302, location: '/microgrants' })
+	})
+
 	it('redirects single pages with a trailing slash too', () => {
 		expect(redirectOf('/australia/')).toEqual({ status: 301, location: 'https://pauseai.org.au/' })
 		expect(redirectOf('/selfie/')).toEqual({ status: 301, location: '/sayno' })

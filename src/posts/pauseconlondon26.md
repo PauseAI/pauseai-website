@@ -1,17 +1,13 @@
 ---
 title: PauseCon London ‘26
 slug: pauseconlondon26
-description: Apply now
+description: Applications for PauseCon London '26 are now closed.
 image: /pausecon-applynow.png
 date: 2026-07-06T16:56:00.000+01:00
 news: true
 ---
 
-We are excited to announce the dates for the next PauseCon: PauseAI’s flagship training conference. If you want to make an impact in your community and grow the PauseAI movement, we encourage you to [apply](https://luma.com/4be2eqz9).
-
-**The deadline for applications is August 21.**
-
-**[Apply here.](https://luma.com/4be2eqz9)**
+**PauseCon London '26 took place on 5 and 6 September 2026. Applications are now closed. Thank you to everyone who applied.**
 
 ## What is PauseCon?
 
@@ -46,7 +42,5 @@ Participation is free of charge and PauseAI can provide accommodation: we do not
 The conference will take place over **Saturday 5 and Sunday 6 September**. **A panel discussion is being planned for the morning of Monday 7 Septembe**r; more information will follow.
 
 Accommodation will be provided for three nights: Friday, Saturday and Sunday. We recommend participants arrive on Friday night and plan to leave on Monday afternoon/evening.
-
-[Find out more about PauseCon and apply to participate here](https://luma.com/4be2eqz9)
 
 For queries contact [info@pauseai.info](mailto:info@pauseai.info)
