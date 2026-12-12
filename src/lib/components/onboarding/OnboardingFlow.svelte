@@ -63,16 +63,12 @@
 		getSkills,
 		getWeeklyHours,
 		getIntentOptions,
+		INTENT_VALUES,
+		intentKey,
 		type ChapterAnswer,
 		type Intent,
 		type IntentKey
 	} from './options'
-
-	const INTENT_VALUES: Record<IntentKey, Intent> = {
-		'act-now': 'Act now',
-		volunteer: 'Volunteer',
-		lead: 'Lead'
-	}
 
 	const msgs = $derived(getMessages())
 	const intentOptions = $derived(getIntentOptions(msgs))
@@ -441,8 +437,6 @@
 	const shownAnswer = $derived(
 		effectiveAnswer(basics.country, askChapter ? answerForCountry : rowAnswer)
 	)
-	const intentSub = (key: IntentKey, sub: string) =>
-		key === 'volunteer' || key === 'lead' ? `${sub} ${inTouch(msgs, shownAnswer, chapter)}` : sub
 	const showKeepInformedNudge = $derived(!isContinuation && shownAnswer === 'yes' && !keepInformed)
 
 	// Lead path: if the country already has a chapter, offer regional/city
@@ -463,7 +457,7 @@
 
 	function startBrowse() {
 		mode = 'browse'
-		intent = 'act-now'
+		intent = null
 		goToStep(3)
 	}
 
@@ -472,9 +466,6 @@
 		if (index >= 0) list.splice(index, 1)
 		else list.push(value)
 	}
-
-	const intentKey = (value: Intent): IntentKey | null =>
-		(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 
 	function savedFor(email: string): SavedSignup | null {
 		const saved = loadSavedSignup(email)
@@ -523,8 +514,10 @@
 		if (chapterAnswerMissing) return
 		if (startOverUnlessFor(basics.email)) intent = null
 		const saved = recordId ? null : resume(basics.email)
-		// Intent is rewritten from the post too; preselect what the row holds.
-		if (saved) intent = intentKey(saved.intent) ?? intent
+		// Intent is rewritten from the post too; preselect what the row holds, and
+		// nothing for a row step 2 has no choice for (None, Act now), so a pick made
+		// before switching to this email does not overwrite it.
+		if (saved) intent = intentKey(saved.intent)
 		if (chapterAnswerMissing) return
 		goToStep(2)
 	}
@@ -554,7 +547,7 @@
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			if (posted(formData, 'mode') === 'browse') {
 				if (!recordId) resume(email)
-				if (rowIntent === INTENT_VALUES.volunteer || rowIntent === INTENT_VALUES.lead) {
+				if (rowIntent && intentKey(rowIntent)) {
 					formData.set('intent', rowIntent)
 				}
 			}
@@ -809,13 +802,16 @@
 	</label>
 {/snippet}
 
-{#snippet nextStepBlock()}
+<!-- The second paragraph links to the actions list; leave it out where the cards follow. -->
+{#snippet nextStepBlock(actionsLink = true)}
 	<div class="next-step">
 		<h3>{msgs.onboarding_next_step_title}</h3>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<p>{@html msgs.onboarding_next_step_p1}</p>
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<p>{@html msgs.onboarding_next_step_p2}</p>
+		{#if actionsLink}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<p>{@html msgs.onboarding_next_step_p2}</p>
+		{/if}
 	</div>
 {/snippet}
 
@@ -1056,7 +1052,7 @@
 								{option.icon}
 							</span>
 							<span class="intent-label">{option.label}</span>
-							<span class="intent-sub">{intentSub(option.key, option.sub)}</span>
+							<span class="intent-sub">{option.sub} {inTouch(msgs, shownAnswer, chapter)}</span>
 						</button>
 					{/each}
 				</div>
@@ -1084,7 +1080,7 @@
 				>
 					{submitting
 						? msgs.onboarding_btn_submitting
-						: isContinuation || intent === 'volunteer' || intent === 'lead'
+						: isContinuation || intent
 							? msgs.onboarding_btn_continue
 							: msgs.onboarding_btn_submit}
 				</button>
@@ -1095,20 +1091,12 @@
 				{/if}
 			</form>
 		{:else if step === 3 && !intent}
-			<!-- Path A: confirmation -->
-			<div class="confirmation">
-				<CheckInbox {msgs} />
-				{@render checkboxConfirmations()}
-				{@render nextStepBlock()}
-				{@render confirmationFooter()}
-			</div>
-		{:else if step === 3 && intent === 'act-now'}
-			<!-- Path B: act now (contact confirmation or browse landing) -->
+			<!-- Path A: confirmation, or the browse landing; both lead on to the actions -->
 			{#if mode === 'contact'}
 				<div class="confirmation">
 					<CheckInbox {msgs} />
-					<p>{msgs.onboarding_confirm_b_sub}</p>
 					{@render checkboxConfirmations()}
+					{@render nextStepBlock(false)}
 				</div>
 			{:else}
 				<div class="browse-header">
@@ -1234,8 +1222,8 @@
 						</form>
 					</div>
 				{/if}
-				<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			{/if}
+			<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			<ActionCards />
 			{@render confirmationFooter()}
 		{:else if step === 3 && intent === 'volunteer'}
