@@ -162,8 +162,19 @@ describe('the chapter email box', () => {
 		expect(inTouch(en, 'volunteer', null)).toBe(
 			'PauseAI Global will contact you about volunteering.'
 		)
-		// Lead applications go to PauseAI Global's form everywhere.
-		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe('PauseAI Global will contact you about leading.')
+		// A chapter usually contacts a would-be lead about a local group, so a lead's
+		// details go to it too; PauseAI Global where there is none.
+		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe(
+			"PauseAI UK will contact you about leading or starting a local group, so we'll pass your name, contact details and what you tell us to its organisers."
+		)
+		expect(inTouch(en, 'lead', null)).toBe('PauseAI Global will contact you about leading.')
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(inTouch(msgs, 'lead', null, true), locale).toBe(msgs.onboarding_in_touch_lead_unknown)
+			expect(inTouch(msgs, 'lead', null, true), locale).not.toBe(
+				msgs.onboarding_in_touch_lead(null)
+			)
+			expect(inTouch(msgs, 'lead', 'PauseAI UK'), locale).toContain('PauseAI UK')
+		}
 	})
 
 	it('names PauseAI Global as the sender of its own email and Substack', () => {

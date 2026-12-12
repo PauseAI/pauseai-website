@@ -255,19 +255,21 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 }
 
 // Who follows up one to one on a Volunteer or Lead request, their option's sub-line:
-// for volunteering, the chapter where the country has one, whatever its box says,
-// since coordinating a volunteer is not marketing, and PauseAI Global elsewhere; for
-// leading, PauseAI Global, whose application form the lead path opens.
+// the chapter where the country has one, whatever its box says, since coordinating a
+// volunteer or a would-be lead is not marketing, and PauseAI Global elsewhere.
 // Where the chapter list could not be read, whether there is a chapter is unknown,
-// but the CRM still passes a volunteer to their country's chapter, so the line says so.
+// but the CRM still passes the person to their country's chapter, so the line says so.
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
 	chapter: string | null,
 	lookupFailed = false
 ): string {
-	if (key === 'lead') return msgs.onboarding_in_touch_lead
-	return !chapter && lookupFailed
+	const unknown = !chapter && lookupFailed
+	if (key === 'lead') {
+		return unknown ? msgs.onboarding_in_touch_lead_unknown : msgs.onboarding_in_touch_lead(chapter)
+	}
+	return unknown
 		? msgs.onboarding_in_touch_volunteer_unknown
 		: msgs.onboarding_in_touch_volunteer(chapter)
 }

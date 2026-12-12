@@ -413,12 +413,13 @@ so. The Volunteer and Lead boxes are independent, but the row holds one
 Volunteer when only Volunteer is, `None` otherwise. Their sub-lines say who
 follows up: for Volunteer, the chapter where the country has one, whatever its email box says,
 since coordinating a volunteer is not marketing, and PauseAI Global elsewhere;
-for Lead, PauseAI Global, whose application form the lead path opens. Where
-there is a chapter, the Volunteer line also says that the chapter coordinates
-volunteering, so the volunteer's name, contact details and what they tell us
-about volunteering go to its organisers. Where the chapter list could not be
-read, it says the same for a chapter if there is one, as the CRM still routes by
-country. That notice is part of the `Consent version` set.
+for Lead, the chapter where there is one (it usually contacts a would-be lead
+about a local group) and PauseAI Global elsewhere; the lead path still opens
+PauseAI Global's application form. Where there is a chapter, both lines also say
+that the person's name, contact details and what they tell us go to its
+organisers. Where the chapter list could not be read, they say the same for a
+chapter if there is one, as the CRM still routes by country. Those notices are
+part of the `Consent version` set.
 
 ### Continuation mode
 
