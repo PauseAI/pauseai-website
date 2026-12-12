@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type { Community } from './communities'
+	import { chatLinkTitle, chatPlatform, type Community } from './communities'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
 	import { Globe, Mail, MessageCircle } from '@lucide/svelte'
 	import Discord from '$lib/components/icons/discord.svelte'
 	import Whatsapp from '$lib/components/icons/whatsapp.svelte'
+	import KakaoTalk from '$lib/components/icons/kakaotalk.svelte'
 	import Facebook from '$lib/components/icons/facebook.svelte'
 	import Instagram from '$lib/components/icons/instagram.svelte'
 	import X from '$lib/components/icons/x.svelte'
@@ -146,10 +147,15 @@
 											class="chat-link"
 											target="_blank"
 											rel="noopener noreferrer"
-											title="{chatLink.label} chat group"
+											title={chatLinkTitle(chatLink)}
+											aria-label={chatLinkTitle(chatLink)}
 											onclick={(e: MouseEvent) => e.stopPropagation()}
 										>
-											<MessageCircle size={14} />
+											{#if chatPlatform(chatLink) === 'KakaoTalk'}
+												<KakaoTalk />
+											{:else}
+												<MessageCircle size={14} />
+											{/if}
 											{chatLink.label}
 										</LinkWithoutIcon>
 									{/each}
@@ -360,6 +366,16 @@
 		transition:
 			color 0.2s,
 			background-color 0.2s;
+	}
+
+	:global(.chat-link svg) {
+		width: 14px;
+		height: 14px;
+	}
+
+	/* Custom icons use fill */
+	:global(.chat-link svg:not([class*='lucide'])) {
+		fill: currentColor;
 	}
 
 	:global(.chat-link:hover) {

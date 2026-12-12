@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { communities, popupHtml, type Community } from './communities'
+import { chatLinkTitle, chatPlatform, communities, popupHtml, type Community } from './communities'
 
 const southKorea = communities.find((c) => c.type === 'national' && c.name === 'South Korea')
 
@@ -7,7 +7,7 @@ describe('national chapter chat links', () => {
 	it('gives South Korea its Korean and English KakaoTalk groups and keeps its email', () => {
 		expect(southKorea?.link).toBe('mailto:southkorea@pauseai.info')
 		expect(southKorea?.chatLinks).toEqual([
-			{ label: 'Korean', url: 'https://open.kakao.com/o/gFH2MgRi' },
+			{ label: '한국어', url: 'https://open.kakao.com/o/gFH2MgRi' },
 			{ label: 'English', url: 'https://open.kakao.com/o/pnOIX4Xi' }
 		])
 	})
@@ -20,17 +20,29 @@ describe('national chapter chat links', () => {
 			}
 		}
 	})
+
+	it('names KakaoTalk in the title of a KakaoTalk group', () => {
+		const korean = { label: '한국어', url: 'https://open.kakao.com/o/gFH2MgRi' }
+		expect(chatPlatform(korean)).toBe('KakaoTalk')
+		expect(chatLinkTitle(korean)).toBe('KakaoTalk 한국어 chat group')
+		const other = { label: 'English', url: 'https://example.org/chat' }
+		expect(chatPlatform(other)).toBeUndefined()
+		expect(chatLinkTitle(other)).toBe('English chat group')
+	})
 })
 
 describe('popupHtml', () => {
 	it('lists the chat groups under the name', () => {
-		const html = popupHtml(southKorea!)
-		expect(html).toContain('<a href="mailto:southkorea@pauseai.info">South Korea</a>')
-		expect(html).toContain('<a href="https://open.kakao.com/o/gFH2MgRi">Korean</a>')
-		expect(html).toContain('<a href="https://open.kakao.com/o/pnOIX4Xi">English</a>')
+		expect(popupHtml(southKorea!)).toBe(
+			'<h3><a href="mailto:southkorea@pauseai.info">South Korea</a></h3>' +
+				'<p>KakaoTalk: ' +
+				'<a href="https://open.kakao.com/o/gFH2MgRi" title="KakaoTalk 한국어 chat group">한국어</a> · ' +
+				'<a href="https://open.kakao.com/o/pnOIX4Xi" title="KakaoTalk English chat group">English</a>' +
+				'</p>'
+		)
 	})
 
-	it('shows only the name for a community without chat groups', () => {
+	it('shows only the name, escaped, for a community without chat groups', () => {
 		const community: Community = {
 			name: 'A & B',
 			lat: 0,

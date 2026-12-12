@@ -108,13 +108,33 @@ export const communities: Community[] = [
 	link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
 }))
 
+/** The chat platform a chat link is on, from its URL, or undefined if it isn't a known one */
+export function chatPlatform(chatLink: ChatLink): 'KakaoTalk' | undefined {
+	return /^https:\/\/open\.kakao\.com\//.test(chatLink.url) ? 'KakaoTalk' : undefined
+}
+
+/** A chat link's accessible name and tooltip, e.g. "KakaoTalk 한국어 chat group" */
+export function chatLinkTitle(chatLink: ChatLink): string {
+	const platform = chatPlatform(chatLink)
+	return `${platform ? platform + ' ' : ''}${chatLink.label} chat group`
+}
+
+/** "KakaoTalk" when all of a community's chat links are on it, else "Chat" */
+function chatHeading(chatLinks: ChatLink[]): string {
+	const platforms = new Set(chatLinks.map(chatPlatform))
+	const [only] = platforms
+	return platforms.size === 1 && only ? only : 'Chat'
+}
+
 /** The HTML of a community's map popup: its name linking to its main link, then any chat groups */
 export function popupHtml(community: Community): string {
-	const chatLinks = (community.chatLinks ?? [])
-		.map((c) => `<a href="${escape(c.url)}">${escape(c.label)}</a>`)
+	const name = `<h3><a href="${escape(community.link || GLOBAL_DISCORD_URL)}">${escape(community.name)}</a></h3>`
+	const chatLinks = community.chatLinks ?? []
+	if (chatLinks.length === 0) return name
+	const links = chatLinks
+		.map(
+			(c) => `<a href="${escape(c.url)}" title="${escape(chatLinkTitle(c))}">${escape(c.label)}</a>`
+		)
 		.join(' · ')
-	return (
-		`<h3><a href="${escape(community.link || GLOBAL_DISCORD_URL)}">${escape(community.name)}</a></h3>` +
-		(chatLinks ? `<p>Chat: ${chatLinks}</p>` : '')
-	)
+	return `${name}<p>${escape(chatHeading(chatLinks))}: ${links}</p>`
 }
