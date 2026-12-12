@@ -34,10 +34,10 @@ grep -rniE 'airtable|app[A-Za-z0-9]{14}|tbl[A-Za-z0-9]{14}|pag[A-Za-z0-9]{14}' s
 
 These are Airtable-hosted forms in an iframe, so they stop working when the Airtable account closes, whatever the code does.
 
-| #   | File and line                                                   | Flow                           | Live or dead | Covered by                                                                                                                                                                   |
-| --- | --------------------------------------------------------------- | ------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14  | `src/posts/microgrants.md:66` (form `pagZEn4i6lgq9wnwh`)        | Microgrant applications        | Live         | **none** yet: later item in pauseai-civicrm#1278, destination (CiviCRM or ClickUp) undecided. Its Airtable automation's Members lookup also blocks the signup switch (row 1) |
-| 15  | `src/posts/volunteer-stipends.md:63` (form `paglod3xTTBYJqnKg`) | Volunteer stipend applications | Live         | **none** yet: later item in pauseai-civicrm#1278, destination undecided                                                                                                      |
+| #   | File and line                                                             | Flow                           | Live or dead                                                                                                         | Covered by                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14  | `src/posts/microgrants.md:66` (form `pagZEn4i6lgq9wnwh`)                  | Microgrant applications        | Live                                                                                                                 | **none** yet: later item in pauseai-civicrm#1278, destination (CiviCRM or ClickUp) undecided. Its Airtable automation's Members lookup also blocks the signup switch (row 1) |
+| 15  | `docs/archived-posts/volunteer-stipends.md:63` (form `paglod3xTTBYJqnKg`) | Volunteer stipend applications | Dead: page unpublished, `/volunteer-stipends` and `/stipends` redirect to `/microgrants` (stipends are case by case) | Nothing needed while unpublished; if the page comes back, the form needs a new destination (pauseai-civicrm#1278)                                                            |
 
 ## Copy and comments only (no calls)
 
@@ -56,7 +56,7 @@ These are Airtable-hosted forms in an iframe, so they stop working when the Airt
 - **/about people (row 5).** Decided 19 Nov: CiviCRM becomes the source, with a public read action the website calls with its key, as it does `PauseaiChapterDetails.publicList`. Per person shown it needs display name, title, bio, photo URL, privacy flag (show first name only, no photo) and sort order, already filtered to the people marked for /about. The website side then follows `nationalGroups.ts` (`callCrmRows`, a last-good copy for when the CRM is down). Not built yet.
 - **Signups to CiviCRM only (rows 1 and 13).** Built on both sides; the switch waits on the Airtable readers listed in pauseai-civicrm#1278 (in progress).
 - **Members verification links with `rec` keys (row 2).** Done on both sides (#1308, pauseai-civicrm#1410); only the Production switch is left, at the 5 Dec freeze.
-- **Microgrant and stipend forms (rows 14 and 15).** A later item in pauseai-civicrm#1278; the destination is still to be chosen.
+- **Microgrant form (row 14).** A later item in pauseai-civicrm#1278; the destination is still to be chosen. The stipend form (row 15) is offline with its page.
 
 ## Outside this repo
 

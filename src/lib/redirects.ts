@@ -23,7 +23,6 @@ const REDIRECTS: Record<string, string> = {
 	'/dangers': '/risks',
 	'/polls': '/polls-and-surveys',
 	'/surveys': '/polls-and-surveys',
-	'/stipends': '/volunteer-stipends',
 	'/volunteer-vacancies': '/join#volunteer-vacancies',
 	'/contact': '/contact-us',
 	'/summits': '/summit',
@@ -46,7 +45,10 @@ const OUR_XRISK_INTROS_YOUTUBE_PLAYLIST =
 /** Temporary redirects (302) - for time-limited campaigns, A/B tests, etc. */
 const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/see-why': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST
+	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
+	// Stipends are now decided case by case; the page's source is in docs/archived-posts/volunteer-stipends.md
+	'/volunteer-stipends': '/microgrants',
+	'/stipends': '/microgrants'
 }
 
 /**
