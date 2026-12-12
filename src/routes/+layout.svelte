@@ -4,6 +4,7 @@
 	import { beforeNavigate } from '$app/navigation'
 	import { page, updated } from '$app/state'
 	import Banner from '$lib/components/Banner.svelte'
+	import CookieConsent from '$lib/components/CookieConsent.svelte'
 	import Hero from '$lib/components/Hero.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
@@ -120,15 +121,16 @@
 
 		visitorCountry = countryString ?? null
 
-		if (countryString && countryString !== geoCountryCookie) {
+		if (countryString) {
+			// Session-only: no Max-Age or Expires. Rewritten on every load so a cookie from before,
+			// when it lasted a year, becomes a session cookie too.
 			document.cookie = new SetCookie({
 				name: 'geo_country',
 				value: countryString,
 				path: '/',
-				maxAge: 31536000,
 				sameSite: 'Lax'
-			}).toString() // 1 year
-			window.selectBanners()
+			}).toString()
+			if (countryString !== geoCountryCookie) window.selectBanners()
 		}
 
 		// Don't show NearbyEvent if a geo banner is active (geo banners take priority)
@@ -281,6 +283,7 @@
 
 {#if !embed}
 	<SearchModal bind:open={$searchOpen} />
+	<CookieConsent />
 	<UsVisitorModal country={visitorCountry} />
 
 	<Toaster

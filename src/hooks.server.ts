@@ -55,11 +55,11 @@ export const init = async () => {
 }
 
 // Embeds shouldn't put Google Tag Manager, and the analytics tags it loads, on another site's
-// visitors. app.html's GTM snippets sit between these comment markers; this removes them.
+// visitors, even after they accept cookies on pauseai.info. app.html's GTM loader sits between
+// these comment markers; this removes it, so the cookie banner's Accept has nothing to load.
 // If the markers are renamed this stops matching and embeds get GTM again: hooks.server.test.ts
 // checks app.html against it.
-const GTM_BLOCK =
-	/<!-- Google Tag Manager( \(noscript\))? -->[\s\S]*?<!-- End Google Tag Manager\1 -->/g
+const GTM_BLOCK = /<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/g
 
 const handle: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request: localizedRequest, locale }) => {

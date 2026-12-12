@@ -21,7 +21,7 @@ This Privacy Policy explains how [Stichting PauseAI](/legal) ("we," "us," "our")
 We only collect information that we need to organize our volunteer network and improve our services.
 
 - **Personal Information:** When you fill out our [join form](/join), we collect your name, email address, country of residence, and any other details or skills you choose to share with us.
-- **Usage Information:** We use Google Analytics to understand how visitors interact with our website. This includes data on the pages you visit and the time spent on them.
+- **Usage Information:** If you accept cookies, we use Google Analytics to understand how visitors interact with our website. This includes data on the pages you visit and the time spent on them. See [Cookies](#8-cookies).
 - **Spam Protection Information:** When you submit a form, we use Cloudflare Turnstile to distinguish human visitors from automated bots. This may collect limited technical information such as your IP address, browser and device characteristics, and interaction data with the challenge widget. You can find more details in [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
 ## 3. How and Why We Use Your Information
@@ -32,8 +32,8 @@ Under the GDPR, we must have a "legal basis" for using your data. Here is why we
   - _Legal basis:_ **Legitimate interest** (to successfully run our non-profit volunteer organization).
 - **To Send our Newsletter:** If you choose to subscribe to our newsletter, we will add your email to our [Substack list](https://pauseai.substack.com/).
   - _Legal basis:_ **Your explicit consent**.
-- **To Improve our Website:** We analyze website traffic to make our site better.
-  - _Legal basis:_ **Legitimate interest**.
+- **To Improve our Website:** If you accept cookies, we analyze website traffic with Google Analytics to make our site better.
+  - _Legal basis:_ **Your consent**, which you can withdraw at any time from "Cookie settings" at the bottom of every page.
 - **To Protect Against Spam:** We use Cloudflare Turnstile on our forms to distinguish human visitors from automated bots and prevent abuse.
   - _Legal basis:_ **Legitimate interest** (to keep our forms usable and protect our systems from spam and abuse).
 
@@ -61,7 +61,18 @@ We only keep your personal data for as long as necessary.
 
 We implement strong security measures to keep your data safe. Your personal information is stored on secure networks, protected by passwords and multi-factor authentication where possible, and is only accessible by a limited number of authorized individuals.
 
-## 8. Your Privacy Rights
+## 8. Cookies
+
+We ask before setting any cookie that isn't needed for the site to work. On your first visit, a banner asks whether you accept Google Analytics cookies. Nothing from Google loads, and no Google cookie is set, unless you click "Accept".
+
+- **Google Analytics** (`_ga`, `_ga_VRJ4J53FC8`, and possibly `_gid`): set by Google Tag Manager only after you accept, to count visits and see how pages are used. They last up to two years. We don't use Google's advertising features, and accepting doesn't allow them. If you decline, or later change your mind under "Cookie settings" at the bottom of every page, we stop loading Google's scripts and delete Google's cookies.
+- **Your cookie choice:** we remember whether you accepted or declined in your browser's local storage (`cookie-consent`), so we don't ask on every page.
+- **Your country** (`geo_country`): used to show announcements relevant to your country. It is deleted when you close your browser.
+- **Your language** (`PARAGLIDE_LOCALE`): remembers the language you chose for the site.
+
+Forms embedded on other websites (such as our join form on chapter websites) set no Google cookies.
+
+## 9. Your Privacy Rights
 
 Under the GDPR, you have the right to:
 
@@ -76,6 +87,6 @@ If you want to exercise any of these rights, please [contact us](/contact-us). W
 
 If you are unhappy with how we handle your data, you also have the right to file a complaint with the Dutch Data Protection Authority (_Autoriteit Persoonsgegevens_).
 
-## 9. Changes to This Privacy Policy
+## 10. Changes to This Privacy Policy
 
 We may update this policy occasionally as our organization grows. Any changes will be posted on this page with an updated "Effective Date" at the top.
