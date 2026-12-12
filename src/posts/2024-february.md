@@ -1,6 +1,6 @@
 ---
 title: PauseAI / No AGI Protest @ OpenAI San Francisco - February 12th, 2024
-description: We are organizing a protest to demand a pause on dangerous AI development.
+description: PauseAI protested to demand a pause on dangerous AI development.
 ---
 
 <script>
@@ -14,9 +14,6 @@ description: We are organizing a protest to demand a pause on dangerous AI devel
 - When: 12th of February 2024, 16:30 - 18:00
 - [Website](https://openaiprotest.com/)
 
-Other International Locations / Times:
-UK (exact location TBD) / 4:00 pm GMT
-
 ## Why we are protesting OpenAI
 
 OpenAI is trying to build an AI smarter than humans.
@@ -27,7 +24,7 @@ In a different interview, Sam mentioned that predicting capabilities is a ["fun 
 In other words: even OpenAI does not understand how their models improve.
 The time to hit the brakes is _now_.
 
-## Join us and tell OpenAI "Stop working with the Pentagon!"
+## We told OpenAI "Stop working with the Pentagon!"
 
 On January 10th, without any announcement, OpenAI deleted the language in its usage policy\* that had stated that OpenAI doesn’t allow its models to be used for “activities that have a high chance of causing harm” such as “military and warfare”. Then, on January 17th, TIME reported that OpenAI would be taking the Pentagon as a client. On 2/12, we will demand that OpenAI end its relationship with the Pentagon and not take any military clients. If their ethical and safety boundaries can be revised out of convenience, they cannot be trusted.
 

@@ -1,6 +1,6 @@
 ---
 title: PauseAI Protest @ Microsoft Brussels - May 23rd, 2023
-description: We are organizing a protest at Microsoft to demand a summit to pause AI development.
+description: PauseAI protested at Microsoft to demand a summit to pause AI development.
 ---
 
 <script>

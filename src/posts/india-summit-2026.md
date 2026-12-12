@@ -1,7 +1,7 @@
 ---
 title: India AI Impact Summit 2026 - Make Your Voice Heard
 slug: india-summit-2026
-description: World leaders meet in India on February 16-20 to shape the future of AI governance. Take action now - sign the petition and email your policymakers.
+description: World leaders met in India on February 16-20, 2026 to shape the future of AI governance. Our campaign asked them to take AI safety seriously.
 date: 2026-02-11T12:00:00.000Z
 image: /india-summit-logo.png
 showImage: false
@@ -14,7 +14,7 @@ news: true
 
 <PastEventNote date="16–20 February 2026" location="New Delhi" />
 
-**World leaders meet in India on February 16-20 to shape the future of AI governance. Make sure they hear from you before they sit down at that table.**
+**World leaders met in India on February 16-20, 2026 to shape the future of AI governance. Our campaign made sure they heard from citizens before they sat down at that table.**
 
 <div style="max-width: 500px">
 
