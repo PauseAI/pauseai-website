@@ -12,6 +12,8 @@ Someone with minimal advocacy experience should be able to read through this doc
 
 If you are not from the US, check out our global [Lobbying Tips](/lobby-tips) instead.
 
+Want to act with others in the US? See [how you can help in the US](/us-take-action), and join [People for a Pause](https://peopleforapause.org), the US group to act with.
+
 ## Why is lobbying important?
 
 Meetings with Congress play a vital role in the policymaking process. Members of Congress want to hear from their constituents, in order to help determine which bills to prioritize and which initiatives to champion.

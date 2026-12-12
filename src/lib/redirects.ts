@@ -56,7 +56,8 @@ const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/2024-february': '/us-take-action',
 	'/stop-the-ai-race-march': '/us-take-action',
 	'/nyc-action': '/us-take-action',
-	'/unprotest': '/us-take-action'
+	'/unprotest': '/us-take-action',
+	'/pghflyer': '/us-take-action'
 }
 
 /**
