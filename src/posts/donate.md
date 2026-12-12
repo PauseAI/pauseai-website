@@ -15,7 +15,7 @@ Since February 2024, PauseAI is a [registered non-profit foundation](/legal).
 ## How we use your donations
 
 - **Community projects**: our [microgrants](/microgrants) program supports various small-scale projects.
-- **Volunteer stipends**: volunteers can apply for a [stipend](/volunteer-stipends), which helps our community have a local impact and grow organically.
+- **Volunteer support**: we support some volunteers who contribute regularly, decided case by case, which helps our community have a local impact and grow organically.
 - **Funding for local & [national](/national-groups) chapters**: we help PauseAI communities
 - **People**: build a stronger community, work on projects, organize protests, improve the website, etc.
 - **Events**: renting a location, catering, travel costs.
@@ -41,6 +41,8 @@ See our [funding page](/funding) for more details on who donated how much money.
 See our [roadmap](/roadmap) for more details.
 
 ## How to donate to PauseAI
+
+Whether your donation is tax-deductible depends on your country: see [tax-deductible donations](/tax-deductible-donations).
 
 ### IBAN Bank transfer (no fees)
 

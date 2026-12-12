@@ -31,7 +31,7 @@ Human brains are estimated to have around [100 trillion synaptic connections](ht
 
 Current "frontier" AI powered LLMs (e.g. GPT4, Claude3, Gemini, etc.) have [100s of billions of "parameters"](https://en.wikipedia.org/wiki/Large_language_model#List). These "parameters" are thought to be some what analogous to "synapses" in the human brain.  So, GPT4-sized models are expected to be 1% the size of a human brain.
 
-Given the speed of new AI training GPU cards (e.g. Nvidia H100s, DGX BG200, etc), it's reasonable to assume that GPT5 or GPT6 could be 10x the size of GPT4. It is also thought that much of the knowledge/information in the human brain is not used for language and higher reasoning, so these systems can (and currently do) often perform at, or even higher than, human levels for many important functions even at their currently smaller size.
+Given the speed of new AI training GPU cards (e.g. Nvidia H100s, DGX GB200, etc), it's reasonable to assume that GPT5 or GPT6 could be 10x the size of GPT4. It is also thought that much of the knowledge/information in the human brain is not used for language and higher reasoning, so these systems can (and currently do) often perform at, or even higher than, human levels for many important functions even at their currently smaller size.
 
 Rather than being trained with visual, audio and other sensory inputs, like human brains, the current LLMs are trained exclusively using nearly all the quality books and text that are available on the internet. This amount of text would take [170k years for a human to read](https://twitter.com/ylecun/status/1750614681209983231?lang=en).
 
@@ -41,9 +41,9 @@ And, future multi-modal LLMs Systems will be trained using images, video, audio,
 
 It is estimated that a human brain can perform between [1-20 Exaflops](https://www.nist.gov/blogs/taking-measure/brain-inspired-computing-can-help-us-create-faster-more-energy-efficient) (which is 10^18 or 1,000,000,000,000,000,000 floating point operations per second).
 
-Current "frontier" AI powered LLMs are generally "run" on hundreds or thousands of current generation GPUs. (e.g. Nvidia A100s, H100s, etc.). And, Nvidia just recently announced their latest "next generation" GPU "server racks", the [DGX BG200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/).
+Current "frontier" AI powered LLMs are generally "run" on hundreds or thousands of current generation GPUs. (e.g. Nvidia A100s, H100s, etc.). And, Nvidia just recently announced their latest "next generation" GPU "server racks", the [DGX GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/).
 One single instance/rack of this system is reported to be able to perform 1.44 ExaFlops of AI "Inference".
-So, one single [DGX BG200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) maybe able to perform a similar number of operations/second as a single human brain.
+So, one single [DGX GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) maybe able to perform a similar number of operations/second as a single human brain.
 
 At this size, these systems could literally become an "AGI in a box". And, Nvidia will likely sell hundreds or thousands of these units in 2024. Then, next year's systems could be 2-10x the speed of these.
 

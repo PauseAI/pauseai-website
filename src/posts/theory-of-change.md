@@ -83,7 +83,7 @@ Our activities serve three functions: reaching new audiences, activating them in
 
 ## What we don't do
 
-**We don't tolerate violence or violent rhetoric.** We are a peaceful movement and make this clear in our [Protestor's Code of Conduct](/code-of-conduct), Discord rules, and Volunteer agreement. We are the good guys, and we want the public to be on our side.
+**We don't tolerate violence or violent rhetoric.** We are a peaceful movement and make this clear in our [Protestor's Code of Conduct](/protesters-code-of-conduct), Discord rules, and Volunteer agreement. We are the good guys, and we want the public to be on our side.
 
 **We don't take sides on unrelated issues.** We are a movement focused on an AI pause. We do not take positions on topics outside our remit, even when short-term opportunities make it tempting.
 

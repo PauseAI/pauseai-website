@@ -24,11 +24,11 @@ PauseAI Global is an **ANBI**, so Dutch donors receive full tax benefits.
 
 ## 🇩🇪 Germany
 
-Direct donations are not deductible; German donors can give via **[Stiftungen.org](https://www.stiftungen.org)**, a German charitable organisation that re-grants internationally.
+Direct donations are not deductible. German donors who need a tax-efficient route can [contact us](mailto:info@pauseai.info) before donating.
 
 ## 🇨🇦 Canada
 
-Foreign charities are not eligible for Canadian tax credits; donors can give with benefits through a **Canadian DAF**, such as **[Charitable Impact](https://www.charitableimpact.com)**.
+Foreign charities are not eligible for Canadian tax credits, so direct donations to PauseAI Global do not earn a tax credit.
 
 ## 🇦🇺 Australia
 
