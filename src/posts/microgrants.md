@@ -36,7 +36,7 @@ Here are some examples of projects we might fund:
 ### Application Process
 
 1. Complete the application form below.
-2. The Organizing Director and CEO make final decisions on allocation. Someone may reach out for a call if the application needs clarification.
+2. The Organizing Director and President make final decisions on allocation. Someone may reach out for a call if the application needs clarification.
 3. Applicants will be informed of the decision within one month.
 4. **If approved, the recipient must sign a Grant Letter before any funds are disbursed.** The Grant Letter documents the grant's purpose, amount, expected deliverables, and timeline.
 

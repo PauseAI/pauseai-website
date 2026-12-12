@@ -130,7 +130,7 @@ PauseAI cannot guarantee absolute confidentiality or anonymity, particularly whe
 The DSC may share relevant information with:
 
 - The Deputy DSC
-- Senior decision-makers (e.g. CEO) where necessary
+- Senior decision-makers (e.g. President) where necessary
 - External authorities (police, child protection services, platform operators) where legally required or where there is risk of serious harm
 
 ## 10. Recordkeeping and Data Protection

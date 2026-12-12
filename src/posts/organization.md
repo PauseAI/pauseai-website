@@ -7,15 +7,12 @@ description: How the PauseAI organization is structured, and what resources are 
 
 PauseAI is a federation of local chapters coordinated by a global entity (PauseAI Global). This website and the main social media accounts are managed by PauseAI Global.
 
-![Organagram](/org.svg)
-
 ### Leadership
 
-**Executive Team** — The decision-making body for PauseAI Global, composed of paid leadership staff. The Executive Team sets strategy, allocates resources, and coordinates the federation.
+**Executive Team** — The decision-making body for PauseAI Global. The Executive Team sets strategy, allocates resources, and coordinates the federation.
 
-- **CEO** — Maxime Fournes. Owns organizational strategy, governance, major external relationships, budget, and global operations.
-- **Organizing Director** — Irina Tavera. Owns volunteer growth systems, chapter support, campaign execution, and manages National Directors.
-- **Communications Director** — Jonathan Moody. Owns communication strategy, narrative and messaging, media relations, and content production.
+- **Founder** — Joep Meindertsma.
+- **President** — Maxime Fournes. Owns organizational strategy, governance, major external relationships, budget, and global operations.
 
 **Board** — Provides governance oversight: strategy approval, annual budget, and major structural changes. The Board does not intervene in day-to-day operations.
 
@@ -23,7 +20,7 @@ PauseAI is a federation of local chapters coordinated by a global entity (PauseA
 
 PauseAI chapters are local organizations — national, regional, or city-based — that adapt global strategy to their context and run on-the-ground campaigns. Most chapters today are national.
 
-**Chapter Directors** are paid by PauseAI Global and manage chapters of high strategic importance. **Chapter Leads** are volunteers or are employed by their local chapter. All Chapter Directors and Leads coordinate through monthly meetings and regular check-ins with the Organizing Director.
+**Chapter Directors** are paid by PauseAI Global and manage chapters of high strategic importance. **Chapter Leads** are volunteers or are employed by their local chapter. All Chapter Directors and Leads coordinate through monthly meetings and regular check-ins with PauseAI Global.
 
 Chapters typically have their own community, and may have their own website, social media accounts, and legal entity. Check the [communities page](/communities) to find a chapter near you.
 
