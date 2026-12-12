@@ -1,4 +1,5 @@
 import type { StrictPost } from '$lib/types'
+import escape from 'escape-html'
 import adjacentCommunitiesJson from './adjacent-communities.json'
 import pauseAICommunitiesJson from './pauseai-communities.json'
 import nationalChaptersJson from '$lib/data/national-chapters.json'
@@ -15,6 +16,14 @@ type RawCommunity = {
 	link: string
 	parent_name?: string
 	country_local?: string
+	/** Extra chat groups shown next to the main link, e.g. one per language */
+	chatLinks?: ChatLink[]
+}
+
+export type ChatLink = {
+	/** Short label shown on the link, e.g. the group's language */
+	label: string
+	url: string
 }
 
 export type Community = RawCommunity & {
@@ -32,7 +41,7 @@ export const communitiesMeta: StrictPost = {
 
 // Placeholders kept out of the JSON files; a community with a real link of its own points
 // there directly. PauseAI Global's own Discord invite.
-export const GLOBAL_DISCORD_URL = 'https://discord.gg/CR5u5BTBwy'
+const GLOBAL_DISCORD_URL = 'https://discord.gg/CR5u5BTBwy'
 
 const LINK_PLACEHOLDERS = {
 	$$DISCORD_GERMANY$$: 'https://discord.gg/VuVVyJQ37M',
@@ -82,6 +91,11 @@ for (const community of [...adjacentCommunities, ...pauseAICommunities, ...natio
 	)) {
 		throw Error('Invalid link for community: ' + community.name)
 	}
+	for (const chatLink of community.chatLinks ?? []) {
+		if (!chatLink.url.startsWith('https://') || chatLink.label.trim().length === 0) {
+			throw Error('Invalid chat link for community: ' + community.name)
+		}
+	}
 }
 
 /** All communities, PauseAI communities last to render them on top */
@@ -93,3 +107,34 @@ export const communities: Community[] = [
 	...community,
 	link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
 }))
+
+/** The chat platform a chat link is on, from its URL, or undefined if it isn't a known one */
+export function chatPlatform(chatLink: ChatLink): 'KakaoTalk' | undefined {
+	return /^https:\/\/open\.kakao\.com\//.test(chatLink.url) ? 'KakaoTalk' : undefined
+}
+
+/** A chat link's accessible name and tooltip, e.g. "KakaoTalk 한국어 chat group" */
+export function chatLinkTitle(chatLink: ChatLink): string {
+	const platform = chatPlatform(chatLink)
+	return `${platform ? platform + ' ' : ''}${chatLink.label} chat group`
+}
+
+/** "KakaoTalk" when all of a community's chat links are on it, else "Chat" */
+function chatHeading(chatLinks: ChatLink[]): string {
+	const platforms = new Set(chatLinks.map(chatPlatform))
+	const [only] = platforms
+	return platforms.size === 1 && only ? only : 'Chat'
+}
+
+/** The HTML of a community's map popup: its name linking to its main link, then any chat groups */
+export function popupHtml(community: Community): string {
+	const name = `<h3><a href="${escape(community.link || GLOBAL_DISCORD_URL)}">${escape(community.name)}</a></h3>`
+	const chatLinks = community.chatLinks ?? []
+	if (chatLinks.length === 0) return name
+	const links = chatLinks
+		.map(
+			(c) => `<a href="${escape(c.url)}" title="${escape(chatLinkTitle(c))}">${escape(c.label)}</a>`
+		)
+		.join(' · ')
+	return `${name}<p>${escape(chatHeading(chatLinks))}: ${links}</p>`
+}
