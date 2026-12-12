@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { chatLinkTitle, chatPlatform, communities, popupHtml, type Community } from './communities'
+import {
+	buildCommunities,
+	chatLinkTitle,
+	chatPlatform,
+	popupHtml,
+	type Community
+} from './communities'
+
+const communities = buildCommunities()
 
 const southKorea = communities.find((c) => c.type === 'national' && c.name === 'South Korea')
 

@@ -10,7 +10,8 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 	import { isMapboxURL, transformMapboxUrl } from 'maplibregl-mapbox-request-transformer'
 	import { onDestroy, onMount } from 'svelte'
-	import { communities, communitiesMeta, popupHtml } from './communities'
+	import { communitiesMeta, popupHtml } from './communities'
+	import type { PageData } from './$types'
 	import { MAPBOX_KEY } from './constants'
 	import { HERO_ORANGE } from '$lib/colors'
 	import escape from 'escape-html'
@@ -25,6 +26,10 @@
 	const LOCATED_ZOOM = 4
 	const STYLE_URL =
 		'https://api.mapbox.com/styles/v1/mapbox/outdoors-v11?access_token=' + MAPBOX_KEY
+
+	let { data: pageData }: { data: PageData } = $props()
+	// Static lists plus national chapters' own feeds, read at build time (see +page.ts)
+	const communities = $derived(pageData.communities)
 
 	let { title, description, date } = communitiesMeta
 
