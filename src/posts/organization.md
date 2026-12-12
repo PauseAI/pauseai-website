@@ -20,7 +20,7 @@ PauseAI is a federation of local chapters coordinated by a global entity (PauseA
 
 PauseAI chapters are local organizations — national, regional, or city-based — that adapt global strategy to their context and run on-the-ground campaigns. Most chapters today are national.
 
-**Chapter Directors** are paid by PauseAI Global and manage chapters of high strategic importance. **Chapter Leads** are volunteers or are employed by their local chapter. All Chapter Directors and Leads coordinate through monthly meetings and regular check-ins with PauseAI Global.
+Some national chapters, such as PauseAI UK, are independent legal entities with their own funding and directors. Other chapters are run by **Chapter Leads**, who are volunteers or employed by their local chapter. All chapter leaders coordinate through monthly meetings and regular check-ins with the Organizing Director.
 
 Chapters typically have their own community, and may have their own website, social media accounts, and legal entity. Check the [communities page](/communities) to find a chapter near you.
 
@@ -48,7 +48,7 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 
 **Communication:** [Discord](https://discord.gg/2XXWXvErfA) is our community space for discussion and coordination. Decisions and documentation live in our internal knowledge management system (Notion).
 
-**Campaigns:** PauseAI runs coordinated campaigns across the federation. Campaign themes are set by the Executive Team in consultation with Chapter Directors and Leads. Chapters adapt campaigns to their local context.
+**Campaigns:** PauseAI runs coordinated campaigns across the federation. Campaign themes are set by the Executive Team in consultation with chapter leaders. Chapters adapt campaigns to their local context.
 
 ## Get Involved
 
