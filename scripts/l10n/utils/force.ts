@@ -21,6 +21,9 @@ export function showForceHelp(): void {
 	console.error('  - Wildcards: *.md, 2024-*.md')
 	console.error('  - Character classes: 202[34]-*.md')
 	console.error('  - Brace expansion: {join,donate,learn}.md')
+	console.error(
+		'  - A pattern without a slash also matches files in subfolders by name (2024-* includes events/2024-may.md)'
+	)
 	console.error('\nPatterns match against:')
 	console.error('  - messages/en.json')
 	console.error('  - src/posts/*.md and src/posts/events/*.md (as events/<name>.md)')

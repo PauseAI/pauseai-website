@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Image from '$lib/components/images/Image.svelte'
-	import Link from '$lib/components/Link.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { setPostPictures } from '$lib/post-pictures-context.svelte'
 	import type { PageData } from './$types'
@@ -22,7 +21,6 @@
 		showImage = true,
 		showTitle = true
 	} = $derived({ title: data.slug, ...data.meta })
-	let parent = $derived(data.slug.split('/').slice(0, -1).join('/'))
 
 	// Expose server-resolved Picture objects to the markdown <img> renderer so
 	// it can use Image directly instead of bundling the glob resolver.
@@ -40,9 +38,6 @@
 <PostMeta title={metaTitle ?? title} {description} {date} image={data.metaImageUrl} />
 
 <article>
-	{#if parent}
-		<Link href={`/${parent}`}>View all {parent}</Link>
-	{/if}
 	{#if showTitle !== false}
 		<hgroup>
 			<h1>{title}</h1>
