@@ -25,11 +25,12 @@ const hardCodedPages: StrictPost[] = [
 function getPosts() {
 	let posts: DescriptivePost[] = []
 
-	const paths = import.meta.glob('/src/posts/*.md', { eager: true })
+	// Pages about past events live in src/posts/events/ and are served at /events/<name>
+	const paths = import.meta.glob(['/src/posts/*.md', '/src/posts/events/*.md'], { eager: true })
 
 	for (const path in paths) {
 		const file = paths[path]
-		const slug = path.split('/').at(-1)?.replace('.md', '')
+		const slug = path.replace(/^\/src\/posts\//, '').replace(/\.md$/, '')
 
 		if (
 			file &&
