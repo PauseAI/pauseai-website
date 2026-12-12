@@ -43,7 +43,8 @@ describe('handleRedirects', () => {
 			'/2024-february',
 			'/stop-the-ai-race-march',
 			'/nyc-action',
-			'/unprotest'
+			'/unprotest',
+			'/pghflyer'
 		])
 			expect(redirectOf(from), from).toEqual({ status: 302, location: '/us-take-action' })
 	})
