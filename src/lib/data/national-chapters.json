@@ -168,7 +168,11 @@
 			"lat": 36.638392,
 			"lon": 127.6961188,
 			"link": "mailto:southkorea@pauseai.info",
-			"country_local": "대한민국"
+			"country_local": "대한민국",
+			"chatLinks": [
+				{ "label": "한국어", "url": "https://open.kakao.com/o/gFH2MgRi" },
+				{ "label": "English", "url": "https://open.kakao.com/o/pnOIX4Xi" }
+			]
 		}
 	]
 }
