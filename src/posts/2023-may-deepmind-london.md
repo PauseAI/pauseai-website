@@ -5,7 +5,10 @@ description: We are organising a protest at Google DeepMind to demand a summit t
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="19–22 May 2023" location="London" />
 
 <WidgetConsent>
 <div>
@@ -58,7 +61,6 @@ Press/media/publicity:
 - Alistair will write a press release and share with newspapers etc.
 - Alistair will post on the EA Forum, Alignment Forum and LessWrong
 - Please share as far as you can on social media, by word of mouth etc.!
-- Facebook event [here](https://fb.me/e/Tc3BBimH)
 
 ## Messaging & narrative
 

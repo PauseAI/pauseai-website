@@ -5,11 +5,13 @@ description: We are organizing a protest to demand a pause on dangerous AI devel
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="12 February 2024" location="San Francisco" />
 
 - Where: San Francisco, OpenAI HQ
 - When: 12th of February 2024, 16:30 - 18:00
-- [Facebook event](https://fb.me/e/78BzWmaaj)
 - [Website](https://openaiprotest.com/)
 
 Other International Locations / Times:

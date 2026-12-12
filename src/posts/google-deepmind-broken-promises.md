@@ -61,6 +61,4 @@ We believe that they should be held accountable for this failure in order to mai
 
 ## Protest
 
-In response, PauseAI will be holding our biggest protest to date, with more than 100 attendees, on Monday, 30th of June.
-
-Sign up [here](https://pauseai.info/deepmind-protest-2025).
+In response, PauseAI held our biggest protest to date, with more than 100 attendees, on Monday, 30th of June 2025. [Read about the protest](/deepmind-protest-2025).

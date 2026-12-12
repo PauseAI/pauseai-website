@@ -1,11 +1,13 @@
 ---
-title: 'Next International Protest: Paris AI Summit — February 7–11'
+title: 'International Protest: Paris AI Summit — February 7–11, 2025'
 description: AI Safety should be the focus of the Paris AI Action Summit!
 ---
 
 <script>
-    import LumaSignup from '$lib/components/LumaSignup.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="7–11 February 2025" location="Paris and cities around the world" />
 
 ## AI Safety should be the focus of the Paris AI Action Summit!
 
@@ -17,32 +19,24 @@ On the 10th and 11th of February this year, politicians from around the world in
 
 ## Protests around the world:
 
-- [**Paris**](https://lu.ma/vo3354ab), France
-- [**New York**](https://lu.ma/user/pauseainyc), USA
-- [**Victoria**](https://lu.ma/azbyo7ik), Canada
-- [**London**](https://lu.ma/0h69asxw), UK
-- [**Berlin**](https://lu.ma/7sjdot1d), Germany
-- [**Brussels**](https://lu.ma/sudbttnx), Belgium
-- **Zürich**, Switzerland _(details t.b.a.)_
-- [**Prague**](https://lu.ma/6t4fmgw0), Czechia
-- **Milan**, Italy _(details t.b.a.)_
-- [**Stockholm**](https://www.facebook.com/events/1844597859610851), Sweden
-- [**Copenhagen**](https://fb.me/e/6kJob0cvU), Denmark
-- [**Oslo**](https://lu.ma/iazbqzr1), Norway
-- [**Kristiansand**](https://lu.ma/kla08ott), Norway
-- [**Trondheim**](https://lu.ma/w5cxxfuq), Norway
-- [**Kinshasa**](https://lu.ma/9l5fif4e), DR Congo
-- [**Brazzaville**](https://lu.ma/jhhimjt3), Republic of the Congo
-- [**N'Djaména**](https://lu.ma/amtxwy69), Chad
-- [**Melbourne**](https://lu.ma/hnzqf46d), Australia
-
-<LumaSignup eventId="evt-OEM90n9MAvb8JTx">
-    Sign up to get updates
-</LumaSignup>
-
-Reach out to the @Protest Team on [our Discord](https://discord.gg/9MN5yhNR3K) if you want to organize a protest in your city!
-
-<!--And sign up to this event for updates! (waiting for the global Luma if we create that)-->
+- **Paris**, France
+- **New York**, USA
+- **Victoria**, Canada
+- **London**, UK
+- **Berlin**, Germany
+- **Brussels**, Belgium
+- **Zürich**, Switzerland
+- **Prague**, Czechia
+- **Milan**, Italy
+- **Stockholm**, Sweden
+- **Copenhagen**, Denmark
+- **Oslo**, Norway
+- **Kristiansand**, Norway
+- **Trondheim**, Norway
+- **Kinshasa**, DR Congo
+- **Brazzaville**, Republic of the Congo
+- **N'Djaména**, Chad
+- **Melbourne**, Australia
 
 ## Why are we protesting, and what are we asking the organizer and the delegates to do!
 
@@ -64,4 +58,4 @@ PauseAI Global is an organization of volunteers located across the globe seeking
 AI systems more powerful than the most advanced AI, until we know how to build them safely and keep them under human control.
 Our members coordinate to make sure the development of AI systems is understood and discussed in the public sphere, so that we can all influence our decision-makers to pause development until safety is a priority.
 
-Join us and take part in our International Protests during the Paris AI Summit: sign up [here](https://pauseai.info/join) and join our protest events [here](https://lu.ma/PauseAI).
+Join us: sign up [here](https://pauseai.info/join).

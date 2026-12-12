@@ -5,7 +5,10 @@ description: Join PauseAI for an upcoming peaceful protest at the Melbourne Conv
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="16 June 2023" location="Melbourne" />
 
 <WidgetConsent>
 <div>

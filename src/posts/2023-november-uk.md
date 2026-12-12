@@ -5,10 +5,10 @@ description: We are organising a protest at Bletchley Park, during the AI Safety
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
 
-- [Facebook event](https://www.facebook.com/events/347499967619516/347499967619516)
-- [Sign up](https://www.mixily.com/event/4419031774197158693)
+<PastEventNote date="1 November 2023" location="Bletchley Park" />
 
 ![AI-Safety-Summit-Logo](https://github.com/joepio/pauseai/assets/47218308/4b8fe05f-3f8f-4f71-87a6-d273d67ae599)
 

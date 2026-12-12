@@ -5,7 +5,10 @@ description: We are organizing a protest to demand a pause on dangerous AI devel
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
+    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
+
+<PastEventNote date="11 August 2023" location="The Hague" />
 
 <WidgetConsent>
 <div>
