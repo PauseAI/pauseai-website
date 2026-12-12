@@ -4,7 +4,7 @@
 	import { typedEntries } from '$lib/utils'
 	import { DEFAULT_CHAPTER_IMAGE, useDefaultChapterImage } from '$lib/chapterImage'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
-	import { CHAT_LINK_FIELDS } from '$lib/chapterChatLinks'
+	import { CHAT_LINK_FIELDS, httpsLink } from '$lib/chapterChatLinks'
 
 	// Custom icons
 	import TikTok from '$lib/components/icons/tiktok.svelte'
@@ -98,10 +98,12 @@
 				<div class="section">
 					<div class="list-row">
 						{#each linkEntries as [key, Icon]}
-							{#if nationalGroup[key]}
-								{@const chat = chatFields[key]}
+							{@const chat = chatFields[key]}
+							<!-- Chat links get the same https check the chapter sync gives them -->
+							{@const href = chat ? httpsLink(nationalGroup[key]) : nationalGroup[key]}
+							{#if href}
 								<LinkWithoutIcon
-									href={nationalGroup[key]}
+									{href}
 									target="_blank"
 									rel="noopener noreferrer"
 									class="link-item icon-link"

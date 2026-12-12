@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NationalGroup } from '$lib/types'
-import { chatLinksOf, chatLinksWithFallback } from './chapterChatLinks'
+import { chatLinksOf, chatLinksWithFallback, httpsLink } from './chapterChatLinks'
 
 const group = (links: Partial<NationalGroup>): NationalGroup =>
 	({ id: 'South Korea', name: 'South Korea', public: true, ...links }) as NationalGroup
@@ -35,6 +35,27 @@ describe('chatLinksOf', () => {
 		expect(
 			chatLinksOf(group({ kakaotalkKoLink: 'javascript:alert(1)', kakaotalkEnLink: '' }))
 		).toEqual([])
+	})
+})
+
+describe('httpsLink', () => {
+	it('gives every web link a lower-case https scheme', () => {
+		expect(httpsLink('HTTPS://open.kakao.com/o/x')).toBe('https://open.kakao.com/o/x')
+		expect(httpsLink('Http://open.kakao.com/o/x')).toBe('https://open.kakao.com/o/x')
+		expect(httpsLink('open.kakao.com/o/x')).toBe('https://open.kakao.com/o/x')
+	})
+
+	it('drops values without a host, with spaces, or that are not web links', () => {
+		for (const value of [
+			'https://',
+			'https://localhost',
+			'https://open kakao.com',
+			'mailto:a@b.c',
+			'',
+			undefined
+		]) {
+			expect(httpsLink(value)).toBe('')
+		}
 	})
 })
 

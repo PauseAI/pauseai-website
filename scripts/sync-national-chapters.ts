@@ -134,7 +134,7 @@ async function geocodeCountry(
 
 /**
  * Chooses the primary link for a national group, mirroring the preference the
- * national-groups page uses (website first, then chat platforms, then email).
+ * national-groups page uses (website first, then chat platforms, then email, then KakaoTalk).
  */
 function primaryLink(group: NationalGroup): string {
 	const candidates = [
@@ -156,7 +156,10 @@ function primaryLink(group: NationalGroup): string {
 		const trimmed = link?.trim()
 		if (trimmed) return trimmed
 	}
-	return group.email ? `mailto:${group.email}` : ``
+	if (group.email) return `mailto:${group.email}`
+	// Chat groups are listed under the main link (chatLinks), so they're the main link only
+	// for a chapter with nothing else.
+	return chatLinksOf(group)[0]?.url ?? ''
 }
 
 /**
@@ -401,7 +404,7 @@ function buildPrBody(changes: ChapterChange[]): string {
 		'The committed `national-chapters.json` was out of sync with the',
 		'national groups served by pauseai.info. It has been regenerated',
 		'with `pnpm sync:national-chapters` — review the changes before',
-		'merging. The table below only covers links and Luma calendars:',
+		'merging. The table below only covers links, Luma calendars and chat links:',
 		'for newly added chapters, the geocoded coordinates and local',
 		'name are not shown and should be checked in the diff.',
 		'',

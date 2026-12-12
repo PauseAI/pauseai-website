@@ -18,13 +18,23 @@ export const CHAT_LINK_FIELDS: { field: NationalGroupLink; platform: string; lab
 ]
 
 /**
- * A free-text link as an https URL, or '' if it isn't a web link. A missing scheme is
- * assumed ("open.kakao.com/o/x" is a real link typed without it), and http is upgraded.
+ * A free-text link as an https URL, or '' if it isn't a web link with a host. A missing
+ * scheme is assumed ("open.kakao.com/o/x" is a real link typed without it), and http
+ * or an upper-case scheme becomes https://, which /communities requires.
  */
-function httpsLink(value: string | undefined): string {
+export function httpsLink(value: string | undefined): string {
 	const trimmed = value?.trim() ?? ''
-	if (/^https?:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://')
-	return /^[\w-]+(\.[\w-]+)+(\/|$)/.test(trimmed) ? `https://${trimmed}` : ''
+	const withScheme = /^https?:\/\//i.test(trimmed)
+		? trimmed.replace(/^https?:\/\//i, 'https://')
+		: /^[\w-]+(\.[\w-]+)+(\/|$)/.test(trimmed)
+			? `https://${trimmed}`
+			: ''
+	if (!withScheme || /\s/.test(withScheme)) return ''
+	try {
+		return new URL(withScheme).hostname.includes('.') ? withScheme : ''
+	} catch {
+		return ''
+	}
 }
 
 /** A national group's chat groups, leaving out empty fields and anything not a web link */
