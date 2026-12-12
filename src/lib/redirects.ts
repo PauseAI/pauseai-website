@@ -49,7 +49,15 @@ const TEMPORARY_REDIRECTS: Record<string, string> = {
 	// The public volunteer stipend programme ended in December 2026. Temporary until the website refresh decides
 	// where these paths should go for good.
 	'/stipends': '/microgrants',
-	'/volunteer-stipends': '/microgrants'
+	'/volunteer-stipends': '/microgrants',
+	// US action now goes through People for a Pause, via /us-take-action; these pages' sources are in docs/archived-posts/
+	'/openai-protest': '/us-take-action',
+	'/nyc-un-vigil': '/us-take-action',
+	'/2023-july-nyc': '/us-take-action',
+	'/2024-february': '/us-take-action',
+	'/stop-the-ai-race-march': '/us-take-action',
+	'/nyc-action': '/us-take-action',
+	'/unprotest': '/us-take-action'
 }
 
 /**

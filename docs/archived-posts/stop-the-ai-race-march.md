@@ -8,12 +8,6 @@ date: 2026-03-21
 news: true
 ---
 
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="21 March 2026" location="San Francisco" />
-
 On March 21, 2026, concerned citizens marched from Anthropic's San Francisco office to OpenAI's to xAI's with a single demand: every major AI lab CEO must publicly commit to pausing frontier model development if every other major lab credibly does the same.
 
 The AI CEOs repeatedly warn us that their AIs are dangerous. That they could replace all our jobs, and even cause human extinction. But they claim they cannot stop because they would fall behind in the race. Well, let's make them promise they would all stop together! It's the least they could do.
@@ -24,7 +18,7 @@ Speakers included [Holly Elmore](https://hollyelmore.substack.com/) (Founder and
 
 Although this protest was aimed at the AI companies, PauseAI marched for an audience of the world. We are giving the AI companies a chance to begin to curb the risk they've exposed us to by building artificial superintelligence, and we're doing it in front of everyone.
 
-We have the power! We hope this protest will inspire others to take action. We invite you to contact Congress and demand a stop to this reckless race.
+We have the power! We hope this protest will inspire others to take action. We invite you to [join us in Washington DC on April 13th](https://luma.com/jogj70dj?tk=pqsP6O) for our Capitol Hill Day of Action, and to contact Congress and demand a stop to this reckless race.
 
 ## The Race Won't Stop Itself
 
@@ -35,6 +29,12 @@ You saw us march. Now take action.
 If you live in the US, it takes just 2 minutes to tell your senator and representative to stop the reckless AI race.
 
 [Tell Congress To Stop The Race →](https://mstr.app/1870b6d6-c0b5-4f0c-b9d8-7dc987910b18)
+
+### Join Us in DC 🏛️
+
+PauseAI volunteers from 20+ states will hold a demonstration on Capitol Hill.
+
+[Join the DC Action →](https://luma.com/jogj70dj?tk=pqsP6O)
 
 ### Donate 🧡
 
