@@ -161,7 +161,7 @@ Communications Lead (required for Chapter status):
 
 - Manages national social media accounts aligned with campaign messaging
 - Participates in fortnightly Global Communications calls
-- Coordinates messaging with Global Communications Director
+- Coordinates messaging with the Global Comms Lead
 - Primary contact for national press
 - Implements campaign communications strategies
 

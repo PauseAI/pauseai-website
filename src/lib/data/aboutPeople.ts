@@ -5,7 +5,7 @@ import type { AboutApiResponse } from '$lib/types'
 export const ABOUT_PEOPLE: AboutApiResponse = {
 	'Global Board': [
 		{
-			name: ' Joep Meindertsma',
+			name: 'Joep Meindertsma',
 			title: 'Founder PauseAI Global, Board Chair',
 			image: '/images/about/joep-meindertsma.jpg'
 		},
@@ -17,28 +17,8 @@ export const ABOUT_PEOPLE: AboutApiResponse = {
 		}
 	],
 	'Executive Team': [
-		{
-			name: 'Maxime Fournes',
-			title: 'CEO PauseAI Global',
-			image: '/images/about/maxime-fournes.png'
-		},
-		{ name: 'Irina Tavera', title: 'Organizing Director', image: '/images/about/irina-tavera.jpg' },
-		{ name: 'Jonathan Moody', title: 'Comms Director', image: '/images/about/jonathan-moody.jpg' },
-		{
-			name: 'Matilda da Rui',
-			title: 'Strategy Director',
-			image: '/images/about/matilda-da-rui.jpg'
-		},
-		{
-			name: 'Anthony Bailey',
-			title: 'Software Team Lead',
-			image: '/images/about/anthony-bailey.jpg'
-		},
-		{
-			name: 'Patricio Vercesi',
-			title: 'Technical Ops',
-			image: '/images/about/patricio-vercesi.png'
-		}
+		{ name: 'Joep Meindertsma', title: 'Founder', image: '/images/about/joep-meindertsma.jpg' },
+		{ name: 'Maxime Fournes', title: 'President', image: '/images/about/maxime-fournes.png' }
 	],
 	'National Leaders': [
 		{

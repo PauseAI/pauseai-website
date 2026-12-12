@@ -7,14 +7,10 @@ description: What are we planning to do and what could we do with more funding?
 
 PauseAI Global is the international coordinating body of the PauseAI federation. We support and coordinate national chapters across 15+ countries, train organisers, run global campaigns, and build the infrastructure that turns growing public concern about AI into organised political pressure.
 
-As of April 2026, we have a six-person team:
+PauseAI Global is led by:
 
-- **Maxime Fournes** (CEO)
-- **Irina Tavera** (Organising Director)
-- **Jonathan Moody** (Communications Director)
-- Country organisers for the UK and France
-
-The France role has now transitioned to PauseAI France's own payroll, and the UK roles transition to PauseAI UK at the end of June 2026.
+- **Joep Meindertsma** (Founder)
+- **Maxime Fournes** (President)
 
 See our [funding page](/funding) for up-to-date info on how much we've received and from whom.
 
@@ -30,7 +26,7 @@ The scenarios below describe what PauseAI Global can do at different funding lev
 
 ### Scenario 0: Minimum (€300k)
 
-Sustains the core team and a minimal level of programme activity. We maintain the executive team (CEO, Organising Director, Communications Director) and keep the federation infrastructure running, but cannot complete the team needed to scale operations. Programme activity is limited to two PauseCon conference, modest chapter support, and two coordinated global campaigns. New hiring is paused.
+Sustains the core team and a minimal level of programme activity. We maintain the executive team and keep the federation infrastructure running, but cannot complete the team needed to scale operations. Programme activity is limited to two PauseCon conferences, modest chapter support, and two coordinated global campaigns. New hiring is paused.
 
 This is the level at which the organisation continues to exist and function, but does not grow.
 
@@ -40,7 +36,7 @@ Completes the eight-person team that coordinates the global federation and susta
 
 **New hires (in priority order):**
 
-- **Operations Director**: manages finances, HR, tech, contractor relationships, compliance and reporting (currently absorbed by the CEO).
+- **Operations Director**: manages finances, HR, tech, contractor relationships, compliance and reporting (currently absorbed by the President).
 - **Development / Fundraising Director**: builds a sustainable funding pipeline so the organisation is never one grant away from closing down.
 - **Regional Organiser (1)**: dedicated coordinator for a high-potential region (likely continental Europe or Asia-Pacific).
 - **Policy / Strategy Director**: maintains relationships with policy partners, develops our asks, briefs politicians who need detailed proposals.
@@ -52,7 +48,7 @@ Completes the eight-person team that coordinates the global federation and susta
 - Quarterly coordinated global campaigns across all chapters.
 - Meaningful seed funding for 8+ chapters: local events, materials, protests, legal setup.
 - At least two coordinated global protests.
-- Sustained CEO media presence, thought leadership, press releases, video content.
+- Sustained President media presence, thought leadership, press releases, video content.
 - Investment in developing chapters in Asia, including China.
 
 ### Scenario 2: Ambitious (€3.5M)

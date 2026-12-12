@@ -784,7 +784,7 @@ const en: OnboardingMessages = {
 		"You'll join a global network of organisers who are all figuring this out together. We meet monthly, share resources across our chat platforms and help each other troubleshoot. It's a great way to learn new skills, meet thoughtful people and be part of a fast-growing movement that's working on one of the most important issues of our time.",
 	onboarding_lead_next_steps_title: 'Next steps',
 	onboarding_lead_next_steps:
-		'If this sounds like you, please fill in our lead application form below. Our PauseAI Global organising director Irina Tavera reviews every application and will be in touch about next steps.',
+		'If this sounds like you, please fill in our lead application form below. Our PauseAI Global Organizing Director reviews every application and will be in touch about next steps.',
 	onboarding_lead_apply_btn: 'Apply to become a lead',
 	onboarding_discovery_pauseai_social: 'PauseAI affiliated social media',
 	onboarding_discovery_other_social: 'Non-PauseAI affiliated social media',
@@ -1002,7 +1002,7 @@ const de: OnboardingMessages = {
 		'Du wirst Teil eines weltweiten Netzwerks von Organisator:innen, die gemeinsam herausfinden, was funktioniert. Wir treffen uns einmal im Monat, teilen Material in unseren Chats und helfen einander, wenn es irgendwo hakt. So lernst du Neues, triffst kluge Köpfe und bist Teil einer schnell wachsenden Bewegung, die an einem der wichtigsten Themen unserer Zeit arbeitet.',
 	onboarding_lead_next_steps_title: 'Nächste Schritte',
 	onboarding_lead_next_steps:
-		'Wenn das zu dir passt, füll bitte unten unser Bewerbungsformular aus. Irina Tavera, Organizing Director von PauseAI Global, prüft jede Bewerbung und meldet sich bei dir, um die nächsten Schritte zu besprechen.',
+		'Wenn das zu dir passt, füll bitte unten unser Bewerbungsformular aus. Die Organisationsleitung von PauseAI Global prüft jede Bewerbung und meldet sich bei dir, um die nächsten Schritte zu besprechen.',
 	onboarding_lead_apply_btn: 'Jetzt bewerben',
 	onboarding_discovery_pauseai_social: 'Social Media von PauseAI',
 	onboarding_discovery_other_social: 'Andere Social Media',
@@ -1221,7 +1221,7 @@ const fr: OnboardingMessages = {
 		"Tu rejoindras un réseau mondial d'organisateur·rices qui apprennent tous ensemble. Nous nous réunissons chaque mois, partageons des ressources sur nos plateformes de discussion et nous entraidons pour résoudre les problèmes. C'est une excellente façon d'apprendre de nouvelles compétences, de rencontrer des personnes réfléchies et de faire partie d'un mouvement en pleine croissance qui œuvre sur l'un des enjeux les plus importants de notre époque.",
 	onboarding_lead_next_steps_title: 'Prochaines étapes',
 	onboarding_lead_next_steps:
-		"Si cela te correspond, remplis notre formulaire de candidature ci-dessous. Notre directrice de l'organisation chez PauseAI Global, Irina Tavera, examine chaque candidature et te recontactera pour les prochaines étapes.",
+		"Si cela te correspond, remplis notre formulaire de candidature ci-dessous. La direction de l'organisation de PauseAI Global examine chaque candidature et te recontactera pour les prochaines étapes.",
 	onboarding_lead_apply_btn: 'Postuler pour devenir responsable',
 	onboarding_discovery_pauseai_social: 'Réseaux sociaux affiliés à PauseAI',
 	onboarding_discovery_other_social: 'Réseaux sociaux non affiliés à PauseAI',
@@ -1437,7 +1437,7 @@ const es: OnboardingMessages = {
 		'Te unirás a una red global de personas organizadoras que van resolviendo esto juntas. Nos reunimos cada mes, compartimos recursos en nuestros canales de chat y nos ayudamos a resolver problemas. Es una gran forma de aprender nuevas habilidades, conocer a gente reflexiva y formar parte de un movimiento en rápido crecimiento que trabaja en uno de los temas más importantes de nuestro tiempo.',
 	onboarding_lead_next_steps_title: 'Siguientes pasos',
 	onboarding_lead_next_steps:
-		'Si encajas con este perfil, rellena abajo nuestro formulario de solicitud. Irina Tavera, directora de organización de PauseAI Global, revisa cada solicitud y se pondrá en contacto contigo sobre los siguientes pasos.',
+		'Si encajas con este perfil, rellena abajo nuestro formulario de solicitud. La dirección de organización de PauseAI Global revisa cada solicitud y se pondrá en contacto contigo sobre los siguientes pasos.',
 	onboarding_lead_apply_btn: 'Solicita liderar un grupo',
 	onboarding_discovery_pauseai_social: 'Redes sociales de PauseAI',
 	onboarding_discovery_other_social: 'Otras redes sociales',
@@ -1650,7 +1650,7 @@ const it: OnboardingMessages = {
 		'Entrerai a far parte di una rete globale di organizzatori e organizzatrici che stanno capendo insieme come fare. Ci incontriamo ogni mese, condividiamo risorse sulle nostre piattaforme di chat e ci aiutiamo a vicenda a risolvere i problemi. È un ottimo modo per imparare nuove competenze, conoscere persone riflessive e far parte di un movimento in rapida crescita che lavora su una delle questioni più importanti del nostro tempo.',
 	onboarding_lead_next_steps_title: 'Prossimi passi',
 	onboarding_lead_next_steps:
-		"Se ti rispecchi in questa descrizione, compila il nostro modulo di candidatura qui sotto. La direttrice dell'organizzazione di PauseAI Global, Irina Tavera, esamina ogni candidatura e ti contatterà per i prossimi passi.",
+		"Se ti rispecchi in questa descrizione, compila il nostro modulo di candidatura qui sotto. La direzione dell'organizzazione di PauseAI Global esamina ogni candidatura e ti contatterà per i prossimi passi.",
 	onboarding_lead_apply_btn: 'Candidati come leader',
 	onboarding_discovery_pauseai_social: 'Social media affiliati a PauseAI',
 	onboarding_discovery_other_social: 'Social media non affiliati a PauseAI',
