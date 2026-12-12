@@ -26,7 +26,7 @@ The scenarios below describe what PauseAI Global can do at different funding lev
 
 ### Scenario 0: Minimum (€300k)
 
-Sustains the core team and a minimal level of programme activity. We maintain the executive team and keep the federation infrastructure running, but cannot complete the team needed to scale operations. Programme activity is limited to two PauseCon conference, modest chapter support, and two coordinated global campaigns. New hiring is paused.
+Sustains the core team and a minimal level of programme activity. We maintain the executive team and keep the federation infrastructure running, but cannot complete the team needed to scale operations. Programme activity is limited to two PauseCon conferences, modest chapter support, and two coordinated global campaigns. New hiring is paused.
 
 This is the level at which the organisation continues to exist and function, but does not grow.
 
