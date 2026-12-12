@@ -252,6 +252,7 @@ describe('submitSignup', () => {
 	it('maps refusals to what the form does', async () => {
 		const cases: [string, string][] = [
 			['chapter_answer_missing', 'chapter_answer_missing'],
+			['form_outdated', 'form_outdated'],
 			['token_expired', 'session_expired'],
 			['token_invalid', 'not_saved'],
 			['trashed', 'row_gone'],
@@ -291,7 +292,7 @@ describe('submitSignup', () => {
 
 	it('does not retry a refusal, and reports one the form can act on as a warning', async () => {
 		// A checked token can expire while the retries wait, so token_expired is one of them.
-		for (const reason of ['trashed', 'chapter_answer_missing', 'token_expired']) {
+		for (const reason of ['trashed', 'chapter_answer_missing', 'form_outdated', 'token_expired']) {
 			fetchMock.mockReset().mockImplementation(() => row({ status: 'refused', reason }))
 			reportError.mockClear()
 			await submit()

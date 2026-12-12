@@ -46,13 +46,16 @@ interface ChapterShareMessages {
 	// Stored, never shown, where no box was shown because the chapter list could not
 	// be read.
 	onboarding_chapter_box_unavailable: (country: string) => string
-	// The Volunteer and Lead options' sub-lines: who follows up. Lead applications go
-	// to PauseAI Global's form (OnboardingFlow's LEAD_APPLICATION_URL) everywhere.
 	// The box shown in the chapter's place where the country has no chapter yet: a
 	// single email from PauseAI Global when one starts (`Chapter launch notice`).
 	// Change CONSENT_VERSION with it.
 	onboarding_chapter_launch_label: (country: string) => string
 	onboarding_chapter_launch_body: string
+	// The Volunteer and Lead options' sub-lines: who follows up. Lead applications go
+	// to PauseAI Global's form (OnboardingFlow's LEAD_APPLICATION_URL) everywhere.
+	// Where a chapter exists, the Volunteer line also says the volunteer's name and
+	// contact details go to its organisers, whatever the chapter email box says:
+	// the national chapter coordinates volunteering (pauseai-civicrm #1559).
 	onboarding_in_touch_volunteer: (chapter: string | null) => string
 	onboarding_in_touch_lead: string
 	onboarding_confirm_chapter_email: (chapter: string) => string
@@ -243,7 +246,7 @@ const chapterShareEn: ChapterShareMessages = {
 		'PauseAI Global will email you once, with a link to sign up for their updates.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} will contact you about volunteering.`
+			? `${chapter} will contact you about volunteering. Volunteering is coordinated by your national chapter, so we'll pass your name and contact details to its organisers.`
 			: 'PauseAI Global will contact you about volunteering.',
 	onboarding_in_touch_lead: 'PauseAI Global will contact you about leading.',
 	onboarding_confirm_chapter_email: (chapter) => `You'll get updates from ${chapter}.`
@@ -292,7 +295,7 @@ const chapterShareDe: ChapterShareMessages = {
 		'PauseAI Global schickt dir dann einmalig eine E-Mail mit einem Link, um dich für ihre Neuigkeiten anzumelden.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} meldet sich bei dir wegen der Mitarbeit.`
+			? `${chapter} meldet sich bei dir wegen der Mitarbeit. Die Mitarbeit koordiniert deine nationale Gruppe, deshalb geben wir deinen Namen und deine Kontaktdaten an ihr Orga-Team weiter.`
 			: 'PauseAI Global meldet sich bei dir wegen der Mitarbeit.',
 	onboarding_in_touch_lead: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_confirm_chapter_email: (chapter) => `Du bekommst Neuigkeiten von ${chapter}.`
@@ -339,7 +342,7 @@ const chapterShareFr: ChapterShareMessages = {
 		"PauseAI Global t'enverra un seul e-mail, avec un lien pour t'inscrire à ses nouvelles.",
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} te contactera au sujet du bénévolat.`
+			? `${chapter} te contactera au sujet du bénévolat. Le bénévolat est coordonné par ton groupe national, donc nous transmettrons ton nom et tes coordonnées à son équipe organisatrice.`
 			: 'PauseAI Global te contactera au sujet du bénévolat.',
 	onboarding_in_touch_lead: 'PauseAI Global te contactera au sujet de ton rôle de responsable.',
 	onboarding_confirm_chapter_email: (chapter) => `Tu recevras les nouvelles de ${chapter}.`
@@ -386,7 +389,7 @@ const chapterShareEs: ChapterShareMessages = {
 		'PauseAI Global te enviará un único correo, con un enlace para suscribirte a sus novedades.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} se pondrá en contacto contigo sobre el voluntariado.`
+			? `${chapter} se pondrá en contacto contigo sobre el voluntariado. El voluntariado lo coordina tu grupo nacional, así que compartiremos tu nombre y tus datos de contacto con su equipo organizador.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el voluntariado.',
 	onboarding_in_touch_lead: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_confirm_chapter_email: (chapter) => `Recibirás novedades de ${chapter}.`
@@ -433,7 +436,7 @@ const chapterShareIt: ChapterShareMessages = {
 		'PauseAI Global ti invierà una sola e-mail, con un link per iscriverti ai suoi aggiornamenti.',
 	onboarding_in_touch_volunteer: (chapter) =>
 		chapter
-			? `${chapter} ti contatterà per il volontariato.`
+			? `${chapter} ti contatterà per il volontariato. Il volontariato è coordinato dal tuo gruppo nazionale, quindi condivideremo il tuo nome e i tuoi contatti con il suo team organizzativo.`
 			: 'PauseAI Global ti contatterà per il volontariato.',
 	onboarding_in_touch_lead: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_confirm_chapter_email: (chapter) => `Riceverai aggiornamenti da ${chapter}.`
@@ -614,6 +617,9 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_action_donate_sub: string
 	onboarding_error_generic: string
 	onboarding_error_unexpected: string
+	// The server's answer to a post from a form older than the signup it updates
+	// (`formOutdated`, a 409, CiviCRM's `form_outdated` included).
+	onboarding_form_outdated: string
 }
 
 const en: OnboardingMessages = {
@@ -823,7 +829,8 @@ const en: OnboardingMessages = {
 	onboarding_action_donate_sub:
 		'Make a <a target="_blank" rel="noopener noreferrer" href="/donate">donation</a> or pick up some gear from our <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">store</a>.',
 	onboarding_error_generic: 'Something went wrong. Please try again.',
-	onboarding_error_unexpected: 'An unexpected error occurred. Please try again.'
+	onboarding_error_unexpected: 'An unexpected error occurred. Please try again.',
+	onboarding_form_outdated: 'This form has been updated. Please reload the page and submit again.'
 }
 
 const de: OnboardingMessages = {
@@ -1040,7 +1047,9 @@ const de: OnboardingMessages = {
 	onboarding_action_donate_sub:
 		'Leiste eine <a target="_blank" rel="noopener noreferrer" href="/donate">Spende</a> oder entdecke unser Sortiment in unserem <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">Shop</a>.',
 	onboarding_error_generic: 'Ein Fehler ist aufgetreten. Bitte versuche es erneut.',
-	onboarding_error_unexpected: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.'
+	onboarding_error_unexpected: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.',
+	onboarding_form_outdated:
+		'Dieses Formular wurde aktualisiert. Bitte lade die Seite neu und sende es erneut ab.'
 }
 
 const fr: OnboardingMessages = {
@@ -1258,7 +1267,9 @@ const fr: OnboardingMessages = {
 	onboarding_action_donate_sub:
 		'Fais un <a target="_blank" rel="noopener noreferrer" href="/donate">don</a> ou procure-toi des articles sur notre <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">boutique</a>.',
 	onboarding_error_generic: "Une erreur s'est produite. Merci de réessayer.",
-	onboarding_error_unexpected: "Une erreur inattendue s'est produite. Merci de réessayer."
+	onboarding_error_unexpected: "Une erreur inattendue s'est produite. Merci de réessayer.",
+	onboarding_form_outdated:
+		'Ce formulaire a été mis à jour. Recharge la page et envoie-le à nouveau.'
 }
 
 const es: OnboardingMessages = {
@@ -1475,7 +1486,9 @@ const es: OnboardingMessages = {
 	onboarding_action_donate_sub:
 		'Haz una <a target="_blank" rel="noopener noreferrer" href="/donate">donación</a> o consigue algo de nuestra <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">tienda</a>.',
 	onboarding_error_generic: 'Algo ha fallado. Inténtalo de nuevo.',
-	onboarding_error_unexpected: 'Se ha producido un error inesperado. Inténtalo de nuevo.'
+	onboarding_error_unexpected: 'Se ha producido un error inesperado. Inténtalo de nuevo.',
+	onboarding_form_outdated:
+		'Este formulario se ha actualizado. Recarga la página y vuelve a enviarlo.'
 }
 
 const it: OnboardingMessages = {
@@ -1690,7 +1703,9 @@ const it: OnboardingMessages = {
 	onboarding_action_donate_sub:
 		'Fai una <a target="_blank" rel="noopener noreferrer" href="/donate">donazione</a> o prendi qualche gadget dal nostro <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">negozio</a>.',
 	onboarding_error_generic: 'Qualcosa è andato storto. Riprova.',
-	onboarding_error_unexpected: 'Si è verificato un errore imprevisto. Riprova.'
+	onboarding_error_unexpected: 'Si è verificato un errore imprevisto. Riprova.',
+	onboarding_form_outdated:
+		'Questo modulo è stato aggiornato. Ricarica la pagina e invialo di nuovo.'
 }
 
 export const onboardingMessages: Record<string, OnboardingMessages> = { en, de, fr, es, it }

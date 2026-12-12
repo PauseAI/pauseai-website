@@ -13,6 +13,7 @@ import {
 	type ChapterAnswer,
 	type Intent
 } from './options'
+import type { OnboardingMessages } from './messages'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge'
 
 const STORAGE_KEY = 'pauseai-onboarding-signup'
@@ -154,6 +155,22 @@ export function afterRecordGone(
 // included, shows the chapter box on its step 2.
 export function afterChapterAnswerMissing(mode: 'contact' | 'browse'): 'stay' | 'step-2' {
 	return mode === 'browse' ? 'stay' : 'step-2'
+}
+
+// What the form shows for a failed post: its own localised copy where the server
+// flags a case the person can fix (ask the boxes again; reload an outdated form),
+// otherwise the server's message.
+export function failureMessage(
+	data: Record<string, unknown> | undefined,
+	msgs: Pick<
+		OnboardingMessages,
+		'onboarding_check_choices' | 'onboarding_form_outdated' | 'onboarding_error_generic'
+	>
+): string {
+	if (data?.chapterAnswerMissing === true) return msgs.onboarding_check_choices
+	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
+	const message = data?.message
+	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
 }
 
 // Drops the stored answer, keeping the row: the server says it does not hold one for

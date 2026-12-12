@@ -118,6 +118,7 @@ const legacySignup = {
 const signup = { ...legacySignup, chapter_share_wording: BOX_UK, consent_version: CONSENT_VERSION }
 
 const SESSION_EXPIRED = 'Your signup session has expired. Please fill in the form again.'
+const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
 
 const update = (recordToken?: string) => ({
 	email: 'ada@example.org',
@@ -921,6 +922,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			chapter_share_wording: wording('join', 'United Kingdom', 'PauseAI UK', 'yes')
 		})
 		expect(refused.status).toBe(409)
+		expect(refused.data?.formOutdated).toBe(true)
 		expect(updateRecord).not.toHaveBeenCalled()
 	})
 
@@ -1396,6 +1398,7 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		}
 		const cases: [string, number, string | undefined][] = [
 			['chapter_answer_missing', 400, undefined],
+			['form_outdated', 409, FORM_OUTDATED],
 			['row_gone', 410, 'We could not find your earlier signup. Please go through the form again.'],
 			['session_expired', 410, SESSION_EXPIRED],
 			['not_saved', 502, NOT_SAVED]
@@ -1406,9 +1409,20 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 			expect(result.status).toBe(status)
 			if (message) expect(result.data?.message).toBe(message)
 			if (outcome === 'chapter_answer_missing') expect(result.data?.chapterAnswerMissing).toBe(true)
+			if (outcome === 'form_outdated') expect(result.data?.formOutdated).toBe(true)
 			// A continuation's failure hands back no key: the form already holds its own.
 			expect(result.data).not.toHaveProperty('recordId')
 		}
+	})
+
+	it("answers CiviCRM's form_outdated on a create with a reload, not a resend", async () => {
+		submitSignup.mockResolvedValue('form_outdated')
+		const result = await submit(signup)
+		expect(result.status).toBe(409)
+		expect(result.data?.message).toBe(FORM_OUTDATED)
+		expect(result.data?.formOutdated).toBe(true)
+		// Not a 502: resending the same post would be refused again.
+		expect(result.data).not.toHaveProperty('recordId')
 	})
 
 	it.each(['row_gone', 'session_expired'])(

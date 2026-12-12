@@ -102,6 +102,12 @@ const CHAPTER_ANSWER_MISSING =
 // a resumed row or the /subscribe continuation may not be showing.
 const chapterAnswerMissing = () =>
 	fail(400, { message: CHAPTER_ANSWER_MISSING, chapterAnswerMissing: true })
+// A form loaded before the row's Form version, found here or by CiviCRM
+// (`form_outdated`): its answers would be read by the wrong rules. `formOutdated`
+// has the form show its own localised copy of this. The row and id stay: a reload
+// picks the signup up again.
+const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
+const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: true })
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
@@ -435,9 +441,7 @@ export const actions: Actions = {
 		// pauseai-civicrm #1503.)
 		const storedFormVersion = Number(storedRow?.['Form version']) || 0
 		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
-			return fail(409, {
-				message: 'This form is out of date. Please reload the page and try again.'
-			})
+			return formOutdated()
 		}
 		// A version 3 signup that picks a row up again (resumed) always shows the
 		// chapter box, so it must carry a fresh answer: the row's own may be version 2's,
@@ -506,6 +510,8 @@ export const actions: Actions = {
 			switch (await submitSignup(record, token, deadline, platform)) {
 				case 'chapter_answer_missing':
 					return chapterAnswerMissing()
+				case 'form_outdated':
+					return formOutdated()
 				// A create has no earlier signup to have lost or to have run out: a refusal of its
 				// fresh key and token is a fault, and the person's next try mints new ones.
 				case 'session_expired':

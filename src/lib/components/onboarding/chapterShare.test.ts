@@ -143,8 +143,10 @@ describe('the chapter email box', () => {
 	})
 
 	it('says who follows up on a Volunteer or Lead request, whatever the box says', () => {
+		// Where there is a chapter it coordinates volunteering, so it gets the volunteer's
+		// details even with its email box unticked; the line says so.
 		expect(inTouch(en, 'volunteer', 'PauseAI UK')).toBe(
-			'PauseAI UK will contact you about volunteering.'
+			"PauseAI UK will contact you about volunteering. Volunteering is coordinated by your national chapter, so we'll pass your name and contact details to its organisers."
 		)
 		expect(inTouch(en, 'volunteer', null)).toBe(
 			'PauseAI Global will contact you about volunteering.'

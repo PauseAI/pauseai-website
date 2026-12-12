@@ -44,6 +44,7 @@
 		sameEmail,
 		saveSignupFromPost,
 		afterChapterAnswerMissing,
+		failureMessage,
 		forgetChapterAnswer,
 		type SavedChapterAnswer,
 		type SavedSignup
@@ -634,10 +635,7 @@
 						reaskChapter = true
 						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
 					}
-					saveError =
-						result.data?.chapterAnswerMissing === true
-							? msgs.onboarding_check_choices
-							: String(result.data?.message || msgs.onboarding_error_generic)
+					saveError = failureMessage(result.data, msgs)
 					const kept: unknown = result.data?.recordId
 					const keptToken: unknown = result.data?.recordToken
 					if (

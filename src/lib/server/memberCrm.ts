@@ -82,7 +82,12 @@ type Outcome = 'ok' | 'error' | 'error:memberships' | `refused:${string}`
 
 /** What the form does about a signup call. */
 export type SignupResult =
-	'saved' | 'chapter_answer_missing' | 'session_expired' | 'row_gone' | 'not_saved'
+	| 'saved'
+	| 'chapter_answer_missing'
+	| 'form_outdated'
+	| 'session_expired'
+	| 'row_gone'
+	| 'not_saved'
 
 // CiviCRM's refusals for a signup whose contact is gone or was never a member's.
 const ROW_GONE = ['merged', 'erased', 'trashed', 'not_a_member']
@@ -91,6 +96,9 @@ const ROW_GONE = ['merged', 'erased', 'trashed', 'not_a_member']
 const REFUSALS = new Set([
 	...ROW_GONE,
 	'chapter_answer_missing',
+	// The record came from a form older than the contact's Form version, whose answers the
+	// CRM would read by the wrong rules (pauseai-civicrm #1559). A reload fixes it.
+	'form_outdated',
 	'invalid_record',
 	'token_required',
 	'token_invalid',
@@ -101,6 +109,7 @@ const REFUSALS = new Set([
 function resultOf(outcome: Outcome): SignupResult {
 	if (outcome === 'ok' || outcome === 'error:memberships') return 'saved'
 	if (outcome === 'refused:chapter_answer_missing') return 'chapter_answer_missing'
+	if (outcome === 'refused:form_outdated') return 'form_outdated'
 	// A checked token can run out while retries wait; any other token refusal is the secrets
 	// disagreeing, which the person cannot fix.
 	if (outcome === 'refused:token_expired') return 'session_expired'

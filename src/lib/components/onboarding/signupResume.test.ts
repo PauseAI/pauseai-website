@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { onboardingMessages } from './messages.js'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge.js'
 import {
 	afterChapterAnswerMissing,
 	afterRecordGone,
+	failureMessage,
 	forgetChapterAnswer,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -142,6 +144,22 @@ describe('signupResume', () => {
 		expect(afterChapterAnswerMissing('browse')).toBe('stay')
 		// The chapter box is on step 2, for /join and the /subscribe continuation alike.
 		expect(afterChapterAnswerMissing('contact')).toBe('step-2')
+	})
+
+	it("shows the form's own copy for a failure the person can fix, in every locale", () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(failureMessage({ formOutdated: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_form_outdated
+			)
+			expect(failureMessage({ chapterAnswerMissing: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_check_choices
+			)
+			expect(failureMessage({ message: 'From the server' }, msgs), locale).toBe('From the server')
+			expect(failureMessage(undefined, msgs), locale).toBe(msgs.onboarding_error_generic)
+		}
+		expect(failureMessage({ formOutdated: true }, onboardingMessages.en)).toBe(
+			'This form has been updated. Please reload the page and submit again.'
+		)
 	})
 
 	it('forgets only the stored chapter answer, keeping the row', () => {
