@@ -905,7 +905,7 @@ const en: OnboardingMessages = {
 	onboarding_error_generic: 'Something went wrong. Please try again.',
 	onboarding_error_unexpected: 'An unexpected error occurred. Please try again.',
 	onboarding_form_outdated: 'This form has been updated. Please reload the page and submit again.',
-	onboarding_chapter_answer_held: `We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email ${PRIVACY_EMAIL} and our team will update it. To save the rest now, untick the chapter box and submit again.`
+	onboarding_chapter_answer_held: `We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email ${PRIVACY_EMAIL} and our team will update it. If you ticked other boxes, untick the chapter box and submit again to save those.`
 }
 
 const de: OnboardingMessages = {
@@ -1138,7 +1138,7 @@ const de: OnboardingMessages = {
 	onboarding_error_unexpected: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.',
 	onboarding_form_outdated:
 		'Dieses Formular wurde aktualisiert. Bitte lade die Seite neu und sende es erneut ab.',
-	onboarding_chapter_answer_held: `Wir haben deine frühere Antwort zur Weitergabe deiner Daten an deine lokale Gruppe beibehalten, daher wurde dies nicht gespeichert. Um diese Antwort zu ändern, schreib an ${PRIVACY_EMAIL}, dann passt unser Team sie an. Um den Rest jetzt zu speichern, entferne das Häkchen bei der Gruppe und sende erneut ab.`
+	onboarding_chapter_answer_held: `Wir haben deine frühere Antwort zur Weitergabe deiner Daten an deine lokale Gruppe beibehalten, daher wurde dies nicht gespeichert. Um diese Antwort zu ändern, schreib an ${PRIVACY_EMAIL}, dann passt unser Team sie an. Wenn du weitere Kästchen angekreuzt hast, entferne das Häkchen bei der Gruppe und sende erneut ab, um diese zu speichern.`
 }
 
 const fr: OnboardingMessages = {
@@ -1372,7 +1372,7 @@ const fr: OnboardingMessages = {
 	onboarding_error_unexpected: "Une erreur inattendue s'est produite. Merci de réessayer.",
 	onboarding_form_outdated:
 		'Ce formulaire a été mis à jour. Recharge la page et envoie-le à nouveau.',
-	onboarding_chapter_answer_held: `Nous avons conservé ta réponse précédente sur le partage de tes données avec ton groupe local, donc ceci n'a pas été enregistré. Pour modifier cette réponse, écris à ${PRIVACY_EMAIL} et notre équipe la mettra à jour. Pour enregistrer le reste maintenant, décoche la case du groupe et envoie à nouveau.`
+	onboarding_chapter_answer_held: `Nous avons conservé ta réponse précédente sur le partage de tes données avec ton groupe local, donc ceci n'a pas été enregistré. Pour modifier cette réponse, écris à ${PRIVACY_EMAIL} et notre équipe la mettra à jour. Si tu as coché d'autres cases, décoche celle du groupe et envoie à nouveau pour les enregistrer.`
 }
 
 const es: OnboardingMessages = {
@@ -1605,7 +1605,7 @@ const es: OnboardingMessages = {
 	onboarding_error_unexpected: 'Se ha producido un error inesperado. Inténtalo de nuevo.',
 	onboarding_form_outdated:
 		'Este formulario se ha actualizado. Recarga la página y vuelve a enviarlo.',
-	onboarding_chapter_answer_held: `Hemos mantenido tu respuesta anterior sobre compartir tus datos con tu grupo local, así que esto no se ha guardado. Para cambiar esa respuesta, escribe a ${PRIVACY_EMAIL} y nuestro equipo la actualizará. Para guardar el resto ahora, desmarca la casilla del grupo y vuelve a enviar.`
+	onboarding_chapter_answer_held: `Hemos mantenido tu respuesta anterior sobre compartir tus datos con tu grupo local, así que esto no se ha guardado. Para cambiar esa respuesta, escribe a ${PRIVACY_EMAIL} y nuestro equipo la actualizará. Si marcaste otras casillas, desmarca la del grupo y vuelve a enviar para guardarlas.`
 }
 
 const it: OnboardingMessages = {
@@ -1836,7 +1836,7 @@ const it: OnboardingMessages = {
 	onboarding_error_unexpected: 'Si è verificato un errore imprevisto. Riprova.',
 	onboarding_form_outdated:
 		'Questo modulo è stato aggiornato. Ricarica la pagina e invialo di nuovo.',
-	onboarding_chapter_answer_held: `Abbiamo mantenuto la tua risposta precedente sulla condivisione dei tuoi dati con il tuo gruppo locale, quindi questo non è stato salvato. Per cambiare quella risposta, scrivi a ${PRIVACY_EMAIL} e il nostro team la aggiornerà. Per salvare il resto ora, togli la spunta dalla casella del gruppo e invia di nuovo.`
+	onboarding_chapter_answer_held: `Abbiamo mantenuto la tua risposta precedente sulla condivisione dei tuoi dati con il tuo gruppo locale, quindi questo non è stato salvato. Per cambiare quella risposta, scrivi a ${PRIVACY_EMAIL} e il nostro team la aggiornerà. Se hai selezionato altre caselle, togli la spunta da quella del gruppo e invia di nuovo per salvarle.`
 }
 
 export const onboardingMessages: Record<string, OnboardingMessages> = { en, de, fr, es, it }

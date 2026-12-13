@@ -127,7 +127,7 @@ const signup = { ...signupNothingTicked, newsletter: 'on' }
 const SESSION_EXPIRED = 'Your signup session has expired. Please fill in the form again.'
 const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
 const CHAPTER_ANSWER_HELD =
-	"We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email privacy@pauseai.info and our team will update it. To save the rest now, untick the chapter box and submit again."
+	"We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email privacy@pauseai.info and our team will update it. If you ticked other boxes, untick the chapter box and submit again to save those."
 
 const update = (recordToken?: string) => ({
 	email: 'ada@example.org',

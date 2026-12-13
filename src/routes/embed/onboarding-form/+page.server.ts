@@ -31,6 +31,7 @@ import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/se
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
 import { offersLaunchNotice, possibleWordings } from '$lib/components/onboarding/chapterShare'
+import { onboardingMessages } from '$lib/components/onboarding/messages'
 import { consentVersionFor, type ConsentForm } from '$lib/components/onboarding/options'
 import {
 	COUNTRIES,
@@ -113,8 +114,8 @@ const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: tru
 // CiviCRM keeps an earlier No over a fresh tick of the chapter box (`chapter_answer_held`)
 // and writes nothing. `chapterAnswerHeld` has the form show its own localised copy,
 // which says how to have it changed and how to save the rest without the tick.
-const CHAPTER_ANSWER_HELD =
-	"We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email privacy@pauseai.info and our team will update it. To save the rest now, untick the chapter box and submit again."
+// The English copy is the form's own, so the two never drift apart.
+const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
 const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
