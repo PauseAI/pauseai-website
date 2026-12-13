@@ -49,20 +49,31 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	France: 'Pause IA',
 	Germany: 'PauseAI Deutschland',
 	Sweden: 'PauseAI Sverige',
-	'United Kingdom': 'PauseAI UK'
+	'United Kingdom': 'PauseAI UK',
+	// The US national group, the chapter list's 'United States' row: never "PauseAI
+	// United States". It is not asked the chapter question (asksChapterQuestion), but
+	// it coordinates US volunteers and leads, so their lines name it.
+	'United States': 'People for a Pause'
 }
 
-// Chapters that are their own legal entity, used until the chapter list says so
-// itself (CiviCRM's "Own legal entity", not yet in /api/national-groups; see
-// pauseai-civicrm #1503): legal-pack #28.
-const OWN_ENTITY_FALLBACK = ['United Kingdom', 'France']
+// Chapters that are their own legal entity whatever the chapter list says (legal-pack
+// #28): the box always calls them a separate organisation, never PauseAI's local
+// chapter, and the server refuses the local wording for them (possibleWordings).
+// They are also the chapters the form knows of when the chapter list can't be read,
+// so their box is offered even then.
+const OWN_ENTITY_CHAPTERS = ['United Kingdom', 'France']
 
-// Whether `country`'s chapter is its own legal entity: the chapter list's
-// `ownLegalEntity` where the list carries the field, else OWN_ENTITY_FALLBACK.
+const sameCountry = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+const isBuiltInOwnEntity = (country: string) =>
+	OWN_ENTITY_CHAPTERS.some((name) => sameCountry(name, country))
+
+// Whether `country`'s chapter is its own legal entity: always for OWN_ENTITY_CHAPTERS,
+// otherwise the chapter list's `ownLegalEntity` for that country (CiviCRM's "Own legal
+// entity", pauseai-civicrm #1503), each country on its own.
 export function chapterIsOwnEntity(country: string, lookup: ChapterLookup | null): boolean {
-	const key = country.trim().toLowerCase()
-	if (lookup?.entities) return lookup.entities.some((name) => name.toLowerCase() === key)
-	return OWN_ENTITY_FALLBACK.some((name) => name.toLowerCase() === key)
+	if (isBuiltInOwnEntity(country)) return true
+	return lookup?.entities.some((name) => sameCountry(name, country)) ?? false
 }
 
 // `chapter` is the chapter's name where the country has one, or null where it has
@@ -216,9 +227,12 @@ export function possibleWordings(
 				const question = chapterQuestion(msgs, form, country, name)
 				if (!question) return []
 				// Whether the chapter is its own legal entity comes from the chapter list,
-				// which the server does not consult: either variant may have been shown.
+				// which the server does not consult: either variant may have been shown,
+				// except for the chapters always shown as separate organisations.
 				const local =
-					form === 'box' && name ? [chapterQuestion(msgs, form, country, name, false, false)!] : []
+					form === 'box' && name && !isBuiltInOwnEntity(country)
+						? [chapterQuestion(msgs, form, country, name, false, false)!]
+						: []
 				// Where the chapter list could not be read, the note says so instead.
 				const unavailable =
 					form === 'box' && !name ? [chapterQuestion(msgs, form, country, null, true)!] : []
@@ -228,7 +242,7 @@ export function possibleWordings(
 					? []
 					: form === 'box'
 						? (retiredBoxWordings[locale] ?? []).flatMap((wording) =>
-								[true, false].map((separate) => {
+								(isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => {
 									const { yes, body } = wording(name, country, separate)
 									return { kind: 'box' as const, heading: '', body, yes, no: yes }
 								})
@@ -256,16 +270,25 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 
 // Who follows up one to one on a Volunteer or Lead request, their option's sub-line:
 // the chapter where the country has one, whatever its box says, since coordinating a
-// volunteer or a would-be lead is not marketing, and PauseAI Global elsewhere.
-// Where the chapter list could not be read, whether there is a chapter is unknown,
-// but the CRM still passes the person to their country's chapter, so the line says so.
+// volunteer or a would-be lead is not marketing, and PauseAI Global elsewhere. The
+// US national group (People for a Pause) counts, though the US is not asked the
+// chapter question. `unknown`: the chapter list is not (yet) known, so whether there
+// is a chapter is unknown, but the CRM still passes the person to their country's
+// chapter, so the line says so.
+export type FollowUp = { chapter: string | null; unknown: boolean }
+
+// Who follows up for `country` (see inTouch): the chapter to name, or none, and
+// whether that is unknown because the chapter list could not be read (or is still
+// loading).
+export function followUp(country: string, chapter: string | null, listKnown: boolean): FollowUp {
+	return { chapter, unknown: !chapter && !listKnown && country.trim() !== '' }
+}
+
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
-	chapter: string | null,
-	lookupFailed = false
+	{ chapter, unknown }: FollowUp
 ): string {
-	const unknown = !chapter && lookupFailed
 	if (key === 'lead') {
 		return unknown ? msgs.onboarding_in_touch_lead_unknown : msgs.onboarding_in_touch_lead(chapter)
 	}
@@ -274,39 +297,70 @@ export function inTouch(
 		: msgs.onboarding_in_touch_volunteer(chapter)
 }
 
-// The national groups list, fetched once per page load. A failed or slow lookup
-// counts as no chapters for the lead path's copy, and is reported as failed so the
-// chapter box's stored note can say so: the box waits for it, so a hung request
-// must not leave Submit disabled.
+// The national groups list, fetched once per page load while it succeeds. A request
+// that fails is dropped, so the next lookup asks again; one that is slow is kept, so
+// a later lookup still gets its answer when it comes. Each lookup waits at most
+// CHAPTER_LOOKUP_TIMEOUT_MS: the box waits for it, so a hung request must not leave
+// Submit disabled.
 const CHAPTER_LOOKUP_TIMEOUT_MS = 5000
-let nationalGroupsPromise: Promise<NationalGroupsApiResponse | null> | null = null
+let nationalGroupsRequest: Promise<NationalGroupsApiResponse | null> | null = null
 
 function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
-	nationalGroupsPromise ??= Promise.race([
-		fetch('/api/national-groups')
-			.then((response) =>
-				response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : null
-			)
-			.catch(() => null),
+	const request = (nationalGroupsRequest ??= fetch('/api/national-groups')
+		.then((response) =>
+			response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : null
+		)
+		.catch(() => null))
+	void request.then((groups) => {
+		if (!groups && nationalGroupsRequest === request) nationalGroupsRequest = null
+	})
+	return Promise.race([
+		request,
 		new Promise<null>((resolve) => setTimeout(() => resolve(null), CHAPTER_LOOKUP_TIMEOUT_MS))
 	])
-	return nationalGroupsPromise
 }
 
-// `entities`: the countries whose chapter is its own legal entity, or null while the
-// list does not carry `ownLegalEntity` (chapterIsOwnEntity falls back then).
-export type ChapterLookup = { countries: string[]; failed: boolean; entities: string[] | null }
+// `failed`: the list could not be read (yet). `countries` is then the chapters the
+// form knows of without it (OWN_ENTITY_CHAPTERS), so the UK and France keep their box.
+// `entities`: the countries the list marks as their own legal entity.
+export type ChapterLookup = { countries: string[]; failed: boolean; entities: string[] }
 
 export function loadChapterLookup(): Promise<ChapterLookup> {
 	return loadNationalGroups().then((groups) => {
-		if (!groups) return { countries: [], failed: true, entities: null }
-		const known = groups.some((group) => typeof group.ownLegalEntity === 'boolean')
+		if (!groups) return { countries: [...OWN_ENTITY_CHAPTERS], failed: true, entities: [] }
+		const countries = groups.map((group) => group.name)
 		return {
-			countries: groups.map((group) => group.name),
+			// A chapter the form always knows of stays known, even if the list leaves it out.
+			countries: [
+				...countries,
+				...OWN_ENTITY_CHAPTERS.filter((name) => !countries.some((c) => sameCountry(c, name)))
+			],
 			failed: false,
-			entities: known
-				? groups.filter((group) => group.ownLegalEntity).map((group) => group.name)
-				: null
+			entities: groups.filter((group) => group.ownLegalEntity === true).map((group) => group.name)
 		}
 	})
+}
+
+// Waits between lookups after one fails or times out: the form tries again rather
+// than staying without the list for the whole visit.
+const CHAPTER_LOOKUP_RETRIES_MS = [3_000, 10_000]
+
+// Calls `onLookup` with the first lookup, and again after each retry while lookups
+// fail, until one succeeds or the retries run out. Returns a function that stops it.
+export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): () => void {
+	let stopped = false
+	let timer: ReturnType<typeof setTimeout> | undefined
+	const attempt = (retry: number) => {
+		void loadChapterLookup().then((lookup) => {
+			if (stopped) return
+			onLookup(lookup)
+			const wait = CHAPTER_LOOKUP_RETRIES_MS[retry]
+			if (lookup.failed && wait !== undefined) timer = setTimeout(() => attempt(retry + 1), wait)
+		})
+	}
+	attempt(0)
+	return () => {
+		stopped = true
+		clearTimeout(timer)
+	}
 }

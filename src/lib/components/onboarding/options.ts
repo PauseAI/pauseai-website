@@ -42,15 +42,25 @@ export const LEGACY_FORM_VERSION = 2
 // every stored id can still be turned into the text the person saw.
 // The Volunteer and Lead lines' notices that the person's details go to their chapter
 // are part of the set, so a record shows which notice they saw.
-export const CONSENT_VERSION = 'join-2026-12-12.1'
-// Ids a form loaded before the last change may still post; each stays valid.
-// join-2026-12-04.5: the same boxes; the Volunteer line said only who would be in
-// touch ("PauseAI UK will contact you about volunteering."), and the Lead line named
-// PauseAI Global everywhere.
-const PAST_CONSENT_VERSIONS: readonly string[] = ['join-2026-12-04.5']
+export const CONSENT_VERSION = 'join-2026-12-13.1'
+// Ids a form loaded before the last change may still post; each stays valid. None
+// yet: no earlier id was ever deployed.
+const PAST_CONSENT_VERSIONS: readonly string[] = []
 
 export function isConsentVersion(value: unknown): value is string {
 	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)
+}
+
+// The form that showed the consent boxes: /join's step 2, the browse card,
+// /subscribe, or a /subscribe continuation that asked the chapter box again. The
+// browse card and /subscribe exist to sign up to PauseAI Global's email, so their
+// `keep_informed` is the form's purpose rather than a ticked box.
+export type ConsentForm = 'join' | 'browse' | 'subscribe' | 'continuation'
+
+// What `Consent version` stores: the wording set's id and the form that showed it,
+// e.g. "join-2026-12-13.1/browse", so the record tells the forms apart.
+export function consentVersionFor(version: string, form: ConsentForm): string {
+	return `${version}/${form}`
 }
 
 // `Signup source`, stamped on a create: a label for people and Airtable, which the CRM

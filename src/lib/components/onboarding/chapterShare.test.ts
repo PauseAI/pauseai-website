@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+	followUp,
 	chapterName,
 	chapterQuestion,
 	chapterShareWording,
@@ -41,21 +42,41 @@ describe('the chapter email box', () => {
 			)!.body
 			expect(body).toContain('PauseAI Deutschland')
 		}
-		// Until the chapter list carries it: the UK and France (legal-pack #28).
+		// The UK and France always, whatever the list says (legal-pack #28).
 		expect(chapterIsOwnEntity('United Kingdom', null)).toBe(true)
 		expect(chapterIsOwnEntity('france', null)).toBe(true)
 		expect(chapterIsOwnEntity('Germany', null)).toBe(false)
-		// Once it does, the list decides.
+		// Others by the list, each country on its own: Germany marked, the UK not.
 		const lookup = {
-			countries: ['Germany', 'United Kingdom'],
+			countries: ['Germany', 'United Kingdom', 'France'],
 			failed: false,
 			entities: ['Germany']
 		}
 		expect(chapterIsOwnEntity('Germany', lookup)).toBe(true)
-		expect(chapterIsOwnEntity('United Kingdom', lookup)).toBe(false)
-		// The server accepts either line, as it does not read the list.
+		expect(chapterIsOwnEntity('Netherlands', lookup)).toBe(false)
+		expect(chapterIsOwnEntity('United Kingdom', lookup)).toBe(true)
+		expect(chapterIsOwnEntity('France', lookup)).toBe(true)
+		// The server accepts either line for a chapter the list decides, as it does not
+		// read the list.
 		const offered = possibleWordings(['box'], 'Netherlands', 'yes')
 		expect(offered).toContain(chapterShareWording(local, 'yes'))
+	})
+
+	it("refuses the local-chapter line for the UK and France: it doesn't match the country", () => {
+		for (const [country, name] of [
+			['United Kingdom', 'PauseAI UK'],
+			['France', 'Pause IA']
+		]) {
+			for (const answer of ['yes', 'no'] as const) {
+				const offered = possibleWordings(['box'], country, answer)
+				for (const msgs of Object.values(onboardingMessages)) {
+					const local = chapterQuestion(msgs, 'box', country, name, false, false)!
+					const separate = chapterQuestion(msgs, 'box', country, name)!
+					expect(offered).not.toContain(chapterShareWording(local, answer))
+					expect(offered).toContain(chapterShareWording(separate, answer))
+				}
+			}
+		}
 	})
 
 	it('names Pause IA for France, the incorporated French chapter', () => {
@@ -145,36 +166,66 @@ describe('the chapter email box', () => {
 	it('says who follows up on a Volunteer or Lead request, whatever the box says', () => {
 		// Where there is a chapter it coordinates volunteering, so it gets the volunteer's
 		// details even with its email box unticked; the line says so.
-		expect(inTouch(en, 'volunteer', 'PauseAI UK')).toBe(
+		const uk = { chapter: 'PauseAI UK', unknown: false }
+		const none = { chapter: null, unknown: false }
+		const unknown = { chapter: null, unknown: true }
+		expect(inTouch(en, 'volunteer', uk)).toBe(
 			"PauseAI UK coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you."
 		)
 		// A failed chapter lookup does not stop the CRM passing a volunteer to their
 		// country's chapter, so the line must not promise PauseAI Global alone.
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			expect(inTouch(msgs, 'volunteer', null, true), locale).toBe(
+			expect(inTouch(msgs, 'volunteer', unknown), locale).toBe(
 				msgs.onboarding_in_touch_volunteer_unknown
 			)
-			expect(inTouch(msgs, 'volunteer', null, true), locale).not.toBe(
+			expect(inTouch(msgs, 'volunteer', unknown), locale).not.toBe(
 				msgs.onboarding_in_touch_volunteer(null)
 			)
 		}
-		expect(inTouch(en, 'volunteer', 'PauseAI UK', true)).toContain('PauseAI UK coordinates')
-		expect(inTouch(en, 'volunteer', null)).toBe(
+		expect(inTouch(en, 'volunteer', uk)).toContain('PauseAI UK coordinates')
+		expect(inTouch(en, 'volunteer', none)).toBe(
 			'PauseAI Global will contact you about volunteering.'
 		)
 		// A chapter usually contacts a would-be lead about a local group, so a lead's
 		// details go to it too; PauseAI Global where there is none.
-		expect(inTouch(en, 'lead', 'PauseAI UK')).toBe(
+		expect(inTouch(en, 'lead', uk)).toBe(
 			"PauseAI UK will contact you about leading or starting a local group, so we'll pass your name, contact details and location to its organisers."
 		)
-		expect(inTouch(en, 'lead', null)).toBe('PauseAI Global will contact you about leading.')
+		expect(inTouch(en, 'lead', none)).toBe('PauseAI Global will contact you about leading.')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			expect(inTouch(msgs, 'lead', null, true), locale).toBe(msgs.onboarding_in_touch_lead_unknown)
-			expect(inTouch(msgs, 'lead', null, true), locale).not.toBe(
-				msgs.onboarding_in_touch_lead(null)
-			)
-			expect(inTouch(msgs, 'lead', 'PauseAI UK'), locale).toContain('PauseAI UK')
+			expect(inTouch(msgs, 'lead', unknown), locale).toBe(msgs.onboarding_in_touch_lead_unknown)
+			expect(inTouch(msgs, 'lead', unknown), locale).not.toBe(msgs.onboarding_in_touch_lead(null))
+			expect(inTouch(msgs, 'lead', uk), locale).toContain('PauseAI UK')
 		}
+	})
+
+	it('names People for a Pause, the US national group, never "PauseAI United States"', () => {
+		const name = chapterName('United States', ['United States'])
+		expect(name).toBe('People for a Pause')
+		const us = followUp('United States', name, true)
+		expect(inTouch(en, 'volunteer', us)).toBe(
+			"People for a Pause coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you."
+		)
+		expect(inTouch(en, 'lead', us)).toMatch(/^People for a Pause will contact you about leading/)
+		for (const msgs of Object.values(onboardingMessages)) {
+			for (const key of ['volunteer', 'lead'] as const) {
+				expect(inTouch(msgs, key, us)).not.toContain('PauseAI United States')
+			}
+		}
+		// The US is still not asked the chapter question, so it has no box.
+		expect(chapterQuestion(en, 'box', 'United States', name)).toBeNull()
+	})
+
+	it('knows who follows up only once the chapter list is known', () => {
+		expect(followUp('Netherlands', 'PauseAI Netherlands', true)).toEqual({
+			chapter: 'PauseAI Netherlands',
+			unknown: false
+		})
+		expect(followUp('Portugal', null, true)).toEqual({ chapter: null, unknown: false })
+		// Loading or failed: unknown, so the line doesn't promise PauseAI Global alone.
+		expect(followUp('Netherlands', null, false)).toEqual({ chapter: null, unknown: true })
+		// A chapter the form knows without the list is named even then.
+		expect(followUp('France', 'Pause IA', false)).toEqual({ chapter: 'Pause IA', unknown: false })
 	})
 
 	it('tells a would-be lead on step 3 that their chapter follows up, where there is one', () => {
@@ -355,5 +406,59 @@ describe('chapterShareWording', () => {
 		expect(chapterShareWording(question, 'yes')).toMatch(
 			/\n\[chosen\] Yes, share my details with PauseAI Germany$/
 		)
+	})
+})
+
+describe('the chapter list lookup', () => {
+	// A fresh module each time: it keeps the list for the page load.
+	const fresh = async () => {
+		vi.resetModules()
+		return import('./chapterShare.js')
+	}
+	afterEach(() => {
+		vi.useRealTimers()
+		vi.unstubAllGlobals()
+	})
+
+	it('keeps the UK and France when the list cannot be read, and asks again', async () => {
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response('', { status: 502 }))
+			.mockResolvedValueOnce(
+				Response.json([
+					{ name: 'Netherlands', ownLegalEntity: false },
+					{ name: 'France', ownLegalEntity: true }
+				])
+			)
+		vi.stubGlobal('fetch', fetchMock)
+		const { loadChapterLookup } = await fresh()
+		const failed = await loadChapterLookup()
+		expect(failed.failed).toBe(true)
+		expect(chapterName('France', failed.countries)).toBe('Pause IA')
+		expect(chapterName('United Kingdom', failed.countries)).toBe('PauseAI UK')
+		expect(chapterName('Netherlands', failed.countries)).toBeNull()
+		// A failed request is not kept: the next lookup asks again.
+		const next = await loadChapterLookup()
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+		expect(next.failed).toBe(false)
+		expect(next.countries).toEqual(
+			expect.arrayContaining(['Netherlands', 'France', 'United Kingdom'])
+		)
+		expect(next.entities).toEqual(['France'])
+	})
+
+	it('retries a failed lookup and reports the list when it arrives', async () => {
+		vi.useFakeTimers()
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response('', { status: 502 }))
+			.mockResolvedValue(Response.json([{ name: 'Netherlands' }]))
+		vi.stubGlobal('fetch', fetchMock)
+		const { watchChapterLookup } = await fresh()
+		const seen: boolean[] = []
+		const stop = watchChapterLookup((lookup) => seen.push(lookup.failed))
+		await vi.runAllTimersAsync()
+		expect(seen).toEqual([true, false])
+		stop()
 	})
 })

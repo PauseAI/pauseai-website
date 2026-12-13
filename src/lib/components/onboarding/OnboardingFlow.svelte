@@ -28,7 +28,8 @@
 		chapterQuestion,
 		chapterShareWording,
 		inTouch,
-		loadChapterLookup,
+		watchChapterLookup,
+		followUp,
 		chapterIsOwnEntity,
 		type ChapterLookup,
 		shownAnswer as answerShownFor
@@ -137,12 +138,16 @@
 	// Surface stub/live mode in the browser console when the form loads. The
 	// pages embedding the form can be prerendered (e.g. /join), so the runtime
 	// env isn't available at render time, ask the server instead.
-	onMount(async () => {
-		void loadChapterLookup().then((lookup) => {
+	// Retried while it fails, so a passing outage or a slow answer doesn't leave the
+	// form without the chapter list for the whole visit.
+	onMount(() =>
+		watchChapterLookup((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
 			chapterLookup = lookup
 		})
+	)
+	onMount(async () => {
 		try {
 			const response = await fetch('/api/onboarding-mode')
 			if (!response.ok) return
@@ -474,12 +479,23 @@
 			basics.newsletter
 	)
 
+	// Who follows up on Volunteer and Lead (inTouch): never a chapter for a country not
+	// asked the chapter question (the US), and unknown while the list can't be read.
+	const contact = $derived(
+		followUp(basics.country, chapter, chapterCountries !== null && !chapterLookupFailed)
+	)
 	// Lead path: if the country already has a chapter, offer regional/city
-	// leadership instead of founding a national group. On a failed lookup it falls
-	// back to the national copy.
-	const countryHasChapter = $derived(chapter !== null)
+	// leadership instead of founding a national group, and say the chapter follows
+	// up, as the Lead line did. Where that is unknown, neither is claimed.
+	const countryHasChapter = $derived(contact.chapter !== null)
 
-	const leadRole = $derived(countryHasChapter ? 'Regional Group Lead' : 'National Group Lead')
+	const leadRole = $derived(
+		countryHasChapter
+			? 'Regional Group Lead'
+			: contact.unknown
+				? 'Local Group Lead'
+				: 'National Group Lead'
+	)
 
 	// Irina's Notion application form, which asks for more than an email did, to
 	// filter out unserious requests.
@@ -548,10 +564,10 @@
 		event.preventDefault()
 		if (startOverUnlessFor(basics.email)) setIntent(null)
 		const saved = recordId ? null : resume(basics.email)
-		// Intent is rewritten from the post too; preselect what the row holds, and
-		// nothing for a row step 2 has no box for (None, Act now), so a pick made
-		// before switching to this email does not overwrite it.
-		if (saved) setIntent(intentKey(saved.intent))
+		// Every box starts unticked on a signup picked up again, Volunteer and Lead
+		// included: their lines say who gets the person's details, and the post is
+		// stamped with the wording shown, so what is recorded is what they tick now.
+		if (saved) setIntent(null)
 		goToStep(2)
 	}
 
@@ -803,21 +819,32 @@
 	{/if}
 {/snippet}
 
-{#snippet choiceBox(icon: string, label: string, sub: string, checked: boolean, toggle: () => void)}
+<!-- Named by its label alone and described by the line under it, so a screen reader
+     reads the label, then the notice once, and not the emoji. -->
+{#snippet choiceBox(
+	id: string,
+	icon: string,
+	label: string,
+	sub: string,
+	checked: boolean,
+	toggle: () => void
+)}
 	<button
 		type="button"
 		class="intent-option"
 		class:selected={checked}
 		role="checkbox"
 		aria-checked={checked}
+		aria-labelledby="{id}-label"
+		aria-describedby="{id}-sub"
 		onclick={toggle}
 	>
-		<span class="intent-icon">
-			<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
+		<span class="intent-icon" aria-hidden="true">
+			<span class="checkbox-box">{checked ? '✓' : ''}</span>
 			{icon}
 		</span>
-		<span class="intent-label">{label}</span>
-		<span class="intent-sub">{sub}</span>
+		<span class="intent-label" id="{id}-label">{label}</span>
+		<span class="intent-sub" id="{id}-sub">{sub}</span>
 	</button>
 {/snippet}
 
@@ -990,26 +1017,38 @@
 				     Global's email, volunteering, leading, and the Substack
 				     (docs/join-form-flow.md, "Email consents"). -->
 				<div class="intent-stack" role="group" aria-labelledby="choices-heading">
-					{#if !isContinuation && chapterQ?.kind === 'box'}
-						{@render choiceBox(
-							'📍',
-							chapterQ.yes,
-							chapterQ.body,
-							answerForCountry === 'yes',
-							() =>
-								(chapterChoice = {
-									country: basics.country,
-									answer: answerForCountry === 'yes' ? 'no' : 'yes'
-								})
-						)}
-					{/if}
-					{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
-						{@render choiceBox('📍', chapterQ.yes, chapterQ.body, launchNotice, () => {
-							launchNoticeFor = launchNotice ? null : basics.country
-						})}
-					{/if}
+					<!-- The chapter's box can appear once the chapter list arrives; announced. -->
+					<div class="chapter-slot" aria-live="polite">
+						{#if !isContinuation && chapterQ?.kind === 'box'}
+							{@render choiceBox(
+								'ob-choice-chapter',
+								'📍',
+								chapterQ.yes,
+								chapterQ.body,
+								answerForCountry === 'yes',
+								() =>
+									(chapterChoice = {
+										country: basics.country,
+										answer: answerForCountry === 'yes' ? 'no' : 'yes'
+									})
+							)}
+						{/if}
+						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
+							{@render choiceBox(
+								'ob-choice-launch',
+								'📍',
+								chapterQ.yes,
+								chapterQ.body,
+								launchNotice,
+								() => {
+									launchNoticeFor = launchNotice ? null : basics.country
+								}
+							)}
+						{/if}
+					</div>
 					{#if !isContinuation}
 						{@render choiceBox(
+							'ob-choice-global',
 							'🔔',
 							msgs.onboarding_intent_keep_informed_label,
 							msgs.onboarding_intent_keep_informed_sub,
@@ -1019,9 +1058,10 @@
 					{/if}
 					{#each intentOptions as option (option.key)}
 						{@render choiceBox(
+							`ob-choice-${option.key}`,
 							option.icon,
 							option.label,
-							inTouch(msgs, option.key, chapter, chapterLookupFailed),
+							inTouch(msgs, option.key, contact),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
 							() => {
 								if (option.key === 'volunteer') volunteerTicked = !volunteerTicked
@@ -1032,6 +1072,7 @@
 					{/each}
 					{#if !isContinuation}
 						{@render choiceBox(
+							'ob-choice-newsletter',
 							'📰',
 							msgs.onboarding_intent_newsletter_label,
 							msgs.onboarding_intent_newsletter_sub,
@@ -1075,6 +1116,9 @@
 					type="submit"
 					class="primary"
 					disabled={(isContinuation ? !intent : !anyTicked) || chapterAnswerMissing || !canSubmit}
+					aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
+						? 'ob-tick-one'
+						: undefined}
 				>
 					{submitting
 						? msgs.onboarding_btn_submitting
@@ -1457,6 +1501,9 @@
 			<h2>{msgs.onboarding_lead_title(leadRole)}</h2>
 			<p class="role-meta"><em>{msgs.onboarding_lead_meta}</em></p>
 			{@render checkboxConfirmations()}
+			{#if volunteerTicked}
+				<p>{msgs.onboarding_lead_also_volunteer}</p>
+			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
 				{#if countryHasChapter}
@@ -1492,9 +1539,11 @@
 				<h3>{msgs.onboarding_lead_support_title}</h3>
 				<p>{msgs.onboarding_lead_support}</p>
 				<h3>{msgs.onboarding_lead_next_steps_title}</h3>
-				{#if chapter}
+				{#if contact.chapter}
 					<!-- Plain text: it carries the chapter's name. -->
-					<p>{msgs.onboarding_lead_next_steps_chapter(chapter)}</p>
+					<p>{msgs.onboarding_lead_next_steps_chapter(contact.chapter)}</p>
+				{:else if contact.unknown}
+					<p>{msgs.onboarding_lead_next_steps_unknown}</p>
 				{:else}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_next_steps}</p>

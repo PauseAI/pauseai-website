@@ -24,7 +24,7 @@
 	import {
 		chapterName,
 		chapterQuestion,
-		loadChapterLookup,
+		watchChapterLookup,
 		shownAnswer,
 		chapterIsOwnEntity,
 		type ChapterLookup
@@ -49,12 +49,15 @@
 	// The widget waits for the answer, so a preview doesn't flash Turnstile's
 	// "could not load" error before it's removed again.
 	let onboardingModeKnown = $state(false)
-	onMount(async () => {
-		void loadChapterLookup().then((lookup) => {
+	// Retried while it fails, as on /join.
+	onMount(() =>
+		watchChapterLookup((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
 			chapterLookup = lookup
 		})
+	)
+	onMount(async () => {
 		try {
 			const response = await fetch('/api/onboarding-mode')
 			if (!response.ok) return

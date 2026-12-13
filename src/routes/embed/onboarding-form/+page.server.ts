@@ -31,6 +31,7 @@ import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/se
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
 import { offersLaunchNotice, possibleWordings } from '$lib/components/onboarding/chapterShare'
+import { consentVersionFor, type ConsentForm } from '$lib/components/onboarding/options'
 import {
 	COUNTRIES,
 	DISCOVERY_OPTIONS,
@@ -239,6 +240,16 @@ export const actions: Actions = {
 		// Set by the forms that show the consent boxes (/join step 2, the browse card,
 		// /subscribe): their answers are given on this post, so it is stamped.
 		const consentShown = namedConsents && data.get('consent_shown') === '1'
+		// Which form showed the boxes: /join's step 2 (a signup, or after Back an update
+		// marked consent_shown), the browse card, /subscribe, or a /subscribe continuation
+		// asking the chapter box again (the only update stamped without that mark).
+		const consentForm: ConsentForm = isSubscribeForm
+			? 'subscribe'
+			: mode === 'browse'
+				? 'browse'
+				: consentShown || isSignup
+					? 'join'
+					: 'continuation'
 
 		// Creates (both forms) require all four fields; an update (the volunteer
 		// step, or the subscribe "do more" hand-off) patches an existing record and
@@ -471,8 +482,15 @@ export const actions: Actions = {
 		const rowFollowsNamedConsents =
 			!existingRecordId || toCrm || upgradesRow || storedFormVersion >= FORM_VERSION
 		if (namedConsents && rowFollowsNamedConsents && (consentShown || chapterAnswer !== null)) {
-			fields['Consent version'] = postedConsentVersion
+			// Tagged with the form that showed the boxes, so the record tells PauseAI
+			// Global's email ticked on /join apart from the browse card's and /subscribe's,
+			// whose purpose is that email (consentVersionFor).
+			fields['Consent version'] = consentVersionFor(postedConsentVersion, consentForm)
 			fields['Consent recorded at'] = new Date().toISOString()
+			// Never a version 3 stamp beside an older Form version: CiviCRM moves a version 2
+			// contact to version 3 only on a post carrying both (pauseai-civicrm #1559), and
+			// an Airtable row stamped here follows version 3 already or is moved above.
+			fields['Form version'] = FORM_VERSION
 		}
 		// The box in the chapter's place where the country has no chapter yet: one
 		// email from PauseAI Global when a chapter starts there. Only from a post that
@@ -483,9 +501,10 @@ export const actions: Actions = {
 				offersLaunchNotice(chapterCountry, chapterWording)
 		}
 		// At least one box: the form's rule, also here, so no signup stores someone's
-		// details for nothing they asked for.
+		// details for nothing they asked for. Every version 3 signup, whether or not the
+		// post says it showed the boxes, so leaving that marker out can't skip it.
 		if (
-			consentShown &&
+			namedConsents &&
 			isSignup &&
 			!keepInformed &&
 			!newsletter &&

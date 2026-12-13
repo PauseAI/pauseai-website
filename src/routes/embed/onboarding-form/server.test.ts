@@ -115,7 +115,14 @@ const legacySignup = {
 	chapter_share: 'no',
 	chapter_share_wording: WORDING_UK
 }
-const signup = { ...legacySignup, chapter_share_wording: BOX_UK, consent_version: CONSENT_VERSION }
+// A version 3 signup with nothing ticked, which the server refuses.
+const signupNothingTicked = {
+	...legacySignup,
+	chapter_share_wording: BOX_UK,
+	consent_version: CONSENT_VERSION
+}
+// A version 3 signup must tick something; the Substack box, which nothing else reads.
+const signup = { ...signupNothingTicked, newsletter: 'on' }
 
 const SESSION_EXPIRED = 'Your signup session has expired. Please fill in the form again.'
 const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
@@ -708,13 +715,18 @@ describe('onboarding submit: chapter sharing', () => {
 			await submit(fields)
 			expect(writtenFields(createRecord)['Form version']).toBe(LEGACY_FORM_VERSION)
 		}
-		const current = { consent_version: CONSENT_VERSION, chapter_share_wording: BOX_UK }
+		// A version 3 signup ticks at least one box.
+		const current = {
+			consent_version: CONSENT_VERSION,
+			chapter_share_wording: BOX_UK,
+			keep_informed: 'on'
+		}
 		const creates: Record<string, string>[] = [
 			{ ...signup, ...current },
 			{ ...signup, ...current, mode: 'browse', intent: 'Act now' },
 			{ ...signup, ...current, subscribe_form: '1' },
-			{ ...usSignup, consent_version: CONSENT_VERSION },
-			{ ...usSignup, consent_version: CONSENT_VERSION, subscribe_form: '1' }
+			{ ...usSignup, consent_version: CONSENT_VERSION, keep_informed: 'on' },
+			{ ...usSignup, consent_version: CONSENT_VERSION, keep_informed: 'on', subscribe_form: '1' }
 		]
 		for (const fields of creates) {
 			await submit(fields)
@@ -749,7 +761,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'GDPR chapter share permission': true,
 			'GDPR chapter share wording': BOX_UK_YES,
 			'Form version': FORM_VERSION,
-			'Consent version': CONSENT_VERSION
+			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(BOX_UK_YES).toBe(
 			"[ticked] Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you."
@@ -759,16 +771,19 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(at).toBeLessThanOrEqual(Date.now())
 	})
 
-	it('keeps a form loaded before the Volunteer notice working, recording the id it showed', async () => {
-		// The Volunteer line changed on 12 Dec; the boxes did not, so a form loaded
-		// before it posts the old id with a box wording that is still current.
-		expect(CONSENT_VERSION).not.toBe('join-2026-12-04.5')
-		const result = await submit({ ...signup, consent_version: 'join-2026-12-04.5' })
-		expect(result.status).toBeUndefined()
-		expect(created()).toMatchObject({
-			'Form version': FORM_VERSION,
-			'Consent version': 'join-2026-12-04.5'
+	it('records which form showed the boxes with the consent version', async () => {
+		await submit({ ...signup, consent_shown: '1' })
+		expect(created()['Consent version']).toBe(`${CONSENT_VERSION}/join`)
+		await submit({
+			...signup,
+			consent_shown: '1',
+			mode: 'browse',
+			intent: 'Act now',
+			keep_informed: 'on'
 		})
+		expect(created()['Consent version']).toBe(`${CONSENT_VERSION}/browse`)
+		await submit({ ...signup, consent_shown: '1', subscribe_form: '1', keep_informed: 'on' })
+		expect(created()['Consent version']).toBe(`${CONSENT_VERSION}/subscribe`)
 	})
 
 	it('records an unticked box as a No, and infers no consent from any other answer', async () => {
@@ -825,11 +840,23 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		// Back to step 2 and submitted again: the answers were given again.
 		await submit({
 			...update(token),
+			consent_shown: '1',
 			country: 'United Kingdom',
 			chapter_share: 'yes',
 			chapter_share_wording: BOX_UK_YES
 		})
-		expect(writtenFields(updateRecord)).toMatchObject({ 'Consent version': CONSENT_VERSION })
+		expect(writtenFields(updateRecord)).toMatchObject({
+			'Consent version': `${CONSENT_VERSION}/join`,
+			'Form version': FORM_VERSION
+		})
+		// The /subscribe continuation asking the chapter box again marks no consent_shown.
+		await submit({
+			...update(token),
+			country: 'United Kingdom',
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES
+		})
+		expect(writtenFields(updateRecord)['Consent version']).toBe(`${CONSENT_VERSION}/continuation`)
 		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
 		// A resumed signup is the person's signup.
 		await submit({ ...update(token), resumed: '1', agree_gdpr: 'on', keep_informed: 'on' })
@@ -855,7 +882,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		await submit({ ...resumed, chapter_share: 'yes', chapter_share_wording: BOX_UK_YES })
 		expect(writtenFields(updateRecord)).toMatchObject({
 			'Form version': FORM_VERSION,
-			'Consent version': CONSENT_VERSION,
+			'Consent version': `${CONSENT_VERSION}/join`,
 			'GDPR chapter share permission': true,
 			'Email subscription': true
 		})
@@ -956,24 +983,31 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		})
 		expect(writtenFields(updateRecord)).toMatchObject({
 			'Email subscription': true,
-			'Consent version': CONSENT_VERSION
+			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
 	})
 
 	it('refuses a step 2 signup with no box ticked', async () => {
-		const refused = await submit({ ...signup, consent_shown: '1' })
+		const refused = await submit({ ...signupNothingTicked, consent_shown: '1' })
 		expect(refused.status).toBe(400)
 		expect(refused.data?.message).toBe('Please tick at least one box.')
+		// A post that leaves out consent_shown is refused the same: it can't skip the check.
+		createRecord.mockClear()
+		const unmarked = await submit(signupNothingTicked)
+		expect(unmarked.status).toBe(400)
+		expect(createRecord).not.toHaveBeenCalled()
 		for (const ticked of <Record<string, string>[]>[
 			{ keep_informed: 'on' },
 			{ newsletter: 'on' },
 			{ intent: 'Volunteer' },
 			{ chapter_share: 'yes', chapter_share_wording: BOX_UK_YES }
 		]) {
-			expect(await submit({ ...signup, consent_shown: '1', ...ticked })).toMatchObject({
-				success: true
-			})
+			expect(await submit({ ...signupNothingTicked, consent_shown: '1', ...ticked })).toMatchObject(
+				{
+					success: true
+				}
+			)
 		}
 	})
 
@@ -1038,7 +1072,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Email subscription': true,
 			'GDPR chapter share permission': false,
 			'GDPR chapter share wording': '',
-			'Consent version': CONSENT_VERSION,
+			'Consent version': `${CONSENT_VERSION}/join`,
 			'Form version': FORM_VERSION
 		})
 	})
@@ -1137,7 +1171,8 @@ describe('onboarding submit: CRM intake', () => {
 	afterEach(() => vi.unstubAllGlobals())
 
 	it('sends the written record on a create without a token, and the posted token on each update', async () => {
-		const created = await submit(signup, platform)
+		// Global's email rather than the Substack, whose subscription runs after the response too.
+		const created = await submit({ ...signupNothingTicked, keep_informed: 'on' }, platform)
 		const token = String(created.recordToken)
 		await submit(update(token), platform)
 		await submit({ ...update(token), intent: 'Volunteer' }, platform)
@@ -1307,7 +1342,7 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 			'Signup emails sent by': 'CiviCRM',
 			'GDPR chapter share permission': false,
 			'GDPR chapter share wording': BOX_UK,
-			'Consent version': CONSENT_VERSION
+			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(createRecord).not.toHaveBeenCalled()
 		expect(updateRecord).not.toHaveBeenCalled()

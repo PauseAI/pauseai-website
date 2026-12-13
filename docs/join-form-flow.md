@@ -417,9 +417,17 @@ for Lead, the chapter where there is one (it usually contacts a would-be lead
 about a local group) and PauseAI Global elsewhere; the lead path still opens
 PauseAI Global's application form. Where there is a chapter, both lines also say
 that the person's name, contact details and what they tell us go to its
-organisers. Where the chapter list could not be read, they say the same for a
-chapter if there is one, as the CRM still routes by country. Those notices are
-part of the `Consent version` set.
+organisers. Where the chapter list could not be read (or is still loading), they
+say the same for a chapter if there is one, as the CRM still routes by country.
+Those notices are part of the `Consent version` set. The US is not asked the
+chapter question, but its national group, People for a Pause (the chapter list's
+`United States` row), coordinates US volunteers and leads, so their lines name it.
+The lead path's step 3 says the same as the Lead line: the chapter's organisers
+where there is one, a hedged line where the list could not be read, PauseAI
+Global's organising director elsewhere. When Volunteer was ticked too, it says the
+person is noted as a lead, which covers volunteering. A signup picked up again
+(resumed) starts with every box unticked, Volunteer and Lead included, so what is
+stamped is what the person ticks then.
 
 ### Continuation mode
 
@@ -539,8 +547,9 @@ naming the sender; legal-pack #43 and #28). The boxes:
   In its place is a "Tell me when a PauseAI chapter starts in <country>" box
   ("PauseAI Global will email you once, with a link to sign up for their
   updates."), sent by PauseAI Global and stored as `Chapter launch notice`. Where the chapter list could not be read (a failed or slow
-  lookup), neither box is shown, and the stored note says the list could not be
-  loaded rather than that there is no chapter.
+  lookup), the UK and France still get their box (the form knows them without
+  the list); elsewhere neither box is shown, and the stored note says the list
+  could not be loaded rather than that there is no chapter.
 - **PauseAI Global's email:** "Email me updates from PauseAI Global" on step 2
   (`keep_informed`). The browse signup card is titled with the same words and
   always posts it, as signing up there is that request; `/subscribe` exists to
@@ -553,8 +562,10 @@ The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 chapter that must be the organisation's own name, as it is the legal sender
 (legal-pack #28: PauseAI UK, and Pause IA in France). Whether a chapter is its
 own legal entity is CiviCRM's "Own legal entity", read from the chapter list's
-`ownLegalEntity` (`chapterIsOwnEntity`); until the chapter directory serves it
-(pauseai-civicrm #1503), the UK and France are.
+`ownLegalEntity` for each country (`chapterIsOwnEntity`), except that the UK and
+France always are, whatever the list says (`OWN_ENTITY_CHAPTERS`): their box
+never calls them PauseAI's local chapter, and the server refuses that wording for
+them.
 
 What is stored, per organisation:
 
@@ -564,7 +575,7 @@ What is stored, per organisation:
 | `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                   |
 | `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it; where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
 | `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                          |
-| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`)                                                                                                                                                                                                               |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-13.1/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                          |
 | `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                         |
 | `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                |
 
@@ -573,9 +584,15 @@ and the forms that show the boxes (step 2 of `/join`, the browse card,
 `/subscribe`) post `consent_shown=1`. The action stores `Consent version` and
 `Consent recorded at` on every post that carries `consent_shown`, whatever changed
 on it, and on a `/subscribe` continuation that showed the chapter box again;
-never on the volunteer step, which only reposts what was given. It also refuses
-a post from those forms with no box ticked (no email, no chapter Yes, no launch
-notice, no Substack, no Volunteer or Lead), as the form does.
+never on the volunteer step, which only reposts what was given. A stamped post
+also writes `Form version` 3: CiviCRM moves a version 2 contact to version 3 only
+on a post carrying both (pauseai-civicrm #1559), so the stamp never goes without
+it. The form that showed the boxes is part of the stored `Consent version`, so
+PauseAI Global's email ticked on `/join` can be told apart from the browse card's
+and `/subscribe`'s, whose purpose is that email. The action also refuses every
+version 3 signup with no box ticked (no email, no chapter Yes, no launch notice,
+no Substack, no Volunteer or Lead), as the form does, whether or not the post
+carries `consent_shown`.
 
 An Airtable row created before version 3 and picked up again by a version 3 form
 is a version 2 row: its stored chapter Yes meant sharing only, and its `Email
@@ -623,7 +640,9 @@ Step 2 renders the box in its list; `ChapterShareQuestion.svelte` renders it on
 the browse card, `/subscribe` and the `/subscribe` continuation; `chapterShare.ts`
 builds the text. An answer belongs to the country it was given for: changing
 the country asks again. The box waits for the chapter list, and a failed
-lookup, or one taking over five seconds, counts as no chapter. The forms get
+lookup, or one taking over five seconds, counts as failed (see "Email consents"
+for the UK and France then); the form asks again after 3 and 10 seconds, and a
+slow answer still counts once it arrives. The forms get
 that list through the CDN, which may serve it up to an hour old (the route's
 `max-age`). The action does not use the list to check a wording (see
 "Validation rules"), so a form on an older list is never refused for it; for up

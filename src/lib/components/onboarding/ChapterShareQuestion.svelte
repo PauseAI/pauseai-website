@@ -70,12 +70,13 @@
 				class:selected={answer === 'yes'}
 				role="checkbox"
 				aria-checked={answer === 'yes'}
+				aria-labelledby="{id}-label"
 				aria-describedby="{id}-body"
 				onclick={() => (answer = answer === 'yes' ? 'no' : 'yes')}
 			>
 				<span class="checkbox-box" aria-hidden="true">{answer === 'yes' ? '✓' : ''}</span>
 				<span class="box-text">
-					<span class="box-label">{question.yes}</span>
+					<span class="box-label" id="{id}-label">{question.yes}</span>
 					<span class="box-body" id="{id}-body">{question.body}</span>
 				</span>
 			</button>
@@ -90,12 +91,13 @@
 				class:selected={launchNotice}
 				role="checkbox"
 				aria-checked={launchNotice}
+				aria-labelledby="{id}-label"
 				aria-describedby="{id}-body"
 				onclick={() => (launchNotice = !launchNotice)}
 			>
 				<span class="checkbox-box" aria-hidden="true">{launchNotice ? '✓' : ''}</span>
 				<span class="box-text">
-					<span class="box-label">{question.yes}</span>
+					<span class="box-label" id="{id}-label">{question.yes}</span>
 					<span class="box-body" id="{id}-body">{question.body}</span>
 				</span>
 			</button>
