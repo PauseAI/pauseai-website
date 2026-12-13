@@ -46,6 +46,7 @@
 		sameEmail,
 		saveSignupFromPost,
 		keptIntent,
+		browseDropped,
 		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
@@ -517,12 +518,8 @@
 
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
 	// of the signup held for this email, or of the one it would pick up for it.
-	const browseDropped = $derived(
-		recordId && pickedUpFor !== null && sameEmail(pickedUpFor, basics.email)
-			? dropped
-			: !recordId && pendingPickup
-				? droppedIntent(pendingPickup)
-				: null
+	const browseDroppedRequest = $derived(
+		browseDropped(recordId, pickedUpFor, dropped, basics.email, savedFor(basics.email))
 	)
 
 	// From the browse card back to step 1, its fields kept: Continue checks them and
@@ -1290,10 +1287,10 @@
 									{@render universityField('loop-university')}
 								{/if}
 								{@render chapterQuestionField(true, 4)}
-								{#if browseDropped}
-									<!-- Said before the post, which writes Act now over it: the person can
-									     choose it again on step 2, on the same signup. -->
-									<p class="helper">{msgs.onboarding_request_not_carried(browseDropped)}</p>
+								{#if browseDroppedRequest}
+									<!-- Said before the post, which writes Act now over it: the button goes
+									     back to step 1, whose Continue picks the signup up again for step 2. -->
+									<p class="helper">{msgs.onboarding_request_not_carried(browseDroppedRequest)}</p>
 									<button type="button" class="back" onclick={chooseAgain}>
 										{msgs.onboarding_request_choose_again}
 									</button>

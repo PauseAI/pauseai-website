@@ -609,10 +609,11 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_lead_also_volunteer: string
 	// On the browse card, before it is sent, when the signup it picks up holds a
 	// Volunteer or Lead request made under earlier wording, which its post won't keep;
-	// with a button (onboarding_request_choose_again) back to step 2.
+	// with a button (onboarding_request_choose_again) back to step 1.
 	onboarding_request_not_carried: (intent: 'Volunteer' | 'Lead') => string
 	onboarding_request_choose_again: string
-	// On step 2 above the Volunteer and Lead boxes, for the same request, until one is ticked.
+	// On step 2 above the Volunteer and Lead boxes, for the same request, until its box
+	// is ticked (or Lead, which covers volunteering).
 	onboarding_request_tick_again: (intent: 'Volunteer' | 'Lead') => string
 	onboarding_lead_apply_btn: string
 	onboarding_discovery_pauseai_social: string

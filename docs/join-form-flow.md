@@ -248,7 +248,8 @@ that country.
   now (`keptIntent`: the saved signup records the `consent_version` it was made
   under). Otherwise it is dropped, as it was made without today's line saying the
   chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
-  until the matching one is ticked. The browse card says so before it is sent,
+  until the matching one is ticked (Lead also hides a dropped Volunteer notice, as
+  it covers volunteering). The browse card says so before it is sent,
   for the email it holds, with a button back to step 1 (its fields kept), whose
   Continue picks the same signup up again. A saved signup without a
   recorded `consent_version` came from a form before version 3, so its request

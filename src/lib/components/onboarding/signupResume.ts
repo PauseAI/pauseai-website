@@ -49,6 +49,23 @@ export function keptIntent(saved: SavedSignup): Intent | null {
 	return saved.consentVersion === CONSENT_VERSION ? saved.intent : null
 }
 
+// The Volunteer or Lead request the browse card's post would drop, for it to say so
+// before it is sent: the held signup's (`held`, from droppedIntent when it was picked
+// up) while the card's email is the one it was picked up for, or one created in this
+// mount; otherwise the saved signup the post would pick up for that email (`saved`),
+// since the post starts over for another email.
+export function browseDropped(
+	recordId: string,
+	pickedUpFor: string | null,
+	held: 'Volunteer' | 'Lead' | null,
+	email: string,
+	saved: SavedSignup | null
+): 'Volunteer' | 'Lead' | null {
+	const holdsThisEmail = !!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, email))
+	if (holdsThisEmail) return held
+	return saved ? droppedIntent(saved) : null
+}
+
 // The Volunteer or Lead request keptIntent drops, for the form to say so.
 export function droppedIntent(saved: SavedSignup): 'Volunteer' | 'Lead' | null {
 	if (keptIntent(saved) !== null) return null

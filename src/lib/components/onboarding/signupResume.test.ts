@@ -9,6 +9,7 @@ import {
 	forgetChapterAnswer,
 	keptIntent,
 	droppedIntent,
+	browseDropped,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -199,6 +200,27 @@ describe('signupResume', () => {
 			})
 		)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+	})
+
+	it("tells the browse card about the dropped request of the email it's for", () => {
+		const v2Volunteer = {
+			recordId: 'recB',
+			recordToken: 'tokB',
+			keepInformed: false,
+			intent: 'Volunteer' as const,
+			chapterAnswer: null,
+			consentVersion: ''
+		}
+		// Nothing held: the signup the post would pick up for this email.
+		expect(browseDropped('', null, null, 'b@x.org', v2Volunteer)).toBe('Volunteer')
+		expect(browseDropped('', null, null, 'b@x.org', null)).toBeNull()
+		// Held for this email: what was dropped when it was picked up.
+		expect(browseDropped('recA', 'a@x.org', 'Lead', ' A@x.org', null)).toBe('Lead')
+		// Held for another email: the post starts over, so the new email's own signup.
+		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', v2Volunteer)).toBe('Volunteer')
+		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', null)).toBeNull()
+		// Created in this mount: nothing was dropped.
+		expect(browseDropped('recC', null, null, 'c@x.org', v2Volunteer)).toBeNull()
 	})
 
 	it('says a dropped request in every locale, as plain text', () => {
