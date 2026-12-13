@@ -260,8 +260,8 @@ async function retrieve(
 				// Check if this file is being forced (skip cache)
 				// Force patterns resolve to paths relative to the source folder, e.g. events/2024-may.md
 				const sourceFileName = path.basename(sourcePath)
-				const isForced = options.forceFiles.some(
-					(file) => file === sourceFileName || processedSourcePath.endsWith(`/${file}`)
+				const isForced = options.forceFiles.some((file) =>
+					`/${processedSourcePath}`.endsWith(`/${file}`)
 				)
 
 				// Check if target file exists (needed for commit messages)

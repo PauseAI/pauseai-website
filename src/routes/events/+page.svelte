@@ -1,5 +1,6 @@
 <script lang="ts">
 	import EventsCalendar from '$lib/components/EventsCalendar.svelte'
+	import Link from '$lib/components/Link.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { eventsMeta } from './meta'
 	import type { PageData } from './$types'
@@ -23,7 +24,7 @@
 <ul class="past-events">
 	{#each data.pastEvents as event (event.slug)}
 		<li>
-			<a href="/{event.slug}">{event.title}</a>
+			<Link href="/{event.slug}">{event.title}</Link>
 			{#if event.eventDates || event.eventLocation}
 				<span class="meta">
 					{[event.eventDates, event.eventLocation].filter(Boolean).join(' · ')}
@@ -33,7 +34,7 @@
 	{/each}
 </ul>
 
-<p>See also our list of <a href="/protests">all protests</a>.</p>
+<p>See also our list of <Link href="/protests">all protests</Link>.</p>
 
 <style>
 	.past-events {
@@ -46,7 +47,7 @@
 		border-bottom: 1px solid color-mix(in srgb, var(--text-subtle) 20%, transparent);
 	}
 
-	.past-events a {
+	.past-events :global(a) {
 		font-weight: bold;
 	}
 
