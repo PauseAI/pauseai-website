@@ -96,18 +96,12 @@
 	$effect(() => {
 		if (updated.current) document.body.dataset.sveltekitReload = ''
 	})
-	beforeNavigate(({ type, to, cancel }) => {
+	beforeNavigate(({ type }) => {
 		// The address bar already shows the target, so reload it: assigning a URL with a hash would only
 		// scroll. Not cancelled: SvelteKit undoes a cancelled popstate with history.go().
-		if ((updated.current || isReloadPending()) && type === 'popstate') {
-			location.reload()
-			return
-		}
-		// Declined cookies on a page with unsaved input: leave Google Tag Manager behind with a full load.
-		if (isReloadPending() && to && type !== 'leave') {
-			cancel()
-			location.href = to.url.href
-		}
+		// Also after declining cookies on a page with unsaved input, to leave Google Tag Manager behind
+		// (links do a full load then too: see reloadOnNextNavigation).
+		if ((updated.current || isReloadPending()) && type === 'popstate') location.reload()
 	})
 
 	onMount(async () => {

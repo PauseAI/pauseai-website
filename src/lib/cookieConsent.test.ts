@@ -186,9 +186,12 @@ describe('hasUnsavedInput', () => {
 })
 
 describe('reloadOnNextNavigation', () => {
-	it('marks a full load as pending', () => {
+	it('marks a full load as pending, and makes links do one', () => {
+		const setAttribute = vi.fn()
+		vi.stubGlobal('document', { ...doc, body: { setAttribute } })
 		expect(isReloadPending()).toBe(false)
 		reloadOnNextNavigation()
 		expect(isReloadPending()).toBe(true)
+		expect(setAttribute).toHaveBeenCalledWith('data-sveltekit-reload', '')
 	})
 })

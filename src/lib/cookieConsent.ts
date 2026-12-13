@@ -96,11 +96,14 @@ export function hasUnsavedInput(root: Pick<ParentNode, 'querySelectorAll'>): boo
 /**
  * Set after Decline when Google Tag Manager is still on the page because reloading straight away
  * would lose what the visitor typed: the next navigation is then a full page load, without it.
+ * The root layout reloads on back and forward; links get `data-sveltekit-reload`.
  */
 let reloadPending = false
 
 export function reloadOnNextNavigation() {
 	reloadPending = true
+	// SvelteKit follows links under an element with this attribute with a full page load.
+	document.body.setAttribute('data-sveltekit-reload', '')
 }
 
 export function isReloadPending() {
