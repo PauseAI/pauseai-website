@@ -102,9 +102,9 @@ export async function sendMicrograntToCrm(
 			report('error', { ...failureDetails(answer), attempt }, 'error')
 		)
 	}
-	const { status, reason, field, reference, reference_code } = answer.row
-	if (status === 'ok' && typeof reference === 'number' && Number.isSafeInteger(reference)) {
-		const shown = asReference(reference_code)
+	const { status, reason, field, reference } = answer.row
+	if (status === 'ok' && typeof reference === 'string') {
+		const shown = asReference(reference)
 		return shown === undefined ? { status: 'ok' } : { status: 'ok', reference: shown }
 	}
 	if (status === 'refused') {
