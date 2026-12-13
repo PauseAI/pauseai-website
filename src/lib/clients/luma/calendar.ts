@@ -22,15 +22,29 @@ export async function getAllPastItems(
 	const entries: GetItems['entries'] = []
 	let paginationCursor: string | undefined
 	for (let page = 0; page < maxPages; page++) {
-		const items = await getItems({
-			calendarApiId,
-			period: 'past',
-			paginationLimit: 50,
-			paginationCursor
-		})
+		let items: GetItems
+		try {
+			items = await getItems({
+				calendarApiId,
+				period: 'past',
+				paginationLimit: 50,
+				paginationCursor
+			})
+		} catch (error) {
+			// Keep what we have: the newest events matter most
+			if (page === 0) throw error
+			console.error(
+				`Luma: stopped reading past events of ${calendarApiId} at page ${page + 1}:`,
+				error
+			)
+			return entries
+		}
 		entries.push(...items.entries)
-		if (!items.has_more || !items.next_cursor) break
+		if (!items.has_more || !items.next_cursor) return entries
 		paginationCursor = items.next_cursor
 	}
+	console.warn(
+		`Luma: ${calendarApiId} has more than ${maxPages} pages of past events; the oldest are left out`
+	)
 	return entries
 }

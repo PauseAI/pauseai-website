@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
-import { byYear, isLumaProtest, lumaRow, mergePastEvents } from './past-events'
+import { byYear, isLumaProtest, lumaKey, lumaRow, mergePastEvents } from './past-events'
 
 type LumaEntry = Pick<Entry, 'event' | 'tags'>
 
@@ -126,5 +126,35 @@ describe('mergePastEvents', () => {
 			['2025', 2],
 			['2024', 1]
 		])
+	})
+})
+
+describe('lumaKey', () => {
+	it('reads the slug from lu.ma and luma.com links', () => {
+		expect(lumaKey('https://lu.ma/6msceffo')).toBe('6msceffo')
+		expect(lumaKey('https://luma.com/6msceffo/')).toBe('6msceffo')
+		expect(lumaKey('6msceffo')).toBe('6msceffo')
+		expect(lumaKey('https://www.facebook.com/events/1/')).toBe('https://www.facebook.com/events/1/')
+	})
+})
+
+describe('mergePastEvents edge cases', () => {
+	it('matches a whole town, not part of one, and uses upcoming pages to dedupe too', () => {
+		const pages = [page('nyc', '2025-03-01', 'New York')]
+		const rows = mergePastEvents(
+			pages,
+			[
+				luma('york', 'York protest', '2025-03-01T12:00:00Z', { city: 'York' }),
+				luma('soon', 'Big protest', '2026-12-12T12:00:00Z', { city: 'London' })
+			],
+			[...pages, page('big', '2026-12-20', 'London', ['https://lu.ma/soon'])]
+		)
+		expect(rows.map((row) => row.href)).toEqual(['/events/nyc', 'https://lu.ma/york'])
+	})
+
+	it("doesn't take a date in March for a march", () => {
+		expect(
+			isLumaProtest(luma('m', 'Social on 5 March to plan', '2025-03-01', { city: 'London' }))
+		).toBe(false)
 	})
 })

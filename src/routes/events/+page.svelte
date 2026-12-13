@@ -24,7 +24,7 @@
 {#each data.pastEvents as { year, rows } (year)}
 	<h3 id="past-{year}">{year}</h3>
 	<ul class="past-events">
-		{#each rows as event (event.href)}
+		{#each rows as event (`${event.href}|${event.start}|${event.title}`)}
 			<li>
 				<Link href={event.href}>{event.title}</Link>
 				<span class="meta">

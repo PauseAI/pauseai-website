@@ -15,8 +15,9 @@ export type PastEventRow = {
 	onLuma: boolean
 }
 
+// "march for…" but not a date such as "5 March to plan…"
 const PROTEST_NAME =
-	/protest|demonstrat|manifestation|\bmarch(e)? (for|against|pour|to)\b|\bmarches\b|vigil|rally|kundgebung|picket/i
+	/protest|\bdemonstration\b(?! of)|manifestation|(?<!\d\s)\bmarch(e)? (for|against|pour|to)\b|\bmarches\b|vigil|rally|kundgebung|picket/i
 const NOT_A_PROTEST = /planning|invitation|before the protest|flyer|workshop/i
 
 /**
@@ -40,7 +41,7 @@ function dateParts(
 	const format = (zone?: string) =>
 		new Intl.DateTimeFormat('en-GB', { day: '2-digit', month, year: 'numeric', timeZone: zone })
 			.formatToParts(date)
-			.map((part) => [part.type, part.value])
+			.map((part): [string, string] => [part.type, part.value])
 	try {
 		return Object.fromEntries(format(timeZone || 'UTC'))
 	} catch {
@@ -80,23 +81,37 @@ export function pageRow(post: DescriptivePost): PastEventRow {
  */
 export function mergePastEvents(
 	pages: DescriptivePost[],
-	lumaEntries: Pick<Entry, 'event' | 'tags'>[]
+	lumaEntries: Pick<Entry, 'event' | 'tags'>[],
+	/** Every event page, past or not, so a Luma event an upcoming page covers isn't listed either */
+	allPages: DescriptivePost[] = pages
 ): PastEventRow[] {
 	const pageRows = pages.map(pageRow)
-	const covered = new Set(pages.flatMap((page) => page.lumaEvents ?? []))
+	const covered = new Set(allPages.flatMap((page) => (page.lumaEvents ?? []).map(lumaKey)))
+	// Same first day, and the town is one of the places the page names ("Paris and cities around the world")
+	const towns = (place?: string) =>
+		(place ?? '')
+			.toLowerCase()
+			.split(/,| and /)
+			.map((part) => part.trim())
 	const sameDayAndPlace = (row: PastEventRow) =>
-		pageRows.some(
-			(page) =>
-				page.start === row.start &&
-				Boolean(row.place) &&
-				(page.place ?? '').toLowerCase().includes((row.place ?? '').toLowerCase())
-		)
+		Boolean(row.place) &&
+		allPages
+			.map(pageRow)
+			.some(
+				(page) => page.start === row.start && towns(page.place).includes(row.place!.toLowerCase())
+			)
 	const lumaRows = lumaEntries
 		.filter(isLumaProtest)
-		.filter((entry) => !covered.has(entry.event.url))
+		.filter((entry) => !covered.has(lumaKey(entry.event.url)))
 		.map(lumaRow)
 		.filter((row) => !sameDayAndPlace(row))
 	return [...pageRows, ...lumaRows].sort((a, b) => b.start.localeCompare(a.start))
+}
+
+/** A Luma event's slug, whether written as the slug or as its lu.ma / luma.com link; other URLs as they are */
+export function lumaKey(urlOrSlug: string): string {
+	const match = /^https?:\/\/(?:www\.)?(?:lu\.ma|luma\.com)\/([^/?#]+)\/?$/i.exec(urlOrSlug.trim())
+	return match ? match[1] : urlOrSlug.trim()
 }
 
 /** Rows grouped by year, newest year first */

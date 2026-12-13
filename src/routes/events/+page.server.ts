@@ -9,9 +9,8 @@ import type { PageServerLoad } from './$types'
 // Read at build time: the page is prerendered and past events rarely change, so they are as fresh as the last deploy
 export const load: PageServerLoad = async ({ fetch }) => {
 	const posts = (await (await fetch('/api/posts')).json()) as PostsApiResponse
-	const pages = posts.filter(
-		(post) => post.slug.startsWith(EVENTS_PREFIX) && isPastEvent(post.eventStart)
-	)
+	const eventPages = posts.filter((post) => post.slug.startsWith(EVENTS_PREFIX))
+	const pages = eventPages.filter((post) => isPastEvent(post.eventStart))
 
 	// Only PauseAI's own calendar: the chapter calendars add hundreds of meetings and calls
 	let lumaEntries: Entry[] = []
@@ -22,5 +21,5 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		console.error('Could not read past events from Luma:', error)
 	}
 
-	return { pastEvents: byYear(mergePastEvents(pages, lumaEntries)) }
+	return { pastEvents: byYear(mergePastEvents(pages, lumaEntries, eventPages)) }
 }
