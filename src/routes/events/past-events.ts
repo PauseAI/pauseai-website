@@ -64,7 +64,7 @@ export function lumaRow(entry: Pick<Entry, 'event'>): PastEventRow {
 	}
 }
 
-export function pageRow(post: DescriptivePost): PastEventRow {
+function pageRow(post: DescriptivePost): PastEventRow {
 	return {
 		title: post.title ?? post.slug,
 		href: `/${post.slug}`,
