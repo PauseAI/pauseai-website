@@ -21,18 +21,20 @@
 
 <h2 id="past">Past events</h2>
 
-<ul class="past-events">
-	{#each data.pastEvents as event (event.slug)}
-		<li>
-			<Link href="/{event.slug}">{event.title}</Link>
-			{#if event.eventDates || event.eventLocation}
+{#each data.pastEvents as { year, rows } (year)}
+	<h3 id="past-{year}">{year}</h3>
+	<ul class="past-events">
+		{#each rows as event (event.href)}
+			<li>
+				<Link href={event.href}>{event.title}</Link>
 				<span class="meta">
-					{[event.eventDates, event.eventLocation].filter(Boolean).join(' · ')}
+					{[event.dates, event.place].filter(Boolean).join(' · ')}
+					{#if event.onLuma}<span class="on-luma">· on Luma</span>{/if}
 				</span>
-			{/if}
-		</li>
-	{/each}
-</ul>
+			</li>
+		{/each}
+	</ul>
+{/each}
 
 <p>See also our list of <Link href="/protests">all protests</Link>.</p>
 
@@ -49,6 +51,10 @@
 
 	.past-events :global(a) {
 		font-weight: bold;
+	}
+
+	.on-luma {
+		opacity: 0.75;
 	}
 
 	.meta {

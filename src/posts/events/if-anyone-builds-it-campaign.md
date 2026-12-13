@@ -6,6 +6,15 @@ image: /iabied-event.jpg
 eventStart: '2025-09-22'
 eventDates: '22 September – 20 October 2025'
 eventLocation: '8 cities in 4 countries'
+lumaEvents:
+  - '1h4nc48h'
+  - 'asa28ws0'
+  - 'boyte8ot'
+  - 'brtorpxh'
+  - 'e952soii'
+  - 'ho3xb7xf'
+  - 'rw8803di'
+  - 'tw6clgd4'
 ---
 
 The recently published New York Times Bestseller [_If Anyone Builds It, Everyone Dies_](https://ifanyonebuildsit.com/) warns of the threat of human extinction if the race to build superintelligent AI is allowed to continue.

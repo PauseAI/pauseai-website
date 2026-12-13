@@ -8,6 +8,8 @@ news: true
 eventStart: '2026-02-23'
 eventDates: '23 February 2026'
 eventLocation: 'Brussels'
+lumaEvents:
+  - '6msceffo'
 ---
 
 **We demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**

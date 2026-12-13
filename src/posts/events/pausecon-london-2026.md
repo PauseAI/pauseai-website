@@ -8,6 +8,8 @@ news: true
 eventStart: '2026-09-05'
 eventDates: '5–6 September 2026'
 eventLocation: 'London'
+lumaEvents:
+  - '4be2eqz9'
 ---
 
 **PauseCon London '26 took place on 5–7 September 2026. Applications are now closed. Thank you to everyone who applied.**

@@ -4,6 +4,15 @@ description: PauseAI protested to demand a pause on dangerous AI development.
 eventStart: '2024-11-20'
 eventDates: '20–22 November 2024'
 eventLocation: 'cities around the world'
+lumaEvents:
+  - '0tjhnnf9'
+  - 'glguga9k'
+  - 'klejgi5p'
+  - 'lpl93rlo'
+  - 'qtlk8l6y'
+  - 't031iy9r'
+  - 'y2du6wvd'
+  - 'https://www.facebook.com/events/847116793973798/'
 ---
 
 ## November 20th-22nd, in over 10 cities

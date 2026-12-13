@@ -48,6 +48,8 @@ type StrictFrontmatterMeta = {
 	eventDates?: string
 	/** Event pages: where it happened, e.g. "Brussels" */
 	eventLocation?: string
+	/** Event pages: the Luma events (their slug or URL) this page covers, so /events lists them once */
+	lumaEvents?: string[]
 	/**
 	 * List of all image URLs referenced in the markdown body, injected by the
 	 * `remark-collect-images` plugin. Not authored in frontmatter.
