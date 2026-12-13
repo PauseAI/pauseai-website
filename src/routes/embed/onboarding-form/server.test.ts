@@ -126,6 +126,8 @@ const signup = { ...signupNothingTicked, newsletter: 'on' }
 
 const SESSION_EXPIRED = 'Your signup session has expired. Please fill in the form again.'
 const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
+const CHAPTER_ANSWER_HELD =
+	"We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email privacy@pauseai.info and our team will update it. To save the rest now, untick the chapter box and submit again."
 
 const update = (recordToken?: string) => ({
 	email: 'ada@example.org',
@@ -1446,6 +1448,7 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		const cases: [string, number, string | undefined][] = [
 			['chapter_answer_missing', 400, undefined],
 			['form_outdated', 409, FORM_OUTDATED],
+			['chapter_answer_held', 409, CHAPTER_ANSWER_HELD],
 			['row_gone', 410, 'We could not find your earlier signup. Please go through the form again.'],
 			['session_expired', 410, SESSION_EXPIRED],
 			['not_saved', 502, NOT_SAVED]
@@ -1457,6 +1460,7 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 			if (message) expect(result.data?.message).toBe(message)
 			if (outcome === 'chapter_answer_missing') expect(result.data?.chapterAnswerMissing).toBe(true)
 			if (outcome === 'form_outdated') expect(result.data?.formOutdated).toBe(true)
+			if (outcome === 'chapter_answer_held') expect(result.data?.chapterAnswerHeld).toBe(true)
 			// A continuation's failure hands back no key: the form already holds its own.
 			expect(result.data).not.toHaveProperty('recordId')
 		}

@@ -159,6 +159,11 @@ describe('signupResume', () => {
 			expect(failureMessage({ chapterAnswerMissing: true, message: 'English' }, msgs), locale).toBe(
 				msgs.onboarding_check_choices
 			)
+			expect(failureMessage({ chapterAnswerHeld: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_chapter_answer_held
+			)
+			// It says who can change the answer.
+			expect(msgs.onboarding_chapter_answer_held, locale).toContain('privacy@pauseai.info')
 			expect(failureMessage({ message: 'From the server' }, msgs), locale).toBe('From the server')
 			expect(failureMessage(undefined, msgs), locale).toBe(msgs.onboarding_error_generic)
 		}

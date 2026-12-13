@@ -110,6 +110,12 @@ const chapterAnswerMissing = () =>
 // person fills the reloaded form in again.
 const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
 const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: true })
+// CiviCRM keeps an earlier No over a fresh tick of the chapter box (`chapter_answer_held`)
+// and writes nothing. `chapterAnswerHeld` has the form show its own localised copy,
+// which says how to have it changed and how to save the rest without the tick.
+const CHAPTER_ANSWER_HELD =
+	"We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email privacy@pauseai.info and our team will update it. To save the rest now, untick the chapter box and submit again."
+const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
@@ -532,6 +538,8 @@ export const actions: Actions = {
 					return chapterAnswerMissing()
 				case 'form_outdated':
 					return formOutdated()
+				case 'chapter_answer_held':
+					return chapterAnswerHeld()
 				// A create has no earlier signup to have lost or to have run out: a refusal of its
 				// fresh key and token is a fault, and the person's next try mints new ones.
 				case 'session_expired':

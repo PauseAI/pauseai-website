@@ -85,6 +85,7 @@ export type SignupResult =
 	| 'saved'
 	| 'chapter_answer_missing'
 	| 'form_outdated'
+	| 'chapter_answer_held'
 	| 'session_expired'
 	| 'row_gone'
 	| 'not_saved'
@@ -99,6 +100,9 @@ const REFUSALS = new Set([
 	// The record came from a form older than the contact's Form version, whose answers the
 	// CRM would read by the wrong rules (pauseai-civicrm #1559). A reload fixes it.
 	'form_outdated',
+	// A tick of the chapter box over an earlier No the CRM keeps (an objection, or a
+	// version 2 No it can't tell from one; pauseai-civicrm #1559). Only staff change it.
+	'chapter_answer_held',
 	'invalid_record',
 	'token_required',
 	'token_invalid',
@@ -110,6 +114,7 @@ function resultOf(outcome: Outcome): SignupResult {
 	if (outcome === 'ok' || outcome === 'error:memberships') return 'saved'
 	if (outcome === 'refused:chapter_answer_missing') return 'chapter_answer_missing'
 	if (outcome === 'refused:form_outdated') return 'form_outdated'
+	if (outcome === 'refused:chapter_answer_held') return 'chapter_answer_held'
 	// A checked token can run out while retries wait; any other token refusal is the secrets
 	// disagreeing, which the person cannot fix.
 	if (outcome === 'refused:token_expired') return 'session_expired'
