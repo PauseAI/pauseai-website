@@ -516,16 +516,21 @@
 	const showDiscoverySpecify = $derived(DISCOVERY_SPECIFY_TRIGGERS.includes(volunteer.discovery))
 
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
-	// of the signup it is about to pick up for this email, or of the one it holds.
+	// of the signup held for this email, or of the one it would pick up for it.
 	const browseDropped = $derived(
-		recordId ? dropped : pendingPickup ? droppedIntent(pendingPickup) : null
+		recordId && pickedUpFor !== null && sameEmail(pickedUpFor, basics.email)
+			? dropped
+			: !recordId && pendingPickup
+				? droppedIntent(pendingPickup)
+				: null
 	)
 
-	// From the browse card to step 2 on the same signup, to tick the request again.
+	// From the browse card back to step 1, its fields kept: Continue checks them and
+	// picks the signup up again, and step 2 asks for the request again.
 	function chooseAgain() {
-		if (!recordId) resume(basics.email)
 		mode = 'contact'
-		goToStep(2)
+		setIntent(null)
+		goToStep(1)
 	}
 
 	function startBrowse() {
@@ -1089,7 +1094,7 @@
 							() => (keepInformed = !keepInformed)
 						)}
 					{/if}
-					{#if dropped && !(dropped === 'Lead' ? leadTicked : volunteerTicked)}
+					{#if dropped && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
 						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
 					{/if}

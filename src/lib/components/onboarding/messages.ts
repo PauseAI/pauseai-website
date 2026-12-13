@@ -1296,7 +1296,7 @@ const fr: OnboardingMessages = {
 		"Tu as aussi coché le bénévolat : nous t'avons noté comme responsable, ce qui inclut le bénévolat.",
 	onboarding_request_not_carried: (intent) =>
 		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé.`,
-	onboarding_request_choose_again: 'Le choisir à nouveau',
+	onboarding_request_choose_again: 'La choisir à nouveau',
 	onboarding_request_tick_again: (intent) =>
 		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Coche-la à nouveau ci-dessous si tu le souhaites toujours.`,
 	onboarding_lead_apply_btn: 'Postuler pour devenir responsable',
@@ -1528,7 +1528,7 @@ const es: OnboardingMessages = {
 		'También marcaste el voluntariado: te hemos anotado para liderar un grupo, lo que incluye el voluntariado.',
 	onboarding_request_not_carried: (intent) =>
 		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado.`,
-	onboarding_request_choose_again: 'Elegirlo de nuevo',
+	onboarding_request_choose_again: 'Elegirla de nuevo',
 	onboarding_request_tick_again: (intent) =>
 		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Márcala de nuevo abajo si todavía lo quieres.`,
 	onboarding_lead_apply_btn: 'Solicita liderar un grupo',
@@ -1757,7 +1757,7 @@ const it: OnboardingMessages = {
 		'Hai selezionato anche il volontariato: ti abbiamo registrato come responsabile, il che include il volontariato.',
 	onboarding_request_not_carried: (intent) =>
 		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato.`,
-	onboarding_request_choose_again: 'Sceglilo di nuovo',
+	onboarding_request_choose_again: 'Sceglila di nuovo',
 	onboarding_request_tick_again: (intent) =>
 		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Selezionala di nuovo qui sotto se lo desideri ancora.`,
 	onboarding_lead_apply_btn: 'Candidati come leader',

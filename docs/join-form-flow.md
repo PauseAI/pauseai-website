@@ -249,7 +249,8 @@ that country.
   under). Otherwise it is dropped, as it was made without today's line saying the
   chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
   until the matching one is ticked. The browse card says so before it is sent,
-  with a button back to step 2 on the same signup. A saved signup without a
+  for the email it holds, with a button back to step 1 (its fields kept), whose
+  Continue picks the same signup up again. A saved signup without a
   recorded `consent_version` came from a form before version 3, so its request
   is dropped too. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
