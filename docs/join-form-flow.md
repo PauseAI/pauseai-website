@@ -239,14 +239,16 @@ that country.
   Another email after Back starts a row of its own, and drops the opt-in and
   intent restored for the previous one. An id created in this mount is not
   bound, as before: fixing a typo in the email after Back corrects that row.
-- It preselects the stored intent, replacing any pick made before. Every
-  consent box starts unticked, as on a first visit, since the post is stamped
-  as the person's consent and the row's earlier tick may be version 2's Keep me
-  informed (see "Email consents"): what the update writes is what is ticked. A stored `None` or `Act now`, which step 2
-  does not offer, preselects nothing, so step 2's
-  update writes `None` unless the person picks Volunteer or Lead. The browse
-  form, which always posts `Act now`, never lowers a Volunteer or Lead the row
-  holds. A stored `stub-` id is ignored in live mode.
+- Every box starts unticked, as on a first visit, Volunteer and Lead included,
+  since the post is stamped as the person's consent and the row's earlier tick
+  may be version 2's Keep me informed (see "Email consents"): what the update
+  writes is what is ticked. A Volunteer or Lead request the row holds is kept
+  when those boxes are left unticked (by step 2, and by the browse form, which
+  always posts `Act now`) only if it was ticked under the wording the form shows
+  now (`keptIntent`: the saved signup records the `consent_version` it was made
+  under). Otherwise it is dropped, as it was made without today's line saying the
+  chapter gets the details; the browse card's confirmation says so and links to
+  /join to ask again. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
   post as this form's signup: consent is required and a Substack opt-in counts.
   Step 2 and the browse form always show the chapter box, so the post carries
@@ -428,10 +430,8 @@ Global's organising director elsewhere. When Volunteer was ticked too, it says t
 person is noted as a lead, which covers volunteering. A signup picked up again
 (resumed) starts with every box unticked, Volunteer and Lead included, so what is
 stamped is what the person ticks then. Leaving Volunteer and Lead unticked keeps a
-request the row already holds only if a version 3 form made it (`keptIntent`): a
-version 2 row's request was made without the line saying the chapter gets the
-details, and the resumed post moves the row to version 3, so it is dropped and
-the person ticks it again if they still want it (the browse card likewise).
+request the row already holds only if it was made under the same wording (see
+"Resuming after a remount").
 
 ### Continuation mode
 

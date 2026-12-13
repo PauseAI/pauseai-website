@@ -7,9 +7,9 @@
 // site keeps its own copy.
 
 import {
+	CONSENT_VERSION,
 	INTENTS,
 	asksChapterQuestion,
-	isConsentVersion,
 	isChapterAnswer,
 	type ChapterAnswer,
 	type Intent
@@ -32,19 +32,27 @@ export type SavedSignup = {
 	// a resumed form does not ask again for that country; null when it holds none (a
 	// US signup, or a row from before the question).
 	chapterAnswer: SavedChapterAnswer | null
-	// Whether the post that saved it came from a version 3 form (it carried a known
-	// consent_version), so its Volunteer or Lead was ticked under the line saying
-	// who gets the person's details. Absent, as false, for one saved before that.
-	namedConsents?: boolean
+	// The consent_version the post that saved it carried: the wording set its
+	// Volunteer or Lead was ticked under. '' for a version 2 form, and absent for
+	// one saved before this was recorded.
+	consentVersion?: string
 }
 
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
-// left unticked: only one ticked on a version 3 form. A version 2 row's request was
-// made without that line, and the post that picks it up moves it to version 3,
-// under which a volunteer or lead goes to the chapter whatever its box says; so it
-// is not carried over, and the person ticks it again if they still want it.
+// left unticked: only one ticked under the wording this form shows
+// (CONSENT_VERSION). Anything else was made without today's line saying who gets
+// the person's details: a version 2 row's, which the post that picks it up moves
+// to version 3 (where a volunteer or lead goes to the chapter whatever its box
+// says), or one ticked under an earlier wording. It is not carried over; the
+// person ticks it again on step 2 if they still want it (droppedIntent).
 export function keptIntent(saved: SavedSignup): Intent | null {
-	return saved.namedConsents === true ? saved.intent : null
+	return saved.consentVersion === CONSENT_VERSION ? saved.intent : null
+}
+
+// The Volunteer or Lead request keptIntent drops, for the form to say so.
+export function droppedIntent(saved: SavedSignup): 'Volunteer' | 'Lead' | null {
+	if (keptIntent(saved) !== null) return null
+	return saved.intent === 'Volunteer' || saved.intent === 'Lead' ? saved.intent : null
 }
 
 export type SavedChapterAnswer = { answer: ChapterAnswer; country: string }
@@ -139,7 +147,7 @@ export function saveSignupFromPost(
 		keepInformed: posted(formData, 'keep_informed') === 'on',
 		intent: postedIntent(formData),
 		chapterAnswer,
-		namedConsents: isConsentVersion(posted(formData, 'consent_version'))
+		consentVersion: posted(formData, 'consent_version')
 	})
 	return chapterAnswer
 }
@@ -228,6 +236,6 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		keepInformed: stored.keepInformed === true,
 		intent: isIntent(stored.intent) ? stored.intent : 'None',
 		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null,
-		namedConsents: stored.namedConsents === true
+		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : ''
 	}
 }

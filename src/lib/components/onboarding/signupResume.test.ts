@@ -8,6 +8,7 @@ import {
 	failureMessage,
 	forgetChapterAnswer,
 	keptIntent,
+	droppedIntent,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -53,7 +54,7 @@ describe('signupResume', () => {
 			keepInformed: true,
 			intent: 'Act now',
 			chapterAnswer: { answer: 'yes', country: 'Germany' },
-			namedConsents: false
+			consentVersion: ''
 		})
 	})
 
@@ -177,10 +178,16 @@ describe('signupResume', () => {
 		// Ticked under the line saying the chapter gets the details: kept.
 		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		expect(droppedIntent(loadSignup('ada@example.org')!)).toBeNull()
+		// Ticked under another wording set: not carried into a post stamped with this one.
+		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
 		// From a version 2 form (no consent_version): the request was made without that
 		// line, and picking it up moves the row to version 3, so it isn't carried over.
 		saveSignupFromPost(post(), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		// The browse card, which has no box for it, says it was dropped.
+		expect(droppedIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
 		// Saved by a form from before this was recorded: the same.
 		sessionStorage.setItem(
 			'pauseai-onboarding-signup',
@@ -207,7 +214,7 @@ describe('signupResume', () => {
 		expect(loadSignup('ada@example.org')).toEqual({
 			...saved,
 			chapterAnswer: null,
-			namedConsents: false
+			consentVersion: ''
 		})
 		forgetSignup()
 		forgetChapterAnswer()
@@ -231,7 +238,7 @@ describe('signupResume', () => {
 			keepInformed: true,
 			intent: 'Lead',
 			chapterAnswer: null,
-			namedConsents: false
+			consentVersion: ''
 		})
 		formData.set('intent', 'Overlord')
 		formData.delete('keep_informed')
@@ -242,7 +249,7 @@ describe('signupResume', () => {
 			keepInformed: false,
 			intent: 'None',
 			chapterAnswer: null,
-			namedConsents: false
+			consentVersion: ''
 		})
 	})
 

@@ -46,6 +46,7 @@
 		sameEmail,
 		saveSignupFromPost,
 		keptIntent,
+		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
 		forgetChapterAnswer,
@@ -246,6 +247,9 @@
 	let launchNoticeFor = $state<string | null>(null)
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
+	// A Volunteer or Lead request the row held that a signup picked up again did not
+	// carry over (droppedIntent): the browse card, which has no box for it, says so.
+	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -539,6 +543,7 @@
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
 		rowIntent = keptIntent(saved)
+		dropped = droppedIntent(saved)
 		resumed = true
 		// Every box starts unticked, as on a first visit: what step 2 posts is what the
 		// person ticks on it, and the post is stamped as their consent. A row's earlier
@@ -1163,6 +1168,10 @@
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
+						{#if dropped}
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+							<p>{@html msgs.onboarding_request_not_carried(dropped)}</p>
+						{/if}
 						{#if chapterEmailAgreed && chapter}
 							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
 						{/if}
