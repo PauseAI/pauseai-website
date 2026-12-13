@@ -11,7 +11,13 @@ const groups = [
 		discordLink: 'javascript:alert(1)',
 		facebookLink: ' https://www.facebook.com/groups/1/ '
 	},
-	{ name: 'United States', website: 'https://pauseai-us.org/' }
+	{ name: 'United States', website: 'https://pauseai-us.org/' },
+	{
+		name: 'South Korea',
+		email: 'southkorea@pauseai.info',
+		kakaotalkKoLink: 'https://open.kakao.com/o/ko',
+		kakaotalkEnLink: 'https://open.kakao.com/o/en'
+	}
 ]
 
 const getNationalGroups = vi.fn<() => Promise<unknown[] | null>>()
@@ -47,6 +53,14 @@ describe('getChapterForOnboardingEmail', () => {
 		expect(byLabel.Facebook).toBe('https://www.facebook.com/groups/1/')
 		expect(byLabel.Events).toBe("https://luma.com/**a**$'b")
 		expect(byLabel.Discord).toBeUndefined()
+	})
+
+	it('names KakaoTalk and the language on each KakaoTalk group', async () => {
+		const chapter = await getChapterForOnboardingEmail('South Korea')
+		expect(chapter?.links).toEqual([
+			{ label: 'KakaoTalk 한국어', url: 'https://open.kakao.com/o/ko' },
+			{ label: 'KakaoTalk English', url: 'https://open.kakao.com/o/en' }
+		])
 	})
 
 	it('renders without a chapter rather than failing the send when no list can be read', async () => {
@@ -117,7 +131,7 @@ describe('getChapterForOnboardingEmail', () => {
 
 describe('listActiveChapterCountries', () => {
 	it('lists the chapters PauseAI Global onboards, and none when no list can be read', async () => {
-		expect(await listActiveChapterCountries()).toEqual(['Sweden'])
+		expect(await listActiveChapterCountries()).toEqual(['South Korea', 'Sweden'])
 		getNationalGroups.mockResolvedValue(null)
 		expect(await listActiveChapterCountries()).toEqual([])
 	})

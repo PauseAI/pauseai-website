@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type { Community } from './communities'
+	import { chatLinkTitle, chatPlatform, type Community } from './communities'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
-	import { Globe, Mail } from '@lucide/svelte'
+	import { Globe, Mail, MessageCircle } from '@lucide/svelte'
 	import Discord from '$lib/components/icons/discord.svelte'
 	import Whatsapp from '$lib/components/icons/whatsapp.svelte'
+	import KakaoTalk from '$lib/components/icons/kakaotalk.svelte'
 	import Facebook from '$lib/components/icons/facebook.svelte'
 	import Instagram from '$lib/components/icons/instagram.svelte'
 	import X from '$lib/components/icons/x.svelte'
@@ -134,9 +135,33 @@
 							class="country-image"
 							onerror={useDefaultChapterImage}
 						/>
-						<span class="country-name">
-							{nationalChapter?.country_local || nationality}
-						</span>
+						<div class="name-block">
+							<span class="country-name">
+								{nationalChapter?.country_local || nationality}
+							</span>
+							{#if nationalChapter?.chatLinks?.length}
+								<div class="chat-links">
+									{#each nationalChapter?.chatLinks ?? [] as chatLink}
+										<LinkWithoutIcon
+											href={chatLink.url}
+											class="chat-link"
+											target="_blank"
+											rel="noopener noreferrer"
+											title={chatLinkTitle(chatLink)}
+											aria-label={chatLinkTitle(chatLink)}
+											onclick={(e: MouseEvent) => e.stopPropagation()}
+										>
+											{#if chatPlatform(chatLink) === 'KakaoTalk'}
+												<KakaoTalk />
+											{:else}
+												<MessageCircle size={14} />
+											{/if}
+											{chatLink.label}
+										</LinkWithoutIcon>
+									{/each}
+								</div>
+							{/if}
+						</div>
 						{#if nationalLinks[nationality]}
 							{@const link = nationalLinks[nationality]}
 							<LinkWithoutIcon
@@ -270,6 +295,19 @@
 		border-radius: 50%;
 	}
 
+	.name-block {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.chat-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-left: -0.25rem; /* Align the first icon with the name despite the link padding */
+	}
+
 	.country-name {
 		font-weight: 600;
 		font-size: 1.1rem;
@@ -314,6 +352,35 @@
 		transition:
 			color 0.2s,
 			background-color 0.2s;
+	}
+
+	:global(.chat-link) {
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		color: var(--text-2);
+		font-size: 0.8rem;
+		text-decoration: none;
+		padding: 0.1rem 0.25rem;
+		border-radius: 4px;
+		transition:
+			color 0.2s,
+			background-color 0.2s;
+	}
+
+	:global(.chat-link svg) {
+		width: 14px;
+		height: 14px;
+	}
+
+	/* Custom icons use fill */
+	:global(.chat-link svg:not([class*='lucide'])) {
+		fill: currentColor;
+	}
+
+	:global(.chat-link:hover) {
+		color: var(--brand);
+		background-color: var(--bg-3);
 	}
 
 	:global(.social-link:hover) {

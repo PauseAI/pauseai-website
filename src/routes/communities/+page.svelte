@@ -10,7 +10,7 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 	import { isMapboxURL, transformMapboxUrl } from 'maplibregl-mapbox-request-transformer'
 	import { onDestroy, onMount } from 'svelte'
-	import { communities, communitiesMeta, GLOBAL_DISCORD_URL } from './communities'
+	import { communities, communitiesMeta, popupHtml } from './communities'
 	import { MAPBOX_KEY } from './constants'
 	import { HERO_ORANGE } from '$lib/colors'
 	import escape from 'escape-html'
@@ -135,11 +135,7 @@
 								: HERO_ORANGE,
 					opacityWhenCovered: '0'
 				})
-					.setPopup(
-						new Popup({ offset: [0, -15] }).setHTML(
-							`<h3><a href="${community.link || GLOBAL_DISCORD_URL}">${community.name}</a></h3>`
-						)
-					)
+					.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
 					.setLngLat([community.lon, community.lat])
 					.addTo(map)
 			})

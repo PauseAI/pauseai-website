@@ -23,7 +23,9 @@ const REDIRECTS: Record<string, string> = {
 	'/dangers': '/risks',
 	'/polls': '/polls-and-surveys',
 	'/surveys': '/polls-and-surveys',
-	'/stipends': '/volunteer-stipends',
+	// The public volunteer stipend programme ended in December 2026
+	'/stipends': '/microgrants',
+	'/volunteer-stipends': '/microgrants',
 	'/volunteer-vacancies': '/join#volunteer-vacancies',
 	'/contact': '/contact-us',
 	'/summits': '/summit',

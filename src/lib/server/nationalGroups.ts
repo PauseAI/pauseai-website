@@ -55,6 +55,9 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		linkedinLink: text(row.linkedin),
 		lumaLink: text(row.luma),
 		substackLink: text(row.substack),
+		// KakaoTalk open chats, in Korean and in English
+		kakaotalkKoLink: text(row.kakaotalk_ko),
+		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
 		image: text(row.image) || undefined
 	}

@@ -15,6 +15,14 @@
  *   get-items API. The Luma URL itself is not stored. A failed resolution
  *   keeps the previously stored ID, so a transient Luma hiccup can never wipe
  *   known-good data.
+ * - The group's chat groups (KakaoTalk, one per language; see
+ *   src/lib/chapterChatLinks.ts) are stored as chatLinks, shown on /communities
+ *   next to the main link, which keeps preferring a website or email. Empty
+ *   fields and values that aren't web links are left out. A chapter the API
+ *   serves no chat groups for keeps the chatLinks already in the JSON, so links
+ *   added there by hand (South Korea's, before CiviCRM had the fields) never
+ *   drop off the site. Once CiviCRM serves South Korea's KakaoTalk links, this
+ *   fallback can go, so that a link removed in CiviCRM leaves the site too.
  * - Countries that are new to the JSON are appended, geocoded (Nominatim,
  *   one request per second, honoring their fair-use policy) to get map
  *   coordinates.
@@ -40,6 +48,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import minimist from 'minimist'
 import type { NationalGroup } from '../src/lib/types.js'
+import { chatLinksOf, chatLinksWithFallback, type ChatLink } from '../src/lib/chapterChatLinks.js'
 import nationalChaptersJson from '../src/lib/data/national-chapters.json'
 
 const TARGET_FILE = fileURLToPath(
@@ -76,8 +85,9 @@ const NOMINATIM_MIN_INTERVAL_MS = 1000
 // and intersecting the union directly would freeze it to `undefined` on the
 // members that lack the key.
 type InferredChapter = (typeof nationalChaptersJson.communities)[number]
-type Chapter = Omit<InferredChapter, 'lumaCalendarId'> & {
+type Chapter = Omit<InferredChapter, 'lumaCalendarId' | 'chatLinks'> & {
 	lumaCalendarId?: string
+	chatLinks?: ChatLink[]
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
@@ -124,7 +134,7 @@ async function geocodeCountry(
 
 /**
  * Chooses the primary link for a national group, mirroring the preference the
- * national-groups page uses (website first, then chat platforms, then email).
+ * national-groups page uses (website first, then chat platforms, then email, then KakaoTalk).
  */
 function primaryLink(group: NationalGroup): string {
 	const candidates = [
@@ -146,7 +156,10 @@ function primaryLink(group: NationalGroup): string {
 		const trimmed = link?.trim()
 		if (trimmed) return trimmed
 	}
-	return group.email ? `mailto:${group.email}` : ``
+	if (group.email) return `mailto:${group.email}`
+	// Chat groups are listed under the main link (chatLinks), so they're the main link only
+	// for a chapter with nothing else.
+	return chatLinksOf(group)[0]?.url ?? ''
 }
 
 /**
@@ -215,6 +228,12 @@ async function fetchNationalGroups(): Promise<NationalGroup[]> {
 	return (await response.json()) as NationalGroup[]
 }
 
+const sameChatLinks = (a: ChatLink[], b: ChatLink[] = []): boolean =>
+	JSON.stringify(a) === JSON.stringify(b)
+
+const chatLinksText = (links: ChatLink[] = []): string =>
+	links.length > 0 ? links.map((l) => `${l.label}: ${l.url}`).join(', ') : '—'
+
 const argv = minimist<{
 	allow: string | string[]
 	check?: boolean
@@ -249,9 +268,17 @@ type ChapterChange =
 			newLink: string
 			oldLumaId?: string
 			newLumaId?: string
+			oldChatLinks?: ChatLink[]
+			newChatLinks?: ChatLink[]
 	  }
-	| { kind: 'added'; name: string; link: string; lumaId?: string }
-	| { kind: 'removed'; name: string; oldLink: string; oldLumaId?: string }
+	| { kind: 'added'; name: string; link: string; lumaId?: string; chatLinks?: ChatLink[] }
+	| {
+			kind: 'removed'
+			name: string
+			oldLink: string
+			oldLumaId?: string
+			oldChatLinks?: ChatLink[]
+	  }
 const changes: ChapterChange[] = []
 
 // Existing chapters keep their position in the file; only update their link
@@ -265,7 +292,8 @@ for (const chapter of existing) {
 			kind: 'removed',
 			name: chapter.name,
 			oldLink: chapter.link,
-			oldLumaId: chapter.lumaCalendarId
+			oldLumaId: chapter.lumaCalendarId,
+			oldChatLinks: chapter.chatLinks
 		})
 		continue
 	}
@@ -273,16 +301,23 @@ for (const chapter of existing) {
 	const lumaLink = lumaCalendarLink(group)
 	const lumaCalendarId = lumaLink ? await resolveCalendarId(lumaLink, chapter) : undefined
 	const lumaChanged = lumaCalendarId !== chapter.lumaCalendarId
-	if (link !== chapter.link || lumaChanged) {
+	const chatLinks = chatLinksWithFallback(group, chapter.chatLinks)
+	const chatLinksChanged = !sameChatLinks(chatLinks, chapter.chatLinks)
+	if (link !== chapter.link || lumaChanged || chatLinksChanged) {
 		console.log(
 			`  – Updating ${chapter.name}: link ${chapter.link} → ${link}` +
 				(lumaChanged
 					? `, calendar ID ${chapter.lumaCalendarId ?? '—'} → ${lumaCalendarId ?? '—'}`
+					: '') +
+				(chatLinksChanged
+					? `, chat links ${chatLinksText(chapter.chatLinks)} → ${chatLinksText(chatLinks)}`
 					: '')
 		)
 		const nextChapter: Chapter = { ...chapter, link }
 		if (lumaCalendarId) nextChapter.lumaCalendarId = lumaCalendarId
 		else delete nextChapter.lumaCalendarId // group lost its Luma page or ID
+		if (chatLinks.length > 0) nextChapter.chatLinks = chatLinks
+		else delete nextChapter.chatLinks
 		chapters.push(nextChapter)
 		changes.push({
 			kind: 'updated',
@@ -290,7 +325,9 @@ for (const chapter of existing) {
 			oldLink: chapter.link,
 			newLink: link,
 			oldLumaId: chapter.lumaCalendarId,
-			newLumaId: lumaCalendarId
+			newLumaId: lumaCalendarId,
+			oldChatLinks: chapter.chatLinks,
+			newChatLinks: chatLinks
 		})
 	} else {
 		chapters.push(chapter)
@@ -316,6 +353,7 @@ for (const group of groups) {
 	const lumaCalendarId = lumaLink
 		? await resolveCalendarId(lumaLink, { name } as Chapter)
 		: undefined
+	const chatLinks = chatLinksOf(group)
 	const geocoded = await geocodeCountry(group.name.trim())
 	if (!geocoded) {
 		skipped.push(name)
@@ -336,9 +374,10 @@ for (const group of groups) {
 		lon: geocoded.coords[1],
 		link,
 		...(lumaCalendarId ? { lumaCalendarId } : {}),
-		...local
+		...local,
+		...(chatLinks.length > 0 ? { chatLinks } : {})
 	})
-	changes.push({ kind: 'added', name, link, lumaId: lumaCalendarId })
+	changes.push({ kind: 'added', name, link, lumaId: lumaCalendarId, chatLinks })
 }
 
 if (skipped.length > 0) {
@@ -365,7 +404,7 @@ function buildPrBody(changes: ChapterChange[]): string {
 		'The committed `national-chapters.json` was out of sync with the',
 		'national groups served by pauseai.info. It has been regenerated',
 		'with `pnpm sync:national-chapters` — review the changes before',
-		'merging. The table below only covers links and Luma calendars:',
+		'merging. The table below only covers links, Luma calendars and chat links:',
 		'for newly added chapters, the geocoded coordinates and local',
 		'name are not shown and should be checked in the diff.',
 		'',
@@ -373,8 +412,8 @@ function buildPrBody(changes: ChapterChange[]): string {
 		'',
 		"Luma calendar links are constructed from the synced `lumaCalendarId` (`https://lu.ma/calendar/<id>` redirects to the calendar's public page).",
 		'',
-		'| Chapter | Link | Luma calendar |',
-		'| ------- | ---- | ------------- |'
+		'| Chapter | Link | Luma calendar | Chat links |',
+		'| ------- | ---- | ------------- | ---------- |'
 	]
 	if (changes.length === 0) {
 		lines.push('_No chapter changes in this run._')
@@ -382,13 +421,15 @@ function buildPrBody(changes: ChapterChange[]): string {
 	for (const change of changes) {
 		if (change.kind === 'updated') {
 			lines.push(
-				`| ${change.name} | ${cell(change.oldLink, change.newLink)} | ${cell(lumaUrl(change.oldLumaId), lumaUrl(change.newLumaId))} |`
+				`| ${change.name} | ${cell(change.oldLink, change.newLink)} | ${cell(lumaUrl(change.oldLumaId), lumaUrl(change.newLumaId))} | ${cell(chatLinksText(change.oldChatLinks), chatLinksText(change.newChatLinks))} |`
 			)
 		} else if (change.kind === 'added') {
-			lines.push(`| ${change.name} | added: ${change.link} | ${lumaUrl(change.lumaId)} |`)
+			lines.push(
+				`| ${change.name} | added: ${change.link} | ${lumaUrl(change.lumaId)} | ${chatLinksText(change.chatLinks)} |`
+			)
 		} else {
 			lines.push(
-				`| ${change.name} | removed (was ${change.oldLink}) | ${lumaUrl(change.oldLumaId)} |`
+				`| ${change.name} | removed (was ${change.oldLink}) | ${lumaUrl(change.oldLumaId)} | ${chatLinksText(change.oldChatLinks)} |`
 			)
 		}
 	}
