@@ -1,6 +1,7 @@
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
 import { eventUrl } from '$lib/upcomingEvents'
+import { isListedLumaEvent } from '$lib/usLumaEvents'
 
 /** One row in the past events list on /events: one of our event pages, or an event only on Luma */
 export type PastEventRow = {
@@ -81,7 +82,7 @@ function pageRow(post: DescriptivePost): PastEventRow {
  */
 export function mergePastEvents(
 	pages: DescriptivePost[],
-	lumaEntries: Pick<Entry, 'event' | 'tags'>[],
+	lumaEntries: (Pick<Entry, 'event' | 'tags'> & Partial<Pick<Entry, 'calendar' | 'hosts'>>)[],
 	/** Every event page, past or not, so a Luma event an upcoming page covers isn't listed either */
 	allPages: DescriptivePost[] = pages
 ): PastEventRow[] {
@@ -102,6 +103,8 @@ export function mergePastEvents(
 			)
 	const lumaRows = lumaEntries
 		.filter(isLumaProtest)
+		// US events are listed through our US affiliate
+		.filter(isListedLumaEvent)
 		.filter((entry) => !covered.has(lumaKey(entry.event.url)))
 		.map(lumaRow)
 		.filter((row) => !sameDayAndPlace(row))

@@ -1,4 +1,5 @@
 import * as Calendar from '$lib/clients/luma/calendar'
+import { isListedLumaEvent } from '$lib/usLumaEvents'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -71,7 +72,8 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	)
 
 	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items) =>
-		items.entries.map((entry) => ({
+		// US events are listed through our US affiliate (see usLumaEvents)
+		items.entries.filter(isListedLumaEvent).map((entry) => ({
 			event: {
 				name: entry.event.name,
 				url: entry.event.url,
