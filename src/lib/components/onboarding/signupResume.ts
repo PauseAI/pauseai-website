@@ -33,8 +33,8 @@ export type SavedSignup = {
 	// US signup, or a row from before the question).
 	chapterAnswer: SavedChapterAnswer | null
 	// The consent_version the post that saved it carried: the wording set its
-	// Volunteer or Lead was ticked under. '' for a version 2 form, and absent for
-	// one saved before this was recorded.
+	// Volunteer or Lead was ticked under. '' for a version 2 form; loadSignup also
+	// reads one saved before this was recorded as '' (only version 2 forms did that).
 	consentVersion?: string
 }
 

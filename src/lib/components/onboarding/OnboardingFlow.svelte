@@ -525,6 +525,8 @@
 	// From the browse card back to step 1, its fields kept: Continue checks them and
 	// picks the signup up again, and step 2 asks for the request again.
 	function chooseAgain() {
+		// Not while the card's post is in flight: it would land after the switch.
+		if (submitting) return
 		mode = 'contact'
 		setIntent(null)
 		goToStep(1)
@@ -1291,7 +1293,7 @@
 									<!-- Said before the post, which writes Act now over it: the button goes
 									     back to step 1, whose Continue picks the signup up again for step 2. -->
 									<p class="helper">{msgs.onboarding_request_not_carried(browseDroppedRequest)}</p>
-									<button type="button" class="back" onclick={chooseAgain}>
+									<button type="button" class="back" onclick={chooseAgain} disabled={submitting}>
 										{msgs.onboarding_request_choose_again}
 									</button>
 								{/if}

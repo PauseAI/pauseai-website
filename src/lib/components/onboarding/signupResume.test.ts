@@ -226,8 +226,8 @@ describe('signupResume', () => {
 	it('says a dropped request in every locale, as plain text', () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			for (const intent of ['Volunteer', 'Lead'] as const) {
-				// Shown before the browse card is sent, with a button back to step 2 on the
-				// same signup rather than a link to a fresh form.
+				// Shown before the browse card is sent, with a button back to step 1, whose
+				// Continue picks the same signup up again, rather than a link to a fresh form.
 				expect(msgs.onboarding_request_not_carried(intent), locale).not.toContain('<a')
 				expect(msgs.onboarding_request_tick_again(intent), locale).not.toBe('')
 			}
