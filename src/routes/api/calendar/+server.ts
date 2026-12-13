@@ -20,7 +20,7 @@ export type Event = {
 	start_at: Date
 	/** IANA zone the event is set in (Luma only); clients fall back to the viewer's zone */
 	timezone?: string
-	/** Town, or "Online"; blank when in person but the venue is for guests only */
+	/** Luma: town, or "Online", or blank when the venue is for guests only. Google: the feed's free-form location */
 	place?: string
 	/** Luma cover image */
 	cover_url?: string

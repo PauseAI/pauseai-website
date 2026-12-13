@@ -31,32 +31,40 @@
 	})
 </script>
 
-{#if failed}
-	<p>We couldn't load the list of events just now.</p>
-{:else if events === null}
-	<p class="loading" aria-live="polite">Loading upcoming events…</p>
-{:else if events.length === 0}
-	<p>There are no events in the next 30 days on our calendar yet.</p>
-{:else}
-	<ul class="events">
-		{#each events as event (event.url + event.start_at)}
-			<li>
-				<div class="text">
-					<Link href={eventUrl(event)}>{event.name}</Link>
-					<span class="meta">
-						{[formatEventStart(event), event.place].filter(Boolean).join(' · ')}
-					</span>
-				</div>
-				{#if event.cover_url}
-					<img src={coverThumbnail(event.cover_url)} alt="" width="64" height="64" loading="lazy" />
-				{/if}
-			</li>
-		{/each}
-	</ul>
-{/if}
+<div aria-live="polite">
+	{#if failed}
+		<p>We couldn't load the list of events just now.</p>
+	{:else if events === null}
+		<p class="loading">Loading upcoming events…</p>
+	{:else if events.length === 0}
+		<p>There are no events in the next 30 days on our calendar yet.</p>
+	{:else}
+		<ul class="events">
+			{#each events as event (`${event.url}|${String(event.start_at)}|${event.name}`)}
+				<li>
+					<div class="text">
+						<Link href={eventUrl(event)}>{event.name}</Link>
+						<span class="meta">
+							{[formatEventStart(event), event.place].filter(Boolean).join(' · ')}
+						</span>
+					</div>
+					{#if event.cover_url}
+						<img
+							src={coverThumbnail(event.cover_url)}
+							alt=""
+							width="64"
+							height="64"
+							loading="lazy"
+						/>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>
 
 <p>
-	See all events and RSVP on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
+	See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
 </p>
 
 <p>
