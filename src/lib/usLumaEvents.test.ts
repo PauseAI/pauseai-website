@@ -53,6 +53,20 @@ describe('isListedLumaEvent', () => {
 		expect(isListedLumaEvent(entry({ country: 'United States', calendar: 'Personal' }))).toBe(false)
 	})
 
+	it('matches the affiliate in any case, and by its calendar id', () => {
+		expect(isListedLumaEvent(entry({ country_code: 'US', name: 'PEOPLE FOR A PAUSE rally' }))).toBe(
+			true
+		)
+		const byCalendar = entry({ country_code: 'US', calendar: 'Something else' })
+		;(byCalendar.event as { calendar_api_id?: string }).calendar_api_id = 'cal-XeW2m73s6p0QXko'
+		expect(isListedLumaEvent(byCalendar)).toBe(true)
+	})
+
+	it('reads other spellings of the US', () => {
+		expect(isListedLumaEvent(entry({ country: 'United States of America' }))).toBe(false)
+		expect(isListedLumaEvent(entry({ country: 'U.S.' }))).toBe(false)
+	})
+
 	it('leaves out excluded events wherever they are', () => {
 		expect(isListedLumaEvent(entry({ url: 'march21' }))).toBe(false)
 		expect(isListedLumaEvent(entry({ url: 'be3cxl2o', country_code: 'US' }))).toBe(false)

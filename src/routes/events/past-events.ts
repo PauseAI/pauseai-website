@@ -1,6 +1,6 @@
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
-import { eventUrl } from '$lib/upcomingEvents'
+import { eventUrl, lumaKey } from '$lib/upcomingEvents'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
 
 /** One row in the past events list on /events: one of our event pages, or an event only on Luma */
@@ -109,12 +109,6 @@ export function mergePastEvents(
 		.map(lumaRow)
 		.filter((row) => !sameDayAndPlace(row))
 	return [...pageRows, ...lumaRows].sort((a, b) => b.start.localeCompare(a.start))
-}
-
-/** A Luma event's slug, whether written as the slug or as its lu.ma / luma.com link; other URLs as they are */
-export function lumaKey(urlOrSlug: string): string {
-	const match = /^https?:\/\/(?:www\.)?(?:lu\.ma|luma\.com)\/([^/?#]+)\/?$/i.exec(urlOrSlug.trim())
-	return match ? match[1] : urlOrSlug.trim()
 }
 
 /** Rows grouped by year, newest year first */

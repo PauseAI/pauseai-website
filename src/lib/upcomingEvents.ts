@@ -56,3 +56,9 @@ export function coverThumbnail(url: string, size = 160): string {
 	if (!url.startsWith(LUMA_CDN)) return url
 	return `${LUMA_CDN}cdn-cgi/image/format=auto,fit=cover,dpr=2,quality=75,width=${size},height=${size}/${url.slice(LUMA_CDN.length)}`
 }
+
+/** A Luma event's slug, whether written as the slug or as its lu.ma / luma.com link; other URLs as they are */
+export function lumaKey(urlOrSlug: string): string {
+	const match = /^https?:\/\/(?:www\.)?(?:lu\.ma|luma\.com)\/([^/?#]+)\/?$/i.exec(urlOrSlug.trim())
+	return match ? match[1] : urlOrSlug.trim()
+}

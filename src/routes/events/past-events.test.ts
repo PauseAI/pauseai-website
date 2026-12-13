@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
-import { byYear, isLumaProtest, lumaKey, lumaRow, mergePastEvents } from './past-events'
+import { lumaKey } from '$lib/upcomingEvents'
+import { byYear, isLumaProtest, lumaRow, mergePastEvents } from './past-events'
 
 type LumaEntry = Pick<Entry, 'event' | 'tags'>
 

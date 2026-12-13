@@ -3,6 +3,7 @@ import { getChapter } from '$lib/materials/chapters'
 import { toCalendarEvents, type CalendarEvent } from '$lib/materials/eventText'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
+import { isListedLumaEvent } from '$lib/usLumaEvents'
 
 export type ToolsEventsResponse = CalendarEvent[]
 
@@ -18,7 +19,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	try {
 		const items = await Calendar.getItems({ calendarApiId, period: 'future', paginationLimit: 20 })
 		setHeaders({ 'cache-control': 'public, max-age=900' })
-		return json(toCalendarEvents(items.entries.map((e) => e.event)) satisfies ToolsEventsResponse)
+		return json(
+			toCalendarEvents(
+				items.entries.filter(isListedLumaEvent).map((e) => e.event)
+			) satisfies ToolsEventsResponse
+		)
 	} catch (error) {
 		console.error('Could not load events for the materials maker:', error)
 		// The tool works without events: the option to start from one is just not offered.
