@@ -43,6 +43,9 @@ export const LEGACY_FORM_VERSION = 2
 // The Volunteer and Lead lines' notices that the person's details go to their chapter
 // are part of the set, so a record shows which notice they saw.
 export const CONSENT_VERSION = 'join-2026-12-13.1'
+// A bump also drops any Volunteer or Lead request a signup in progress made under
+// the old id, if it is picked up again (keptIntent): the person is asked to tick it
+// again under the new wording.
 // Ids a form loaded before the last change may still post; each stays valid. None
 // yet: no earlier id was ever deployed.
 const PAST_CONSENT_VERSIONS: readonly string[] = []

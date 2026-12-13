@@ -250,8 +250,6 @@
 	// A Volunteer or Lead request the row held that a signup picked up again did not
 	// carry over (droppedIntent): the browse card, which has no box for it, says so.
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
-	// The request the last successful post left dropped, for the browse confirmation.
-	let droppedNotice = $state<'Volunteer' | 'Lead' | null>(null)
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -517,6 +515,19 @@
 
 	const showDiscoverySpecify = $derived(DISCOVERY_SPECIFY_TRIGGERS.includes(volunteer.discovery))
 
+	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
+	// of the signup it is about to pick up for this email, or of the one it holds.
+	const browseDropped = $derived(
+		recordId ? dropped : pendingPickup ? droppedIntent(pendingPickup) : null
+	)
+
+	// From the browse card to step 2 on the same signup, to tick the request again.
+	function chooseAgain() {
+		if (!recordId) resume(basics.email)
+		mode = 'contact'
+		goToStep(2)
+	}
+
 	function startBrowse() {
 		mode = 'browse'
 		setIntent(null)
@@ -655,9 +666,7 @@
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
 						rowIntent = postedIntent(formData)
-						// The row now holds what this post wrote: a dropped request it did not
-						// ask for again is gone, which the browse card's confirmation says.
-						droppedNotice = dropped && !intentKey(rowIntent) ? dropped : null
+						// The row now holds what this post wrote.
 						dropped = null
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
@@ -1080,7 +1089,7 @@
 							() => (keepInformed = !keepInformed)
 						)}
 					{/if}
-					{#if dropped && !volunteerTicked && !leadTicked}
+					{#if dropped && !(dropped === 'Lead' ? leadTicked : volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
 						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
 					{/if}
@@ -1179,10 +1188,6 @@
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
-						{#if droppedNotice}
-							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-							<p>{@html msgs.onboarding_request_not_carried(droppedNotice)}</p>
-						{/if}
 						{#if chapterEmailAgreed && chapter}
 							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
 						{/if}
@@ -1280,6 +1285,14 @@
 									{@render universityField('loop-university')}
 								{/if}
 								{@render chapterQuestionField(true, 4)}
+								{#if browseDropped}
+									<!-- Said before the post, which writes Act now over it: the person can
+									     choose it again on step 2, on the same signup. -->
+									<p class="helper">{msgs.onboarding_request_not_carried(browseDropped)}</p>
+									<button type="button" class="back" onclick={chooseAgain}>
+										{msgs.onboarding_request_choose_again}
+									</button>
+								{/if}
 								{@render gdprConsentField()}
 								{#if onboardingLive && onboardingModeKnown}
 									{#key turnstileNonce}

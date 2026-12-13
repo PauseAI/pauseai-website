@@ -607,9 +607,11 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_lead_next_steps_unknown: string
 	// On the lead path when Volunteer was ticked too: the row holds Lead alone.
 	onboarding_lead_also_volunteer: string
-	// On the browse card's confirmation when the signup it picked up held a Volunteer
-	// or Lead request made under earlier wording, which was not carried over.
+	// On the browse card, before it is sent, when the signup it picks up holds a
+	// Volunteer or Lead request made under earlier wording, which its post won't keep;
+	// with a button (onboarding_request_choose_again) back to step 2.
 	onboarding_request_not_carried: (intent: 'Volunteer' | 'Lead') => string
+	onboarding_request_choose_again: string
 	// On step 2 above the Volunteer and Lead boxes, for the same request, until one is ticked.
 	onboarding_request_tick_again: (intent: 'Volunteer' | 'Lead') => string
 	onboarding_lead_apply_btn: string
@@ -829,7 +831,8 @@ const en: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		"You also ticked volunteering: we've noted you as a lead, which covers volunteering.",
 	onboarding_request_not_carried: (intent) =>
-		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed. To ask again, use the <a target="_blank" rel="noopener noreferrer" href="/join">join form</a>.`,
+		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed.`,
+	onboarding_request_choose_again: 'Choose it again',
 	onboarding_request_tick_again: (intent) =>
 		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed. Tick it again below if you still want it.`,
 	onboarding_lead_apply_btn: 'Apply to become a lead',
@@ -1058,7 +1061,8 @@ const de: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'Du hast auch Mitarbeit angekreuzt: Wir haben dich als Leitung vermerkt, das schließt die Mitarbeit ein.',
 	onboarding_request_not_carried: (intent) =>
-		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat. Um sie erneut zu stellen, nutze das <a target="_blank" rel="noopener noreferrer" href="/join">Beitrittsformular</a>.`,
+		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat.`,
+	onboarding_request_choose_again: 'Erneut auswählen',
 	onboarding_request_tick_again: (intent) =>
 		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat. Kreuze sie unten erneut an, wenn du sie weiterhin möchtest.`,
 	onboarding_lead_apply_btn: 'Als Leitung bewerben',
@@ -1291,7 +1295,8 @@ const fr: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		"Tu as aussi coché le bénévolat : nous t'avons noté comme responsable, ce qui inclut le bénévolat.",
 	onboarding_request_not_carried: (intent) =>
-		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Pour la refaire, utilise le <a target="_blank" rel="noopener noreferrer" href="/join">formulaire d'adhésion</a>.`,
+		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé.`,
+	onboarding_request_choose_again: 'Le choisir à nouveau',
 	onboarding_request_tick_again: (intent) =>
 		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Coche-la à nouveau ci-dessous si tu le souhaites toujours.`,
 	onboarding_lead_apply_btn: 'Postuler pour devenir responsable',
@@ -1522,7 +1527,8 @@ const es: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'También marcaste el voluntariado: te hemos anotado para liderar un grupo, lo que incluye el voluntariado.',
 	onboarding_request_not_carried: (intent) =>
-		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Para pedirlo de nuevo, usa el <a target="_blank" rel="noopener noreferrer" href="/join">formulario de inscripción</a>.`,
+		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado.`,
+	onboarding_request_choose_again: 'Elegirlo de nuevo',
 	onboarding_request_tick_again: (intent) =>
 		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Márcala de nuevo abajo si todavía lo quieres.`,
 	onboarding_lead_apply_btn: 'Solicita liderar un grupo',
@@ -1750,7 +1756,8 @@ const it: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'Hai selezionato anche il volontariato: ti abbiamo registrato come responsabile, il che include il volontariato.',
 	onboarding_request_not_carried: (intent) =>
-		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Per richiederlo di nuovo, usa il <a target="_blank" rel="noopener noreferrer" href="/join">modulo di adesione</a>.`,
+		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato.`,
+	onboarding_request_choose_again: 'Sceglilo di nuovo',
 	onboarding_request_tick_again: (intent) =>
 		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Selezionala di nuovo qui sotto se lo desideri ancora.`,
 	onboarding_lead_apply_btn: 'Candidati come leader',

@@ -248,8 +248,10 @@ that country.
   now (`keptIntent`: the saved signup records the `consent_version` it was made
   under). Otherwise it is dropped, as it was made without today's line saying the
   chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
-  until one is ticked, and the browse card's confirmation says so and links to
-  /join to ask again. A stored `stub-` id is ignored in live mode.
+  until the matching one is ticked. The browse card says so before it is sent,
+  with a button back to step 2 on the same signup. A saved signup without a
+  recorded `consent_version` came from a form before version 3, so its request
+  is dropped too. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
   post as this form's signup: consent is required and a Substack opt-in counts.
   Step 2 and the browse form always show the chapter box, so the post carries
