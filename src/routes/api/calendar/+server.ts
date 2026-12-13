@@ -18,6 +18,12 @@ export type Event = {
 	geo_latitude: number | undefined
 	geo_longitude: number | undefined
 	start_at: Date
+	/** IANA zone the event is set in (Luma only); clients fall back to the viewer's zone */
+	timezone?: string
+	/** Town, or "Online"; blank when in person but the venue is for guests only */
+	place?: string
+	/** Luma cover image */
+	cover_url?: string
 }
 
 export const prerender = false
@@ -64,14 +70,19 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 		)
 	)
 
-	const mergedEntries = allItems.flatMap((items) =>
+	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items) =>
 		items.entries.map((entry) => ({
 			event: {
 				name: entry.event.name,
 				url: entry.event.url,
 				geo_latitude: entry.event.coordinate?.latitude,
 				geo_longitude: entry.event.coordinate?.longitude,
-				start_at: new Date(entry.event.start_at)
+				start_at: new Date(entry.event.start_at),
+				timezone: entry.event.timezone || undefined,
+				place:
+					entry.event.geo_address_info?.city ||
+					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
+				cover_url: entry.event.cover_url || undefined
 			}
 		}))
 	)
@@ -123,7 +134,8 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 							: GoogleCalendar.calendarUrl(calendarId),
 						geo_latitude: coords?.latitude,
 						geo_longitude: coords?.longitude,
-						start_at: new Date(instance.start)
+						start_at: new Date(instance.start),
+						place: location ?? ''
 					}
 				})
 			}
