@@ -201,6 +201,17 @@ describe('signupResume', () => {
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
 	})
 
+	it('says a dropped request in every locale, opening /join outside the embed', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const intent of ['Volunteer', 'Lead'] as const) {
+				expect(msgs.onboarding_request_not_carried(intent), locale).toContain(
+					'target="_blank" rel="noopener noreferrer" href="/join"'
+				)
+				expect(msgs.onboarding_request_tick_again(intent), locale).not.toBe('')
+			}
+		}
+	})
+
 	it('forgets only the stored chapter answer, keeping the row', () => {
 		const saved = {
 			recordId: 'rec1',

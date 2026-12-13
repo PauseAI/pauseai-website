@@ -247,7 +247,8 @@ that country.
   always posts `Act now`) only if it was ticked under the wording the form shows
   now (`keptIntent`: the saved signup records the `consent_version` it was made
   under). Otherwise it is dropped, as it was made without today's line saying the
-  chapter gets the details; the browse card's confirmation says so and links to
+  chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
+  until one is ticked, and the browse card's confirmation says so and links to
   /join to ask again. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
   post as this form's signup: consent is required and a Substack opt-in counts.

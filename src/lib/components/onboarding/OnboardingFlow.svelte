@@ -250,6 +250,8 @@
 	// A Volunteer or Lead request the row held that a signup picked up again did not
 	// carry over (droppedIntent): the browse card, which has no box for it, says so.
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
+	// The request the last successful post left dropped, for the browse confirmation.
+	let droppedNotice = $state<'Volunteer' | 'Lead' | null>(null)
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -567,6 +569,7 @@
 		recordToken = ''
 		pickedUpFor = null
 		rowIntent = null
+		dropped = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -652,6 +655,10 @@
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
 						rowIntent = postedIntent(formData)
+						// The row now holds what this post wrote: a dropped request it did not
+						// ask for again is gone, which the browse card's confirmation says.
+						droppedNotice = dropped && !intentKey(rowIntent) ? dropped : null
+						dropped = null
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
 					}
@@ -1073,6 +1080,10 @@
 							() => (keepInformed = !keepInformed)
 						)}
 					{/if}
+					{#if dropped && !volunteerTicked && !leadTicked}
+						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
+						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
+					{/if}
 					{#each intentOptions as option (option.key)}
 						{@render choiceBox(
 							`ob-choice-${option.key}`,
@@ -1168,9 +1179,9 @@
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
-						{#if dropped}
+						{#if droppedNotice}
 							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-							<p>{@html msgs.onboarding_request_not_carried(dropped)}</p>
+							<p>{@html msgs.onboarding_request_not_carried(droppedNotice)}</p>
 						{/if}
 						{#if chapterEmailAgreed && chapter}
 							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>

@@ -610,6 +610,8 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	// On the browse card's confirmation when the signup it picked up held a Volunteer
 	// or Lead request made under earlier wording, which was not carried over.
 	onboarding_request_not_carried: (intent: 'Volunteer' | 'Lead') => string
+	// On step 2 above the Volunteer and Lead boxes, for the same request, until one is ticked.
+	onboarding_request_tick_again: (intent: 'Volunteer' | 'Lead') => string
 	onboarding_lead_apply_btn: string
 	onboarding_discovery_pauseai_social: string
 	onboarding_discovery_other_social: string
@@ -827,7 +829,9 @@ const en: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		"You also ticked volunteering: we've noted you as a lead, which covers volunteering.",
 	onboarding_request_not_carried: (intent) =>
-		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed. To ask again, use the <a href="/join">join form</a>.`,
+		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed. To ask again, use the <a target="_blank" rel="noopener noreferrer" href="/join">join form</a>.`,
+	onboarding_request_tick_again: (intent) =>
+		`Your earlier request to ${intent === 'Lead' ? 'lead or start a group' : 'volunteer'} wasn't carried over, as the form has changed. Tick it again below if you still want it.`,
 	onboarding_lead_apply_btn: 'Apply to become a lead',
 	onboarding_discovery_pauseai_social: 'PauseAI affiliated social media',
 	onboarding_discovery_other_social: 'Non-PauseAI affiliated social media',
@@ -1054,7 +1058,9 @@ const de: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'Du hast auch Mitarbeit angekreuzt: Wir haben dich als Leitung vermerkt, das schließt die Mitarbeit ein.',
 	onboarding_request_not_carried: (intent) =>
-		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat. Um sie erneut zu stellen, nutze das <a href="/join">Beitrittsformular</a>.`,
+		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat. Um sie erneut zu stellen, nutze das <a target="_blank" rel="noopener noreferrer" href="/join">Beitrittsformular</a>.`,
+	onboarding_request_tick_again: (intent) =>
+		`Deine frühere Anfrage, ${intent === 'Lead' ? 'eine Gruppe zu leiten oder zu gründen' : 'mitzuarbeiten'}, wurde nicht übernommen, da sich das Formular geändert hat. Kreuze sie unten erneut an, wenn du sie weiterhin möchtest.`,
 	onboarding_lead_apply_btn: 'Als Leitung bewerben',
 	onboarding_discovery_pauseai_social: 'PauseAI Social Media',
 	onboarding_discovery_other_social: 'Andere Social Media',
@@ -1285,7 +1291,9 @@ const fr: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		"Tu as aussi coché le bénévolat : nous t'avons noté comme responsable, ce qui inclut le bénévolat.",
 	onboarding_request_not_carried: (intent) =>
-		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Pour la refaire, utilise le <a href="/join">formulaire d'adhésion</a>.`,
+		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Pour la refaire, utilise le <a target="_blank" rel="noopener noreferrer" href="/join">formulaire d'adhésion</a>.`,
+	onboarding_request_tick_again: (intent) =>
+		`Ta demande précédente pour ${intent === 'Lead' ? 'diriger ou créer un groupe' : 'faire du bénévolat'} n'a pas été reprise, car le formulaire a changé. Coche-la à nouveau ci-dessous si tu le souhaites toujours.`,
 	onboarding_lead_apply_btn: 'Postuler pour devenir responsable',
 	onboarding_discovery_pauseai_social: 'Réseaux sociaux affiliés à PauseAI',
 	onboarding_discovery_other_social: 'Réseaux sociaux non affiliés à PauseAI',
@@ -1514,7 +1522,9 @@ const es: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'También marcaste el voluntariado: te hemos anotado para liderar un grupo, lo que incluye el voluntariado.',
 	onboarding_request_not_carried: (intent) =>
-		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Para pedirlo de nuevo, usa el <a href="/join">formulario de inscripción</a>.`,
+		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Para pedirlo de nuevo, usa el <a target="_blank" rel="noopener noreferrer" href="/join">formulario de inscripción</a>.`,
+	onboarding_request_tick_again: (intent) =>
+		`Tu solicitud anterior para ${intent === 'Lead' ? 'liderar o crear un grupo' : 'hacer voluntariado'} no se ha mantenido, porque el formulario ha cambiado. Márcala de nuevo abajo si todavía lo quieres.`,
 	onboarding_lead_apply_btn: 'Solicita liderar un grupo',
 	onboarding_discovery_pauseai_social: 'Redes sociales de PauseAI',
 	onboarding_discovery_other_social: 'Otras redes sociales',
@@ -1740,7 +1750,9 @@ const it: OnboardingMessages = {
 	onboarding_lead_also_volunteer:
 		'Hai selezionato anche il volontariato: ti abbiamo registrato come responsabile, il che include il volontariato.',
 	onboarding_request_not_carried: (intent) =>
-		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Per richiederlo di nuovo, usa il <a href="/join">modulo di adesione</a>.`,
+		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Per richiederlo di nuovo, usa il <a target="_blank" rel="noopener noreferrer" href="/join">modulo di adesione</a>.`,
+	onboarding_request_tick_again: (intent) =>
+		`La tua richiesta precedente di ${intent === 'Lead' ? 'guidare o avviare un gruppo' : 'fare volontariato'} non è stata mantenuta, perché il modulo è cambiato. Selezionala di nuovo qui sotto se lo desideri ancora.`,
 	onboarding_lead_apply_btn: 'Candidati come leader',
 	onboarding_discovery_pauseai_social: 'Social media affiliati a PauseAI',
 	onboarding_discovery_other_social: 'Social media non affiliati a PauseAI',
