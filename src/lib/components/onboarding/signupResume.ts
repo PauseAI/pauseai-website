@@ -9,6 +9,7 @@
 import {
 	INTENTS,
 	asksChapterQuestion,
+	isConsentVersion,
 	isChapterAnswer,
 	type ChapterAnswer,
 	type Intent
@@ -31,6 +32,19 @@ export type SavedSignup = {
 	// a resumed form does not ask again for that country; null when it holds none (a
 	// US signup, or a row from before the question).
 	chapterAnswer: SavedChapterAnswer | null
+	// Whether the post that saved it came from a version 3 form (it carried a known
+	// consent_version), so its Volunteer or Lead was ticked under the line saying
+	// who gets the person's details. Absent, as false, for one saved before that.
+	namedConsents?: boolean
+}
+
+// The Volunteer or Lead request a signup picked up again keeps when its boxes are
+// left unticked: only one ticked on a version 3 form. A version 2 row's request was
+// made without that line, and the post that picks it up moves it to version 3,
+// under which a volunteer or lead goes to the chapter whatever its box says; so it
+// is not carried over, and the person ticks it again if they still want it.
+export function keptIntent(saved: SavedSignup): Intent | null {
+	return saved.namedConsents === true ? saved.intent : null
 }
 
 export type SavedChapterAnswer = { answer: ChapterAnswer; country: string }
@@ -124,7 +138,8 @@ export function saveSignupFromPost(
 		recordToken,
 		keepInformed: posted(formData, 'keep_informed') === 'on',
 		intent: postedIntent(formData),
-		chapterAnswer
+		chapterAnswer,
+		namedConsents: isConsentVersion(posted(formData, 'consent_version'))
 	})
 	return chapterAnswer
 }
@@ -212,6 +227,7 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		recordToken: typeof stored.recordToken === 'string' ? stored.recordToken : '',
 		keepInformed: stored.keepInformed === true,
 		intent: isIntent(stored.intent) ? stored.intent : 'None',
-		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null
+		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null,
+		namedConsents: stored.namedConsents === true
 	}
 }

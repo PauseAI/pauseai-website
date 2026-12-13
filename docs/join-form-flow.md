@@ -427,7 +427,11 @@ where there is one, a hedged line where the list could not be read, PauseAI
 Global's organising director elsewhere. When Volunteer was ticked too, it says the
 person is noted as a lead, which covers volunteering. A signup picked up again
 (resumed) starts with every box unticked, Volunteer and Lead included, so what is
-stamped is what the person ticks then.
+stamped is what the person ticks then. Leaving Volunteer and Lead unticked keeps a
+request the row already holds only if a version 3 form made it (`keptIntent`): a
+version 2 row's request was made without the line saying the chapter gets the
+details, and the resumed post moves the row to version 3, so it is dropped and
+the person ticks it again if they still want it (the browse card likewise).
 
 ### Continuation mode
 

@@ -45,6 +45,7 @@
 		postedIntent,
 		sameEmail,
 		saveSignupFromPost,
+		keptIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
 		forgetChapterAnswer,
@@ -535,7 +536,9 @@
 		recordId = saved.recordId
 		recordToken = saved.recordToken
 		pickedUpFor = email
-		rowIntent = saved.intent
+		// Only a request made on a version 3 form is kept (keptIntent): a version 2
+		// row's would reach the chapter under version 3 without its line being shown.
+		rowIntent = keptIntent(saved)
 		resumed = true
 		// Every box starts unticked, as on a first visit: what step 2 posts is what the
 		// person ticks on it, and the post is stamped as their consent. A row's earlier

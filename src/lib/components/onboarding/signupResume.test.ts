@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { onboardingMessages } from './messages.js'
+import { CONSENT_VERSION } from './options.js'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge.js'
 import {
 	afterChapterAnswerMissing,
 	afterRecordGone,
 	failureMessage,
 	forgetChapterAnswer,
+	keptIntent,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -50,7 +52,8 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: true,
 			intent: 'Act now',
-			chapterAnswer: { answer: 'yes', country: 'Germany' }
+			chapterAnswer: { answer: 'yes', country: 'Germany' },
+			namedConsents: false
 		})
 	})
 
@@ -162,6 +165,35 @@ describe('signupResume', () => {
 		)
 	})
 
+	it("keeps a picked-up row's Volunteer or Lead request only if a version 3 form made it", () => {
+		const post = (consentVersion?: string) => {
+			const formData = new FormData()
+			formData.set('email', 'ada@example.org')
+			formData.set('country', 'France')
+			formData.set('intent', 'Volunteer')
+			if (consentVersion) formData.set('consent_version', consentVersion)
+			return formData
+		}
+		// Ticked under the line saying the chapter gets the details: kept.
+		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		// From a version 2 form (no consent_version): the request was made without that
+		// line, and picking it up moves the row to version 3, so it isn't carried over.
+		saveSignupFromPost(post(), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		// Saved by a form from before this was recorded: the same.
+		sessionStorage.setItem(
+			'pauseai-onboarding-signup',
+			JSON.stringify({
+				recordId: 'rec1',
+				email: 'ada@example.org',
+				intent: 'Lead',
+				savedAt: Date.now()
+			})
+		)
+		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+	})
+
 	it('forgets only the stored chapter answer, keeping the row', () => {
 		const saved = {
 			recordId: 'rec1',
@@ -172,7 +204,11 @@ describe('signupResume', () => {
 		}
 		saveSignup('ada@example.org', saved)
 		forgetChapterAnswer()
-		expect(loadSignup('ada@example.org')).toEqual({ ...saved, chapterAnswer: null })
+		expect(loadSignup('ada@example.org')).toEqual({
+			...saved,
+			chapterAnswer: null,
+			namedConsents: false
+		})
 		forgetSignup()
 		forgetChapterAnswer()
 		expect(loadSignup('ada@example.org')).toBeNull()
@@ -194,7 +230,8 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: true,
 			intent: 'Lead',
-			chapterAnswer: null
+			chapterAnswer: null,
+			namedConsents: false
 		})
 		formData.set('intent', 'Overlord')
 		formData.delete('keep_informed')
@@ -204,7 +241,8 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: false,
 			intent: 'None',
-			chapterAnswer: null
+			chapterAnswer: null,
+			namedConsents: false
 		})
 	})
 
