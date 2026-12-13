@@ -16,9 +16,7 @@
 		<strong>Past event</strong> · {date}{#if location}&nbsp;· {location}{/if}
 	</p>
 	<p>
-		This event is in the past. Find new events on our <Link href="/communities#events">
-			events page
-		</Link>.
+		This event is in the past. Find new events on our <Link href="/events">events page</Link>.
 	</p>
 </aside>
 

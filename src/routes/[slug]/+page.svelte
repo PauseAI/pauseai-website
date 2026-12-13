@@ -3,13 +3,16 @@
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { setPostPictures } from '$lib/post-pictures-context.svelte'
 	import type { PageData } from './$types'
+	import type { Snippet } from 'svelte'
 
 	interface Props {
 		data: PageData
+		/** Rendered above the post body, e.g. the past event note on event pages */
+		intro?: Snippet
 	}
 
 	// don't destructure to maintain reactivity for invalidation after language detection
-	let { data }: Props = $props()
+	let { data, intro }: Props = $props()
 
 	let {
 		title,
@@ -60,6 +63,8 @@
 			/>
 		</div>
 	{/if}
+
+	{@render intro?.()}
 
 	<div class="prose">
 		<data.content />

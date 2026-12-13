@@ -3,13 +3,10 @@ title: If Anyone Builds It, Everyone Dies
 slug: if-anyone-builds-it-campaign
 description: PauseAI events in support of If Anyone Builds It, Everyone Dies
 image: /iabied-event.jpg
+eventStart: '2025-09-22'
+eventDates: '22 September – 20 October 2025'
+eventLocation: '8 cities in 4 countries'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="22 September – 20 October 2025" location="8 cities in 4 countries" />
 
 The recently published New York Times Bestseller [_If Anyone Builds It, Everyone Dies_](https://ifanyonebuildsit.com/) warns of the threat of human extinction if the race to build superintelligent AI is allowed to continue.
 

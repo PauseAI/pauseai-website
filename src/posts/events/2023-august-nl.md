@@ -1,14 +1,14 @@
 ---
 title: PauseAI Protest @ The Hague, Netherlands - August 11th
 description: PauseAI protested to demand a pause on dangerous AI development.
+eventStart: '2023-08-11'
+eventDates: '11 August 2023'
+eventLocation: 'The Hague'
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
-
-<PastEventNote date="11 August 2023" location="The Hague" />
 
 <WidgetConsent>
 <div>

@@ -1,13 +1,10 @@
 ---
 title: International PauseAI Protest November 2024
 description: PauseAI protested to demand a pause on dangerous AI development.
+eventStart: '2024-11-20'
+eventDates: '20–22 November 2024'
+eventLocation: 'cities around the world'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="20–22 November 2024" location="cities around the world" />
 
 ## November 20th-22nd, in over 10 cities
 

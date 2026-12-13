@@ -5,13 +5,10 @@ description: PauseAI demonstrated outside the European Parliament to call on the
 date: '2026-02-23'
 image: /protests-san-francisco-cropped.jpeg
 news: true
+eventStart: '2026-02-23'
+eventDates: '23 February 2026'
+eventLocation: 'Brussels'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="23 February 2026" location="Brussels" />
 
 **We demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.**
 

@@ -1,8 +1,15 @@
 <script lang="ts">
+	import PastEventNote from '$lib/components/PastEventNote.svelte'
 	import Post from '../../[slug]/+page.svelte'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()
 </script>
 
-<Post {data} />
+<Post {data}>
+	{#snippet intro()}
+		{#if data.meta.eventDates}
+			<PastEventNote date={data.meta.eventDates} location={data.meta.eventLocation} />
+		{/if}
+	{/snippet}
+</Post>

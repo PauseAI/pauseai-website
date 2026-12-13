@@ -2,13 +2,10 @@
 title: PauseAI Protest @ FCDO, London, July 13th
 description: PauseAI protest, urging the United Nations Security Council to
   implement a global pause on the largest AI training runs.
+eventStart: '2023-07-13'
+eventDates: '13 July 2023'
+eventLocation: 'London'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="13 July 2023" location="London" />
 
 - PauseAI protest, urging the United Nations Security Council to implement a global pause on the largest AI training runs.
 - Where: outside the Foreign, Commonwealth and Development Office (FCDO), King Charles Street, Westminster, London, SW1A 2AH

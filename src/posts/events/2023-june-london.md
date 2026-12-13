@@ -1,13 +1,10 @@
 ---
 title: PauseAI Protest @ Parliament Square - June 8th
 description: PauseAI protested at Parliament Square to demand a summit to pause AI development.
+eventStart: '2023-06-08'
+eventDates: '8 June 2023'
+eventLocation: 'London'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="8 June 2023" location="London" />
 
 - PauseAI protest, urging Rishi Sunak to implement a pause on AI development.
 - Where: Parliament Square, London

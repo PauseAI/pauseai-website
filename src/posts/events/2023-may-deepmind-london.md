@@ -1,14 +1,14 @@
 ---
 title: PauseAI Protest @ Google DeepMind - May 19th - 22nd
 description: PauseAI protested at Google DeepMind to demand a summit to pause AI development.
+eventStart: '2023-05-19'
+eventDates: '19–22 May 2023'
+eventLocation: 'London'
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
-
-<PastEventNote date="19–22 May 2023" location="London" />
 
 <WidgetConsent>
 <div>

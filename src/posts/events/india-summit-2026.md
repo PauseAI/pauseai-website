@@ -6,13 +6,10 @@ date: 2026-02-11T12:00:00.000Z
 image: /india-summit-logo.png
 showImage: false
 news: true
+eventStart: '2026-02-16'
+eventDates: '16–20 February 2026'
+eventLocation: 'New Delhi'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="16–20 February 2026" location="New Delhi" />
 
 **World leaders met in India on February 16-20, 2026 to shape the future of AI governance. Our campaign made sure they heard from citizens before they sat down at that table.**
 

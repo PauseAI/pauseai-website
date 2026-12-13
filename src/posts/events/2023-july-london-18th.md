@@ -1,13 +1,13 @@
 ---
 title: PauseAI Protest @ FCDO, London, July 18th
+eventStart: '2023-07-18'
+eventDates: '18 July 2023'
+eventLocation: 'London'
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
-
-<PastEventNote date="18 July 2023" location="London" />
 
 <WidgetConsent>
 <div>

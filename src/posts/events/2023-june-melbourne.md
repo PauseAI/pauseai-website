@@ -1,14 +1,14 @@
 ---
 title: PauseAI Protest @ Melbourne - June 16th
 description: PauseAI held a peaceful protest at the Melbourne Convention and Exhibition Centre (MCEC) where Sam Altman was giving a talk in Melbourne.
+eventStart: '2023-06-16'
+eventDates: '16 June 2023'
+eventLocation: 'Melbourne'
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
-
-<PastEventNote date="16 June 2023" location="Melbourne" />
 
 <WidgetConsent>
 <div>

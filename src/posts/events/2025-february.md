@@ -1,13 +1,10 @@
 ---
 title: 'International Protest: Paris AI Summit — February 7–11, 2025'
 description: AI Safety should be the focus of the Paris AI Action Summit!
+eventStart: '2025-02-07'
+eventDates: '7–11 February 2025'
+eventLocation: 'Paris and cities around the world'
 ---
-
-<script>
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="7–11 February 2025" location="Paris and cities around the world" />
 
 ## AI Safety should be the focus of the Paris AI Action Summit!
 

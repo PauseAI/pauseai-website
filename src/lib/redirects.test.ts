@@ -46,7 +46,7 @@ describe('handleRedirects', () => {
 			location: '/events/pausecon-london-2026'
 		})
 		expect(redirectOf('/2025-feb')).toEqual({ status: 301, location: '/events/2025-february' })
-		expect(redirectOf('/events')).toEqual({ status: 301, location: '/communities#events' })
+		expect(redirectOf('/events')).toBeNull()
 		expect(redirectOf('/events/2024-may')).toBeNull()
 	})
 

@@ -4,13 +4,10 @@ slug: deepmind-protest-2025
 description: PauseAI protested to hold Google DeepMind to account for
   their broken promises.
 date: 2025-06-30T17:00:00.000Z
+eventStart: '2025-06-30'
+eventDates: '30 June 2025'
+eventLocation: 'London'
 ---
-
-<script>
-	import PastEventNote from '$lib/components/PastEventNote.svelte'
-</script>
-
-<PastEventNote date="30 June 2025" location="London" />
 
 PauseAI held its biggest protest yet outside Google DeepMind's London office.
 

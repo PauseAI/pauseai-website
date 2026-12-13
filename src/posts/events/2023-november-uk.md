@@ -1,14 +1,14 @@
 ---
 title: PauseAI Protest @ Bletchley Park - November 1st
 description: PauseAI protested at Bletchley Park, during the AI Safety Summit
+eventStart: '2023-11-01'
+eventDates: '1 November 2023'
+eventLocation: 'Bletchley Park'
 ---
 
 <script>
     import WidgetConsent from '$lib/components/widget-consent/WidgetConsent.svelte'
-    import PastEventNote from '$lib/components/PastEventNote.svelte'
 </script>
-
-<PastEventNote date="1 November 2023" location="Bletchley Park" />
 
 ![AI-Safety-Summit-Logo](https://github.com/joepio/pauseai/assets/47218308/4b8fe05f-3f8f-4f71-87a6-d273d67ae599)
 
