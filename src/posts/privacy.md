@@ -2,7 +2,7 @@
 title: PauseAI Privacy Policy
 ---
 
-**Effective Date:** August 13th, 2026
+**Effective Date:** December 13th, 2026
 
 ## 1. Introduction
 
@@ -36,6 +36,8 @@ Under the GDPR, we must have a "legal basis" for using your data. Here is why we
   - _Legal basis:_ **Your consent**, which you can withdraw at any time from "Cookie settings" at the bottom of every page.
 - **To Protect Against Spam:** We use Cloudflare Turnstile on our forms to distinguish human visitors from automated bots and prevent abuse.
   - _Legal basis:_ **Legitimate interest** (to keep our forms usable and protect our systems from spam and abuse).
+- **Error Monitoring:** When something on our website breaks, an error report goes to Sentry so we can fix it. It includes the page address, your browser and device type, and details of the error. Sentry sets no cookies, and we don't store IP addresses or locations.
+  - _Legal basis:_ **Legitimate interest** (keeping our website working).
 
 ## 4. Who Has Access to Your Data?
 
@@ -43,7 +45,7 @@ We never sell or trade your personal information. However, we do share it in the
 
 - **Authorized PauseAI Volunteers:** Your data may be accessed by certain PauseAI volunteers who help manage our operations. Any volunteer granted access to this data is required to sign a strict confidentiality agreement.
 - **Your National Chapter:** Because PauseAI is a global movement, we may share your contact information with the PauseAI national chapter in your country so they can coordinate local volunteer efforts with you. Please note that these national chapters are sometimes legally separate entities from Stichting PauseAI.
-- **Service Providers:** We use trusted third-party tools to run our operations, including Airtable (for our database), Substack (for our newsletter), Google Analytics, and Cloudflare (for spam protection via Turnstile).
+- **Service Providers:** We use trusted third-party tools to run our operations, including Airtable (for our database), Substack (for our newsletter), Google Analytics, Cloudflare (for spam protection via Turnstile), and Sentry (for error monitoring).
 - **Legal Requirements:** We may disclose your information if legally required to do so by public authorities.
 
 ## 5. International Data Transfers
@@ -63,14 +65,9 @@ We implement strong security measures to keep your data safe. Your personal info
 
 ## 8. Cookies
 
-We ask before using analytics cookies. On your first visit, a banner asks whether you accept Google Analytics cookies. Nothing from Google loads, and no Google cookie is set, unless you click "Accept". The site's own cookies listed below are set without asking: they only remember settings for this site, and nobody else receives them.
+We use Google Analytics cookies only if you accept them in the banner shown on your first visit. Until then, nothing from Google loads. Accepting allows analytics only. You can change your choice at any time under "Cookie settings" at the bottom of every page, and if you decline we delete Google's cookies.
 
-- **Google Analytics** (`_ga`, `_ga_VRJ4J53FC8`, and possibly `_gid`): set by Google Tag Manager only after you accept, to count visits and see how pages are used. They last up to two years. We don't use Google's advertising features, and accepting doesn't allow them. If you decline, or later change your mind under "Cookie settings" at the bottom of every page, we stop loading Google's scripts and delete Google's cookies.
-- **Your cookie choice:** we remember whether you accepted or declined in your browser's local storage (`cookie-consent`), so we don't ask on every page.
-- **Your country** (`geo_country`): used to show announcements relevant to your country. It is deleted when you close your browser.
-- **Your language** (`PARAGLIDE_LOCALE`): remembers the language you chose for the site.
-
-Forms embedded on other websites (such as our join form on chapter websites) set no Google cookies.
+We also store a few settings in your browser that only this site uses (your cookie choice, country and language), and Cloudflare Turnstile sets a technical cookie on our forms to block spam. These don't need your consent, and no one else receives them.
 
 ## 9. Your Privacy Rights
 
