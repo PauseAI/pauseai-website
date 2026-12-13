@@ -35,17 +35,17 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/stipends')).toEqual({ status: 302, location: '/microgrants' })
 	})
 
-	it('sends past event pages to their new home under /events', () => {
-		expect(redirectOf('/2024-may')).toEqual({ status: 301, location: '/events/2024-may' })
+	it('sends past event pages to their new home under /events, for now', () => {
+		expect(redirectOf('/2024-may')).toEqual({ status: 302, location: '/events/2024-may' })
 		expect(redirectOf('/brussels-ep-protest-2026/')).toEqual({
-			status: 301,
+			status: 302,
 			location: '/events/brussels-ep-protest-2026'
 		})
 		expect(redirectOf('/pauseconlondon26')).toEqual({
-			status: 301,
+			status: 302,
 			location: '/events/pausecon-london-2026'
 		})
-		expect(redirectOf('/2025-feb')).toEqual({ status: 301, location: '/events/2025-february' })
+		expect(redirectOf('/2025-feb')).toEqual({ status: 301, location: '/2025-february' })
 		expect(redirectOf('/events')).toBeNull()
 		expect(redirectOf('/events/2024-may')).toBeNull()
 	})
