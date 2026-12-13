@@ -30,6 +30,7 @@
 		inTouch,
 		watchChapterLookup,
 		followUp,
+		KNOWN_CHAPTERS,
 		chapterIsOwnEntity,
 		type ChapterLookup,
 		shownAnswer as answerShownFor
@@ -410,7 +411,9 @@
 		return isContinuation ? labels.slice(1) : labels
 	})
 
-	const chapter = $derived(chapterName(basics.country, chapterCountries ?? []))
+	// Before the list arrives, the chapters the form knows without it are named, so
+	// the UK and France never see the hedged lines first.
+	const chapter = $derived(chapterName(basics.country, chapterCountries ?? KNOWN_CHAPTERS))
 	const launchNotice = $derived(launchNoticeFor === basics.country)
 
 	// Step 1 and the browse form pick a saved row up only when they submit, but the
@@ -479,8 +482,9 @@
 			basics.newsletter
 	)
 
-	// Who follows up on Volunteer and Lead (inTouch): never a chapter for a country not
-	// asked the chapter question (the US), and unknown while the list can't be read.
+	// Who follows up on Volunteer and Lead (inTouch): the chapter, including the US
+	// national group (People for a Pause) though the US is not asked the chapter
+	// question, and unknown while the list can't be read.
 	const contact = $derived(
 		followUp(basics.country, chapter, chapterCountries !== null && !chapterLookupFailed)
 	)
@@ -599,6 +603,11 @@
 				if (rowIntent && intentKey(rowIntent)) {
 					formData.set('intent', rowIntent)
 				}
+			}
+			// A signup picked up again shows Volunteer and Lead unticked; leaving them so
+			// doesn't withdraw the Volunteer or Lead request the row already holds.
+			if (resumed && posted(formData, 'intent') === 'None' && rowIntent && intentKey(rowIntent)) {
+				formData.set('intent', rowIntent)
 			}
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)
@@ -1506,7 +1515,10 @@
 			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
-				{#if countryHasChapter}
+				{#if countryHasChapter && contact.chapter && !asksChapterQuestion(basics.country)}
+					<!-- The US national group, not a PauseAI chapter. Plain text: it carries its name. -->
+					<p>{msgs.onboarding_lead_has_group(contact.chapter)}</p>
+				{:else if countryHasChapter}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_has_chapter(basics.country)}</p>
 				{:else}
@@ -1762,6 +1774,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+
+	/* Kept in the page for aria-live, without a gap when it holds no box. */
+	.chapter-slot:empty {
+		margin-bottom: -1rem;
 	}
 
 	.intent-option {

@@ -62,6 +62,7 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 // They are also the chapters the form knows of when the chapter list can't be read,
 // so their box is offered even then.
 const OWN_ENTITY_CHAPTERS = ['United Kingdom', 'France']
+export const KNOWN_CHAPTERS: readonly string[] = OWN_ENTITY_CHAPTERS
 
 const sameCountry = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -78,7 +79,7 @@ export function chapterIsOwnEntity(country: string, lookup: ChapterLookup | null
 
 // `chapter` is the chapter's name where the country has one, or null where it has
 // none yet.
-export function chapterName(country: string, chapterCountries: string[]): string | null {
+export function chapterName(country: string, chapterCountries: readonly string[]): string | null {
 	const trimmed = country.trim()
 	const match = chapterCountries.find((name) => name.toLowerCase() === trimmed.toLowerCase())
 	if (!match) return null
@@ -325,20 +326,22 @@ function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 // `entities`: the countries the list marks as their own legal entity.
 export type ChapterLookup = { countries: string[]; failed: boolean; entities: string[] }
 
+function lookupFrom(groups: NationalGroupsApiResponse | null): ChapterLookup {
+	if (!groups) return { countries: [...OWN_ENTITY_CHAPTERS], failed: true, entities: [] }
+	const countries = groups.map((group) => group.name)
+	return {
+		// A chapter the form always knows of stays known, even if the list leaves it out.
+		countries: [
+			...countries,
+			...OWN_ENTITY_CHAPTERS.filter((name) => !countries.some((c) => sameCountry(c, name)))
+		],
+		failed: false,
+		entities: groups.filter((group) => group.ownLegalEntity === true).map((group) => group.name)
+	}
+}
+
 export function loadChapterLookup(): Promise<ChapterLookup> {
-	return loadNationalGroups().then((groups) => {
-		if (!groups) return { countries: [...OWN_ENTITY_CHAPTERS], failed: true, entities: [] }
-		const countries = groups.map((group) => group.name)
-		return {
-			// A chapter the form always knows of stays known, even if the list leaves it out.
-			countries: [
-				...countries,
-				...OWN_ENTITY_CHAPTERS.filter((name) => !countries.some((c) => sameCountry(c, name)))
-			],
-			failed: false,
-			entities: groups.filter((group) => group.ownLegalEntity === true).map((group) => group.name)
-		}
-	})
+	return loadNationalGroups().then(lookupFrom)
 }
 
 // Waits between lookups after one fails or times out: the form tries again rather
@@ -354,8 +357,16 @@ export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): (
 		void loadChapterLookup().then((lookup) => {
 			if (stopped) return
 			onLookup(lookup)
+			if (!lookup.failed) return
 			const wait = CHAPTER_LOOKUP_RETRIES_MS[retry]
-			if (lookup.failed && wait !== undefined) timer = setTimeout(() => attempt(retry + 1), wait)
+			if (wait !== undefined) {
+				timer = setTimeout(() => attempt(retry + 1), wait)
+				return
+			}
+			// Out of retries: a request still running counts whenever it answers.
+			void nationalGroupsRequest?.then((groups) => {
+				if (groups && !stopped) onLookup(lookupFrom(groups))
+			})
 		})
 	}
 	attempt(0)

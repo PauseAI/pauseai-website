@@ -214,6 +214,10 @@ describe('the chapter email box', () => {
 		}
 		// The US is still not asked the chapter question, so it has no box.
 		expect(chapterQuestion(en, 'box', 'United States', name)).toBeNull()
+		// Its lead step calls it PauseAI's national group, not a PauseAI chapter.
+		for (const msgs of Object.values(onboardingMessages)) {
+			expect(msgs.onboarding_lead_has_group('People for a Pause')).toContain('People for a Pause')
+		}
 	})
 
 	it('knows who follows up only once the chapter list is known', () => {
@@ -459,6 +463,23 @@ describe('the chapter list lookup', () => {
 		const stop = watchChapterLookup((lookup) => seen.push(lookup.failed))
 		await vi.runAllTimersAsync()
 		expect(seen).toEqual([true, false])
+		stop()
+	})
+
+	it('still takes an answer that comes after the last retry', async () => {
+		vi.useFakeTimers()
+		let answer: (response: Response) => void = () => {}
+		const late = new Promise<Response>((resolve) => (answer = resolve))
+		vi.stubGlobal('fetch', vi.fn().mockReturnValue(late))
+		const { watchChapterLookup } = await fresh()
+		const seen: boolean[] = []
+		const stop = watchChapterLookup((lookup) => seen.push(lookup.failed))
+		await vi.runAllTimersAsync()
+		// Three timed-out lookups (the first and two retries), then the answer arrives.
+		expect(seen).toEqual([true, true, true])
+		answer(Response.json([{ name: 'Netherlands' }]))
+		await vi.runAllTimersAsync()
+		expect(seen).toEqual([true, true, true, false])
 		stop()
 	})
 })
