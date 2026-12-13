@@ -14,6 +14,7 @@
 	import Toc from '$lib/components/Toc.svelte'
 	import UsVisitorModal from '$lib/components/UsVisitorModal.svelte'
 	import { url as rootUrl } from '$lib/config'
+	import { isReloadPending } from '$lib/cookieConsent'
 	import { searchOpen } from '$lib/stores/searchModal'
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
@@ -95,10 +96,18 @@
 	$effect(() => {
 		if (updated.current) document.body.dataset.sveltekitReload = ''
 	})
-	beforeNavigate(({ type }) => {
+	beforeNavigate(({ type, to, cancel }) => {
 		// The address bar already shows the target, so reload it: assigning a URL with a hash would only
 		// scroll. Not cancelled: SvelteKit undoes a cancelled popstate with history.go().
-		if (updated.current && type === 'popstate') location.reload()
+		if ((updated.current || isReloadPending()) && type === 'popstate') {
+			location.reload()
+			return
+		}
+		// Declined cookies on a page with unsaved input: leave Google Tag Manager behind with a full load.
+		if (isReloadPending() && to && type !== 'leave') {
+			cancel()
+			location.href = to.url.href
+		}
 	})
 
 	onMount(async () => {

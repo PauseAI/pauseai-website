@@ -2,8 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('$app/environment', () => ({ browser: true }))
 
-const { accept, clearGoogleCookies, decline, googleCookieNames, storedChoice } =
-	await import('./cookieConsent')
+const {
+	accept,
+	clearGoogleCookies,
+	decline,
+	googleCookieNames,
+	hasUnsavedInput,
+	isReloadPending,
+	reloadOnNextNavigation,
+	storedChoice
+} = await import('./cookieConsent')
 
 // A cookie jar that understands enough of document.cookie: name, domain and max-age=0.
 function fakeDocument(initial: { name: string; domain?: string }[]) {
@@ -58,9 +66,9 @@ describe('googleCookieNames', () => {
 	it("finds GA's cookies and nothing else", () => {
 		expect(
 			googleCookieNames(
-				'geo_country=GB; _ga=GA1.1.1; _ga_VRJ4J53FC8=GS1; _gid=GA1; _gat_UA1=1; _gcl_au=1; x_ga=1; _gcl=1'
+				'geo_country=GB; _ga=GA1.1.1; _ga_VRJ4J53FC8=GS1; _gid=GA1; _gat_UA1=1; _gcl_au=1; _gac_UA1=1; _dc_gtm_UA1=1; x_ga=1; _gcl=1'
 			)
-		).toEqual(['_ga', '_ga_VRJ4J53FC8', '_gid', '_gat_UA1', '_gcl_au'])
+		).toEqual(['_ga', '_ga_VRJ4J53FC8', '_gid', '_gat_UA1', '_gcl_au', '_gac_UA1', '_dc_gtm_UA1'])
 	})
 })
 
@@ -136,5 +144,51 @@ describe('decline', () => {
 			ad_personalization: 'denied'
 		})
 		expect(doc.names()).toEqual([])
+	})
+})
+
+describe('hasUnsavedInput', () => {
+	const root = (controls: object[]) => ({
+		querySelectorAll: () => controls as unknown as NodeListOf<Element>
+	})
+
+	it('is false for a page as it loaded', () => {
+		expect(
+			hasUnsavedInput(
+				root([
+					{ type: 'text', value: '', defaultValue: '' },
+					{ type: 'email', value: 'a@b.c', defaultValue: 'a@b.c' },
+					{ type: 'checkbox', checked: false, defaultChecked: false },
+					{ options: [{ selected: true, defaultSelected: true }] },
+					// Set by scripts, not typed: Turnstile's token
+					{ type: 'hidden', value: 'token', defaultValue: '' }
+				])
+			)
+		).toBe(false)
+	})
+
+	it.each([
+		['typed text', { type: 'text', value: 'Ada', defaultValue: '' }],
+		['a textarea', { type: 'textarea', value: 'Hi', defaultValue: '' }],
+		['a ticked box', { type: 'checkbox', checked: true, defaultChecked: false }],
+		[
+			'a changed select',
+			{
+				options: [
+					{ selected: false, defaultSelected: true },
+					{ selected: true, defaultSelected: false }
+				]
+			}
+		]
+	])('is true after %s', (_, control) => {
+		expect(hasUnsavedInput(root([control]))).toBe(true)
+	})
+})
+
+describe('reloadOnNextNavigation', () => {
+	it('marks a full load as pending', () => {
+		expect(isReloadPending()).toBe(false)
+		reloadOnNextNavigation()
+		expect(isReloadPending()).toBe(true)
 	})
 })

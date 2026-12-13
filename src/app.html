@@ -8,8 +8,10 @@
 
 		<!-- Google Tag Manager -->
 		<script>
-			// Nothing of Google's loads until the visitor accepts cookies (CookieConsent.svelte stores the
-			// choice under this key and calls loadGoogleTagManager on Accept). Consent Mode v2, basic:
+			// Nothing of Google's loads until the visitor accepts cookies. CookieConsent.svelte stores the
+			// choice in localStorage under 'cookie-consent' (CONSENT_KEY in $lib/cookieConsent.ts, which
+			// must match the key read at the end of this block) and calls loadGoogleTagManager on Accept.
+			// Consent Mode v2, basic:
 			// the default (all denied) goes first in the dataLayer, before any Google script.
 			window.dataLayer = window.dataLayer || []
 			window.gtag = function () {

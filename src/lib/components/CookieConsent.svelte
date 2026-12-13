@@ -5,6 +5,8 @@
 		clearGoogleCookies,
 		cookieSettingsOpen,
 		decline,
+		hasUnsavedInput,
+		reloadOnNextNavigation,
 		storedChoice
 	} from '$lib/cookieConsent'
 	import * as m from '$lib/paraglide/messages.js'
@@ -15,13 +17,24 @@
 	let undecided = $state(false)
 	let current = $state<'accepted' | 'declined' | null>(null)
 	let banner: HTMLElement | undefined = $state()
+	let bannerHeight = $state(0)
+	// What had focus when Cookie settings opened (its footer button), to return focus to on close.
+	let opener: HTMLElement | null = null
 
 	// Opened from the footer: move focus to the banner so keyboard and screen-reader users find it.
 	$effect(() => {
 		if ($cookieSettingsOpen) {
 			current = storedChoice()
+			opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
 			void tick().then(() => banner?.querySelector('button')?.focus())
 		}
+	})
+
+	// The banner is fixed to the bottom: keep the end of the page (the footer) scrollable into view.
+	$effect(() => {
+		const shown = undecided || $cookieSettingsOpen
+		document.body.style.paddingBottom = shown ? `${bannerHeight}px` : ''
+		return () => (document.body.style.paddingBottom = '')
 	})
 
 	onMount(() => {
@@ -31,17 +44,34 @@
 		if (choice !== 'accepted') clearGoogleCookies()
 	})
 
+	function close() {
+		const wasSettings = $cookieSettingsOpen
+		$cookieSettingsOpen = false
+		if (wasSettings) opener?.focus()
+		opener = null
+	}
+
 	function choose(choice: 'accepted' | 'declined') {
 		undecided = false
-		$cookieSettingsOpen = false
+		close()
 		if (choice === 'accepted') {
 			accept()
 		} else if (decline()) {
-			// Google Tag Manager was running on this page: reload without it.
-			location.reload()
+			// Google Tag Manager was running on this page: reload without it, unless that would lose what
+			// the visitor typed into a form. Then the next navigation is a full load instead.
+			if (hasUnsavedInput(document)) reloadOnNextNavigation()
+			else location.reload()
 		}
 	}
+
+	function onkeydown(event: KeyboardEvent) {
+		// Cookie settings closes with Escape, keeping the stored choice. A first-visit banner doesn't:
+		// it waits for a choice.
+		if (event.key === 'Escape' && $cookieSettingsOpen) close()
+	}
 </script>
+
+<svelte:window {onkeydown} />
 
 {#if undecided || $cookieSettingsOpen}
 	<section
@@ -49,6 +79,7 @@
 		aria-label={m.cookie_consent_label()}
 		data-pagefind-ignore
 		bind:this={banner}
+		bind:clientHeight={bannerHeight}
 	>
 		<p>
 			{m.cookie_consent_text()}

@@ -63,7 +63,7 @@ We implement strong security measures to keep your data safe. Your personal info
 
 ## 8. Cookies
 
-We ask before setting any cookie that isn't needed for the site to work. On your first visit, a banner asks whether you accept Google Analytics cookies. Nothing from Google loads, and no Google cookie is set, unless you click "Accept".
+We ask before using analytics cookies. On your first visit, a banner asks whether you accept Google Analytics cookies. Nothing from Google loads, and no Google cookie is set, unless you click "Accept". The site's own cookies listed below are set without asking: they only remember settings for this site, and nobody else receives them.
 
 - **Google Analytics** (`_ga`, `_ga_VRJ4J53FC8`, and possibly `_gid`): set by Google Tag Manager only after you accept, to count visits and see how pages are used. They last up to two years. We don't use Google's advertising features, and accepting doesn't allow them. If you decline, or later change your mind under "Cookie settings" at the bottom of every page, we stop loading Google's scripts and delete Google's cookies.
 - **Your cookie choice:** we remember whether you accepted or declined in your browser's local storage (`cookie-consent`), so we don't ask on every page.

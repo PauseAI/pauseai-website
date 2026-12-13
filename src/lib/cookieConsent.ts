@@ -15,9 +15,12 @@ export function storedChoice(): CookieChoice | null {
 	return value === 'accepted' || value === 'declined' ? value : null
 }
 
-const GOOGLE_COOKIE = /^(_ga|_ga_.+|_gid|_gat.*|_gcl_.+)$/
+const GOOGLE_COOKIE = /^(_ga|_ga_.+|_gac_.+|_gid|_gat.*|_gcl_.+|_dc_gtm_.+)$/
 
-/** Names of Google's cookies (`_ga`, `_ga_<id>`, `_gid`, `_gat*`, `_gcl_*`) in a `document.cookie` string. */
+/**
+ * Names of Google's cookies (`_ga`, `_ga_<id>`, `_gac_*`, `_gid`, `_gat*`, `_gcl_*`, `_dc_gtm_*`) in a
+ * `document.cookie` string.
+ */
 export function googleCookieNames(cookies: string): string[] {
 	return cookies
 		.split(';')
@@ -61,4 +64,45 @@ export function decline(): boolean {
 	}
 	clearGoogleCookies()
 	return loaded
+}
+
+// Form controls whose value isn't something the visitor typed or picked.
+const NOT_INPUT = new Set(['hidden', 'submit', 'button', 'reset', 'image'])
+
+type FormControl = {
+	type?: string
+	value?: string
+	defaultValue?: string
+	checked?: boolean
+	defaultChecked?: boolean
+	options?: ArrayLike<{ selected: boolean; defaultSelected: boolean }>
+}
+
+/** Whether any form control under `root` differs from how the page loaded it: a reload would lose it. */
+export function hasUnsavedInput(root: Pick<ParentNode, 'querySelectorAll'>): boolean {
+	return Array.from(root.querySelectorAll('input, textarea, select')).some((el) => {
+		const control = el as unknown as FormControl
+		if (control.options) {
+			return Array.from(control.options).some((o) => o.selected !== o.defaultSelected)
+		}
+		if (control.type && NOT_INPUT.has(control.type)) return false
+		if (control.type === 'checkbox' || control.type === 'radio') {
+			return control.checked !== control.defaultChecked
+		}
+		return control.value !== control.defaultValue
+	})
+}
+
+/**
+ * Set after Decline when Google Tag Manager is still on the page because reloading straight away
+ * would lose what the visitor typed: the next navigation is then a full page load, without it.
+ */
+let reloadPending = false
+
+export function reloadOnNextNavigation() {
+	reloadPending = true
+}
+
+export function isReloadPending() {
+	return reloadPending
 }
