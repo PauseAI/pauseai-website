@@ -162,6 +162,10 @@ describe('signupResume', () => {
 			expect(failureMessage({ chapterAnswerHeld: true, message: 'English' }, msgs), locale).toBe(
 				msgs.onboarding_chapter_answer_held
 			)
+			// The US note, as plain text.
+			const us = failureMessage({ usVolunteering: true, message: 'English' }, msgs)
+			expect(us, locale).toContain('People for a Pause')
+			expect(us, locale).not.toContain('<a')
 			// It says who can change the answer.
 			expect(msgs.onboarding_chapter_answer_held, locale).toContain('privacy@pauseai.info')
 			expect(failureMessage({ message: 'From the server' }, msgs), locale).toBe('From the server')

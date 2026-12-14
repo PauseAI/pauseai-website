@@ -989,13 +989,12 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Form version': FORM_VERSION
 		})
 		const us = { ...usSignup, consent_version: CONSENT_VERSION, consent_shown: '1' }
-		const first = await submit({ ...us, intent: 'Volunteer' })
-		// Back from the volunteer step, Global ticked, submitted again.
+		const first = await submit({ ...us, newsletter: 'on' })
+		// Back to step 2, Global ticked, submitted again.
 		await submit({
 			...us,
 			record_id: 'recAda',
 			record_token: String(first.recordToken),
-			intent: 'Volunteer',
 			keep_informed: 'on'
 		})
 		expect(writtenFields(updateRecord)).toMatchObject({
@@ -1003,6 +1002,19 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
+	})
+
+	it('refuses a Volunteer or Lead request from the US, where People for a Pause organises it', async () => {
+		const us = { ...usSignup, consent_version: CONSENT_VERSION, consent_shown: '1' }
+		for (const intent of ['Volunteer', 'Lead']) {
+			createRecord.mockClear()
+			const refused = await submit({ ...us, intent, keep_informed: 'on' })
+			expect(refused.status).toBe(400)
+			expect(refused.data?.usVolunteering).toBe(true)
+			expect(createRecord).not.toHaveBeenCalled()
+		}
+		// Global's email is fine.
+		expect(await submit({ ...us, keep_informed: 'on' })).toMatchObject({ success: true })
 	})
 
 	it('refuses a step 2 signup with no box ticked', async () => {

@@ -117,6 +117,8 @@ const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: tru
 // The English copy is the form's own, so the two never drift apart.
 const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
 const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
+const US_VOLUNTEERING =
+	'In the US, People for a Pause organises volunteering. Head over to peopleforapause.org/get-involved to get involved.'
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
@@ -291,6 +293,13 @@ export const actions: Actions = {
 		}
 		if (!isIntent(intent)) {
 			return fail(400, { message: 'Please choose what brings you here.' })
+		}
+		// No Volunteer or Lead in the US (Harry, 14 Dec): People for a Pause organises
+		// volunteering there and gets no data from us, and the form offers neither. A post
+		// asking for one anyway (a form loaded before, or a crafted one) is refused;
+		// `usVolunteering` has the form show its own copy of the note.
+		if (country && !asksChapterQuestion(country) && (intent === 'Volunteer' || intent === 'Lead')) {
+			return fail(400, { message: US_VOLUNTEERING, usVolunteering: true })
 		}
 		// Other updates (the volunteer step, the /subscribe continuation) already
 		// consented at the signup; require consent only there.

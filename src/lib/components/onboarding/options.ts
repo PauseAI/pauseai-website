@@ -42,9 +42,11 @@ export const LEGACY_FORM_VERSION = 2
 // every stored id can still be turned into the text the person saw.
 // The Volunteer and Lead lines' notices that the person's details go to their chapter
 // are part of the set, so a record shows which notice they saw.
-// join-2026-12-14.1 covers the contact line under the chapter box too: it was added
-// the same day, before the id served any real signup (only this branch's preview,
-// which saves nothing), so the id kept one meaning wherever it was recorded.
+// join-2026-12-14.1 also covers the changes made the same day after it was set (the
+// contact line under the chapter box, no "a separate organisation", Global's box
+// without its sub-line, the US lines): all before the id served any real signup
+// (only this branch's preview, which saves nothing), so it kept one meaning wherever
+// it was recorded.
 export const CONSENT_VERSION = 'join-2026-12-14.1'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it

@@ -489,9 +489,9 @@
 			basics.newsletter
 	)
 
-	// Who follows up on Volunteer and Lead (inTouch): the chapter, including the US
-	// national group (People for a Pause) though the US is not asked the chapter
-	// question, and unknown while the list can't be read.
+	// Who follows up on Volunteer and Lead (inTouch): the chapter where there is one,
+	// unknown while the list can't be read, and PauseAI Global otherwise; never a
+	// chapter in the US, which has none (Harry, 14 Dec).
 	const contact = $derived(
 		followUp(basics.country, chapter, chapterCountries !== null && !chapterLookupFailed)
 	)
@@ -602,6 +602,8 @@
 		// included: their lines say who gets the person's details, and the post is
 		// stamped with the wording shown, so what is recorded is what they tick now.
 		if (saved) setIntent(null)
+		// No Volunteer or Lead in the US: a pick made for another country doesn't carry over.
+		if (isUS) setIntent(null)
 		goToStep(2)
 	}
 
@@ -630,13 +632,20 @@
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			if (posted(formData, 'mode') === 'browse') {
 				if (!recordId) resume(email)
-				if (rowIntent && intentKey(rowIntent)) {
+				if (rowIntent && intentKey(rowIntent) && asksChapterQuestion(posted(formData, 'country'))) {
 					formData.set('intent', rowIntent)
 				}
 			}
 			// A signup picked up again shows Volunteer and Lead unticked; leaving them so
-			// doesn't withdraw the Volunteer or Lead request the row already holds.
-			if (resumed && posted(formData, 'intent') === 'None' && rowIntent && intentKey(rowIntent)) {
+			// doesn't withdraw the Volunteer or Lead request the row already holds. Not in
+			// the US, which has neither (the server refuses them there).
+			if (
+				resumed &&
+				asksChapterQuestion(posted(formData, 'country')) &&
+				posted(formData, 'intent') === 'None' &&
+				rowIntent &&
+				intentKey(rowIntent)
+			) {
 				formData.set('intent', rowIntent)
 			}
 			// The only place record_id is posted, so every form gets the checks above.
@@ -1102,7 +1111,7 @@
 							() => (keepInformed = !keepInformed)
 						)}
 					{/if}
-					{#if dropped && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
+					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
 						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
 					{/if}

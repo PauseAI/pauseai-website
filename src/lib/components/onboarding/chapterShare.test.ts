@@ -46,7 +46,7 @@ describe('the chapter email box', () => {
 		expect(chapterQuestion(en, 'box', 'Portugal', null)!.contact).toBeUndefined()
 	})
 
-	it('says a separate organisation only for a chapter that is its own legal entity', () => {
+	it("calls a chapter PauseAI's local chapter only when it isn't its own legal entity", () => {
 		const local = chapterQuestion(en, 'box', 'Netherlands', 'PauseAI Netherlands', false, false)!
 		expect(local.yes).toBe('Email me news, events and campaigns from PauseAI Netherlands')
 		expect(local.body).toBe(

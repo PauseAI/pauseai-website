@@ -207,12 +207,15 @@ export function failureMessage(
 		| 'onboarding_check_choices'
 		| 'onboarding_form_outdated'
 		| 'onboarding_chapter_answer_held'
+		| 'onboarding_us_note'
 		| 'onboarding_error_generic'
 	>
 ): string {
 	if (data?.chapterAnswerMissing === true) return msgs.onboarding_check_choices
 	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
 	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
+	// The step 1 note, as plain text for the toast.
+	if (data?.usVolunteering === true) return msgs.onboarding_us_note.replace(/<[^>]+>/g, '')
 	const message = data?.message
 	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
 }
