@@ -62,16 +62,6 @@ export function keptIntent(saved: SavedSignup, country: string): Intent | null {
 	return saved.intent
 }
 
-// Whether the browse card's post leaves the row's Volunteer or Lead request as it is
-// (it posts `Keep`): when the saved signup holds one that still holds for the country
-// the card sends (not droppedIntent). Its own last post is what the saved signup holds.
-export function browseKeepsRequest(saved: SavedSignup | null, country: string): boolean {
-	if (!saved || (saved.intent !== 'Volunteer' && saved.intent !== 'Lead')) return false
-	// Never in the US, which has neither (the server lowers it there too).
-	if (!asksChapterQuestion(country)) return false
-	return droppedIntent(saved, country) === null
-}
-
 // The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the
 // request it keeps (keptIntent), so the screen matches what the post sends, the
 // person can untick it to withdraw it, and a volunteer goes on to the volunteer step.
@@ -184,14 +174,15 @@ export function postedIntent(formData: FormData): Intent {
 // row held before it, stands, except in the United States, where the server clears
 // it. Returns the answer the row now holds, which the form must take as its own:
 // asking again or not for a country follows it.
-// `intent`: what the row's Intent now is, where the post's own `intent` doesn't say
-// (the browse card's `Keep`, which leaves it as it was, or wrote Act now).
+// `keepFrom`: the saved signup a browse post on an existing signup leaves its request
+// with (the server doesn't write Intent then): its intent, and the wording and country
+// that request was made under, stay as they were.
 export function saveSignupFromPost(
 	formData: FormData,
 	recordId: string,
 	recordToken: string,
 	held: SavedChapterAnswer | null,
-	intent?: Intent
+	keepFrom?: SavedSignup
 ): SavedChapterAnswer | null {
 	const answer = posted(formData, 'chapter_share')
 	const country = posted(formData, 'country')
@@ -204,10 +195,12 @@ export function saveSignupFromPost(
 		recordId,
 		recordToken,
 		keepInformed: posted(formData, 'keep_informed') === 'on',
-		intent: intent ?? postedIntent(formData),
+		intent: keepFrom ? keepFrom.intent : postedIntent(formData),
 		chapterAnswer,
-		consentVersion: posted(formData, 'consent_version'),
-		country
+		consentVersion: keepFrom
+			? (keepFrom.consentVersion ?? '')
+			: posted(formData, 'consent_version'),
+		country: keepFrom ? (keepFrom.country ?? '') : country
 	})
 	return chapterAnswer
 }

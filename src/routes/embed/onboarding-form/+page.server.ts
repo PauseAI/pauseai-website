@@ -123,12 +123,6 @@ const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
 const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
 // The form's own English copy, as for CHAPTER_ANSWER_HELD.
 const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
-// What the browse card posts as `intent` on a signup it updates, to leave the row's
-// Intent alone (a Volunteer or Lead request it can't show is neither kept nor lowered
-// by it); see browseKeepsRequest in signupResume.ts. On a signup key the record then
-// carries no Intent, which CiviCRM leaves as stored (it never clears a stored value on
-// an update).
-const KEEP_INTENT = 'Keep'
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
@@ -236,17 +230,14 @@ export const actions: Actions = {
 		const email = getString(data, 'email')
 		const country = getString(data, 'country')
 		const city = getString(data, 'city')
-		// The browse card has no Volunteer or Lead box: on an existing signup it posts
-		// `Keep`, which leaves the row's Intent as it is (KEEP_INTENT).
-		const postedIntent = getString(data, 'intent')
-		const browseKeep =
-			postedIntent === KEEP_INTENT &&
-			getString(data, 'mode') === 'browse' &&
-			!!getString(data, 'record_id')
-		// No Volunteer or Lead request is kept in the US: Act now replaces it there.
-		const keepIntent = browseKeep && asksChapterQuestion(getString(data, 'country'))
-		const intent = browseKeep ? 'Act now' : postedIntent
+		const intent = getString(data, 'intent')
 		const mode = getString(data, 'mode') === 'browse' ? 'browse' : 'contact'
+		// The browse card on a signup that already exists (picked up again, or created on
+		// this form) sends only PauseAI Global's email choice (with the basics): it shows no
+		// Volunteer, Lead or chapter box for it, so it leaves the row's Intent and chapter
+		// answer as they are, and never moves a version 2 row to version 3. A version 2
+		// row stays so until the full form is used.
+		const browseHeld = mode === 'browse' && !!getString(data, 'record_id')
 		const newsletter = data.get('newsletter') === 'on'
 		const keepInformed = data.get('keep_informed') === 'on'
 		// GDPR consent gates every record-creating submission. Updates carry no
@@ -336,7 +327,7 @@ export const actions: Actions = {
 
 		const fields: FieldSet = {
 			Email: email,
-			...(keepIntent ? {} : { Intent: intent }),
+			...(browseHeld ? {} : { Intent: intent }),
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,
@@ -362,7 +353,9 @@ export const actions: Actions = {
 		// yet, so a retried create whose first attempt never landed is still whole.
 		if (!existingRecordId || toCrm) {
 			fields['Signup source'] = signupSource(isSubscribeForm ? 'subscribe' : 'join', country)
-			fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
+			// Not from the browse card on a signup that exists: CiviCRM would move a version 2
+			// contact to version 3 on it.
+			if (!browseHeld) fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
 			// CiviCRM sends the signup emails only for rows marked as its own. Create-only, so
 			// a row's sender is fixed when it is created and no later post can change it.
 			fields['Signup emails sent by'] = 'CiviCRM'
@@ -463,21 +456,6 @@ export const actions: Actions = {
 		}
 		const storedCountry = typeof storedRow?.Country === 'string' ? storedRow.Country.trim() : ''
 		const chapterCountry = country || storedCountry
-		// `Keep` holds only while the row's request was made for this country under
-		// version 3 (its line named this chapter); on an Airtable row whose country or
-		// version says otherwise, and anywhere in the US, Act now replaces it.
-		if (
-			keepIntent &&
-			(!asksChapterQuestion(chapterCountry) ||
-				(storedRow &&
-					((country && storedCountry.toLowerCase() !== country.toLowerCase()) ||
-						(Number(storedRow['Form version']) || 0) < FORM_VERSION)))
-		) {
-			fields.Intent = 'Act now'
-		}
-		// Tells the form a `Keep` was written as Act now, so it saves what the row holds.
-		const requestLowered =
-			keepIntent && fields.Intent === 'Act now' ? { intentWritten: 'Act now' } : {}
 		// No Volunteer or Lead in the US (Harry, 14 Dec): People for a Pause organises
 		// volunteering there and gets no data from us, and the form offers neither. A post
 		// asking for one anyway (a form loaded before, or a crafted one) is refused, by the
@@ -492,7 +470,10 @@ export const actions: Actions = {
 				return fail(400, { message: 'Please select a country from the list.' })
 			}
 		}
-		if (chapterCountry && !asksChapterQuestion(chapterCountry)) {
+		if (browseHeld) {
+			// The browse card on a signup that exists shows no chapter box: the row's answer
+			// stands, whatever is posted.
+		} else if (chapterCountry && !asksChapterQuestion(chapterCountry)) {
 			fields['GDPR chapter share permission'] = false
 			fields['GDPR chapter share wording'] = ''
 		} else if (chapterCountry && chapterAnswer !== null) {
@@ -546,6 +527,7 @@ export const actions: Actions = {
 			namedConsents &&
 			isSignup &&
 			existingRecordId &&
+			!browseHeld &&
 			chapterCountry &&
 			asksChapterQuestion(chapterCountry) &&
 			chapterAnswer === null
@@ -555,7 +537,11 @@ export const actions: Actions = {
 		// Its answers then move a version 2 Airtable row to version 3, so they are read
 		// by version 3's rules. (CiviCRM is sent Form version on every post.)
 		const upgradesRow =
-			namedConsents && isSignup && storedRow !== null && storedFormVersion < FORM_VERSION
+			namedConsents &&
+			isSignup &&
+			!browseHeld &&
+			storedRow !== null &&
+			storedFormVersion < FORM_VERSION
 		if (upgradesRow) fields['Form version'] = FORM_VERSION
 
 		// Proof of what the person agreed to by email, and when: the wording set the
@@ -573,13 +559,16 @@ export const actions: Actions = {
 			fields['Consent recorded at'] = new Date().toISOString()
 			// Never a version 3 stamp beside an older Form version: CiviCRM moves a version 2
 			// contact to version 3 only on a post carrying both (pauseai-civicrm #1559), and
-			// an Airtable row stamped here follows version 3 already or is moved above.
-			fields['Form version'] = FORM_VERSION
+			// an Airtable row stamped here follows version 3 already or is moved above. Not
+			// from the browse card on a signup that exists, which moves nothing: CiviCRM keeps
+			// these fields only for a contact already on version 3, and on Airtable it is
+			// stamped only then (rowFollowsNamedConsents).
+			if (!browseHeld) fields['Form version'] = FORM_VERSION
 		}
 		// The box in the chapter's place where the country has no chapter yet: one
 		// email from PauseAI Global when a chapter starts there. Only from a post that
 		// showed it: one carrying the no-chapter note as its chapter answer.
-		if (namedConsents && rowFollowsNamedConsents && chapterAnswer !== null) {
+		if (namedConsents && rowFollowsNamedConsents && chapterAnswer !== null && !browseHeld) {
 			fields['Chapter launch notice'] =
 				data.get('chapter_launch_notice') === 'on' &&
 				offersLaunchNotice(chapterCountry, chapterWording)
@@ -642,8 +631,7 @@ export const actions: Actions = {
 			return {
 				success: true,
 				recordId: key,
-				recordToken: existingRecordId ? await issueContinuationToken(key) : token,
-				...requestLowered
+				recordToken: existingRecordId ? await issueContinuationToken(key) : token
 			}
 		}
 
@@ -668,7 +656,7 @@ export const actions: Actions = {
 			if (newsletter && isSignup) {
 				await afterResponse(platform, subscribeToSubstackNewsletter(email))
 			}
-			return { success: true, recordId, recordToken: await issueToken(recordId), ...requestLowered }
+			return { success: true, recordId, recordToken: await issueToken(recordId) }
 		}
 
 		// Recorded only for stub inspection, so it is resolved here rather than on
@@ -699,8 +687,7 @@ export const actions: Actions = {
 			success: true,
 			recordId,
 			recordToken: await issueToken(recordId),
-			submission,
-			...requestLowered
+			submission
 		}
 	}
 }

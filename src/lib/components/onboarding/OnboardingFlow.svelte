@@ -43,13 +43,11 @@
 		heldChapterAnswer,
 		loadSignup as loadSavedSignup,
 		posted,
-		postedIntent,
 		sameEmail,
 		saveSignupFromPost,
 		resumedIntentKey,
 		nextIntentBoxes,
 		type IntentBoxes,
-		browseKeepsRequest,
 		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
@@ -74,7 +72,6 @@
 		getWeeklyHours,
 		getIntentOptions,
 		INTENT_VALUES,
-		type Intent,
 		type ChapterAnswer,
 		type IntentKey
 	} from './options'
@@ -258,12 +255,6 @@
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	// The saved signup picked up, while nothing has been sent since (resumed).
 	let pickedUp: SavedSignup | null = null
-	// The signup as this form's last successful post saved it (or as picked up), with its
-	// email, in case sessionStorage is blocked or the saved copy expires (heldSignup).
-	let lastSaved = $state.raw<{ email: string; signup: SavedSignup } | null>(null)
-	// Set when the browse card cleared step 2's boxes, so Continue sets them again from
-	// the row this form posted to.
-	let fromBrowse = false
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
 	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
@@ -542,29 +533,17 @@
 
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
 	// of the signup held for this email, or of the one it would pick up for it.
-	const browseDroppedRequest = $derived.by(() => {
-		const saved = heldSignup(basics.email)
-		return saved ? droppedIntent(saved, basics.country) : null
-	})
-
-	// From the browse card back to step 1, its fields kept: Continue checks them and
-	// picks the signup up again, and step 2 asks for the request again.
-	function chooseAgain() {
-		// Not while the card's post is in flight: it would land after the switch.
-		if (submitting) return
-		mode = 'contact'
-		// The boxes as step 2 last showed them, which the browse card cleared.
-		setIntent(null)
-		// Continue sets the boxes again from the signup picked up.
-		appliedFor = null
-		intentTouched = { volunteer: false, lead: false }
-		goToStep(1)
-	}
+	// The browse card on a signup that already exists for this email (held, or about to
+	// be picked up) sends only PauseAI Global's email choice: the server leaves the row's
+	// Volunteer, Lead and chapter answers as they are, so the card shows no chapter box.
+	const browseHeld = $derived(
+		(!!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
+			!!savedFor(basics.email)
+	)
 
 	function startBrowse() {
 		mode = 'browse'
 		setIntent(null)
-		fromBrowse = true
 		// Coming back, Continue sets the boxes again from the signup picked up.
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
@@ -584,16 +563,6 @@
 		return saved
 	}
 
-	// What the row this form holds was last saved with, for its email: the stored copy,
-	// or, where storage is blocked or the copy has expired, the one kept in memory.
-	function heldSignup(email: string): SavedSignup | null {
-		const stored = savedFor(email)
-		if (stored) return stored
-		if (!recordId || !lastSaved || !sameEmail(lastSaved.email, email)) return null
-		// Only for the row this form now holds.
-		return lastSaved.signup.recordId === recordId ? lastSaved.signup : null
-	}
-
 	function resume(email: string): SavedSignup | null {
 		const saved = savedFor(email)
 		if (!saved) return null
@@ -603,7 +572,6 @@
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
-		lastSaved = { email, signup: saved }
 		intentTouched = { volunteer: false, lead: false }
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
@@ -633,7 +601,6 @@
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
 		beforeUS = null
-		lastSaved = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -658,9 +625,7 @@
 		}
 		// Also the row this form posted to, after the browse card cleared the boxes
 		// (appliedFor reset), so its request comes back rather than being withdrawn.
-		const picked =
-			saved ?? (resumed ? pickedUp : recordId && fromBrowse ? heldSignup(basics.email) : null)
-		fromBrowse = false
+		const picked = saved ?? (resumed ? pickedUp : null)
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
 			dropped = droppedIntent(picked, basics.country)
@@ -702,16 +667,12 @@
 			startOverUnlessFor(email)
 			// The browse form collects its own email, so it can only resume here. It
 			// always posts Act now, which must not lower a Volunteer or Lead row.
-			if (posted(formData, 'mode') === 'browse') {
-				if (!recordId) resume(email)
-				// No Volunteer or Lead box here, and unsent step 2 picks don't count: on a
-				// signup it updates, the card leaves the row's request as it is (`Keep`), unless
-				// it no longer holds for the wording or the country sent, which the card says
-				// before it is sent (browseDroppedRequest); then Act now replaces it.
-				if (recordId && browseKeepsRequest(heldSignup(email), posted(formData, 'country'))) {
-					formData.set('intent', 'Keep')
-				}
-			}
+			// The browse card picks a saved signup up again only when it submits.
+			if (posted(formData, 'mode') === 'browse' && !recordId) resume(email)
+			// A browse post on a signup that exists leaves its request as it was (the server
+			// doesn't write Intent), so the saved copy keeps it too.
+			const browseHeldPost = posted(formData, 'mode') === 'browse' && !!recordId
+			const heldBefore = browseHeldPost ? savedFor(email) : null
 
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)
@@ -752,35 +713,14 @@
 						// a fresh signup stay for leaving it.
 						dropped = null
 						if (resumed && pickedUp) beforeUS = null
-						// What the row's Intent now is: the post's, or for the browse card's Keep
-						// the request it left (or Act now, if the server says it wrote that).
-						const keptRequest = heldSignup(posted(formData, 'email'))?.intent ?? 'None'
-						const written: Intent =
-							posted(formData, 'intent') === 'Keep'
-								? result.data?.intentWritten === 'Act now'
-									? 'Act now'
-									: keptRequest
-								: postedIntent(formData)
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(
 							formData,
 							recordId,
 							recordToken,
 							rowChapterAnswer,
-							written
+							browseHeldPost ? (heldBefore ?? undefined) : undefined
 						)
-						lastSaved = {
-							email: posted(formData, 'email'),
-							signup: {
-								recordId,
-								recordToken,
-								keepInformed: posted(formData, 'keep_informed') === 'on',
-								intent: written,
-								chapterAnswer: rowChapterAnswer,
-								consentVersion: posted(formData, 'consent_version'),
-								country: posted(formData, 'country')
-							}
-						}
 					}
 					onSuccess(result.data, startValue)
 				} else if (result.type === 'failure') {
@@ -1416,14 +1356,8 @@
 								{#if hasUniversities(basics.country)}
 									{@render universityField('loop-university')}
 								{/if}
-								{@render chapterQuestionField(true, 4)}
-								{#if browseDroppedRequest}
-									<!-- Said before the post, which writes Act now over it: the button goes
-									     back to step 1, whose Continue picks the signup up again for step 2. -->
-									<p class="helper">{msgs.onboarding_request_not_carried(browseDroppedRequest)}</p>
-									<button type="button" class="back" onclick={chooseAgain} disabled={submitting}>
-										{msgs.onboarding_request_choose_again}
-									</button>
+								{#if !browseHeld}
+									{@render chapterQuestionField(true, 4)}
 								{/if}
 								{@render gdprConsentField()}
 								{#if onboardingLive && onboardingModeKnown}
@@ -1434,7 +1368,10 @@
 								<button
 									type="submit"
 									class="primary"
-									disabled={!gdprConsent || chapterAnswerMissing || !ukPostcodeValid || !canSubmit}
+									disabled={!gdprConsent ||
+										(chapterAnswerMissing && !browseHeld) ||
+										!ukPostcodeValid ||
+										!canSubmit}
 								>
 									{submitting ? msgs.onboarding_btn_signing_up : msgs.onboarding_btn_sign_me_up}
 								</button>

@@ -1101,42 +1101,48 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(updateRecord).not.toHaveBeenCalled()
 	})
 
-	it("lets the browse card leave the row's Intent as it is, never in the US", async () => {
+	it('takes only the email choice from the browse card on a signup that exists', async () => {
+		// A version 2 row with a Volunteer request and a chapter No.
+		getRecord.mockResolvedValue({ ...UK_ROW, Intent: 'Volunteer' })
+		const created = await submit({ ...signup, intent: 'Volunteer' })
+		updateRecord.mockClear()
+		const browse = {
+			...update(String(created.recordToken)),
+			mode: 'browse',
+			intent: 'Act now',
+			keep_informed: 'on',
+			agree_gdpr: 'on',
+			resumed: '1',
+			consent_shown: '1',
+			country: 'United Kingdom',
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES
+		}
+		const result = await submit(browse)
+		expect(result).toMatchObject({ success: true })
+		const written = writtenFields(updateRecord)
+		expect(written['Email subscription']).toBe(true)
+		// Intent, the chapter answer and the launch notice are left as they are, and the
+		// version 2 row isn't moved to version 3 (no Form version, no stamp).
+		for (const field of [
+			'Intent',
+			'GDPR chapter share permission',
+			'GDPR chapter share wording',
+			'Chapter launch notice',
+			'Form version',
+			'Consent version'
+		]) {
+			expect(written, field).not.toHaveProperty(field)
+		}
+		// On a version 3 row the email choice is stamped, still without a Form version.
 		getRecord.mockResolvedValue({
 			...row('United Kingdom', false, BOX_UK),
 			'Form version': FORM_VERSION
 		})
-		const created = await submit({ ...signup, intent: 'Volunteer' })
-		const browse = {
-			...update(String(created.recordToken)),
-			mode: 'browse',
-			keep_informed: 'on',
-			country: 'United Kingdom',
-			intent: 'Keep'
-		}
-		updateRecord.mockClear()
 		await submit(browse)
+		expect(writtenFields(updateRecord)['Consent version']).toBe(`${CONSENT_VERSION}/browse`)
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Form version')
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent')
-		// Only from the browse card on an existing signup.
-		expect((await submit({ ...signup, intent: 'Keep' })).status).toBe(400)
-		expect((await submit({ ...signup, mode: 'browse', intent: 'Keep' })).status).toBe(400)
-		// A version 2 row: Act now replaces it, and the answer says so.
-		getRecord.mockResolvedValue(UK_ROW)
-		const lowered = await submit(browse)
-		expect(writtenFields(updateRecord).Intent).toBe('Act now')
-		expect(lowered).toMatchObject({ success: true, intentWritten: 'Act now' })
-		// A row whose country is another than the one posted: Act now replaces it.
-		getRecord.mockResolvedValue({
-			Email: 'ada@example.org',
-			Country: 'Germany',
-			'Form version': FORM_VERSION
-		})
-		await submit(browse)
-		expect(writtenFields(updateRecord).Intent).toBe('Act now')
-		// In the US, Act now replaces it.
-		getRecord.mockResolvedValue({ Email: 'ada@example.org', Country: 'United States' })
-		await submit({ ...browse, country: 'United States' })
-		expect(writtenFields(updateRecord).Intent).toBe('Act now')
 	})
 
 	it('refuses a step 2 signup with no box ticked', async () => {

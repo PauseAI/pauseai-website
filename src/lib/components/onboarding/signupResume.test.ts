@@ -11,7 +11,6 @@ import {
 	droppedIntent,
 	resumedIntentKey,
 	nextIntentBoxes,
-	browseKeepsRequest,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -256,57 +255,33 @@ describe('signupResume', () => {
 		).toEqual({ volunteer: false, lead: true })
 	})
 
-	it("saves the request the row holds after the browse card's Keep post", () => {
+	it('keeps the saved request after a browse post on the signup', () => {
 		const formData = new FormData()
 		formData.set('email', 'ada@example.org')
 		formData.set('country', 'France')
 		formData.set('intent', 'Volunteer')
 		formData.set('consent_version', CONSENT_VERSION)
 		saveSignupFromPost(formData, 'rec1', 'tok1', null)
-		formData.set('intent', 'Keep')
+		formData.set('intent', 'Act now')
 		formData.set('mode', 'browse')
-		// The form says what the row now holds (the request it left), not storage.
-		saveSignupFromPost(formData, 'rec1', 'tok1', null, 'Volunteer')
-		expect(loadSignup('ada@example.org')?.intent).toBe('Volunteer')
-		saveSignupFromPost(formData, 'rec1', 'tok1', null, 'Act now')
-		expect(loadSignup('ada@example.org')?.intent).toBe('Act now')
-	})
-
-	it('lets the browse card leave a request that still holds, and nothing else', () => {
-		const volunteer = {
-			recordId: 'recA',
-			recordToken: 'tokA',
-			keepInformed: false,
-			intent: 'Volunteer' as const,
-			chapterAnswer: null,
+		// A browse post on the signup leaves its request, and the wording and country it
+		// was made under, as they were.
+		const before = loadSignup('ada@example.org')!
+		formData.set('country', 'Germany')
+		formData.set('consent_version', 'join-2099-01-01.1')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
+		expect(loadSignup('ada@example.org')).toMatchObject({
+			intent: 'Volunteer',
 			consentVersion: CONSENT_VERSION,
 			country: 'France'
-		}
-		// Made under today's wording for France: left as it is for France.
-		expect(browseKeepsRequest(volunteer, 'France')).toBe(true)
-		// For another country, under older wording, or in the US: not kept (Act now
-		// replaces it, and the card says so before it is sent, except in the US).
-		expect(browseKeepsRequest(volunteer, 'Germany')).toBe(false)
-		expect(
-			browseKeepsRequest({ ...volunteer, consentVersion: 'join-2026-12-13.1' }, 'France')
-		).toBe(false)
-		expect(browseKeepsRequest({ ...volunteer, country: 'United States' }, 'United States')).toBe(
-			false
-		)
-		// No request, or no saved signup: nothing to keep.
-		expect(browseKeepsRequest({ ...volunteer, intent: 'None' }, 'France')).toBe(false)
-		expect(browseKeepsRequest(null, 'France')).toBe(false)
+		})
 	})
 
 	it('says a dropped request in every locale, as plain text', () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			for (const intent of ['Volunteer', 'Lead'] as const) {
-				// Shown before the browse card is sent, with a button back to step 1, whose
-				// Continue picks the same signup up again, rather than a link to a fresh form.
-				expect(msgs.onboarding_request_not_carried(intent), locale).not.toContain('<a')
 				expect(msgs.onboarding_request_tick_again(intent), locale).not.toBe('')
 			}
-			expect(msgs.onboarding_request_choose_again, locale).not.toBe('')
 		}
 	})
 

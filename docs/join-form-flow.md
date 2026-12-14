@@ -246,15 +246,15 @@ that country.
   was ticked under the wording the form shows now (`keptIntent`,
   `resumedIntentKey`: the saved signup records the `consent_version` it was made
   under), so the post sends what is on screen, unticking it withdraws it, and a
-  volunteer goes on to the volunteer step. The browse form has no Volunteer or Lead
-  box: on a signup it updates it posts `intent=Keep`, which leaves the row's Intent
-  as it is (`browseKeepsRequest`; the server writes `Act now` instead in the US, and
-  on an Airtable row of another country or version). Otherwise it is dropped, as it was made without today's line saying the
+  volunteer goes on to the volunteer step. The browse card on a signup that already exists (held, or picked up by
+  its post) sends only PauseAI Global's email choice with the basics: it shows no
+  chapter box, and the server leaves the row's Intent, chapter answer and launch
+  notice as they are, and never moves a version 2 row to version 3 (no `Form
+version`; the consent stamp only on a row already on version 3). A version 2 row
+  stays so until the full form is used. Otherwise it is dropped, as it was made without today's line saying the
   chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
   until the matching one is ticked (Lead also hides a dropped Volunteer notice, as
-  it covers volunteering). The browse card says so before it is sent,
-  for the email it holds, with a button back to step 1 (its fields kept), whose
-  Continue picks the same signup up again. A saved signup without a
+  it covers volunteering). A saved signup without a
   recorded `consent_version` came from a form before version 3, so its request
   is dropped too. A stored `stub-` id is ignored in live mode.
 - Its posts carry `resumed=1` until one succeeds. The action then treats the
@@ -746,11 +746,8 @@ an update is in "Create versus update" above.
   from state on step 2.
 - `intent` must be one of `INTENTS` (`None` | `Keep informed` | `Act now` |
   `Volunteer` | `Lead`). Step 2 submits `None` when no intent is picked; the
-  browse signup posts `Act now`, or `Keep` on a signup it updates whose Volunteer
-  or Lead request still holds (the server then leaves `Intent` out of the write;
-  `Keep` is accepted only from the browse form with a `record_id`, and written as
-  `Act now` in the US, and on an Airtable row of another country or below version 3,
-  which the response says with `intentWritten`); `/subscribe` hardcodes `None`. Step 2 no
+  browse signup posts `Act now`, which the server writes only on a create (on a
+  signup that exists the browse card leaves `Intent` alone); `/subscribe` hardcodes `None`. Step 2 no
   longer offers `Act now`, and no form emits `Keep informed` any more, but both
   stay in `INTENTS` so a post carrying one (a cached copy of an older form) is
   still accepted rather than rejected.
