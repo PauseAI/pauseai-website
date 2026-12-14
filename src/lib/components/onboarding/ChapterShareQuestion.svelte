@@ -72,7 +72,7 @@
 				role="checkbox"
 				aria-checked={answer === 'yes'}
 				aria-labelledby="{id}-label"
-				aria-describedby="{id}-body"
+				aria-describedby={question.contact ? `${id}-body ${id}-contact` : `${id}-body`}
 				onclick={() => (answer = answer === 'yes' ? 'no' : 'yes')}
 			>
 				<span class="checkbox-box" aria-hidden="true">{answer === 'yes' ? '✓' : ''}</span>
@@ -81,7 +81,7 @@
 					<span class="box-body" id="{id}-body">{question.body}</span>
 				</span>
 			</button>
-			<ChapterBoxContact contact={question.contact ?? ''} />
+			<ChapterBoxContact contact={question.contact} id="{id}-contact" />
 		</div>
 	{/key}
 {:else if question.kind === 'none' && question.yes}

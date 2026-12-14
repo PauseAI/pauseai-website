@@ -38,17 +38,27 @@ export type ChapterQuestion = {
 	body: string
 	yes: string
 	no: string
-	// A box's fixed contact line under it (chapterBoxContact), stored as its last line;
-	// '' for the others and for retired box texts, which had none.
-	contact?: string
+	// A box's fixed contact line under it (chapterBoxContact), stored as its last line
+	// (contactText); absent for the others and for retired box texts, which had none.
+	contact?: BoxContact
 }
 
-// The line under the chapter box that makes the sender reachable, as stored (the
-// form links the policy name to /privacy). Fixed text, no live data, so the server
-// can check it against its own copy. See onboarding_chapter_box_contact_lead.
-export function chapterBoxContact(msgs: OnboardingMessages): string {
-	return `${msgs.onboarding_chapter_box_contact_lead} ${PRIVACY_EMAIL} · ${msgs.onboarding_chapter_box_contact_policy}`
+// The line under the chapter box that makes the sender reachable, in its parts: the
+// text before the policy, and the policy's name, which the form links to /privacy.
+// Fixed text, no live data, so the server can check it against its own copy. See
+// onboarding_chapter_box_contact_lead.
+export type BoxContact = { before: string; policy: string }
+
+export function chapterBoxContact(msgs: OnboardingMessages): BoxContact {
+	return {
+		before: `${msgs.onboarding_chapter_box_contact_lead} ${PRIVACY_EMAIL} · `,
+		policy: msgs.onboarding_chapter_box_contact_policy
+	}
 }
+
+// The contact line as shown and stored.
+export const contactText = (contact: BoxContact | undefined): string =>
+	contact ? `${contact.before}${contact.policy}` : ''
 
 // The chapter list names a chapter only by its country, so a chapter
 // whose own name is not "PauseAI <country>" is listed here, keyed by that country.
@@ -201,8 +211,8 @@ export function shownAnswer(
 }
 
 // What `GDPR chapter share wording` stores: the text the person saw, with what they
-// picked, in the language it was shown in. For a box, its label marked ticked or not
-// and the line under it; where no box was shown, the note saying so; for version 2's
+// picked, in the language it was shown in. For a box, its label marked ticked or not,
+// the line under it and the fixed contact line; where no box was shown, the note saying so; for version 2's
 // question, the heading, the explanation and the option picked, as in the mock-up the
 // wording was agreed on. An empty heading or body is left out rather than stored as a
 // blank line.
@@ -212,7 +222,7 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 		return [
 			`${answer === 'yes' ? TICKED_PREFIX : NOT_TICKED_PREFIX}${question.yes}`,
 			question.body,
-			question.contact ?? ''
+			contactText(question.contact)
 		]
 			.filter(Boolean)
 			.join('\n')

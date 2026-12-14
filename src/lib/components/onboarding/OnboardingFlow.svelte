@@ -865,7 +865,8 @@
 	label: string,
 	sub: string,
 	checked: boolean,
-	toggle: () => void
+	toggle: () => void,
+	alsoDescribedBy: string = ''
 )}
 	<button
 		type="button"
@@ -874,7 +875,7 @@
 		role="checkbox"
 		aria-checked={checked}
 		aria-labelledby="{id}-label"
-		aria-describedby="{id}-sub"
+		aria-describedby={`${id}-sub ${alsoDescribedBy}`.trim()}
 		onclick={toggle}
 	>
 		<span class="intent-icon" aria-hidden="true">
@@ -1068,9 +1069,10 @@
 									(chapterChoice = {
 										country: basics.country,
 										answer: answerForCountry === 'yes' ? 'no' : 'yes'
-									})
+									}),
+								chapterQ.contact ? 'ob-choice-chapter-contact' : ''
 							)}
-							<ChapterBoxContact contact={chapterQ.contact ?? ''} />
+							<ChapterBoxContact contact={chapterQ.contact} id="ob-choice-chapter-contact" />
 						{/if}
 						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
