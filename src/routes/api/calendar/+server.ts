@@ -48,10 +48,12 @@ const CALENDAR_IDS = [
 // locations to the calendar's own turf, so fuzzy matches can't wander
 // abroad (PauseAI CZ's "Dobrá čajovna, Brno" otherwise resolves to Dora in
 // Borno, Nigeria).
-const GOOGLE_CALENDARS: { id: string; countries?: string }[] = [
+// `country` is the country its events are in, for the /events country filter.
+const GOOGLE_CALENDARS: { id: string; countries?: string; country?: string }[] = [
 	{
 		id: '24db6e4f75a3f41c70a5001e1ec9eb278705a03491db2b4c436e21bb95e578ed@group.calendar.google.com',
-		countries: 'cz'
+		countries: 'cz',
+		country: 'CZ'
 	}
 ]
 
@@ -147,7 +149,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 						timezone: GoogleCalendar.eventTimeZone(vevent, data),
 						place: location ?? '',
 						// A chapter's feed is in its own country
-						country_code: calendar.countries?.toUpperCase()
+						country_code: calendar.country
 					}
 				})
 			}

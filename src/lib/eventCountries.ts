@@ -36,6 +36,20 @@ export function countryCode(name: string): string | undefined {
 		codesByName.set('usa', 'US')
 		codesByName.set('united states of america', 'US')
 		codesByName.set('uk', 'GB')
+		// Names that differ between ICU versions or from Luma's spelling
+		for (const [name, code] of [
+			['turkey', 'TR'],
+			['türkiye', 'TR'],
+			['czech republic', 'CZ'],
+			['czechia', 'CZ'],
+			['burma', 'MM'],
+			['myanmar (burma)', 'MM'],
+			['democratic republic of the congo', 'CD'],
+			['republic of the congo', 'CG'],
+			['south korea', 'KR'],
+			['the netherlands', 'NL']
+		])
+			codesByName.set(name, code)
 	}
 	return codesByName.get(name.trim().toLowerCase())
 }
@@ -55,9 +69,12 @@ export function countryOptions(eventCountries: string[][]): CountryOption[] {
 	]
 }
 
-/** Whether an event with these countries shows under the chosen option */
+/**
+ * Whether an event with these countries shows under the chosen option. An event whose country we don't know shows
+ * under every option, so that it can't disappear from the country it is in.
+ */
 export function matchesCountry(countries: string[], selected: string): boolean {
-	return selected === ALL || countries.includes(selected)
+	return selected === ALL || countries.length === 0 || countries.includes(selected)
 }
 
 /**

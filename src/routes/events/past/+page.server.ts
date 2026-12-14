@@ -14,7 +14,10 @@ const chapterCalendarIds = nationalChaptersJson.communities
 // Read at build time: the page is prerendered and past events rarely change, so they are as fresh as the last deploy
 export const load: PageServerLoad = async ({ fetch }) => {
 	const posts = (await (await fetch('/api/posts')).json()) as PostsApiResponse
-	const eventPages = posts.filter((post) => post.slug.startsWith(EVENTS_PREFIX))
+	// Event pages only (they have an eventStart), not this page's own entry, events/past
+	const eventPages = posts.filter(
+		(post) => post.slug.startsWith(EVENTS_PREFIX) && post.eventStart !== undefined
+	)
 	const pages = eventPages.filter((post) => isPastEvent(post.eventStart))
 
 	// PauseAI's own calendar and every chapter's; isLumaProtest keeps the protests from their many meetings and calls.

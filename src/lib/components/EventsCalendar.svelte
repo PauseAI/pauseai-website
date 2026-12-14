@@ -21,16 +21,18 @@
 		country?: string
 		/** Called once the events have loaded, all of them, before the country filter */
 		onload?: (events: Event[]) => void
+		/** False while the page is still choosing the country, so the list doesn't jump */
+		ready?: boolean
 	}
 
-	let { onEventsPage = false, country = ALL, onload }: Props = $props()
+	let { onEventsPage = false, country = ALL, onload, ready = true }: Props = $props()
 
 	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
 	// between deploys. /api/calendar is a function that reads PauseAI's and every chapter's Luma calendar (cached
 	// for an hour); the communities map asks for the same 30 days.
 	let allEvents = $state<Event[] | null>(null)
 	let events = $derived(
-		allEvents
+		(ready ? allEvents : null)
 			?.filter((event) => matchesCountry(upcomingEventCountries(event), country))
 			.slice(0, MAX_EVENTS) ?? null
 	)

@@ -15,6 +15,7 @@
 	let eventCountries: string[][] | null = $state(null)
 	let visitor: string | undefined = $state()
 	let visitorKnown = $state(false)
+	let ready = $state(false)
 
 	onMount(async () => {
 		visitor = await fetchVisitorCountry()
@@ -35,6 +36,6 @@
 	<Link href="/events/past">past events</Link>.
 </p>
 
-<CountryFilter {eventCountries} bind:selected kind="upcoming" {visitor} {visitorKnown} />
+<CountryFilter {eventCountries} bind:selected bind:ready kind="upcoming" {visitor} {visitorKnown} />
 
-<EventsCalendar onEventsPage country={selected} onload={loaded} />
+<EventsCalendar onEventsPage country={selected} onload={loaded} {ready} />

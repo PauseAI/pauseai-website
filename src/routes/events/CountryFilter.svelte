@@ -23,9 +23,18 @@
 		visitor: string | undefined
 		/** Whether /api/geo has answered (or failed) */
 		visitorKnown: boolean
+		/** Set once the first option has been chosen, so the list can wait for it */
+		ready?: boolean
 	}
 
-	let { eventCountries, selected = $bindable(), kind, visitor, visitorKnown }: Props = $props()
+	let {
+		eventCountries,
+		selected = $bindable(),
+		kind,
+		visitor,
+		visitorKnown,
+		ready = $bindable(false)
+	}: Props = $props()
 
 	let options: CountryOption[] = $derived(eventCountries ? countryOptions(eventCountries) : [])
 	let missing: string | undefined = $state()
@@ -37,7 +46,10 @@
 		chosen = true
 		const initial = initialCountry(options, { query: countryQuery(), visitor })
 		selected = initial.selected
-		missing = initial.missing === ALL ? undefined : initial.missing
+		// Only for a real country, and only when there is something else to show
+		const known = initial.missing && countryName(initial.missing) !== initial.missing
+		missing = known && options.length > 1 ? initial.missing : undefined
+		ready = true
 	})
 
 	function choose(value: string) {

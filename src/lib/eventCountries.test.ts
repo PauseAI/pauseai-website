@@ -17,6 +17,8 @@ describe('country names and codes', () => {
 		expect(countryCode('united states')).toBe('US')
 		expect(countryCode('USA')).toBe('US')
 		expect(countryCode('Atlantis')).toBeUndefined()
+		expect(countryCode('Turkey')).toBe('TR')
+		expect(countryCode('Czech Republic')).toBe('CZ')
 	})
 })
 
@@ -43,6 +45,8 @@ describe('matchesCountry', () => {
 		expect(matchesCountry(['GB', 'DE'], 'DE')).toBe(true)
 		expect(matchesCountry([ONLINE], 'GB')).toBe(false)
 		expect(matchesCountry([], ALL)).toBe(true)
+		// Country unknown: shown under every option rather than lost
+		expect(matchesCountry([], 'GB')).toBe(true)
 	})
 })
 
