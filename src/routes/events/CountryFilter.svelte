@@ -3,6 +3,7 @@
 	import Link from '$lib/components/Link.svelte'
 	import {
 		ALL,
+		EVERYWHERE,
 		countryName,
 		countryOptions,
 		countryQuery,
@@ -36,7 +37,15 @@
 		ready = $bindable(false)
 	}: Props = $props()
 
-	let options: CountryOption[] = $derived(eventCountries ? countryOptions(eventCountries) : [])
+	let extraOption: CountryOption | undefined = $state()
+	let options: CountryOption[] = $derived([
+		...(eventCountries ? countryOptions(eventCountries) : []),
+		...(extraOption ? [extraOption] : [])
+	])
+	let openToAll = $derived(
+		eventCountries?.some((countries) => countries.includes(EVERYWHERE)) ?? false
+	)
+	let missingOpenToAll = $state(false)
 	let missing: string | undefined = $state()
 	let chosen = false
 
@@ -44,7 +53,9 @@
 	$effect(() => {
 		if (chosen || !eventCountries || !visitorKnown) return
 		chosen = true
-		const initial = initialCountry(options, { query: countryQuery(), visitor })
+		const initial = initialCountry(options, { query: countryQuery(), visitor, openToAll })
+		extraOption = initial.extraOption
+		missingOpenToAll = Boolean(initial.extraOption)
 		selected = initial.selected
 		// Only for a real country, and only when there is something else to show
 		const known = initial.missing && countryName(initial.missing) !== initial.missing
@@ -71,8 +82,9 @@
 
 {#if missing}
 	<p class="missing">
-		No {kind} events in {countryName(missing)} yet. Here are all of them. Want to change that?
-		<Link href="/national-groups">Start a group</Link>.
+		No {kind} events in {countryName(missing)} yet.
+		{missingOpenToAll ? 'Here are the online events open to all.' : 'Here are all of them.'}
+		Want to change that? <Link href="/national-groups">Start a group</Link>.
 	</p>
 {/if}
 

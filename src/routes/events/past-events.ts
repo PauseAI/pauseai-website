@@ -65,7 +65,7 @@ function dateParts(
  * no address, or no country (All countries only) when its address doesn't say
  */
 function lumaCountries(event: Entry['event']): string[] {
-	const code = lumaCountryCode(event)
+	const code = lumaCountryCode({ event })
 	if (code) return [code]
 	return event.geo_address_info ? [] : [ONLINE]
 }

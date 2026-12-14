@@ -1,5 +1,5 @@
 import type { Event } from '$api/calendar/+server'
-import { ONLINE } from '$lib/eventCountries'
+import { EVERYWHERE, ONLINE } from '$lib/eventCountries'
 
 /** Where PauseAI's upcoming events are listed in full, for when our own list is empty or fails */
 export const LUMA_CALENDAR_URL = 'https://lu.ma/PauseAI'
@@ -65,15 +65,23 @@ export function lumaKey(urlOrSlug: string): string {
 }
 
 /**
- * The countries an upcoming event counts under: its country (see lumaCountryCode, which gives chapter events without
- * an address their chapter's country), else Online
+ * The countries an upcoming event counts under (see lumaEventReach): everywhere when it's online and open to all,
+ * else its country, else Online
  */
-export function upcomingEventCountries(event: Pick<Event, 'country_code' | 'place'>): string[] {
+export function upcomingEventCountries(
+	event: Pick<Event, 'country_code' | 'place' | 'open_to_all'>
+): string[] {
+	if (event.open_to_all) return [EVERYWHERE]
 	return event.country_code ? [event.country_code.toUpperCase()] : [ONLINE]
 }
 
+/** How an event's place reads in the list */
+export function eventPlaceLabel(event: Pick<Event, 'place' | 'open_to_all'>): string | undefined {
+	return event.open_to_all ? 'Online, open to all' : event.place || undefined
+}
+
 /** At least this many events are listed, however far ahead, when the next 30 days have fewer */
-export const MIN_UPCOMING = 5
+const MIN_UPCOMING = 5
 const WINDOW_DAYS = 30
 
 /**

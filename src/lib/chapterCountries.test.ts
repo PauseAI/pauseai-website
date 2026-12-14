@@ -1,29 +1,80 @@
 import { describe, expect, it } from 'vitest'
 import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
 import { upcomingEventCountries } from '$lib/upcomingEvents'
-import { lumaCountryCode } from './chapterCountries'
+import { countryInTitle, lumaEventReach } from './chapterCountries'
 
 const BELGIUM_CALENDAR = 'cal-UGDktH7dp8kRqiv'
 
-describe('lumaCountryCode', () => {
-	it('takes the country from the address', () => {
-		expect(lumaCountryCode({ geo_address_info: { country_code: 'GB' } })).toBe('GB')
-		expect(lumaCountryCode({ geo_address_info: { country: 'Netherlands' } })).toBe('NL')
+type Geo = { country_code?: string; country?: string; city?: string } | null
+
+/** A Luma entry on PauseAI's own calendar unless another is given */
+function entry(name: string, geo: Geo = null, calendar = GLOBAL_CALENDAR_ID, tags: string[] = []) {
+	return {
+		event: { name, geo_address_info: geo, calendar_api_id: calendar },
+		tags: tags.map((tag) => ({ name: tag }))
+	}
+}
+
+describe('lumaEventReach', () => {
+	it('1. takes the country from the venue', () => {
+		expect(lumaEventReach(entry('PauseAI London Social', { country_code: 'GB' }))).toEqual({
+			country: 'GB',
+			openToAll: false
+		})
+		expect(lumaEventReach(entry('Protest', { country: 'Netherlands' })).country).toBe('NL')
 	})
 
-	it("gives an event without an address its chapter calendar's country", () => {
-		expect(lumaCountryCode({ geo_address_info: null, calendar_api_id: BELGIUM_CALENDAR })).toBe(
+	it("2. gives an event on a chapter's calendar without a venue that chapter's country", () => {
+		expect(lumaEventReach(entry('Weekly pauseAI Belgium online', null, BELGIUM_CALENDAR))).toEqual({
+			country: 'BE',
+			openToAll: false
+		})
+		expect(lumaEventReach(entry('Weekly call', null, 'cal-other'), BELGIUM_CALENDAR).country).toBe(
 			'BE'
 		)
-		expect(lumaCountryCode({ geo_address_info: null }, BELGIUM_CALENDAR)).toBe('BE')
 	})
 
-	it('leaves an event without an address on the global calendar without a country, so it counts as Online', () => {
-		const country = lumaCountryCode(
-			{ geo_address_info: null, calendar_api_id: GLOBAL_CALENDAR_ID },
-			GLOBAL_CALENDAR_ID
-		)
-		expect(country).toBeUndefined()
-		expect(upcomingEventCountries({ country_code: country, place: '' })).toEqual(['online'])
+	it('3. reads the country from the title of a global event without a venue', () => {
+		const titles: [string, string][] = [
+			['PauseAI Portugal Call', 'PT'],
+			['PauseAI Norway Call', 'NO'],
+			['PauseAI Austria-Call', 'AT'],
+			['PauseAI CH Online Meetup', 'CH'],
+			['PauseAI Netherlands Chapter Meeting - online', 'NL'],
+			['PauseAI Slovakia First Country Call', 'SK'],
+			['PauseAI Danmark online', 'DK']
+		]
+		for (const [title, code] of titles)
+			expect(lumaEventReach(entry(title)), title).toEqual({ country: code, openToAll: false })
+	})
+
+	it('4. lists a global online event with no country in its title under every country', () => {
+		for (const title of [
+			'New Member Welcome Session',
+			'PauseAI En Español: Bienvenida a nuevos miembros',
+			"Sunyal's PAUSECON London 2026 Debrief #2",
+			'Watch Party: Rational Animations'
+		])
+			expect(lumaEventReach(entry(title)), title).toEqual({ country: undefined, openToAll: true })
+	})
+
+	it("5. lets organisers decide with Luma's International and Local tags, in any case", () => {
+		expect(
+			lumaEventReach(entry('PauseAI Portugal Call', null, GLOBAL_CALENDAR_ID, ['International']))
+		).toEqual({ country: 'PT', openToAll: true })
+		expect(
+			lumaEventReach(entry('New Member Welcome Session', null, GLOBAL_CALENDAR_ID, ['local']))
+		).toEqual({ country: undefined, openToAll: false })
+		expect(
+			upcomingEventCountries({ country_code: undefined, place: 'Online', open_to_all: false })
+		).toEqual(['online'])
+	})
+})
+
+describe('countryInTitle', () => {
+	it('matches a short code only as a whole word in capitals', () => {
+		expect(countryInTitle('PauseAI CH Online Meetup')).toBe('CH')
+		expect(countryInTitle('Chapter chat')).toBeUndefined()
+		expect(countryInTitle('Pause AI: what it means')).toBeUndefined()
 	})
 })

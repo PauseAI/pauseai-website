@@ -7,7 +7,8 @@
 		formatEventStart,
 		LUMA_CALENDAR_URL,
 		upcomingEventCountries,
-		upcomingSelection
+		upcomingSelection,
+		eventPlaceLabel
 	} from '$lib/upcomingEvents'
 	import { ALL, matchesCountry } from '$lib/eventCountries'
 	import { onMount } from 'svelte'
@@ -79,7 +80,7 @@
 				<div class="text">
 					<Link href={eventUrl(event)}>{event.name}</Link>
 					<span class="meta">
-						{[formatEventStart(event), event.place].filter(Boolean).join(' · ')}
+						{[formatEventStart(event), eventPlaceLabel(event)].filter(Boolean).join(' · ')}
 					</span>
 				</div>
 				{#if event.cover_url}

@@ -1,6 +1,6 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
-import { lumaCountryCode } from '$lib/chapterCountries'
+import { lumaEventReach, type EventReach } from '$lib/chapterCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -26,8 +26,17 @@ export type Event = {
 	place?: string
 	/** Luma cover image */
 	cover_url?: string
-	/** ISO 3166-1 alpha-2 code of the country it's in; absent online or when unknown */
+	/** ISO 3166-1 alpha-2 code of the country it counts under (see lumaEventReach); absent when unknown */
 	country_code?: string
+	/** An online event anyone anywhere can join: listed under every country */
+	open_to_all?: boolean
+}
+
+function reachFields({
+	country,
+	openToAll
+}: EventReach): Pick<Event, 'country_code' | 'open_to_all'> {
+	return { country_code: country, ...(openToAll ? { open_to_all: true } : {}) }
 }
 
 export const prerender = false
@@ -90,7 +99,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 					entry.event.geo_address_info?.city ||
 					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
 				cover_url: entry.event.cover_url || undefined,
-				country_code: lumaCountryCode(entry.event, CALENDAR_IDS[index])
+				...reachFields(lumaEventReach(entry, CALENDAR_IDS[index]))
 			}
 		}))
 	)

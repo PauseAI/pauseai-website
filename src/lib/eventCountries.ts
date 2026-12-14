@@ -6,6 +6,8 @@
 
 export const ALL = 'all'
 export const ONLINE = 'online'
+/** For an online event open to all: listed under every country, and under Online */
+export const EVERYWHERE = '*'
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
 
@@ -60,8 +62,10 @@ export type CountryOption = { value: string; label: string }
 
 /** All countries, Online, then the countries that have events, by name */
 export function countryOptions(eventCountries: string[][]): CountryOption[] {
-	const codes = new Set(eventCountries.flat().filter((c) => c !== ONLINE))
-	const hasOnline = eventCountries.some((countries) => countries.includes(ONLINE))
+	const codes = new Set(eventCountries.flat().filter((c) => c !== ONLINE && c !== EVERYWHERE))
+	const hasOnline = eventCountries.some(
+		(countries) => countries.includes(ONLINE) || countries.includes(EVERYWHERE)
+	)
 	return [
 		{ value: ALL, label: 'All countries' },
 		...(hasOnline ? [{ value: ONLINE, label: 'Online' }] : []),
@@ -71,24 +75,39 @@ export function countryOptions(eventCountries: string[][]): CountryOption[] {
 	]
 }
 
-/** Whether an event with these countries shows under the chosen option (one with none shows under All only) */
+/**
+ * Whether an event with these countries shows under the chosen option. One with none shows under All only; one open
+ * to all shows under every option.
+ */
 export function matchesCountry(countries: string[], selected: string): boolean {
-	return selected === ALL || countries.includes(selected)
+	return selected === ALL || countries.includes(selected) || countries.includes(EVERYWHERE)
 }
 
 /**
  * Which option to show first: the `?country=` query if given, else the visitor's country, else all. When the chosen
- * country has no events, show all of them and say so (`missing` is the country that had none).
+ * country has no events of its own: if some events are open to all, show the country with just those (adding it as an
+ * option); otherwise show all events. Either way `missing` names the country that had none.
  */
 export function initialCountry(
 	options: CountryOption[],
-	{ query, visitor }: { query?: string | null; visitor?: string | null }
-): { selected: string; missing?: string } {
+	{
+		query,
+		visitor,
+		openToAll = false
+	}: { query?: string | null; visitor?: string | null; openToAll?: boolean }
+): { selected: string; missing?: string; extraOption?: CountryOption } {
 	const wanted = (query || visitor || ALL).trim()
 	const normalised = [ALL, ONLINE].includes(wanted.toLowerCase())
 		? wanted.toLowerCase()
 		: wanted.toUpperCase()
 	if (options.some((option) => option.value === normalised)) return { selected: normalised }
+	const isCountry = /^[A-Z]{2}$/.test(normalised) && countryName(normalised) !== normalised
+	if (openToAll && isCountry)
+		return {
+			selected: normalised,
+			missing: normalised,
+			extraOption: { value: normalised, label: countryName(normalised) }
+		}
 	return { selected: ALL, missing: normalised }
 }
 

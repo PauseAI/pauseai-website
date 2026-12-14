@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
 	ALL,
+	EVERYWHERE,
 	ONLINE,
 	countryCode,
 	countryName,
@@ -71,5 +72,26 @@ describe('initialCountry', () => {
 
 	it('starts on all when nothing is known', () => {
 		expect(initialCountry(options, {})).toEqual({ selected: ALL })
+	})
+})
+
+describe('events open to all', () => {
+	it('show under every country and Online, and bring the Online option', () => {
+		expect(matchesCountry([EVERYWHERE], 'PT')).toBe(true)
+		expect(matchesCountry([EVERYWHERE], ONLINE)).toBe(true)
+		expect(countryOptions([['GB'], [EVERYWHERE]]).map((o) => o.value)).toEqual([ALL, ONLINE, 'GB'])
+	})
+
+	it("keep a visitor's country with no events of its own, showing the open-to-all ones", () => {
+		const options = countryOptions([['GB'], [EVERYWHERE]])
+		expect(initialCountry(options, { visitor: 'FR', openToAll: true })).toEqual({
+			selected: 'FR',
+			missing: 'FR',
+			extraOption: { value: 'FR', label: 'France' }
+		})
+		expect(initialCountry(options, { query: 'xyz', openToAll: true })).toEqual({
+			selected: ALL,
+			missing: 'XYZ'
+		})
 	})
 })
