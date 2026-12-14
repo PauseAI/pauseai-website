@@ -10,7 +10,7 @@ import {
 	keptIntent,
 	droppedIntent,
 	resumedIntentKey,
-	reapplyPickedUpIntent,
+	nextIntentBoxes,
 	browseDropped,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -231,15 +231,29 @@ describe('signupResume', () => {
 		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
 	})
 
-	it("re-applies a picked-up request on a change of country, never over the person's picks", () => {
-		// The pick-up itself always sets the boxes.
-		expect(reapplyPickedUpIntent(true, 'France', 'France', true)).toBe(true)
-		// Back and Continue with the same country: their boxes stand.
-		expect(reapplyPickedUpIntent(false, 'France', 'France', false)).toBe(false)
-		// Another country, boxes untouched: set again for it.
-		expect(reapplyPickedUpIntent(false, 'France', 'Germany', false)).toBe(true)
-		// Another country after they ticked or unticked one: their picks stand.
-		expect(reapplyPickedUpIntent(false, 'France', 'Germany', true)).toBe(false)
+	it("sets the boxes for a picked-up request per box, never over the person's own", () => {
+		const none = { volunteer: false, lead: false }
+		// The pick-up, untouched: the kept request.
+		expect(nextIntentBoxes(none, none, 'volunteer')).toEqual({ volunteer: true, lead: false })
+		// Another country, untouched: a request kept for France isn't left ticked for
+		// Germany (kept is null there).
+		expect(nextIntentBoxes({ volunteer: true, lead: false }, none, null)).toEqual(none)
+		// They touched Lead only (ticked and unticked): Volunteer still follows the country.
+		expect(
+			nextIntentBoxes({ volunteer: true, lead: false }, { volunteer: false, lead: true }, null)
+		).toEqual(none)
+		// They unticked Volunteer: it stays unticked even where it would be kept.
+		expect(
+			nextIntentBoxes(
+				{ volunteer: false, lead: false },
+				{ volunteer: true, lead: false },
+				'volunteer'
+			)
+		).toEqual(none)
+		// They ticked Lead: it stays ticked.
+		expect(
+			nextIntentBoxes({ volunteer: false, lead: true }, { volunteer: false, lead: true }, null)
+		).toEqual({ volunteer: false, lead: true })
 	})
 
 	it("tells the browse card about the dropped request of the email it's for", () => {

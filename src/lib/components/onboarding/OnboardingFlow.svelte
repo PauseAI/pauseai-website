@@ -48,7 +48,8 @@
 		saveSignupFromPost,
 		keptIntent,
 		resumedIntentKey,
-		reapplyPickedUpIntent,
+		nextIntentBoxes,
+		type IntentBoxes,
 		browseDropped,
 		droppedIntent,
 		afterChapterAnswerMissing,
@@ -198,6 +199,11 @@
 	function syncIntent() {
 		intent = leadTicked ? 'lead' : volunteerTicked ? 'volunteer' : null
 	}
+	function setBoxes(boxes: IntentBoxes) {
+		volunteerTicked = boxes.volunteer
+		leadTicked = boxes.lead
+		syncIntent()
+	}
 	function setIntent(next: IntentKey | null) {
 		intent = next
 		volunteerTicked = next === 'volunteer'
@@ -258,8 +264,11 @@
 	let pickedUp: SavedSignup | null = null
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
-	// Whether the person has ticked or unticked Volunteer or Lead since the pick-up.
-	let intentTouched = false
+	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
+	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
+	// The boxes as they were when the country became the US, which clears them, to
+	// put back on leaving it.
+	let beforeUS: IntentBoxes | null = null
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -579,7 +588,7 @@
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
-		intentTouched = false
+		intentTouched = { volunteer: false, lead: false }
 		rowIntent = keptIntent(saved, basics.country)
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
@@ -608,7 +617,8 @@
 		dropped = null
 		pickedUp = null
 		appliedFor = null
-		intentTouched = false
+		intentTouched = { volunteer: false, lead: false }
+		beforeUS = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -623,18 +633,31 @@
 		// country (kept), so the post sends only what is on screen and the person can
 		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
 		// nothing has been sent, so a trip through another country doesn't lose it.
-		// Only on the pick-up, and after a change of country while the person hasn't
-		// touched the Volunteer or Lead boxes, so their own picks survive Back, Continue
-		// and a change of country (reapplyPickedUpIntent).
+		// Only on the pick-up and after a change of country, and then only for the boxes
+		// the person hasn't touched (nextIntentBoxes), so their own picks survive Back,
+		// Continue and a change of country.
+		if (!isUS && beforeUS) {
+			// Back from the US: the boxes as they were.
+			setBoxes(beforeUS)
+			beforeUS = null
+		}
 		const picked = saved ?? (resumed ? pickedUp : null)
-		if (picked && reapplyPickedUpIntent(!!saved, appliedFor, basics.country, intentTouched)) {
+		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
-			setIntent(resumedIntentKey(picked, basics.country))
 			rowIntent = keptIntent(picked, basics.country)
 			dropped = droppedIntent(picked, basics.country)
+			if (!isUS) {
+				const kept = resumedIntentKey(picked, basics.country)
+				setBoxes(
+					nextIntentBoxes({ volunteer: volunteerTicked, lead: leadTicked }, intentTouched, kept)
+				)
+			}
 		}
-		// No Volunteer or Lead in the US: a pick made for another country doesn't carry over.
-		if (isUS) setIntent(null)
+		// No Volunteer or Lead in the US: the boxes are cleared, and kept for leaving it.
+		if (isUS && (volunteerTicked || leadTicked)) {
+			beforeUS = { volunteer: volunteerTicked, lead: leadTicked }
+			setIntent(null)
+		}
 		goToStep(2)
 	}
 
@@ -666,7 +689,16 @@
 				// A picked-up request counts only for the country the card sends (keptIntent);
 				// after a post, the row's request is the one this form sent.
 				const country = posted(formData, 'country')
-				const kept = resumed && pickedUp ? keptIntent(pickedUp, country) : rowIntent
+				// A request the person unticked on step 2 stays withdrawn.
+				const touched = intentTouched.volunteer || intentTouched.lead
+				const kept =
+					resumed && pickedUp
+						? touched
+							? intent
+								? INTENT_VALUES[intent]
+								: null
+							: keptIntent(pickedUp, country)
+						: rowIntent
 				if (kept && intentKey(kept) && asksChapterQuestion(country)) {
 					formData.set('intent', kept)
 				}
@@ -1158,7 +1190,7 @@
 							inTouch(msgs, option.key, contact),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
 							() => {
-								intentTouched = true
+								intentTouched[option.key] = true
 								if (option.key === 'volunteer') volunteerTicked = !volunteerTicked
 								else leadTicked = !leadTicked
 								syncIntent()

@@ -89,18 +89,22 @@ export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey
 	return kept ? intentKey(kept) : null
 }
 
-// Whether step 2's Volunteer and Lead boxes are set from a picked-up request on this
-// Continue: on the pick-up itself, and after a change of country (its line names
-// another chapter) while the person hasn't touched those boxes; never over their own
-// picks.
-export function reapplyPickedUpIntent(
-	pickedUpNow: boolean,
-	appliedFor: string | null,
-	country: string,
-	touched: boolean
-): boolean {
-	if (pickedUpNow) return true
-	return !touched && appliedFor !== country
+export type IntentBoxes = { volunteer: boolean; lead: boolean }
+
+// Step 2's Volunteer and Lead boxes after a picked-up request is applied for a country
+// (on the pick-up, and after each change of country): a box the person has touched
+// keeps their choice; any other follows the request kept for that country (`kept`,
+// resumedIntentKey), so a request made for one country is never left ticked under
+// another's line.
+export function nextIntentBoxes(
+	current: IntentBoxes,
+	touched: IntentBoxes,
+	kept: IntentKey | null
+): IntentBoxes {
+	return {
+		volunteer: touched.volunteer ? current.volunteer : kept === 'volunteer',
+		lead: touched.lead ? current.lead : kept === 'lead'
+	}
 }
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
