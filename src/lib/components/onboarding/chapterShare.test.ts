@@ -246,6 +246,11 @@ describe('the chapter email box', () => {
 		expect(en.onboarding_us_note).toBe(
 			'In the US, People for a Pause organises volunteering. Head over to <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> to get involved.'
 		)
+		// The plain-text copy for toasts says the same, with the address.
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(msgs.onboarding_us_note_text, locale).toContain('peopleforapause.org/get-involved')
+			expect(msgs.onboarding_us_note_text, locale).not.toContain('<')
+		}
 		// No chapter question, so no box.
 		expect(chapterQuestion(en, 'box', 'United States', name)).toBeNull()
 	})

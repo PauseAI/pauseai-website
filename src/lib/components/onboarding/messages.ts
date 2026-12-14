@@ -567,6 +567,8 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_field_city: string
 	onboarding_placeholder_city: string
 	onboarding_us_note: string
+	// The same as plain text, for a toast or the server's message (the link as its address).
+	onboarding_us_note_text: string
 	onboarding_btn_continue: string
 	onboarding_btn_browse: string
 	onboarding_browse_helper: string
@@ -767,6 +769,8 @@ const en: OnboardingMessages = {
 	onboarding_placeholder_city: 'City / town',
 	onboarding_us_note:
 		'In the US, People for a Pause organises volunteering. Head over to <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> to get involved.',
+	onboarding_us_note_text:
+		'In the US, People for a Pause organises volunteering. Head over to People for a Pause (peopleforapause.org/get-involved) to get involved.',
 	onboarding_btn_continue: 'Continue →',
 	onboarding_btn_browse: '👀 I just want to take action now',
 	onboarding_browse_helper: 'Skip ahead to see the actions you can take today, no email required.',
@@ -988,6 +992,8 @@ const de: OnboardingMessages = {
 	onboarding_placeholder_city: 'Stadt oder Gemeinde',
 	onboarding_us_note:
 		'In den USA organisiert People for a Pause die ehrenamtliche Mitarbeit. Besuche <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a>, um dich zu engagieren.',
+	onboarding_us_note_text:
+		'In den USA organisiert People for a Pause die ehrenamtliche Mitarbeit. Besuche People for a Pause (peopleforapause.org/get-involved), um dich zu engagieren.',
 	onboarding_btn_continue: 'Weiter →',
 	onboarding_btn_browse: '👀 Direkt loslegen',
 	onboarding_browse_helper: 'Sieh dir an, was du heute schon tun kannst, ganz ohne E-Mail-Adresse.',
@@ -1220,6 +1226,8 @@ const fr: OnboardingMessages = {
 	onboarding_field_city: 'Ville / commune de résidence *',
 	onboarding_placeholder_city: 'Ville / commune',
 	onboarding_us_note: `Aux États-Unis, c'est People for a Pause qui organise le bénévolat. Rends-toi sur <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> pour t'impliquer.`,
+	onboarding_us_note_text:
+		"Aux États-Unis, c'est People for a Pause qui organise le bénévolat. Rends-toi sur People for a Pause (peopleforapause.org/get-involved) pour t'impliquer.",
 	onboarding_btn_continue: 'Continuer →',
 	onboarding_btn_browse: '👀 Je veux juste agir maintenant',
 	onboarding_browse_helper:
@@ -1453,6 +1461,8 @@ const es: OnboardingMessages = {
 	onboarding_placeholder_city: 'Ciudad / localidad',
 	onboarding_us_note:
 		'En Estados Unidos, People for a Pause organiza el voluntariado. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> para involucrarte.',
+	onboarding_us_note_text:
+		'En Estados Unidos, People for a Pause organiza el voluntariado. Visita People for a Pause (peopleforapause.org/get-involved) para involucrarte.',
 	onboarding_btn_continue: 'Continuar →',
 	onboarding_btn_browse: '👀 Solo quiero pasar a la acción ya',
 	onboarding_browse_helper:
@@ -1683,6 +1693,8 @@ const it: OnboardingMessages = {
 	onboarding_field_city: 'Città / comune di residenza *',
 	onboarding_placeholder_city: 'Città / comune',
 	onboarding_us_note: `Negli Stati Uniti il volontariato è organizzato da People for a Pause. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> per partecipare.`,
+	onboarding_us_note_text:
+		'Negli Stati Uniti il volontariato è organizzato da People for a Pause. Visita People for a Pause (peopleforapause.org/get-involved) per partecipare.',
 	onboarding_btn_continue: 'Continua →',
 	onboarding_btn_browse: '👀 Voglio solo agire subito',
 	onboarding_browse_helper: 'Passa direttamente alle azioni che puoi fare oggi, senza e-mail.',

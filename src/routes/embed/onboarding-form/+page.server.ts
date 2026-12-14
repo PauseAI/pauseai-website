@@ -30,11 +30,7 @@ import { subscribeToSubstackNewsletter } from '$lib/server/substack'
 import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/server/memberCrm'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
-import {
-	offersLaunchNotice,
-	possibleWordings,
-	usNoteText
-} from '$lib/components/onboarding/chapterShare'
+import { offersLaunchNotice, possibleWordings } from '$lib/components/onboarding/chapterShare'
 import { onboardingMessages } from '$lib/components/onboarding/messages'
 import { consentVersionFor, type ConsentForm } from '$lib/components/onboarding/options'
 import {
@@ -125,7 +121,7 @@ const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapte
 // the form's own English copy.
 const EMAIL_CHOICE_NOT_SAVED = onboardingMessages.en.onboarding_email_choice_not_saved
 // The form's own English copy, as for CHAPTER_ANSWER_HELD.
-const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
+const US_VOLUNTEERING = onboardingMessages.en.onboarding_us_note_text
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 

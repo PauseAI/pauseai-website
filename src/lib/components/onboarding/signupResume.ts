@@ -17,7 +17,6 @@ import {
 	type Intent
 } from './options'
 import type { OnboardingMessages } from './messages'
-import { usNoteText } from './chapterShare'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge'
 
 const STORAGE_KEY = 'pauseai-onboarding-signup'
@@ -87,11 +86,6 @@ export function nextIntentBoxes(
 		volunteer: touched.volunteer ? current.volunteer : kept === 'volunteer',
 		lead: touched.lead ? current.lead : kept === 'lead'
 	}
-}
-
-// The Intent a set of boxes stands for: Lead wins, as on step 2.
-export function boxesIntent(boxes: IntentBoxes): 'Volunteer' | 'Lead' | null {
-	return boxes.lead ? 'Lead' : boxes.volunteer ? 'Volunteer' : null
 }
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
@@ -164,7 +158,7 @@ export function saveSignup(email: string, signup: SavedSignup, now = Date.now())
 	}
 }
 
-export function postedIntent(formData: FormData): Intent {
+function postedIntent(formData: FormData): Intent {
 	const intent = posted(formData, 'intent')
 	return isIntent(intent) ? intent : 'None'
 }
@@ -243,7 +237,7 @@ export function failureMessage(
 		| 'onboarding_check_choices'
 		| 'onboarding_form_outdated'
 		| 'onboarding_chapter_answer_held'
-		| 'onboarding_us_note'
+		| 'onboarding_us_note_text'
 		| 'onboarding_email_choice_not_saved'
 		| 'onboarding_error_generic'
 	>,
@@ -258,7 +252,7 @@ export function failureMessage(
 	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
 	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
 	// The step 1 note, as plain text for the toast.
-	if (data?.usVolunteering === true) return usNoteText(msgs)
+	if (data?.usVolunteering === true) return msgs.onboarding_us_note_text
 	if (data?.emailChoiceNotSaved === true) return msgs.onboarding_email_choice_not_saved
 	const message = data?.message
 	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
