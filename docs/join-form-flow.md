@@ -247,7 +247,7 @@ that country.
   `resumedIntentKey`: the saved signup records the `consent_version` it was made
   under), so the post sends what is on screen, unticking it withdraws it, and a
   volunteer goes on to the volunteer step. The browse card on a signup that already exists (held, or picked up by
-  its post) sends only PauseAI Global's email choice with the basics: it shows no
+  its post) sends only PauseAI Global's email choice with the name and email (it doesn't ask for the city, postcode, university or chapter box then): it shows no
   chapter box, and the server leaves the row's Intent, chapter answer and launch
   notice as they are, and never moves a version 2 row to version 3 (no `Form
 version`; the consent stamp only on a row already on version 3). A version 2 row

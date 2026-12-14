@@ -51,6 +51,8 @@
 		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
+		confirmsChapterEmail,
+		loadSignupFor,
 		forgetChapterAnswer,
 		type SavedChapterAnswer,
 		type SavedSignup
@@ -671,7 +673,9 @@
 			// doesn't write Intent), so the saved copy keeps it too.
 			const browseHeldPost =
 				posted(formData, 'mode') === 'browse' && !!recordId && !unconfirmedCreate
-			const heldBefore = browseHeldPost ? savedFor(email) : null
+			// The copy for the posted email, or the row's under its earlier email (the card
+			// can change it), which then moves to the new one.
+			const heldBefore = browseHeldPost ? (savedFor(email) ?? loadSignupFor(recordId)) : null
 			// A create resent after an unconfirmed save is still a create, browse card or not.
 			if (unconfirmedCreate) formData.set('create_retry', '1')
 			// The row follows version 3 if this form saved it under a version 3 wording, or
@@ -757,7 +761,7 @@
 						reaskChapter = true
 						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
 					}
-					saveError = failureMessage(result.data, msgs)
+					saveError = failureMessage(result.data, msgs, browseHeldPost)
 					const kept: unknown = result.data?.recordId
 					const keptToken: unknown = result.data?.recordToken
 					if (
@@ -1288,7 +1292,7 @@
 							method="POST"
 							action="/embed/onboarding-form?/submit"
 							use:enhance={submitWith(
-								() => (chapterEmailAgreed = chapterEmailTicked),
+								() => (chapterEmailAgreed = confirmsChapterEmail(browseHeld, chapterEmailTicked)),
 								() => (browseSignedUp = true)
 							)}
 						>
@@ -1339,40 +1343,42 @@
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 								<p class="helper us-note">{@html msgs.onboarding_us_note}</p>
 							{:else}
-								<div class="field">
-									<label class="field-label" for="loop-city">{msgs.onboarding_field_city}</label>
-									<input
-										type="text"
-										id="loop-city"
-										name="city"
-										required
-										placeholder={msgs.onboarding_placeholder_city}
-										autocomplete="address-level2"
-										bind:value={basics.city}
-									/>
-								</div>
-								{#if basics.country === 'United Kingdom'}
+								<!-- On a signup that exists the card saves only the email choice (with the
+								     name and email), so it doesn't ask for what it wouldn't save. -->
+								{#if !browseHeld}
 									<div class="field">
-										<label class="field-label" for="loop-postcode">
-											{msgs.onboarding_field_uk_postcode}
-										</label>
+										<label class="field-label" for="loop-city">{msgs.onboarding_field_city}</label>
 										<input
 											type="text"
-											id="loop-postcode"
-											name="zip_code"
-											pattern={ukPostcodeInputPattern}
-											placeholder={msgs.onboarding_placeholder_uk_postcode}
-											autocomplete="postal-code"
-											autocapitalize="characters"
-											bind:value={basics.postcode}
+											id="loop-city"
+											name="city"
+											required
+											placeholder={msgs.onboarding_placeholder_city}
+											autocomplete="address-level2"
+											bind:value={basics.city}
 										/>
-										<p class="helper">{msgs.onboarding_helper_uk_postcode}</p>
 									</div>
-								{/if}
-								{#if hasUniversities(basics.country)}
-									{@render universityField('loop-university')}
-								{/if}
-								{#if !browseHeld}
+									{#if basics.country === 'United Kingdom'}
+										<div class="field">
+											<label class="field-label" for="loop-postcode">
+												{msgs.onboarding_field_uk_postcode}
+											</label>
+											<input
+												type="text"
+												id="loop-postcode"
+												name="zip_code"
+												pattern={ukPostcodeInputPattern}
+												placeholder={msgs.onboarding_placeholder_uk_postcode}
+												autocomplete="postal-code"
+												autocapitalize="characters"
+												bind:value={basics.postcode}
+											/>
+											<p class="helper">{msgs.onboarding_helper_uk_postcode}</p>
+										</div>
+									{/if}
+									{#if hasUniversities(basics.country)}
+										{@render universityField('loop-university')}
+									{/if}
 									{@render chapterQuestionField(true, 4)}
 								{/if}
 								{@render gdprConsentField()}

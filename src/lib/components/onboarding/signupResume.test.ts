@@ -6,6 +6,8 @@ import {
 	afterChapterAnswerMissing,
 	afterRecordGone,
 	failureMessage,
+	confirmsChapterEmail,
+	loadSignupFor,
 	forgetChapterAnswer,
 	keptIntent,
 	droppedIntent,
@@ -167,6 +169,10 @@ describe('signupResume', () => {
 			expect(failureMessage({ emailChoiceNotSaved: true, message: 'English' }, msgs), locale).toBe(
 				msgs.onboarding_email_choice_not_saved
 			)
+			// A chapter answer asked for on the browse card, which shows no box: the join form.
+			expect(failureMessage({ chapterAnswerMissing: true }, msgs, true), locale).toBe(
+				msgs.onboarding_email_choice_not_saved
+			)
 			// The US note, as plain text.
 			const us = failureMessage({ usVolunteering: true, message: 'English' }, msgs)
 			expect(us, locale).toContain('People for a Pause')
@@ -256,6 +262,30 @@ describe('signupResume', () => {
 		expect(
 			nextIntentBoxes({ volunteer: false, lead: true }, { volunteer: false, lead: true }, null)
 		).toEqual({ volunteer: false, lead: true })
+	})
+
+	it('moves the saved copy to the email the browse card changes it to', () => {
+		const formData = new FormData()
+		formData.set('email', 'ada@exmaple.org')
+		formData.set('country', 'France')
+		formData.set('intent', 'Volunteer')
+		formData.set('consent_version', CONSENT_VERSION)
+		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		// Found by its row, whatever email it was saved under.
+		const before = loadSignupFor('rec1')!
+		expect(before.intent).toBe('Volunteer')
+		expect(loadSignupFor('rec2')).toBeNull()
+		formData.set('email', 'ada@example.org')
+		formData.set('intent', 'Act now')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
+		expect(loadSignup('ada@example.org')).toMatchObject({ recordId: 'rec1', intent: 'Volunteer' })
+	})
+
+	it('confirms chapter email only for a post that sent a ticked chapter box', () => {
+		expect(confirmsChapterEmail(false, true)).toBe(true)
+		// The browse card on an existing signup sends no chapter answer.
+		expect(confirmsChapterEmail(true, true)).toBe(false)
+		expect(confirmsChapterEmail(false, false)).toBe(false)
 	})
 
 	it('keeps the saved request after a browse post on the signup', () => {

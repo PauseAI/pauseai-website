@@ -360,7 +360,11 @@ export const actions: Actions = {
 			fields['Signup source'] = signupSource(isSubscribeForm ? 'subscribe' : 'join', country)
 			// Not from the browse card on a signup that exists: CiviCRM would move a version 2
 			// contact to version 3 on it.
-			if (!browseHeld) fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
+			// A page from before version 3 still says so (Form version 2), so CiviCRM refuses
+			// it for a version 3 contact (form_outdated).
+			if (!browseHeld || !namedConsents) {
+				fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
+			}
 			// CiviCRM sends the signup emails only for rows marked as its own. Create-only, so
 			// a row's sender is fixed when it is created and no later post can change it.
 			fields['Signup emails sent by'] = 'CiviCRM'

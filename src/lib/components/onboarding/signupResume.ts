@@ -246,8 +246,14 @@ export function failureMessage(
 		| 'onboarding_us_note'
 		| 'onboarding_email_choice_not_saved'
 		| 'onboarding_error_generic'
-	>
+	>,
+	browseHeld = false
 ): string {
+	// The browse card on an existing signup shows no chapter box to answer: the join
+	// form is where to go then, as for an email choice it can't record.
+	if (data?.chapterAnswerMissing === true && browseHeld) {
+		return msgs.onboarding_email_choice_not_saved
+	}
 	if (data?.chapterAnswerMissing === true) return msgs.onboarding_check_choices
 	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
 	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
@@ -280,6 +286,15 @@ export function forgetSignup(): void {
 
 // Only for the same address: someone else signing up in the same tab must get
 // their own row, not overwrite the first person's.
+// The saved signup for the row `recordId`, whatever email it was saved under: for
+// the browse card's post on a signup whose email it changes, so the copy moves to the
+// new address with the request it holds.
+export function loadSignupFor(recordId: string, now = Date.now()): SavedSignup | null {
+	const stored = readStored()
+	if (stored.recordId !== recordId || typeof stored.email !== 'string') return null
+	return loadSignup(stored.email, now)
+}
+
 export function loadSignup(email: string, now = Date.now()): SavedSignup | null {
 	if (!email.trim()) return null
 	const stored = readStored()
@@ -302,3 +317,8 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		country: typeof stored.country === 'string' ? stored.country : ''
 	}
 }
+
+// Whether a post's confirmation may say the chapter will email the person: only when
+// it sent a ticked chapter box, which the browse card on an existing signup never does.
+export const confirmsChapterEmail = (browseHeldPost: boolean, ticked: boolean): boolean =>
+	!browseHeldPost && ticked

@@ -1595,6 +1595,14 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		expect(refused.status).toBe(409)
 		expect(refused.data?.emailChoiceNotSaved).toBe(true)
 		expect(submitSignup).not.toHaveBeenCalled()
+		// A page from before version 3 still says Form version 2, so CiviCRM can refuse it
+		// (form_outdated) for a version 3 contact.
+		submitSignup.mockClear()
+		await submit(
+			Object.fromEntries(Object.entries(browse).filter(([name]) => name !== 'consent_version'))
+		)
+		expect(sent().record.fields['Form version']).toBe(LEGACY_FORM_VERSION)
+		submitSignup.mockClear()
 		// Saved under version 3 by the form: sent, without Intent, country or Form version.
 		const sentOk = await submit({ ...browse, held_v3: '1' })
 		expect(sentOk).toMatchObject({ success: true })
