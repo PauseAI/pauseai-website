@@ -1101,6 +1101,31 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(updateRecord).not.toHaveBeenCalled()
 	})
 
+	it("lets an older form's browse post and stub mode through", async () => {
+		// A form loaded before version 3 (no consent_version) means what version 2 meant.
+		getRecord.mockResolvedValue(UK_ROW)
+		const created = await submit({ ...legacySignup })
+		updateRecord.mockClear()
+		const old = await submit({
+			...legacyUpdate(String(created.recordToken)),
+			mode: 'browse',
+			keep_informed: 'on',
+			country: 'United Kingdom'
+		})
+		expect(old).toMatchObject({ success: true })
+		// Stub mode reads no row, so it can't judge the version: let through.
+		env.ONBOARDING_LIVE = ''
+		const stub = await submit({
+			...update(String(created.recordToken)),
+			mode: 'browse',
+			keep_informed: 'on',
+			agree_gdpr: 'on',
+			consent_shown: '1',
+			country: 'United Kingdom'
+		})
+		expect(stub).toMatchObject({ success: true })
+	})
+
 	it('takes only the email choice from the browse card on a signup that exists', async () => {
 		// A version 2 row with a Volunteer request and a chapter No.
 		getRecord.mockResolvedValue({ ...UK_ROW, Intent: 'Volunteer' })
@@ -1551,6 +1576,33 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		expect(record.fields).not.toHaveProperty('GDPR chapter share permission')
 		expect(getRecord).not.toHaveBeenCalled()
 		expect(updateRecord).not.toHaveBeenCalled()
+	})
+
+	it("takes the browse card's email choice on a signup key only when the form saved it under version 3", async () => {
+		const created = await submit(signup)
+		submitSignup.mockClear()
+		const browse = {
+			...update(String(created.recordToken)),
+			record_id: String(created.recordId),
+			mode: 'browse',
+			keep_informed: 'on',
+			agree_gdpr: 'on',
+			consent_shown: '1',
+			country: 'United Kingdom'
+		}
+		// Not known to be version 3: nothing is sent, and the person is told.
+		const refused = await submit(browse)
+		expect(refused.status).toBe(409)
+		expect(refused.data?.emailChoiceNotSaved).toBe(true)
+		expect(submitSignup).not.toHaveBeenCalled()
+		// Saved under version 3 by the form: sent, without Intent, country or Form version.
+		const sentOk = await submit({ ...browse, held_v3: '1' })
+		expect(sentOk).toMatchObject({ success: true })
+		const { record } = sent()
+		expect(record.fields['Email subscription']).toBe(true)
+		for (const field of ['Intent', 'Country', 'Form version']) {
+			expect(record.fields, field).not.toHaveProperty(field)
+		}
 	})
 
 	it('refuses a signup key continuation without a valid token, whatever the enforce switch says', async () => {

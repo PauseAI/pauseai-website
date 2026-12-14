@@ -225,6 +225,8 @@
 	// which may still have landed: the next post resends it under them (resumed, so it stays
 	// this form's signup) and counts as the create when it succeeds.
 	let unconfirmedCreate = false
+	// The row this tab last posted under a version 3 wording.
+	let postedV3: string | null = null
 	// Never pre-checked on /join: marketing consent must be freely given, for
 	// Volunteers/Leads too (operational volunteer comms ride legitimate interest).
 	// It is the only chapter mail permission: the chapter answer below is not one.
@@ -672,8 +674,12 @@
 			const heldBefore = browseHeldPost ? savedFor(email) : null
 			// A create resent after an unconfirmed save is still a create, browse card or not.
 			if (unconfirmedCreate) formData.set('create_retry', '1')
-			// The row follows version 3 if this form saved it under a version 3 wording.
-			if (browseHeldPost && isConsentVersion(heldBefore?.consentVersion)) {
+			// The row follows version 3 if this form saved it under a version 3 wording, or
+			// this tab posted it so (in case storage is blocked or the copy expired).
+			if (
+				browseHeldPost &&
+				(isConsentVersion(heldBefore?.consentVersion) || postedV3 === recordId)
+			) {
 				formData.set('held_v3', '1')
 			}
 
@@ -717,6 +723,9 @@
 						dropped = null
 						if (resumed && pickedUp) beforeUS = null
 						resumed = false
+						if (isConsentVersion(posted(formData, 'consent_version')) && !browseHeldPost) {
+							postedV3 = recordId
+						}
 						// A browse post on a signup with no saved copy (expired, or another email)
 						// leaves the request unknown here: nothing is saved over it.
 						if (!browseHeldPost || heldBefore) {

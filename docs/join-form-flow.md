@@ -251,7 +251,7 @@ that country.
   chapter box, and the server leaves the row's Intent, chapter answer and launch
   notice as they are, and never moves a version 2 row to version 3 (no `Form
 version`; the consent stamp only on a row already on version 3). A version 2 row
-  stays so until the full form is used. Otherwise it is dropped, as it was made without today's line saying the
+  stays so until the full form is used: on a row not known to follow version 3 (an Airtable row below it, or a signup key the form didn't save under it, `held_v3`), the card's post is refused with a 409 `emailChoiceNotSaved` and nothing is saved, and the form says so and points to the join form or the unsubscribe link (not for an older form's post, and not in stub mode, which reads no row). Otherwise it is dropped, as it was made without today's line saying the
   chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
   until the matching one is ticked (Lead also hides a dropped Volunteer notice, as
   it covers volunteering). A saved signup without a

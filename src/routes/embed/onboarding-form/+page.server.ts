@@ -530,8 +530,13 @@ export const actions: Actions = {
 		// that says so, or a signup key the form saved under version 3 (`held_v3`; CiviCRM
 		// keeps it only for a version 3 contact anyway).
 		// Where it can't be, nothing is saved and the person is told, rather than shown a
-		// success they'd read as their choice being recorded.
-		if (browseHeld && !(toCrm ? data.get('held_v3') === '1' : storedFormVersion >= FORM_VERSION)) {
+		// success they'd read as their choice being recorded. Only from a version 3 card
+		// (an older form's post means what version 2 meant), and only where there is a
+		// real row: in stub mode nothing is read or written.
+		const rowNotV3 = toCrm
+			? data.get('held_v3') !== '1'
+			: storedRow !== null && storedFormVersion < FORM_VERSION
+		if (browseHeld && namedConsents && rowNotV3) {
 			return fail(409, { message: EMAIL_CHOICE_NOT_SAVED, emailChoiceNotSaved: true })
 		}
 		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
