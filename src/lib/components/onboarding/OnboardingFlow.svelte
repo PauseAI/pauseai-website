@@ -43,6 +43,7 @@
 		heldChapterAnswer,
 		loadSignup as loadSavedSignup,
 		posted,
+		postedIntent,
 		sameEmail,
 		saveSignupFromPost,
 		resumedIntentKey,
@@ -256,6 +257,9 @@
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	// The saved signup picked up, while nothing has been sent since (resumed).
 	let pickedUp: SavedSignup | null = null
+	// The signup as this form's last successful post saved it (or as picked up), with its
+	// email, in case sessionStorage is blocked or the saved copy expires (heldSignup).
+	let lastSaved: { email: string; signup: SavedSignup } | null = null
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
 	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
@@ -535,7 +539,7 @@
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
 	// of the signup held for this email, or of the one it would pick up for it.
 	const browseDroppedRequest = $derived.by(() => {
-		const saved = savedFor(basics.email)
+		const saved = heldSignup(basics.email)
 		return saved ? droppedIntent(saved, basics.country) : null
 	})
 
@@ -575,6 +579,15 @@
 		return saved
 	}
 
+	// What the row this form holds was last saved with, for its email: the stored copy,
+	// or, where storage is blocked or the copy has expired, the one kept in memory.
+	function heldSignup(email: string): SavedSignup | null {
+		const stored = savedFor(email)
+		if (stored) return stored
+		if (!recordId || !lastSaved || !sameEmail(lastSaved.email, email)) return null
+		return lastSaved.signup
+	}
+
 	function resume(email: string): SavedSignup | null {
 		const saved = savedFor(email)
 		if (!saved) return null
@@ -584,6 +597,7 @@
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
+		lastSaved = { email, signup: saved }
 		intentTouched = { volunteer: false, lead: false }
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
@@ -635,7 +649,9 @@
 			setBoxes(beforeUS)
 			beforeUS = null
 		}
-		const picked = saved ?? (resumed ? pickedUp : null)
+		// Also the row this form posted to, after the browse card cleared the boxes
+		// (appliedFor reset), so its request comes back rather than being withdrawn.
+		const picked = saved ?? (resumed ? pickedUp : recordId ? heldSignup(basics.email) : null)
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
 			dropped = droppedIntent(picked, basics.country)
@@ -683,7 +699,7 @@
 				// signup it updates, the card leaves the row's request as it is (`Keep`), unless
 				// it no longer holds for the wording or the country sent, which the card says
 				// before it is sent (browseDroppedRequest); then Act now replaces it.
-				if (recordId && browseKeepsRequest(savedFor(email), posted(formData, 'country'))) {
+				if (recordId && browseKeepsRequest(heldSignup(email), posted(formData, 'country'))) {
 					formData.set('intent', 'Keep')
 				}
 			}
@@ -726,9 +742,23 @@
 						// left to restore or re-judge; the person's own ticks parked for the US in
 						// a fresh signup stay for leaving it.
 						dropped = null
-						if (pickedUp) beforeUS = null
+						if (resumed && pickedUp) beforeUS = null
+						const keptRequest = heldSignup(posted(formData, 'email'))?.intent ?? 'None'
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
+						lastSaved = {
+							email: posted(formData, 'email'),
+							signup: {
+								recordId,
+								recordToken,
+								keepInformed: posted(formData, 'keep_informed') === 'on',
+								intent:
+									posted(formData, 'intent') === 'Keep' ? keptRequest : postedIntent(formData),
+								chapterAnswer: rowChapterAnswer,
+								consentVersion: posted(formData, 'consent_version'),
+								country: posted(formData, 'country')
+							}
+						}
 					}
 					onSuccess(result.data, startValue)
 				} else if (result.type === 'failure') {

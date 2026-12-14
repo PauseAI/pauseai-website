@@ -1102,6 +1102,10 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 	})
 
 	it("lets the browse card leave the row's Intent as it is, never in the US", async () => {
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
 		const created = await submit({ ...signup, intent: 'Volunteer' })
 		const browse = {
 			...update(String(created.recordToken)),
@@ -1115,6 +1119,19 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent')
 		// Only from the browse card on an existing signup.
 		expect((await submit({ ...signup, intent: 'Keep' })).status).toBe(400)
+		expect((await submit({ ...signup, mode: 'browse', intent: 'Keep' })).status).toBe(400)
+		// A version 2 row: Act now replaces it.
+		getRecord.mockResolvedValue(UK_ROW)
+		await submit(browse)
+		expect(writtenFields(updateRecord).Intent).toBe('Act now')
+		// A row whose country is another than the one posted: Act now replaces it.
+		getRecord.mockResolvedValue({
+			Email: 'ada@example.org',
+			Country: 'Germany',
+			'Form version': FORM_VERSION
+		})
+		await submit(browse)
+		expect(writtenFields(updateRecord).Intent).toBe('Act now')
 		// In the US, Act now replaces it.
 		getRecord.mockResolvedValue({ Email: 'ada@example.org', Country: 'United States' })
 		await submit({ ...browse, country: 'United States' })

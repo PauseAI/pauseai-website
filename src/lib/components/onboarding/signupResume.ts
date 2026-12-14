@@ -201,7 +201,11 @@ export function saveSignupFromPost(
 		recordId,
 		recordToken,
 		keepInformed: posted(formData, 'keep_informed') === 'on',
-		intent: postedIntent(formData),
+		// The browse card's `Keep` left the row's Intent as it was: so does the saved one.
+		intent:
+			posted(formData, 'intent') === 'Keep'
+				? (loadSignup(posted(formData, 'email'))?.intent ?? 'None')
+				: postedIntent(formData),
 		chapterAnswer,
 		consentVersion: posted(formData, 'consent_version'),
 		country

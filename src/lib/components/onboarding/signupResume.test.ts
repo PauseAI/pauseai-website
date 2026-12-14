@@ -256,6 +256,19 @@ describe('signupResume', () => {
 		).toEqual({ volunteer: false, lead: true })
 	})
 
+	it("keeps the saved request after the browse card's Keep post", () => {
+		const formData = new FormData()
+		formData.set('email', 'ada@example.org')
+		formData.set('country', 'France')
+		formData.set('intent', 'Volunteer')
+		formData.set('consent_version', CONSENT_VERSION)
+		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		formData.set('intent', 'Keep')
+		formData.set('mode', 'browse')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		expect(loadSignup('ada@example.org')?.intent).toBe('Volunteer')
+	})
+
 	it('lets the browse card leave a request that still holds, and nothing else', () => {
 		const volunteer = {
 			recordId: 'recA',

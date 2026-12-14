@@ -125,7 +125,9 @@ const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapte
 const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
 // What the browse card posts as `intent` on a signup it updates, to leave the row's
 // Intent alone (a Volunteer or Lead request it can't show is neither kept nor lowered
-// by it); see browseIntentFor in OnboardingFlow.
+// by it); see browseKeepsRequest in signupResume.ts. On a signup key the record then
+// carries no Intent, which CiviCRM leaves as stored (it never clears a stored value on
+// an update).
 const KEEP_INTENT = 'Keep'
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
@@ -461,6 +463,18 @@ export const actions: Actions = {
 		}
 		const storedCountry = typeof storedRow?.Country === 'string' ? storedRow.Country.trim() : ''
 		const chapterCountry = country || storedCountry
+		// `Keep` holds only while the row's request was made for this country under
+		// version 3 (its line named this chapter); on an Airtable row whose country or
+		// version says otherwise, and anywhere in the US, Act now replaces it.
+		if (
+			keepIntent &&
+			(!asksChapterQuestion(chapterCountry) ||
+				(storedRow &&
+					((country && storedCountry.toLowerCase() !== country.toLowerCase()) ||
+						(Number(storedRow['Form version']) || 0) < FORM_VERSION)))
+		) {
+			fields.Intent = 'Act now'
+		}
 		// No Volunteer or Lead in the US (Harry, 14 Dec): People for a Pause organises
 		// volunteering there and gets no data from us, and the form offers neither. A post
 		// asking for one anyway (a form loaded before, or a crafted one) is refused, by the
