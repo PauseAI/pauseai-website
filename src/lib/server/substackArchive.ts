@@ -34,9 +34,23 @@ type ArchivePost = {
 
 type ArchivePage = { posts?: ArchivePost[]; nextCursor?: string | null }
 
+const PUBLICATION_HOST = 'pauseai.substack.com'
+
+/** The post's link: its canonical URL only when it is https on PauseAI's Substack, else built from the slug */
+function postUrl(post: ArchivePost): string | null {
+	if (post.canonical_url) {
+		try {
+			const url = new URL(post.canonical_url)
+			if (url.protocol === 'https:' && url.hostname === PUBLICATION_HOST) return url.href
+		} catch {
+			// Not a URL: fall back to the slug
+		}
+	}
+	return post.slug ? `https://${PUBLICATION_HOST}/p/${encodeURIComponent(post.slug)}` : null
+}
+
 function toPost(post: ArchivePost): SubstackPost | null {
-	const url =
-		post.canonical_url || (post.slug ? `https://pauseai.substack.com/p/${post.slug}` : null)
+	const url = postUrl(post)
 	if (!post.title || !post.post_date || !url) return null
 	const date = new Date(post.post_date)
 	if (Number.isNaN(date.getTime())) return null

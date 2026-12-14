@@ -58,13 +58,36 @@ describe('fetchSubstackArchive', () => {
 		expect(mock).toHaveBeenCalledTimes(2)
 	})
 
+	it('links only to https pages on pauseai.substack.com, otherwise to the slug there', async () => {
+		const { fetchFn } = mockFetch(() =>
+			jsonResponse({
+				posts: [
+					archivePost(1, { canonical_url: 'javascript:alert(1)', slug: 'one' }),
+					archivePost(2, { canonical_url: 'https://evil.example/p/two', slug: 'two' }),
+					archivePost(3, { canonical_url: 'http://pauseai.substack.com/p/three', slug: 'three' }),
+					archivePost(4, { canonical_url: 'not a url', slug: 'four' }),
+					archivePost(5, { canonical_url: 'javascript:alert(1)', slug: null }),
+					archivePost(6)
+				]
+			})
+		)
+		const posts = await fetchSubstackArchive(fetchFn)
+		expect(posts.map((p) => p.url)).toEqual([
+			'https://pauseai.substack.com/p/one',
+			'https://pauseai.substack.com/p/two',
+			'https://pauseai.substack.com/p/three',
+			'https://pauseai.substack.com/p/four',
+			'https://pauseai.substack.com/p/post-6'
+		])
+	})
+
 	it('skips paid posts and posts without a title, date or link', async () => {
 		const { fetchFn } = mockFetch(() =>
 			jsonResponse({
 				posts: [
 					archivePost(1, { audience: 'only_paid' }),
 					archivePost(6, { audience: 'founding' }),
-					archivePost(7, { audience: 'only_free', canonical_url: 'https://x/p/free' }),
+					archivePost(7, { audience: 'only_free', slug: 'free', canonical_url: null }),
 					archivePost(2, { title: null }),
 					archivePost(3, { post_date: 'not a date' }),
 					archivePost(4, { canonical_url: null, slug: 'from-slug' }),
@@ -74,7 +97,7 @@ describe('fetchSubstackArchive', () => {
 		)
 		const posts = await fetchSubstackArchive(fetchFn)
 		expect(posts.map((p) => p.url)).toEqual([
-			'https://x/p/free',
+			'https://pauseai.substack.com/p/free',
 			'https://pauseai.substack.com/p/from-slug'
 		])
 	})
