@@ -120,7 +120,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 			}
 		}
 		const coordinates = await geocodeAll([...locations], { countries: calendar.countries })
-		for (const { instances } of instanceRuns) {
+		for (const { vevent, instances } of instanceRuns) {
 			for (const instance of instances) {
 				const location = GoogleCalendar.text(instance.event.location)
 				const coords = location ? coordinates.get(location) : undefined
@@ -137,6 +137,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 						geo_latitude: coords?.latitude,
 						geo_longitude: coords?.longitude,
 						start_at: new Date(instance.start),
+						timezone: GoogleCalendar.eventTimeZone(vevent, data),
 						place: location ?? ''
 					}
 				})
