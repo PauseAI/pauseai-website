@@ -749,7 +749,8 @@ an update is in "Create versus update" above.
   browse signup posts `Act now`, or `Keep` on a signup it updates whose Volunteer
   or Lead request still holds (the server then leaves `Intent` out of the write;
   `Keep` is accepted only from the browse form with a `record_id`, and written as
-  `Act now` in the US); `/subscribe` hardcodes `None`. Step 2 no
+  `Act now` in the US, and on an Airtable row of another country or below version 3,
+  which the response says with `intentWritten`); `/subscribe` hardcodes `None`. Step 2 no
   longer offers `Act now`, and no form emits `Keep informed` any more, but both
   stay in `INTENTS` so a post carrying one (a cached copy of an older form) is
   still accepted rather than rejected.

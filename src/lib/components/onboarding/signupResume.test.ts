@@ -256,7 +256,7 @@ describe('signupResume', () => {
 		).toEqual({ volunteer: false, lead: true })
 	})
 
-	it("keeps the saved request after the browse card's Keep post", () => {
+	it("saves the request the row holds after the browse card's Keep post", () => {
 		const formData = new FormData()
 		formData.set('email', 'ada@example.org')
 		formData.set('country', 'France')
@@ -265,8 +265,11 @@ describe('signupResume', () => {
 		saveSignupFromPost(formData, 'rec1', 'tok1', null)
 		formData.set('intent', 'Keep')
 		formData.set('mode', 'browse')
-		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		// The form says what the row now holds (the request it left), not storage.
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, 'Volunteer')
 		expect(loadSignup('ada@example.org')?.intent).toBe('Volunteer')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, 'Act now')
+		expect(loadSignup('ada@example.org')?.intent).toBe('Act now')
 	})
 
 	it('lets the browse card leave a request that still holds, and nothing else', () => {

@@ -1120,10 +1120,11 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		// Only from the browse card on an existing signup.
 		expect((await submit({ ...signup, intent: 'Keep' })).status).toBe(400)
 		expect((await submit({ ...signup, mode: 'browse', intent: 'Keep' })).status).toBe(400)
-		// A version 2 row: Act now replaces it.
+		// A version 2 row: Act now replaces it, and the answer says so.
 		getRecord.mockResolvedValue(UK_ROW)
-		await submit(browse)
+		const lowered = await submit(browse)
 		expect(writtenFields(updateRecord).Intent).toBe('Act now')
+		expect(lowered).toMatchObject({ success: true, intentWritten: 'Act now' })
 		// A row whose country is another than the one posted: Act now replaces it.
 		getRecord.mockResolvedValue({
 			Email: 'ada@example.org',

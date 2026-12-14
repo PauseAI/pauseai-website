@@ -74,6 +74,7 @@
 		getWeeklyHours,
 		getIntentOptions,
 		INTENT_VALUES,
+		type Intent,
 		type ChapterAnswer,
 		type IntentKey
 	} from './options'
@@ -259,7 +260,10 @@
 	let pickedUp: SavedSignup | null = null
 	// The signup as this form's last successful post saved it (or as picked up), with its
 	// email, in case sessionStorage is blocked or the saved copy expires (heldSignup).
-	let lastSaved: { email: string; signup: SavedSignup } | null = null
+	let lastSaved = $state.raw<{ email: string; signup: SavedSignup } | null>(null)
+	// Set when the browse card cleared step 2's boxes, so Continue sets them again from
+	// the row this form posted to.
+	let fromBrowse = false
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
 	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
@@ -560,6 +564,7 @@
 	function startBrowse() {
 		mode = 'browse'
 		setIntent(null)
+		fromBrowse = true
 		// Coming back, Continue sets the boxes again from the signup picked up.
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
@@ -585,7 +590,8 @@
 		const stored = savedFor(email)
 		if (stored) return stored
 		if (!recordId || !lastSaved || !sameEmail(lastSaved.email, email)) return null
-		return lastSaved.signup
+		// Only for the row this form now holds.
+		return lastSaved.signup.recordId === recordId ? lastSaved.signup : null
 	}
 
 	function resume(email: string): SavedSignup | null {
@@ -627,6 +633,7 @@
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
 		beforeUS = null
+		lastSaved = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -651,7 +658,9 @@
 		}
 		// Also the row this form posted to, after the browse card cleared the boxes
 		// (appliedFor reset), so its request comes back rather than being withdrawn.
-		const picked = saved ?? (resumed ? pickedUp : recordId ? heldSignup(basics.email) : null)
+		const picked =
+			saved ?? (resumed ? pickedUp : recordId && fromBrowse ? heldSignup(basics.email) : null)
+		fromBrowse = false
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
 			dropped = droppedIntent(picked, basics.country)
@@ -743,17 +752,30 @@
 						// a fresh signup stay for leaving it.
 						dropped = null
 						if (resumed && pickedUp) beforeUS = null
+						// What the row's Intent now is: the post's, or for the browse card's Keep
+						// the request it left (or Act now, if the server says it wrote that).
 						const keptRequest = heldSignup(posted(formData, 'email'))?.intent ?? 'None'
+						const written: Intent =
+							posted(formData, 'intent') === 'Keep'
+								? result.data?.intentWritten === 'Act now'
+									? 'Act now'
+									: keptRequest
+								: postedIntent(formData)
 						resumed = false
-						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
+						rowChapterAnswer = saveSignupFromPost(
+							formData,
+							recordId,
+							recordToken,
+							rowChapterAnswer,
+							written
+						)
 						lastSaved = {
 							email: posted(formData, 'email'),
 							signup: {
 								recordId,
 								recordToken,
 								keepInformed: posted(formData, 'keep_informed') === 'on',
-								intent:
-									posted(formData, 'intent') === 'Keep' ? keptRequest : postedIntent(formData),
+								intent: written,
 								chapterAnswer: rowChapterAnswer,
 								consentVersion: posted(formData, 'consent_version'),
 								country: posted(formData, 'country')

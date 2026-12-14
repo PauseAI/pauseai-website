@@ -184,11 +184,14 @@ export function postedIntent(formData: FormData): Intent {
 // row held before it, stands, except in the United States, where the server clears
 // it. Returns the answer the row now holds, which the form must take as its own:
 // asking again or not for a country follows it.
+// `intent`: what the row's Intent now is, where the post's own `intent` doesn't say
+// (the browse card's `Keep`, which leaves it as it was, or wrote Act now).
 export function saveSignupFromPost(
 	formData: FormData,
 	recordId: string,
 	recordToken: string,
-	held: SavedChapterAnswer | null
+	held: SavedChapterAnswer | null,
+	intent?: Intent
 ): SavedChapterAnswer | null {
 	const answer = posted(formData, 'chapter_share')
 	const country = posted(formData, 'country')
@@ -201,11 +204,7 @@ export function saveSignupFromPost(
 		recordId,
 		recordToken,
 		keepInformed: posted(formData, 'keep_informed') === 'on',
-		// The browse card's `Keep` left the row's Intent as it was: so does the saved one.
-		intent:
-			posted(formData, 'intent') === 'Keep'
-				? (loadSignup(posted(formData, 'email'))?.intent ?? 'None')
-				: postedIntent(formData),
+		intent: intent ?? postedIntent(formData),
 		chapterAnswer,
 		consentVersion: posted(formData, 'consent_version'),
 		country

@@ -475,6 +475,9 @@ export const actions: Actions = {
 		) {
 			fields.Intent = 'Act now'
 		}
+		// Tells the form a `Keep` was written as Act now, so it saves what the row holds.
+		const requestLowered =
+			keepIntent && fields.Intent === 'Act now' ? { intentWritten: 'Act now' } : {}
 		// No Volunteer or Lead in the US (Harry, 14 Dec): People for a Pause organises
 		// volunteering there and gets no data from us, and the form offers neither. A post
 		// asking for one anyway (a form loaded before, or a crafted one) is refused, by the
@@ -639,7 +642,8 @@ export const actions: Actions = {
 			return {
 				success: true,
 				recordId: key,
-				recordToken: existingRecordId ? await issueContinuationToken(key) : token
+				recordToken: existingRecordId ? await issueContinuationToken(key) : token,
+				...requestLowered
 			}
 		}
 
@@ -664,7 +668,7 @@ export const actions: Actions = {
 			if (newsletter && isSignup) {
 				await afterResponse(platform, subscribeToSubstackNewsletter(email))
 			}
-			return { success: true, recordId, recordToken: await issueToken(recordId) }
+			return { success: true, recordId, recordToken: await issueToken(recordId), ...requestLowered }
 		}
 
 		// Recorded only for stub inspection, so it is resolved here rather than on
@@ -695,7 +699,8 @@ export const actions: Actions = {
 			success: true,
 			recordId,
 			recordToken: await issueToken(recordId),
-			submission
+			submission,
+			...requestLowered
 		}
 	}
 }
