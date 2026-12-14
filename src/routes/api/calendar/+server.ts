@@ -194,6 +194,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 		entries: filteredEntries
 	}
 
-	setHeaders(generateCacheControlRecord({ public: true, maxAge: 60 * 60 }))
+	setHeaders({
+		...generateCacheControlRecord({ public: true, maxAge: 60 * 60 }),
+		// Netlify's CDN leaves query strings out of its cache key unless told: without this, /api/calendar (every
+		// upcoming event, for /events) and /api/calendar?days=30 (the map, banner and lists) share one cached answer
+		'Netlify-Vary': 'query=days'
+	})
 	return json(response)
 }
