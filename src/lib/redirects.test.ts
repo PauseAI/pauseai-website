@@ -30,9 +30,9 @@ describe('handleRedirects', () => {
 			expect(redirectOf(from), from).toEqual({ status: 301, location })
 	})
 
-	it('sends the retired volunteer stipend pages to microgrants', () => {
-		expect(redirectOf('/volunteer-stipends')).toEqual({ status: 301, location: '/microgrants' })
-		expect(redirectOf('/stipends')).toEqual({ status: 301, location: '/microgrants' })
+	it('sends the retired volunteer stipend pages to microgrants, temporarily', () => {
+		expect(redirectOf('/volunteer-stipends')).toEqual({ status: 302, location: '/microgrants' })
+		expect(redirectOf('/stipends')).toEqual({ status: 302, location: '/microgrants' })
 	})
 
 	it('redirects single pages with a trailing slash too', () => {

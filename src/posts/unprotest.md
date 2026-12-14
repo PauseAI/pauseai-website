@@ -35,5 +35,5 @@ date: '2024-9-18'
 
 **If you want to provide financial support:**
 
-- You can [donate here](https://pauseai.info/donate). Your donations are tax-deductible (if you itemize your taxes), and all donations go directly to people and projects addressing the dangers of AI.
+- You can [donate here](https://pauseai.info/donate). See [tax-deductible donations](/tax-deductible-donations) for whether you can deduct your donation in your country. All donations go directly to people and projects addressing the dangers of AI.
 - Alternatively, you can directly fund specific projects, such as t-shirt printing costs or funds to help members travel to protest together. Information about this is available on [the Discord server](https://discord.com/channels/1100491867675709580/1223374237016784928).

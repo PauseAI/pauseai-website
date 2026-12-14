@@ -1,46 +1,20 @@
 ---
 title: You can help, wherever you are in the US
-description: Ways to take action on AI risk in the US - join an upcoming
-  meetup, talk with the people in your life, and meet with your elected
+description: Ways to take action on AI risk in the US - join People for a
+  Pause, talk with the people in your life, and meet with your elected
   officials.
 ---
 
 Everyone has a role to play in building a safer future. No matter how much you can contribute, it matters. This page will help you find the actions that work best for you.
 
+## Join People for a Pause {#people-for-a-pause}
+
+[People for a Pause](https://peopleforapause.org/) is our partner organization in the US: volunteers from all over America working for a worldwide pause on advanced AI. They are nonviolent and nonpartisan. They protest, engage candidates and elected officials, and organize in local groups and national teams.
+
 <div class="btn-row">
-	<a class="btn" href="/join">Join PauseAI</a>
-	<a class="btn btn-subtle" href="https://www.youtube.com/playlist?list=PLI46NoubGtIJa0JVCBR-9CayxCOmU0EJt">Watch explainer videos</a>
+	<a class="btn" href="https://peopleforapause.org/">Visit People for a Pause</a>
+	<a class="btn btn-subtle" href="https://peopleforapause.org/join/">Join their volunteers</a>
 </div>
-
-## PauseAI North America calls {#calls}
-
-Casual online meetups where you can get to know people across the continent who want to help pause uncontrollable advanced AI development. Everyone is welcome, whether you have been organizing for years or have never been to anything like this before.
-
-<div class="event-list">
-	<a class="event-card" href="https://luma.com/pauseai-0n7w" target="_blank" rel="noopener noreferrer">
-		<img class="event-image" src="https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=280,height=280/uploads/2l/f0c68398-ae33-4354-ab08-202a7248b5f6.jpg" alt="" loading="lazy" width="140" height="140" />
-		<span class="event-body">
-			<span class="event-title">PauseAI North America Online Social</span>
-			<span class="event-meta">Tue 15 Sep &middot; 7:00-8:00 pm Central &middot; Google Meet</span>
-			<span class="event-blurb">Come and hang out with people across the continent who want to help pause uncontrollable advanced AI development. Casual, and everyone is welcome.</span>
-			<span class="event-cta">RSVP on Luma &rarr;</span>
-		</span>
-	</a>
-	<a class="event-card" href="https://luma.com/pauseai-wll3" target="_blank" rel="noopener noreferrer">
-		<img class="event-image" src="https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=280,height=280/uploads/vj/f5e00289-dd2a-444c-a955-e0a9feee235f.jpg" alt="" loading="lazy" width="140" height="140" />
-		<span class="event-body">
-			<span class="event-title">PauseAI North America - Online Saturday hangout</span>
-			<span class="event-meta">Sat 19 Sep &middot; 12:00-1:00 pm Central &middot; Google Meet</span>
-			<span class="event-blurb">Join us over your Saturday coffee and hang out with people across North America who support a pause on advanced AI, or are just pause-curious. Everyone welcome.</span>
-			<span class="event-cta">RSVP on Luma &rarr;</span>
-		</span>
-	</a>
-</div>
-
-<p class="event-fallback">
-	Not loading? You can find everything we have coming up on our
-	<a href="https://luma.com/pauseai">events calendar</a>.
-</p>
 
 ## Talk to your friends and family
 
@@ -104,79 +78,6 @@ Everyday citizens can meet with their elected officials directly and make their 
 		background-color: var(--bg-subtle);
 		border-color: var(--brand);
 		color: var(--brand-subtle);
-	}
-
-	.event-list {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-xs);
-		margin: var(--spacing-sm) 0;
-	}
-
-	.event-card {
-		display: flex;
-		gap: var(--spacing-sm);
-		align-items: flex-start;
-		border: 1px solid var(--bg-subtle);
-		border-radius: 8px;
-		padding: var(--spacing-sm);
-		text-decoration: none;
-		color: var(--text);
-	}
-
-	.event-card:hover {
-		border-color: var(--brand);
-		background-color: var(--bg-secondary);
-	}
-
-	.event-image {
-		flex: none;
-		width: 7rem;
-		height: 7rem;
-		object-fit: cover;
-		border-radius: 6px;
-	}
-
-	/* Text alone reads better than a squeezed row on small screens. */
-	@media (max-width: 30rem) {
-		.event-image {
-			display: none;
-		}
-	}
-
-	.event-body {
-		display: block;
-		min-width: 0;
-	}
-
-	.event-title {
-		display: block;
-		font-family: var(--font-heading);
-		font-weight: bold;
-		font-size: 1.3rem;
-		line-height: 1.15;
-	}
-
-	.event-meta {
-		display: block;
-		font-size: 0.9rem;
-		color: var(--brand-subtle);
-		margin: 0.2rem 0 0.4rem;
-	}
-
-	.event-blurb {
-		display: block;
-	}
-
-	.event-cta {
-		display: block;
-		margin-top: 0.4rem;
-		font-weight: bold;
-		color: var(--brand-subtle);
-	}
-
-	.event-fallback {
-		font-size: 0.9rem;
 	}
 
 	/* Keeps the page title from dropping a single orphan word onto line two. */
