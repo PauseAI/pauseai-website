@@ -226,25 +226,28 @@ describe('the chapter email box', () => {
 		}
 	})
 
-	it('names People for a Pause, the US national group, never "PauseAI United States"', () => {
+	it('treats the US as having no chapter: PauseAI Global follows up, People for a Pause gets nothing', () => {
+		// Harry, 14 Dec: no US chapter and no US data to People for a Pause; the form
+		// points US volunteers there instead (onboarding_us_note).
 		const name = chapterName('United States', ['United States'])
-		expect(name).toBe('People for a Pause')
+		expect(name).not.toBe('People for a Pause')
 		const us = followUp('United States', name, true)
-		expect(inTouch(en, 'volunteer', us)).toBe(
-			"People for a Pause coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you."
-		)
-		expect(inTouch(en, 'lead', us)).toMatch(/^People for a Pause will contact you about leading/)
-		for (const msgs of Object.values(onboardingMessages)) {
+		expect(us).toEqual({ chapter: null, unknown: false })
+		// Even while the chapter list is unknown.
+		expect(followUp('United States', null, false)).toEqual({ chapter: null, unknown: false })
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			for (const key of ['volunteer', 'lead'] as const) {
-				expect(inTouch(msgs, key, us)).not.toContain('PauseAI United States')
+				expect(inTouch(msgs, key, us), locale).not.toContain('People for a Pause')
 			}
+			expect(msgs.onboarding_us_note, locale).toContain(
+				'href="https://peopleforapause.org/get-involved"'
+			)
 		}
-		// The US is still not asked the chapter question, so it has no box.
+		expect(en.onboarding_us_note).toBe(
+			'In the US, People for a Pause organises volunteering. Head over to <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> to get involved.'
+		)
+		// No chapter question, so no box.
 		expect(chapterQuestion(en, 'box', 'United States', name)).toBeNull()
-		// Its lead step calls it PauseAI's national group, not a PauseAI chapter.
-		for (const msgs of Object.values(onboardingMessages)) {
-			expect(msgs.onboarding_lead_has_group('People for a Pause')).toContain('People for a Pause')
-		}
 	})
 
 	it('knows who follows up only once the chapter list is known', () => {

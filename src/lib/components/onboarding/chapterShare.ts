@@ -70,11 +70,7 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	France: 'Pause IA',
 	Germany: 'PauseAI Deutschland',
 	Sweden: 'PauseAI Sverige',
-	'United Kingdom': 'PauseAI UK',
-	// The US national group, the chapter list's 'United States' row: never "PauseAI
-	// United States". It is not asked the chapter question (asksChapterQuestion), but
-	// it coordinates US volunteers and leads, so their lines name it.
-	'United States': 'People for a Pause'
+	'United Kingdom': 'PauseAI UK'
 }
 
 // Chapters that are their own legal entity whatever the chapter list says (legal-pack
@@ -303,17 +299,20 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 
 // Who follows up one to one on a Volunteer or Lead request, their option's sub-line:
 // the chapter where the country has one, whatever its box says, since coordinating a
-// volunteer or a would-be lead is not marketing, and PauseAI Global elsewhere. The
-// US national group (People for a Pause) counts, though the US is not asked the
-// chapter question. `unknown`: the chapter list is not (yet) known, so whether there
-// is a chapter is unknown, but the CRM still passes the person to their country's
-// chapter, so the line says so.
+// volunteer or a would-be lead is not marketing, and PauseAI Global elsewhere. Never a
+// chapter for a country not asked the chapter question (the US: Harry, 14 Dec, no US
+// chapter, and no US data goes to People for a Pause; the form sends US volunteers
+// there instead, onboarding_us_note), whatever the chapter list holds for it.
+// `unknown`: the chapter list is not (yet) known, so whether there is a chapter is
+// unknown, but the CRM still passes the person to their country's chapter, so the
+// line says so.
 export type FollowUp = { chapter: string | null; unknown: boolean }
 
 // Who follows up for `country` (see inTouch): the chapter to name, or none, and
 // whether that is unknown because the chapter list could not be read (or is still
 // loading).
 export function followUp(country: string, chapter: string | null, listKnown: boolean): FollowUp {
+	if (!asksChapterQuestion(country)) return { chapter: null, unknown: false }
 	return { chapter, unknown: !chapter && !listKnown && country.trim() !== '' }
 }
 

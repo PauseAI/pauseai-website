@@ -499,6 +499,9 @@
 	// leadership instead of founding a national group, and say the chapter follows
 	// up, as the Lead line did. Where that is unknown, neither is claimed.
 	const countryHasChapter = $derived(contact.chapter !== null)
+	// The US: no chapter, no Volunteer or Lead boxes; the form points to People for a
+	// Pause instead (onboarding_us_note), on step 1 and on a /subscribe continuation.
+	const isUS = $derived(!asksChapterQuestion(basics.country))
 
 	const leadRole = $derived(
 		countryHasChapter
@@ -1103,7 +1106,13 @@
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
 						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
 					{/if}
-					{#each intentOptions as option (option.key)}
+					{#if isUS}
+						<!-- No Volunteer or Lead boxes in the US: People for a Pause organises
+						     volunteering there, and no US data goes to it (Harry, 14 Dec). -->
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						<p class="helper us-note">{@html msgs.onboarding_us_note}</p>
+					{/if}
+					{#each isUS ? [] : intentOptions as option (option.key)}
 						{@render choiceBox(
 							`ob-choice-${option.key}`,
 							option.icon,
@@ -1154,25 +1163,29 @@
 				{:else if !isContinuation && !anyTicked}
 					<p class="helper centered" id="ob-tick-one">{msgs.onboarding_at_least_one}</p>
 				{/if}
-				{#if onboardingLive && onboardingModeKnown}
-					{#key turnstileNonce}
-						<Turnstile bind:token={turnstileToken} />
-					{/key}
+				<!-- A US /subscribe continuation has nothing to send: it only points to
+				     People for a Pause. -->
+				{#if !(isContinuation && isUS)}
+					{#if onboardingLive && onboardingModeKnown}
+						{#key turnstileNonce}
+							<Turnstile bind:token={turnstileToken} />
+						{/key}
+					{/if}
+					<button
+						type="submit"
+						class="primary"
+						disabled={(isContinuation ? !intent : !anyTicked) || chapterAnswerMissing || !canSubmit}
+						aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
+							? 'ob-tick-one'
+							: undefined}
+					>
+						{submitting
+							? msgs.onboarding_btn_submitting
+							: isContinuation || intent
+								? msgs.onboarding_btn_continue
+								: msgs.onboarding_btn_submit}
+					</button>
 				{/if}
-				<button
-					type="submit"
-					class="primary"
-					disabled={(isContinuation ? !intent : !anyTicked) || chapterAnswerMissing || !canSubmit}
-					aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
-						? 'ob-tick-one'
-						: undefined}
-				>
-					{submitting
-						? msgs.onboarding_btn_submitting
-						: isContinuation || intent
-							? msgs.onboarding_btn_continue
-							: msgs.onboarding_btn_submit}
-				</button>
 				{#if !isContinuation}
 					<button type="button" class="back" onclick={() => goToStep(1)}>
 						{msgs.onboarding_btn_back}
@@ -1560,10 +1573,7 @@
 			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
-				{#if countryHasChapter && contact.chapter && !asksChapterQuestion(basics.country)}
-					<!-- The US national group, not a PauseAI chapter. Plain text: it carries its name. -->
-					<p>{msgs.onboarding_lead_has_group(contact.chapter)}</p>
-				{:else if countryHasChapter}
+				{#if countryHasChapter}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_has_chapter(basics.country)}</p>
 				{:else}

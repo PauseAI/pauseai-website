@@ -427,8 +427,11 @@ that the person's name, contact details and what they tell us go to its
 organisers. Where the chapter list could not be read (or is still loading), they
 say the same for a chapter if there is one, as the CRM still routes by country.
 Those notices are part of the `Consent version` set. The US is not asked the
-chapter question, but its national group, People for a Pause (the chapter list's
-`United States` row), coordinates US volunteers and leads, so their lines name it.
+chapter question and has no chapter (Harry, 14 Dec): its Volunteer and Lead lines
+name PauseAI Global, no US data goes to People for a Pause, and the form shows no US
+Volunteer or Lead boxes. Step 1 sends US visitors to People for a Pause ("In the US,
+People for a Pause organises volunteering…"), and a /subscribe continuation shows
+that note in place of the boxes, with nothing to send.
 The lead path's step 3 says the same as the Lead line: the chapter's organisers
 where there is one, a hedged line where the list could not be read, PauseAI
 Global's organising director elsewhere. When Volunteer was ticked too, it says the
@@ -546,8 +549,7 @@ news, events and campaigns from <sender>", one pattern that also meets Canada's
 CASL (Harry, 14 Dec, legal-pack #28; `join-2026-12-14.1`). The boxes:
 
 - **The chapter's email:** "Email me news, events and campaigns from PauseAI UK", with "We'll share
-  your name, email and location with PauseAI UK, a separate organisation, so
-  they can email you." under it where the chapter is its own legal entity, and
+  your name, email and location with PauseAI UK so they can email you." under it where the chapter is its own legal entity, and
   "PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share
   your name, email and location with its organisers so they can email you."
   where it is not. One box, one answer, covering both

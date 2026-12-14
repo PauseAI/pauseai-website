@@ -646,9 +646,6 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_lead_meta: string
 	onboarding_lead_intro: string
 	onboarding_lead_has_chapter: (country: string) => string
-	// In its place for the US, whose national group (People for a Pause) is not a
-	// PauseAI chapter.
-	onboarding_lead_has_group: (group: string) => string
 	onboarding_lead_check_chapter: string
 	onboarding_lead_what_you_do_title: string
 	onboarding_lead_do_1: string
@@ -771,7 +768,7 @@ const en: OnboardingMessages = {
 	onboarding_field_city: 'City / town of residence *',
 	onboarding_placeholder_city: 'City / town',
 	onboarding_us_note:
-		'PauseAI US is a separate organisation. Head over to <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> to get involved there.',
+		'In the US, People for a Pause organises volunteering. Head over to <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> to get involved.',
 	onboarding_btn_continue: 'Continue →',
 	onboarding_btn_browse: '👀 I just want to take action now',
 	onboarding_browse_helper: 'Skip ahead to see the actions you can take today, no email required.',
@@ -866,8 +863,6 @@ const en: OnboardingMessages = {
 		'Pause AI Global is looking for leaders around the world to run local groups that lead organising efforts in their area. This is a part-time volunteer role requiring 5-15 hours per week. Each group leader will be responsible for planning direct actions, mobilising volunteers and coordinating with the Global PauseAI team.',
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} already has a PauseAI chapter</strong>, so rather than founding a national group, you could lead a regional or city group within it. Find your chapter at <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, or apply below and we'll talk it through.`,
-	onboarding_lead_has_group: (group) =>
-		`${group} is PauseAI's national group in your country, so rather than founding a national group, you could lead a local group with it. Apply below and we'll talk it through.`,
 	onboarding_lead_check_chapter:
 		'<strong>First, check that your country doesn\'t already have a chapter:</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
 	onboarding_lead_what_you_do_title: "What you'll do",
@@ -995,7 +990,7 @@ const de: OnboardingMessages = {
 	onboarding_field_city: 'Wohnort *',
 	onboarding_placeholder_city: 'Stadt oder Gemeinde',
 	onboarding_us_note:
-		'PauseAI US ist eine eigenständige Organisation. Besuche <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a>, um dich dort zu engagieren.',
+		'In den USA organisiert People for a Pause die ehrenamtliche Mitarbeit. Besuche <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a>, um dich zu engagieren.',
 	onboarding_btn_continue: 'Weiter →',
 	onboarding_btn_browse: '👀 Direkt loslegen',
 	onboarding_browse_helper: 'Sieh dir an, was du heute schon tun kannst, ganz ohne E-Mail-Adresse.',
@@ -1096,8 +1091,6 @@ const de: OnboardingMessages = {
 		'PauseAI Global sucht auf der ganzen Welt Menschen, die lokale Gruppen leiten und die Arbeit in ihrer Region koordinieren. Das ist ein Ehrenamt, für das du mit 5 bis 15 Stunden pro Woche rechnen solltest. Als Gruppenleitung planst du Aktionen, gewinnst Freiwillige und stimmst dich mit dem globalen PauseAI-Team ab.',
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} hat bereits eine nationale PauseAI-Gruppe</strong>, daher könntest du stattdessen eine regionale oder städtische Gruppe leiten. Finde sie unter <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, oder bewirb dich unten, dann besprechen wir es gemeinsam.`,
-	onboarding_lead_has_group: (group) =>
-		`${group} ist die nationale Gruppe von PauseAI in deinem Land, daher könntest du statt einer nationalen Gruppe eine lokale Gruppe mit ihr leiten. Bewirb dich unten, dann besprechen wir es gemeinsam.`,
 	onboarding_lead_check_chapter:
 		'<strong>Schau zuerst nach, ob es in deinem Land schon eine nationale Gruppe gibt:</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
 	onboarding_lead_what_you_do_title: 'Deine Aufgaben',
@@ -1230,8 +1223,7 @@ const fr: OnboardingMessages = {
 	onboarding_placeholder_country: 'Sélectionne ton pays',
 	onboarding_field_city: 'Ville / commune de résidence *',
 	onboarding_placeholder_city: 'Ville / commune',
-	onboarding_us_note:
-		'PauseAI US est une organisation distincte. Rends-toi sur <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> pour t\'impliquer là-bas.',
+	onboarding_us_note: `Aux États-Unis, c'est People for a Pause qui organise le bénévolat. Rends-toi sur <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> pour t'impliquer.`,
 	onboarding_btn_continue: 'Continuer →',
 	onboarding_btn_browse: '👀 Je veux juste agir maintenant',
 	onboarding_browse_helper:
@@ -1332,8 +1324,6 @@ const fr: OnboardingMessages = {
 		"PauseAI Global recherche des responsables partout dans le monde pour diriger des groupes locaux qui mènent les efforts d'organisation dans leur région. Il s'agit d'un rôle bénévole à temps partiel nécessitant 5 à 15 heures par semaine. Chaque responsable de groupe sera chargé·e de planifier des actions directes, de mobiliser des bénévoles et de coordonner avec l'équipe PauseAI Global.",
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} a déjà un groupe PauseAI national</strong>, donc plutôt que d'en fonder un, tu pourrais diriger un groupe régional ou local au sein de celui-ci. Trouve-le sur <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, ou postule ci-dessous et nous en discuterons ensemble.`,
-	onboarding_lead_has_group: (group) =>
-		`${group} est le groupe national de PauseAI dans ton pays, donc plutôt que d'en fonder un, tu pourrais diriger un groupe local avec lui. Postule ci-dessous et nous en discuterons ensemble.`,
 	onboarding_lead_check_chapter:
 		'<strong>Vérifie d\'abord que ton pays n\'a pas déjà de groupe national :</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
 	onboarding_lead_what_you_do_title: 'Ce que tu feras',
@@ -1467,7 +1457,7 @@ const es: OnboardingMessages = {
 	onboarding_field_city: 'Ciudad / localidad de residencia *',
 	onboarding_placeholder_city: 'Ciudad / localidad',
 	onboarding_us_note:
-		'PauseAI US es una organización independiente. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> para involucrarte allí.',
+		'En Estados Unidos, People for a Pause organiza el voluntariado. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> para involucrarte.',
 	onboarding_btn_continue: 'Continuar →',
 	onboarding_btn_browse: '👀 Solo quiero pasar a la acción ya',
 	onboarding_browse_helper:
@@ -1568,8 +1558,6 @@ const es: OnboardingMessages = {
 		'PauseAI Global busca líderes en todo el mundo para dirigir grupos locales que encabecen la organización en su zona. Es un voluntariado a tiempo parcial de 5 a 15 horas semanales. Cada líder de grupo se encargará de planificar acciones directas, movilizar a voluntarios y coordinarse con el equipo global de PauseAI.',
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} ya tiene un grupo nacional de PauseAI</strong>, así que, en lugar de fundar uno nuevo, podrías liderar un grupo regional o local dentro de él. Encuentra tu grupo en <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, o preséntate abajo y lo hablamos.`,
-	onboarding_lead_has_group: (group) =>
-		`${group} es el grupo nacional de PauseAI en tu país, así que, en lugar de fundar uno nuevo, podrías liderar un grupo local con él. Preséntate abajo y lo hablamos.`,
 	onboarding_lead_check_chapter:
 		'<strong>Primero, comprueba que tu país no tenga ya un grupo nacional:</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
 	onboarding_lead_what_you_do_title: 'Qué harás',
@@ -1700,8 +1688,7 @@ const it: OnboardingMessages = {
 	onboarding_placeholder_country: 'Seleziona il tuo paese',
 	onboarding_field_city: 'Città / comune di residenza *',
 	onboarding_placeholder_city: 'Città / comune',
-	onboarding_us_note:
-		'PauseAI US è un\'organizzazione separata. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> per partecipare lì.',
+	onboarding_us_note: `Negli Stati Uniti il volontariato è organizzato da People for a Pause. Visita <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> per partecipare.`,
 	onboarding_btn_continue: 'Continua →',
 	onboarding_btn_browse: '👀 Voglio solo agire subito',
 	onboarding_browse_helper: 'Passa direttamente alle azioni che puoi fare oggi, senza e-mail.',
@@ -1800,8 +1787,6 @@ const it: OnboardingMessages = {
 		'PauseAI Global cerca leader in tutto il mondo per guidare gruppi locali che coordinino le attività di organizzazione nella loro zona. Si tratta di un ruolo di volontariato part-time che richiede 5-15 ore a settimana. Ogni responsabile di gruppo si occuperà di pianificare azioni dirette, mobilitare volontari e coordinarsi con il team di PauseAI Global.',
 	onboarding_lead_has_chapter: (country) =>
 		`<strong>${country} ha già un gruppo PauseAI nazionale</strong>, quindi invece di fondare un gruppo nazionale potresti guidare un gruppo regionale o cittadino al suo interno. Trova il tuo gruppo su <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, oppure candidati qui sotto e ne parleremo insieme.`,
-	onboarding_lead_has_group: (group) =>
-		`${group} è il gruppo nazionale di PauseAI nel tuo paese, quindi invece di fondare un gruppo nazionale potresti guidare un gruppo locale con esso. Candidati qui sotto e ne parleremo insieme.`,
 	onboarding_lead_check_chapter:
 		'<strong>Per prima cosa, verifica che il tuo paese non abbia già un gruppo nazionale:</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
 	onboarding_lead_what_you_do_title: 'Cosa farai',
