@@ -19,7 +19,8 @@ export type PastEventRow = {
 // "march for…" but not a date such as "5 March to plan…"
 const PROTEST_NAME =
 	/protest|\bdemonstration\b(?! of)|manifestation|(?<!\d\s)\bmarch(e)? (for|against|pour|to)\b|\bmarches\b|vigil|rally|kundgebung|picket/i
-const NOT_A_PROTEST = /planning|invitation|before the protest|flyer|workshop/i
+const NOT_A_PROTEST =
+	/planning|invitation|before the protest|flyer|workshop|social|meet-?up|meeting|hangout|\bcall\b|\bbus\b|making/i
 
 /**
  * Whether a past Luma event belongs in our list: in person, and tagged "protest" on Luma or named like one. The
@@ -106,9 +107,24 @@ export function mergePastEvents(
 		// US events are listed through our US affiliate
 		.filter(isListedLumaEvent)
 		.filter((entry) => !covered.has(lumaKey(entry.event.url)))
+		// One event can sit on several calendars (a chapter's and PauseAI's)
+		.filter(firstOf((entry) => entry.event.api_id || lumaKey(entry.event.url)))
 		.map(lumaRow)
 		.filter((row) => !sameDayAndPlace(row))
+		// Or be entered twice, on different calendars: same day, same town
+		.filter(firstOf((row) => (row.place ? `${row.start}|${row.place.toLowerCase()}` : row.href)))
 	return [...pageRows, ...lumaRows].sort((a, b) => b.start.localeCompare(a.start))
+}
+
+/** A filter that keeps the first item for each key */
+function firstOf<T>(key: (item: T) => string): (item: T) => boolean {
+	const seen = new Set<string>()
+	return (item) => {
+		const k = key(item)
+		if (seen.has(k)) return false
+		seen.add(k)
+		return true
+	}
 }
 
 /** Rows grouped by year, newest year first */

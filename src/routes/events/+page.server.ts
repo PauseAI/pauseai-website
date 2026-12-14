@@ -1,10 +1,15 @@
 import type { PostsApiResponse } from '$api/posts/+server'
 import * as Calendar from '$lib/clients/luma/calendar'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
+import nationalChaptersJson from '$lib/data/national-chapters.json'
 import { EVENTS_PREFIX } from '../[slug]/markdown'
 import { isPastEvent } from './past'
 import { byYear, mergePastEvents } from './past-events'
 import type { PageServerLoad } from './$types'
+
+const chapterCalendarIds = nationalChaptersJson.communities
+	.map((chapter) => chapter.lumaCalendarId)
+	.filter((id): id is string => id != null)
 
 // Read at build time: the page is prerendered and past events rarely change, so they are as fresh as the last deploy
 export const load: PageServerLoad = async ({ fetch }) => {
@@ -12,13 +17,16 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const eventPages = posts.filter((post) => post.slug.startsWith(EVENTS_PREFIX))
 	const pages = eventPages.filter((post) => isPastEvent(post.eventStart))
 
-	// Only PauseAI's own calendar: the chapter calendars add hundreds of meetings and calls
-	let lumaEntries: Entry[] = []
-	try {
-		lumaEntries = await Calendar.getAllPastItems(Calendar.GLOBAL_CALENDAR_ID)
-	} catch (error) {
-		// The list still has our own event pages
-		console.error('Could not read past events from Luma:', error)
+	// PauseAI's own calendar and every chapter's; isLumaProtest keeps the protests from their many meetings and calls.
+	// One calendar at a time, to stay well inside Luma's rate limit.
+	const lumaEntries: Entry[] = []
+	for (const calendarApiId of [Calendar.GLOBAL_CALENDAR_ID, ...chapterCalendarIds]) {
+		try {
+			lumaEntries.push(...(await Calendar.getAllPastItems(calendarApiId)))
+		} catch (error) {
+			// The list still has our own event pages and the other calendars
+			console.error(`Could not read past events of ${calendarApiId} from Luma:`, error)
+		}
 	}
 
 	return { pastEvents: byYear(mergePastEvents(pages, lumaEntries, eventPages)) }

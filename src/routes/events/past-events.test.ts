@@ -42,7 +42,7 @@ const page = (slug: string, eventStart: string, eventLocation: string, lumaEvent
 describe('isLumaProtest', () => {
 	it('keeps in-person events tagged or named as protests', () => {
 		expect(
-			isLumaProtest(luma('a', 'Chapter social', '2025-01-01', { city: 'Oslo', tags: ['protest'] }))
+			isLumaProtest(luma('a', 'Day of action', '2025-01-01', { city: 'Oslo', tags: ['protest'] }))
 		).toBe(true)
 		expect(
 			isLumaProtest(luma('b', 'March for an AI Treaty', '2025-01-01', { city: 'Toronto' }))
@@ -157,5 +157,36 @@ describe('mergePastEvents edge cases', () => {
 		expect(
 			isLumaProtest(luma('m', 'Social on 5 March to plan', '2025-03-01', { city: 'London' }))
 		).toBe(false)
+	})
+})
+
+describe('mergePastEvents across calendars', () => {
+	it('lists an event once when several calendars carry it, by id or by day and town', () => {
+		const a = luma('same', 'Protest in Oslo', '2026-05-01T12:00:00Z', { city: 'Oslo' })
+		;(a.event as { api_id?: string }).api_id = 'evt-1'
+		const b = luma('same', 'Protest in Oslo', '2026-05-01T12:00:00Z', { city: 'Oslo' })
+		;(b.event as { api_id?: string }).api_id = 'evt-1'
+		const c = luma('other', 'Oslo protest (chapter copy)', '2026-05-01T15:00:00Z', { city: 'Oslo' })
+		expect(mergePastEvents([], [a, b, c]).map((row) => row.href)).toEqual(['https://lu.ma/same'])
+	})
+
+	it('leaves out socials, meetups and calls even when tagged as protests', () => {
+		expect(
+			isLumaProtest(luma('s', 'Protest social', '2026-05-01', { city: 'Oslo', tags: ['protest'] }))
+		).toBe(false)
+		expect(
+			isLumaProtest(luma('t', 'Chapter Meeting', '2026-05-01', { city: 'Oslo', tags: ['protest'] }))
+		).toBe(false)
+	})
+})
+
+describe('isLumaProtest preparations', () => {
+	it('leaves out travel and sign-making for a march', () => {
+		for (const name of [
+			'Oxford Bus for The March Against AI Extinction',
+			'Sign-making for the March Against AI Extinction',
+			'Banner Making for the March Against AI Extinction'
+		])
+			expect(isLumaProtest(luma(name, name, '2026-11-21', { city: 'Oxford' })), name).toBe(false)
 	})
 })
