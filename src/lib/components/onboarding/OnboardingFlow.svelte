@@ -693,6 +693,12 @@
 					// 410: the row behind recordId no longer exists, or the post carried
 					// no valid continuation token for it. Any other failure, an outage
 					// included, keeps the id, or the retry would duplicate.
+					// A US Volunteer or Lead request (a form state from before): drop it and go back
+					// to step 2, which shows the US note in its place.
+					if (result.status === 400 && result.data?.usVolunteering === true) {
+						setIntent(null)
+						if (mode === 'contact') step = 2
+					}
 					if (result.status === 400 && result.data?.chapterAnswerMissing === true) {
 						rowChapterAnswer = null
 						chapterChoice = null
@@ -1381,6 +1387,8 @@
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
 				{@render hiddenBasics()}
+				<!-- Kept for a US row already on this step from before 14 Dec; a new US
+				     signup can't reach it, and the server refuses a US Volunteer post. -->
 				{#if basics.country === 'United States'}
 					<div class="field">
 						<label class="field-label" for="vol-zip">{msgs.onboarding_field_zip}</label>

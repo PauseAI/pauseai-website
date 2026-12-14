@@ -15,6 +15,7 @@ import {
 	type Intent
 } from './options'
 import type { OnboardingMessages } from './messages'
+import { usNoteText } from './chapterShare'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge'
 
 const STORAGE_KEY = 'pauseai-onboarding-signup'
@@ -215,7 +216,7 @@ export function failureMessage(
 	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
 	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
 	// The step 1 note, as plain text for the toast.
-	if (data?.usVolunteering === true) return msgs.onboarding_us_note.replace(/<[^>]+>/g, '')
+	if (data?.usVolunteering === true) return usNoteText(msgs)
 	const message = data?.message
 	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
 }

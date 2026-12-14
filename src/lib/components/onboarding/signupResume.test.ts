@@ -166,6 +166,7 @@ describe('signupResume', () => {
 			const us = failureMessage({ usVolunteering: true, message: 'English' }, msgs)
 			expect(us, locale).toContain('People for a Pause')
 			expect(us, locale).not.toContain('<a')
+			expect(us, locale).toContain('(peopleforapause.org/get-involved)')
 			// It says who can change the answer.
 			expect(msgs.onboarding_chapter_answer_held, locale).toContain('privacy@pauseai.info')
 			expect(failureMessage({ message: 'From the server' }, msgs), locale).toBe('From the server')

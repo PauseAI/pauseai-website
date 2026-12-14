@@ -406,3 +406,11 @@ export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): (
 		clearTimeout(timer)
 	}
 }
+
+// The US note (onboarding_us_note) as plain text, for a toast or a server message:
+// its link becomes the address in brackets after the link text.
+export function usNoteText(msgs: Pick<OnboardingMessages, 'onboarding_us_note'>): string {
+	return msgs.onboarding_us_note
+		.replace(/<a [^>]*href="https?:\/\/([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)')
+		.replace(/<[^>]+>/g, '')
+}

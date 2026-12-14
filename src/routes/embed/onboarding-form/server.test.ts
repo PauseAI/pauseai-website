@@ -1014,7 +1014,20 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			expect(createRecord).not.toHaveBeenCalled()
 		}
 		// Global's email is fine.
-		expect(await submit({ ...us, keep_informed: 'on' })).toMatchObject({ success: true })
+		const created = await submit({ ...us, keep_informed: 'on' })
+		expect(created).toMatchObject({ success: true })
+		// An update that leaves the country out is judged by the row's.
+		getRecord.mockResolvedValue({ Email: 'grace@example.org', Country: 'United States' })
+		updateRecord.mockClear()
+		const update = await submit({
+			email: 'grace@example.org',
+			record_id: String(created.recordId),
+			record_token: String(created.recordToken),
+			intent: 'Volunteer',
+			consent_version: CONSENT_VERSION
+		})
+		expect(update.data?.usVolunteering).toBe(true)
+		expect(updateRecord).not.toHaveBeenCalled()
 	})
 
 	it('refuses a step 2 signup with no box ticked', async () => {
