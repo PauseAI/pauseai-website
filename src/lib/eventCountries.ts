@@ -28,6 +28,8 @@ export function countryCode(name: string): string | undefined {
 		for (const a of letters)
 			for (const b of letters) {
 				const code = a + b
+				// Skip retired codes (DD for Germany, UK for GB): only a code that is its own canonical form
+				if (Intl.getCanonicalLocales(`und-${code}`)[0] !== `und-${code}`) continue
 				const known = countryName(code)
 				// The first code wins: GB before the reserved UK
 				if (known !== code && !codesByName.has(known.toLowerCase()))

@@ -17,6 +17,7 @@ describe('country names and codes', () => {
 		expect(countryCode('united states')).toBe('US')
 		expect(countryCode('USA')).toBe('US')
 		expect(countryCode('Atlantis')).toBeUndefined()
+		expect(countryCode('Germany')).toBe('DE')
 		expect(countryCode('Turkey')).toBe('TR')
 		expect(countryCode('Czech Republic')).toBe('CZ')
 	})
