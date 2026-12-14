@@ -204,8 +204,6 @@
 
 <EventsCalendar />
 
-<p>See <Link href="/events">all events</Link>, including past ones.</p>
-
 <style>
 	.map-wrap {
 		position: relative;

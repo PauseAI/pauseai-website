@@ -17,7 +17,7 @@
 
 <p>Interested in attending a PauseAI community event? Find one below.</p>
 
-<EventsCalendar />
+<EventsCalendar onEventsPage />
 
 <h2 id="past">Past events</h2>
 

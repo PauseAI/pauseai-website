@@ -35,7 +35,7 @@ export function getNavItems(): NavItem[] {
 			label: m.header_community(),
 			children: [
 				{ label: m.header_find_group(), href: '/communities' },
-				{ label: m.header_join_event(), href: 'https://luma.com/PauseAI', external: true }
+				{ label: m.header_join_event(), href: '/events' }
 			]
 		},
 		{
