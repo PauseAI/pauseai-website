@@ -2,7 +2,7 @@
 title: PauseAI Privacy Policy
 ---
 
-**Effective Date:** December 13th, 2026
+**Effective Date:** December 14th, 2026
 
 ## 1. Introduction
 
