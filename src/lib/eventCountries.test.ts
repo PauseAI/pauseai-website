@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
 	ALL,
+	canonicalCountry,
+	isCountry,
 	EVERYWHERE,
 	ONLINE,
 	countryCode,
@@ -93,5 +95,17 @@ describe('events open to all', () => {
 			selected: ALL,
 			missing: 'XYZ'
 		})
+	})
+})
+
+describe('country codes from people and Luma', () => {
+	it('reads ?country=UK as the United Kingdom, and leaves groupings out of the options', () => {
+		const options = countryOptions([['GB'], ['EU'], ['UN']])
+		expect(options.map((o) => o.value)).toEqual([ALL, 'GB'])
+		expect(initialCountry(options, { query: 'uk' })).toEqual({ selected: 'GB' })
+		expect(initialCountry(options, { query: 'UK' })).toEqual({ selected: 'GB' })
+		expect(canonicalCountry('DD')).toBe('DE')
+		expect(isCountry('EU')).toBe(false)
+		expect(isCountry('GB')).toBe(true)
 	})
 })

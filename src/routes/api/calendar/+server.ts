@@ -71,23 +71,21 @@ const GOOGLE_CALENDARS: { id: string; countries?: string; country?: string }[] =
 // what is actually served; this only bounds how far expansion is meaningful.
 const GOOGLE_HORIZON_DAYS = 365
 
+/** Pages of 50 upcoming events read per Luma calendar */
+const FUTURE_PAGES = 4
+
 export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	const daysStr = url.searchParams.get('days')
 	const days = daysStr ? parseInt(daysStr) : null
 
+	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50)
 	const allItems = await Promise.all(
-		CALENDAR_IDS.map((id) =>
-			Calendar.getItems({
-				calendarApiId: id,
-				period: 'future',
-				paginationLimit: 20
-			})
-		)
+		CALENDAR_IDS.map((id) => Calendar.getAllItems(id, 'future', FUTURE_PAGES))
 	)
 
-	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items, index) =>
+	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((entries, index) =>
 		// US events are listed through our US affiliate (see usLumaEvents)
-		items.entries.filter(isListedLumaEvent).map((entry) => ({
+		entries.filter(isListedLumaEvent).map((entry) => ({
 			event: {
 				name: entry.event.name,
 				url: entry.event.url,

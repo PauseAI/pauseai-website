@@ -72,7 +72,9 @@ export function upcomingEventCountries(
 	event: Pick<Event, 'country_code' | 'place' | 'open_to_all'>
 ): string[] {
 	if (event.open_to_all) return [EVERYWHERE]
-	return event.country_code ? [event.country_code.toUpperCase()] : [ONLINE]
+	if (event.country_code) return [event.country_code.toUpperCase()]
+	// Online, or in person somewhere we can't place: All countries only
+	return event.place === 'Online' ? [ONLINE] : []
 }
 
 /** How an event's place reads in the list */

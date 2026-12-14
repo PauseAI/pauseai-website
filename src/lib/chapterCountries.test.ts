@@ -78,3 +78,35 @@ describe('countryInTitle', () => {
 		expect(countryInTitle('Pause AI: what it means')).toBeUndefined()
 	})
 })
+
+describe('review fixes', () => {
+	it('never makes an in-person event with a hidden address open to all', () => {
+		const hidden = {
+			event: { name: 'Protest at the embassy', geo_address_info: null, location_type: 'offline' }
+		}
+		expect(lumaEventReach(hidden)).toEqual({ country: undefined, openToAll: false })
+	})
+
+	it('only reads countries we have groups in from titles, so names and regions stay names', () => {
+		for (const title of [
+			'Coffee with Chad',
+			'Michael Jordan watch party',
+			'Georgia Tech talk',
+			'Jersey Boys night',
+			'EU AI Act explainer',
+			'UN General Assembly debrief',
+			'IT ISN’T TOO LATE: AT THE PUB',
+			'PauseAI in London'
+		])
+			expect(countryInTitle(title), title).toBeUndefined()
+		expect(countryInTitle('PauseAI CH Online Meetup')).toBe('CH')
+		expect(countryInTitle('PauseAI Portugal Call')).toBe('PT')
+	})
+
+	it('reads the UK nations as the United Kingdom, Northern Ireland included', () => {
+		expect(countryInTitle('PauseAI Scotland Call')).toBe('GB')
+		expect(countryInTitle('PauseAI Wales meetup')).toBe('GB')
+		expect(countryInTitle('PauseAI Northern Ireland launch')).toBe('GB')
+		expect(countryInTitle('PauseAI Ireland call')).toBe('IE')
+	})
+})

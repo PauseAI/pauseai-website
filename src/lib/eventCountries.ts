@@ -30,8 +30,8 @@ export function countryCode(name: string): string | undefined {
 		for (const a of letters)
 			for (const b of letters) {
 				const code = a + b
-				// Skip retired codes (DD for Germany, UK for GB): only a code that is its own canonical form
-				if (Intl.getCanonicalLocales(`und-${code}`)[0] !== `und-${code}`) continue
+				// Countries only: not retired codes (DD for Germany, UK for GB) or groupings like the EU
+				if (!isCountry(code)) continue
 				const known = countryName(code)
 				// The first code wins: GB before the reserved UK
 				if (known !== code && !codesByName.has(known.toLowerCase()))
@@ -58,11 +58,33 @@ export function countryCode(name: string): string | undefined {
 	return codesByName.get(name.trim().toLowerCase())
 }
 
+/** The current code for a region code: UK is GB, DD is DE */
+export function canonicalCountry(code: string): string {
+	const upper = code.trim().toUpperCase()
+	if (!/^[A-Z]{2}$/.test(upper)) return upper
+	try {
+		return Intl.getCanonicalLocales(`und-${upper}`)[0].slice(4)
+	} catch {
+		return upper
+	}
+}
+
+/** Whether a code is a country, not a grouping like EU, UN or the Eurozone, or a private-use code */
+export function isCountry(code: string): boolean {
+	return (
+		/^[A-Z]{2}$/.test(code) &&
+		canonicalCountry(code) === code &&
+		!['EU', 'EZ', 'UN', 'ZZ', 'AA'].includes(code) &&
+		!/^(Q[M-Z]|X[A-Z])$/.test(code) &&
+		countryName(code) !== code
+	)
+}
+
 export type CountryOption = { value: string; label: string }
 
 /** All countries, Online, then the countries that have events, by name */
 export function countryOptions(eventCountries: string[][]): CountryOption[] {
-	const codes = new Set(eventCountries.flat().filter((c) => c !== ONLINE && c !== EVERYWHERE))
+	const codes = new Set(eventCountries.flat().filter(isCountry))
 	const hasOnline = eventCountries.some(
 		(countries) => countries.includes(ONLINE) || countries.includes(EVERYWHERE)
 	)
@@ -99,10 +121,9 @@ export function initialCountry(
 	const wanted = (query || visitor || ALL).trim()
 	const normalised = [ALL, ONLINE].includes(wanted.toLowerCase())
 		? wanted.toLowerCase()
-		: wanted.toUpperCase()
+		: canonicalCountry(wanted)
 	if (options.some((option) => option.value === normalised)) return { selected: normalised }
-	const isCountry = /^[A-Z]{2}$/.test(normalised) && countryName(normalised) !== normalised
-	if (openToAll && isCountry)
+	if (openToAll && isCountry(normalised))
 		return {
 			selected: normalised,
 			missing: normalised,

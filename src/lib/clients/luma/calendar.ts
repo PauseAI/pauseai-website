@@ -14,9 +14,13 @@ export async function getItems(params: {
 	return res.data
 }
 
-/** Every past event on a calendar, newest first, following Luma's pagination (at most `maxPages` pages of 50) */
-export async function getAllPastItems(
+/**
+ * Every event of a calendar in one period (newest first for past, soonest first for future), following Luma's
+ * pagination, at most `maxPages` pages of 50
+ */
+export async function getAllItems(
 	calendarApiId: string,
+	period: 'future' | 'past',
 	maxPages = 20
 ): Promise<GetItems['entries']> {
 	const entries: GetItems['entries'] = []
@@ -24,17 +28,12 @@ export async function getAllPastItems(
 	for (let page = 0; page < maxPages; page++) {
 		let items: GetItems
 		try {
-			items = await getItems({
-				calendarApiId,
-				period: 'past',
-				paginationLimit: 50,
-				paginationCursor
-			})
+			items = await getItems({ calendarApiId, period, paginationLimit: 50, paginationCursor })
 		} catch (error) {
-			// Keep what we have: the newest events matter most
+			// Keep what we have: the nearest events matter most
 			if (page === 0) throw error
 			console.error(
-				`Luma: stopped reading past events of ${calendarApiId} at page ${page + 1}:`,
+				`Luma: stopped reading ${period} events of ${calendarApiId} at page ${page + 1}:`,
 				error
 			)
 			return entries
@@ -44,7 +43,15 @@ export async function getAllPastItems(
 		paginationCursor = items.next_cursor
 	}
 	console.warn(
-		`Luma: ${calendarApiId} has more than ${maxPages} pages of past events; the oldest are left out`
+		`Luma: ${calendarApiId} has more than ${maxPages} pages of ${period} events; the rest are left out`
 	)
 	return entries
+}
+
+/** Every past event on a calendar, newest first (at most `maxPages` pages of 50) */
+export async function getAllPastItems(
+	calendarApiId: string,
+	maxPages = 20
+): Promise<GetItems['entries']> {
+	return getAllItems(calendarApiId, 'past', maxPages)
 }
