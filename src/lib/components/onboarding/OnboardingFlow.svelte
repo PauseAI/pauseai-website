@@ -875,7 +875,7 @@
 		role="checkbox"
 		aria-checked={checked}
 		aria-labelledby="{id}-label"
-		aria-describedby={`${id}-sub ${alsoDescribedBy}`.trim()}
+		aria-describedby={`${sub ? `${id}-sub` : ''} ${alsoDescribedBy}`.trim() || undefined}
 		onclick={toggle}
 	>
 		<span class="intent-icon" aria-hidden="true">
@@ -883,7 +883,9 @@
 			{icon}
 		</span>
 		<span class="intent-label" id="{id}-label">{label}</span>
-		<span class="intent-sub" id="{id}-sub">{sub}</span>
+		{#if sub}
+			<span class="intent-sub" id="{id}-sub">{sub}</span>
+		{/if}
 	</button>
 {/snippet}
 
@@ -1092,7 +1094,7 @@
 							'ob-choice-global',
 							'🔔',
 							msgs.onboarding_intent_keep_informed_label,
-							msgs.onboarding_intent_keep_informed_sub,
+							'',
 							keepInformed,
 							() => (keepInformed = !keepInformed)
 						)}
@@ -1203,7 +1205,6 @@
 				{:else}
 					<div class="keep-informed">
 						<h3>{msgs.onboarding_browse_keep_informed_title}</h3>
-						<p>{msgs.onboarding_intent_keep_informed_sub}</p>
 						<form
 							method="POST"
 							action="/embed/onboarding-form?/submit"

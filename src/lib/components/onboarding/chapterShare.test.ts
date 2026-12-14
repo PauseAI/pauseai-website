@@ -22,7 +22,7 @@ describe('the chapter email box', () => {
 		expect(chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')).toEqual({
 			kind: 'box',
 			heading: '',
-			body: "We'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.",
+			body: "We'll share your name, email and location with PauseAI UK so they can email you.",
 			yes: label,
 			no: label,
 			contact: {
@@ -108,7 +108,9 @@ describe('the chapter email box', () => {
 		expect(chapterName('united kingdom', ['United Kingdom'])).toBe('PauseAI UK')
 		const box = chapterQuestion(en, 'box', 'France', name)
 		expect(box?.yes).toBe('Email me news, events and campaigns from Pause IA')
-		expect(box?.body).toMatch(/^We'll share your name, email and location with Pause IA, /)
+		expect(box?.body).toBe(
+			"We'll share your name, email and location with Pause IA so they can email you."
+		)
 	})
 
 	it('names the chapter in every locale', () => {
@@ -264,6 +266,35 @@ describe('the chapter email box', () => {
 			// Not PauseAI Global's director, as step 2 said the chapter would be in touch.
 			expect(text, locale).not.toContain('Irina')
 		}
+	})
+
+	it('names an own-entity chapter as the sender and no more, in every locale', () => {
+		// Harry, 14 Dec: not "a separate organisation".
+		const phrases = [
+			'separate organisation',
+			'eigenständige Organisation',
+			'organisation distincte',
+			'organización independiente',
+			'organizzazione indipendente'
+		]
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const box = chapterQuestion(msgs, 'box', 'France', 'Pause IA')!
+			for (const key of ['volunteer', 'lead'] as const) {
+				const line = inTouch(msgs, key, { chapter: 'Pause IA', unknown: false })
+				for (const phrase of phrases) expect(line, locale).not.toContain(phrase)
+			}
+			for (const phrase of phrases) expect(box.body, locale).not.toContain(phrase)
+			expect(box.body, locale).toContain('Pause IA')
+		}
+	})
+
+	it("confirms each email by its sender, in the label's words", () => {
+		expect(en.onboarding_confirm_keep_informed).toBe(
+			"You'll get news, events and campaigns from PauseAI Global."
+		)
+		expect(en.onboarding_confirm_chapter_email('Pause IA')).toBe(
+			"You'll get news, events and campaigns from Pause IA."
+		)
 	})
 
 	it('labels every email box the same way, naming its sender (GDPR, PECR and CASL)', () => {

@@ -766,7 +766,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(BOX_UK_YES).toBe(
-			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
+			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
 		)
 		const at = Date.parse(String(created()['Consent recorded at']))
 		expect(at).toBeGreaterThanOrEqual(before)

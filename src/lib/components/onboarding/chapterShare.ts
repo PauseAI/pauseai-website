@@ -78,8 +78,8 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 }
 
 // Chapters that are their own legal entity whatever the chapter list says (legal-pack
-// #28): the box always calls them a separate organisation, never PauseAI's local
-// chapter, and the server refuses the local wording for them (possibleWordings).
+// #28): the box never calls them PauseAI's local chapter, only names them, and the
+// server refuses the local wording for them (possibleWordings).
 // They are also the chapters the form knows of when the chapter list can't be read,
 // so their box is offered even then.
 const OWN_ENTITY_CHAPTERS = ['United Kingdom', 'France']
@@ -115,8 +115,8 @@ export function chapterName(country: string, chapterCountries: readonly string[]
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
 // `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
-// the box names it as the sender and says it is a separate organisation. Otherwise
-// the box calls it PauseAI's local chapter, without claiming a separate organisation.
+// the box names it as the sender and no more (Harry, 14 Dec: not "a separate
+// organisation"). Otherwise the box calls it PauseAI's local chapter.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,

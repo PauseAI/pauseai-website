@@ -290,7 +290,7 @@ const chapterShareEn: ChapterShareMessages = {
 	onboarding_chapter_no: 'No, only PauseAI Global',
 	onboarding_chapter_box_label: (chapter) => `Email me news, events and campaigns from ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
-		`We'll share your name, email and location with ${chapter}, a separate organisation, so they can email you.`,
+		`We'll share your name, email and location with ${chapter} so they can email you.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} is PauseAI's local chapter in ${country}. We'll share your name, email and location with its organisers so they can email you.`,
 	onboarding_chapter_box_contact_lead: 'Questions, or to stop:',
@@ -316,7 +316,8 @@ const chapterShareEn: ChapterShareMessages = {
 			: 'PauseAI Global will contact you about leading.',
 	onboarding_in_touch_lead_unknown:
 		"If PauseAI has a chapter in your country, it will contact you about leading or starting a local group, so we'll pass your name, contact details and location to its organisers. Otherwise PauseAI Global will contact you about leading.",
-	onboarding_confirm_chapter_email: (chapter) => `You'll get updates from ${chapter}.`
+	onboarding_confirm_chapter_email: (chapter) =>
+		`You'll get news, events and campaigns from ${chapter}.`
 }
 
 // Machine translations awaiting a native speaker's check. The country name stays in
@@ -349,7 +350,7 @@ const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) =>
 		`Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter} per E-Mail`,
 	onboarding_chapter_box_body: (chapter) =>
-		`Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, eine eigenständige Organisation, damit sie dir E-Mails schicken kann.`,
+		`Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, damit sie dir E-Mails schicken kann.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} ist die lokale Gruppe von PauseAI in ${country}. Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ihr Orga-Team weiter, damit es dir E-Mails schicken kann.`,
 	onboarding_chapter_box_contact_lead: 'Fragen oder abmelden:',
@@ -375,7 +376,8 @@ const chapterShareDe: ChapterShareMessages = {
 			: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_in_touch_lead_unknown:
 		'Gibt es in deinem Land eine PauseAI-Gruppe, meldet sie sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe. Dann geben wir deinen Namen, deine Kontaktdaten und deinen Wohnort an ihr Orga-Team weiter. Sonst meldet sich PauseAI Global bei dir wegen der Leitung.',
-	onboarding_confirm_chapter_email: (chapter) => `Du bekommst Neuigkeiten von ${chapter}.`
+	onboarding_confirm_chapter_email: (chapter) =>
+		`Du bekommst Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter}.`
 }
 
 const chapterShareFr: ChapterShareMessages = {
@@ -406,7 +408,7 @@ const chapterShareFr: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) =>
 		`Recevoir par e-mail les actualités, événements et campagnes de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
-		`Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à ${chapter}, une organisation distincte, pour qu'elle puisse t'envoyer des e-mails.`,
+		`Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à ${chapter} pour qu'elle puisse t'envoyer des e-mails.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} est le groupe local de PauseAI dans le pays sélectionné (${country}). Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à son équipe organisatrice pour qu'elle puisse t'envoyer des e-mails.`,
 	onboarding_chapter_box_contact_lead: 'Des questions, ou pour arrêter :',
@@ -432,7 +434,8 @@ const chapterShareFr: ChapterShareMessages = {
 			: 'PauseAI Global te contactera au sujet de ton rôle de responsable.',
 	onboarding_in_touch_lead_unknown:
 		"Si PauseAI a un groupe dans ton pays, il te contactera au sujet de la direction ou de la création d'un groupe local : nous transmettrons alors ton nom, tes coordonnées et ton lieu de résidence à son équipe organisatrice. Sinon, PauseAI Global te contactera au sujet de ton rôle de responsable.",
-	onboarding_confirm_chapter_email: (chapter) => `Tu recevras les nouvelles de ${chapter}.`
+	onboarding_confirm_chapter_email: (chapter) =>
+		`Tu recevras les actualités, événements et campagnes de ${chapter}.`
 }
 
 const chapterShareEs: ChapterShareMessages = {
@@ -463,7 +466,7 @@ const chapterShareEs: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) =>
 		`Enviarme por correo noticias, eventos y campañas de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
-		`Compartiremos tu nombre, correo electrónico y ubicación con ${chapter}, una organización independiente, para que pueda enviarte correos.`,
+		`Compartiremos tu nombre, correo electrónico y ubicación con ${chapter} para que pueda enviarte correos.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} es el grupo local de PauseAI en ${country}. Compartiremos tu nombre, correo electrónico y ubicación con su equipo organizador para que pueda enviarte correos.`,
 	onboarding_chapter_box_contact_lead: 'Preguntas, o para darte de baja:',
@@ -489,7 +492,8 @@ const chapterShareEs: ChapterShareMessages = {
 			: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_in_touch_lead_unknown:
 		'Si PauseAI tiene un grupo en tu país, se pondrá en contacto contigo para dirigir o crear un grupo local, así que compartiremos tu nombre, tus datos de contacto y tu ubicación con su equipo organizador. Si no, PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
-	onboarding_confirm_chapter_email: (chapter) => `Recibirás novedades de ${chapter}.`
+	onboarding_confirm_chapter_email: (chapter) =>
+		`Recibirás noticias, eventos y campañas de ${chapter}.`
 }
 
 const chapterShareIt: ChapterShareMessages = {
@@ -520,7 +524,7 @@ const chapterShareIt: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) =>
 		`Inviami via e-mail notizie, eventi e campagne di ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
-		`Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con ${chapter}, un'organizzazione indipendente, così potrà inviarti e-mail.`,
+		`Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con ${chapter}, così potrà inviarti e-mail.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} è il gruppo locale di PauseAI in ${country}. Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con il suo team organizzativo, così potrà inviarti e-mail.`,
 	onboarding_chapter_box_contact_lead: 'Domande, o per interrompere:',
@@ -546,7 +550,8 @@ const chapterShareIt: ChapterShareMessages = {
 			: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_in_touch_lead_unknown:
 		'Se PauseAI ha un gruppo nel tuo paese, ti contatterà per guidare o avviare un gruppo locale, quindi condivideremo il tuo nome, i tuoi contatti e il tuo luogo di residenza con il suo team organizzativo. Altrimenti ti contatterà PauseAI Global per il ruolo di responsabile.',
-	onboarding_confirm_chapter_email: (chapter) => `Riceverai aggiornamenti da ${chapter}.`
+	onboarding_confirm_chapter_email: (chapter) =>
+		`Riceverai notizie, eventi e campagne di ${chapter}.`
 }
 
 export interface OnboardingMessages extends ChapterShareMessages {
@@ -574,7 +579,6 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_unsubscribe_any: string
 	onboarding_email_critical_notice: string
 	onboarding_intent_keep_informed_label: string
-	onboarding_intent_keep_informed_sub: string
 	onboarding_confirm_keep_informed: string
 	onboarding_intent_newsletter_label: string
 	onboarding_intent_newsletter_sub: string
@@ -779,8 +783,7 @@ const en: OnboardingMessages = {
 	onboarding_email_critical_notice:
 		"We may occasionally send you a critical alert, even if you don't tick any of these.",
 	onboarding_intent_keep_informed_label: 'Email me news, events and campaigns from PauseAI Global',
-	onboarding_intent_keep_informed_sub: 'Campaign news and ways to help.',
-	onboarding_confirm_keep_informed: "You'll get updates from PauseAI Global.",
+	onboarding_confirm_keep_informed: "You'll get news, events and campaigns from PauseAI Global.",
 	onboarding_intent_newsletter_label: "Subscribe to PauseAI Global's Substack",
 	onboarding_intent_newsletter_sub: "AI news from the PauseAI team's perspective.",
 	onboarding_intent_volunteer_label: 'I want to volunteer',
@@ -1005,8 +1008,8 @@ const de: OnboardingMessages = {
 		'Wir können dir gelegentlich eine kritische Warnung schicken, auch wenn du keine dieser Optionen ankreuzt.',
 	onboarding_intent_keep_informed_label:
 		'Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von PauseAI Global per E-Mail',
-	onboarding_intent_keep_informed_sub: 'Kampagnen-Neuigkeiten und Möglichkeiten zu helfen.',
-	onboarding_confirm_keep_informed: 'Du bekommst Neuigkeiten von PauseAI Global.',
+	onboarding_confirm_keep_informed:
+		'Du bekommst Neuigkeiten, Veranstaltungen und Kampagnen von PauseAI Global.',
 	onboarding_intent_newsletter_label: 'Den Substack von PauseAI Global abonnieren',
 	onboarding_intent_newsletter_sub: 'KI-Nachrichten aus Sicht des PauseAI-Teams.',
 	onboarding_intent_volunteer_label: 'Ich möchte mich freiwillig engagieren',
@@ -1242,8 +1245,8 @@ const fr: OnboardingMessages = {
 		"Nous pouvons occasionnellement t'envoyer une alerte critique, même si tu ne coches aucune de ces options.",
 	onboarding_intent_keep_informed_label:
 		'Recevoir par e-mail les actualités, événements et campagnes de PauseAI Global',
-	onboarding_intent_keep_informed_sub: "Actualités des campagnes et façons d'aider.",
-	onboarding_confirm_keep_informed: 'Tu recevras les nouvelles de PauseAI Global.',
+	onboarding_confirm_keep_informed:
+		'Tu recevras les actualités, événements et campagnes de PauseAI Global.',
 	onboarding_intent_newsletter_label: "S'abonner au Substack de PauseAI Global",
 	onboarding_intent_newsletter_sub: "L'actualité de l'IA vue par l'équipe PauseAI.",
 	onboarding_intent_volunteer_label: 'Je veux être bénévole',
@@ -1479,8 +1482,7 @@ const es: OnboardingMessages = {
 		'Puede que en ocasiones te enviemos un aviso importante, aunque no marques ninguna de estas opciones.',
 	onboarding_intent_keep_informed_label:
 		'Enviarme por correo noticias, eventos y campañas de PauseAI Global',
-	onboarding_intent_keep_informed_sub: 'Novedades de campañas y formas de ayudar.',
-	onboarding_confirm_keep_informed: 'Recibirás novedades de PauseAI Global.',
+	onboarding_confirm_keep_informed: 'Recibirás noticias, eventos y campañas de PauseAI Global.',
 	onboarding_intent_newsletter_label: 'Suscribirme al Substack de PauseAI Global',
 	onboarding_intent_newsletter_sub: 'Noticias sobre IA desde la perspectiva del equipo de PauseAI.',
 	onboarding_intent_volunteer_label: 'Quiero hacer voluntariado',
@@ -1713,8 +1715,7 @@ const it: OnboardingMessages = {
 		'Occasionalmente potremmo inviarti un avviso importante, anche se non selezioni nessuna di queste opzioni.',
 	onboarding_intent_keep_informed_label:
 		'Inviami via e-mail notizie, eventi e campagne di PauseAI Global',
-	onboarding_intent_keep_informed_sub: 'Notizie sulle campagne e modi per aiutare.',
-	onboarding_confirm_keep_informed: 'Riceverai aggiornamenti da PauseAI Global.',
+	onboarding_confirm_keep_informed: 'Riceverai notizie, eventi e campagne di PauseAI Global.',
 	onboarding_intent_newsletter_label: 'Iscrivimi al Substack di PauseAI Global',
 	onboarding_intent_newsletter_sub: "Notizie sull'IA dal punto di vista del team di PauseAI.",
 	onboarding_intent_volunteer_label: 'Voglio fare volontariato',
