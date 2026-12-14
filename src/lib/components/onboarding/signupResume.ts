@@ -286,15 +286,6 @@ export function forgetSignup(): void {
 
 // Only for the same address: someone else signing up in the same tab must get
 // their own row, not overwrite the first person's.
-// The saved signup for the row `recordId`, whatever email it was saved under: for
-// the browse card's post on a signup whose email it changes, so the copy moves to the
-// new address with the request it holds.
-export function loadSignupFor(recordId: string, now = Date.now()): SavedSignup | null {
-	const stored = readStored()
-	if (stored.recordId !== recordId || typeof stored.email !== 'string') return null
-	return loadSignup(stored.email, now)
-}
-
 export function loadSignup(email: string, now = Date.now()): SavedSignup | null {
 	if (!email.trim()) return null
 	const stored = readStored()
@@ -316,6 +307,15 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : '',
 		country: typeof stored.country === 'string' ? stored.country : ''
 	}
+}
+
+// The saved signup for the row `recordId`, whatever email it was saved under: for
+// the browse card's post on a signup whose email it changes, so the copy moves to the
+// new address with the request it holds.
+export function loadSignupFor(recordId: string, now = Date.now()): SavedSignup | null {
+	const stored = readStored()
+	if (stored.recordId !== recordId || typeof stored.email !== 'string') return null
+	return loadSignup(stored.email, now)
 }
 
 // Whether a post's confirmation may say the chapter will email the person: only when

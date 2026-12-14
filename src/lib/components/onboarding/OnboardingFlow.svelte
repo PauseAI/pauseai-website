@@ -226,7 +226,7 @@
 	// Set when a create's 502 handed back the key and token of a signup CiviCRM did not confirm,
 	// which may still have landed: the next post resends it under them (resumed, so it stays
 	// this form's signup) and counts as the create when it succeeds.
-	let unconfirmedCreate = false
+	let unconfirmedCreate = $state(false)
 	// The row this tab last posted under a version 3 wording.
 	let postedV3: string | null = null
 	// Never pre-checked on /join: marketing consent must be freely given, for
@@ -539,11 +539,11 @@
 	// The browse card on a signup that already exists for this email (held, or about to
 	// be picked up) sends only PauseAI Global's email choice: the server leaves the row's
 	// Volunteer, Lead and chapter answers as they are, so the card shows no chapter box.
+	// Not while a create is being resent after an unconfirmed save: that post is a create.
 	const browseHeld = $derived(
-		(!!recordId &&
-			!unconfirmedCreate &&
-			(pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
-			!!savedFor(basics.email)
+		!unconfirmedCreate &&
+			((!!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
+				!!savedFor(basics.email))
 	)
 
 	function startBrowse() {
@@ -753,7 +753,13 @@
 						setIntent(null)
 						if (mode === 'contact') step = 2
 					}
-					if (result.status === 400 && result.data?.chapterAnswerMissing === true) {
+					// Not for the browse card on an existing signup, which sent no chapter answer
+					// and so changed none: the saved one stands.
+					if (
+						result.status === 400 &&
+						result.data?.chapterAnswerMissing === true &&
+						!browseHeldPost
+					) {
 						rowChapterAnswer = null
 						chapterChoice = null
 						launchNoticeFor = null
@@ -1392,7 +1398,7 @@
 									class="primary"
 									disabled={!gdprConsent ||
 										(chapterAnswerMissing && !browseHeld) ||
-										!ukPostcodeValid ||
+										(!browseHeld && !ukPostcodeValid) ||
 										!canSubmit}
 								>
 									{submitting ? msgs.onboarding_btn_signing_up : msgs.onboarding_btn_sign_me_up}
