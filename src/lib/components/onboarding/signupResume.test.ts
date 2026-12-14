@@ -9,6 +9,7 @@ import {
 	forgetChapterAnswer,
 	keptIntent,
 	droppedIntent,
+	resumedIntentKey,
 	browseDropped,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -186,9 +187,13 @@ describe('signupResume', () => {
 			if (consentVersion) formData.set('consent_version', consentVersion)
 			return formData
 		}
-		// Ticked under the line saying the chapter gets the details: kept.
+		// Ticked under the line saying the chapter gets the details: kept, and step 2
+		// shows it ticked, so the screen matches the post and it can be unticked.
 		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
+		// Never in the US, which has no Volunteer or Lead box.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'United States')).toBeNull()
 		expect(droppedIntent(loadSignup('ada@example.org')!)).toBeNull()
 		// Ticked under the previous wording set (join-2026-12-13.1, before the label
 		// change): dropped, and asked again under today's.
@@ -202,6 +207,7 @@ describe('signupResume', () => {
 		// line, and picking it up moves the row to version 3, so it isn't carried over.
 		saveSignupFromPost(post(), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBeNull()
 		// The browse card, which has no box for it, says it was dropped.
 		expect(droppedIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
 		// Saved by a form from before this was recorded: the same.

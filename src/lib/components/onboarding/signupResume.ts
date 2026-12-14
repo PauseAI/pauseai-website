@@ -9,6 +9,8 @@
 import {
 	CONSENT_VERSION,
 	INTENTS,
+	intentKey,
+	type IntentKey,
 	asksChapterQuestion,
 	isChapterAnswer,
 	type ChapterAnswer,
@@ -65,6 +67,16 @@ export function browseDropped(
 	const holdsThisEmail = !!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, email))
 	if (holdsThisEmail) return held
 	return saved ? droppedIntent(saved) : null
+}
+
+// The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the
+// request it keeps (keptIntent), so the screen matches what the post sends, the
+// person can untick it to withdraw it, and a volunteer goes on to the volunteer step.
+// None where it is dropped, or in the US, which has neither box.
+export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey | null {
+	if (!asksChapterQuestion(country)) return null
+	const kept = keptIntent(saved)
+	return kept ? intentKey(kept) : null
 }
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so.

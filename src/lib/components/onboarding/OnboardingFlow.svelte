@@ -47,6 +47,7 @@
 		sameEmail,
 		saveSignupFromPost,
 		keptIntent,
+		resumedIntentKey,
 		browseDropped,
 		droppedIntent,
 		afterChapterAnswerMissing,
@@ -598,10 +599,11 @@
 		event.preventDefault()
 		if (startOverUnlessFor(basics.email)) setIntent(null)
 		const saved = recordId ? null : resume(basics.email)
-		// Every box starts unticked on a signup picked up again, Volunteer and Lead
-		// included: their lines say who gets the person's details, and the post is
-		// stamped with the wording shown, so what is recorded is what they tick now.
-		if (saved) setIntent(null)
+		// The email boxes start unticked on a signup picked up again. Volunteer or Lead
+		// shows ticked if the row's request was made under today's wording (kept), so
+		// the post sends only what is on screen and the person can untick it; otherwise
+		// unticked (resumedIntentKey).
+		if (saved) setIntent(resumedIntentKey(saved, basics.country))
 		// No Volunteer or Lead in the US: a pick made for another country doesn't carry over.
 		if (isUS) setIntent(null)
 		goToStep(2)
@@ -635,18 +637,6 @@
 				if (rowIntent && intentKey(rowIntent) && asksChapterQuestion(posted(formData, 'country'))) {
 					formData.set('intent', rowIntent)
 				}
-			}
-			// A signup picked up again shows Volunteer and Lead unticked; leaving them so
-			// doesn't withdraw the Volunteer or Lead request the row already holds. Not in
-			// the US, which has neither (the server refuses them there).
-			if (
-				resumed &&
-				asksChapterQuestion(posted(formData, 'country')) &&
-				posted(formData, 'intent') === 'None' &&
-				rowIntent &&
-				intentKey(rowIntent)
-			) {
-				formData.set('intent', rowIntent)
 			}
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)

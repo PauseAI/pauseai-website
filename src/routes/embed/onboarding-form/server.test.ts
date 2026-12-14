@@ -848,7 +848,10 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 	})
 
 	it('writes the consent time on the signup and a post that showed the box again, not on later steps', async () => {
-		getRecord.mockResolvedValue({ ...UK_ROW, 'Form version': FORM_VERSION })
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
 		const first = await submit(signup)
 		const token = String(first.recordToken)
 		// The volunteer step reposts what was given; it shows no consent box.
@@ -881,7 +884,10 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 	})
 
 	it('asks a version 2 row picked up again for the chapter box, and moves it to version 3', async () => {
-		// UK_ROW has no Form version and a stored answer: a row created before version 3.
+		// No Form version and a stored Yes: a row created before version 3.
+		getRecord.mockResolvedValue(
+			row('United Kingdom', true, wording('join', 'United Kingdom', 'PauseAI UK', 'yes'))
+		)
 		const first = await submit(signup)
 		const resumed = {
 			...update(String(first.recordToken)),
@@ -965,6 +971,47 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		})
 		expect(crm.status).toBe(400)
 		expect(submitSignup).not.toHaveBeenCalled()
+	})
+
+	it('keeps a stored No CiviCRM keeps over a fresh tick, on an Airtable row too', async () => {
+		// A version 2 No (UK_ROW), picked up again and ticked: refused before any write,
+		// as CiviCRM would (chapter_answer_held), not confirmed to the person.
+		const first = await submit(signup)
+		const resumed = {
+			...update(String(first.recordToken)),
+			resumed: '1',
+			agree_gdpr: 'on',
+			consent_shown: '1',
+			country: 'United Kingdom',
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES
+		}
+		updateRecord.mockClear()
+		const held = await submit(resumed)
+		expect(held.status).toBe(409)
+		expect(held.data?.chapterAnswerHeld).toBe(true)
+		expect(updateRecord).not.toHaveBeenCalled()
+		// An objection keeps its ticked wording with the flag off: held too.
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK_YES),
+			'Form version': FORM_VERSION
+		})
+		expect((await submit(resumed)).data?.chapterAnswerHeld).toBe(true)
+		// The version 3 box left unticked is replaced by a tick.
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
+		await submit(resumed)
+		expect(writtenFields(updateRecord)['GDPR chapter share permission']).toBe(true)
+		// A No for another country is another chapter's.
+		getRecord.mockResolvedValue({
+			...row('France', false, WORDING_UK),
+			'Form version': FORM_VERSION
+		})
+		updateRecord.mockClear()
+		await submit(resumed)
+		expect(writtenFields(updateRecord)['GDPR chapter share permission']).toBe(true)
 	})
 
 	it('refuses a form loaded before version 3 on a row that follows version 3', async () => {

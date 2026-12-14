@@ -126,6 +126,24 @@ const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
+// Whether a stored row holds a chapter No that a fresh tick doesn't replace, as
+// CiviCRM rules (pauseai-civicrm #1559): an answer for this country that isn't Yes,
+// with a wording other than the version 3 box left unticked ("[not ticked] …"). That
+// is a version 2 No, or a No staff recorded as an objection (the wording left as it
+// was). A row never asked (no wording) or answered for another country has none.
+function holdsChapterNo(row: FieldSet, country: string): boolean {
+	const wording = row['GDPR chapter share wording']
+	const rowCountry = row.Country
+	return (
+		row['GDPR chapter share permission'] !== true &&
+		typeof wording === 'string' &&
+		wording.trim() !== '' &&
+		!wording.startsWith('[not ticked] ') &&
+		typeof rowCountry === 'string' &&
+		rowCountry.trim().toLowerCase() === country.trim().toLowerCase()
+	)
+}
+
 function getString(formData: FormData, field: string): string {
 	const value = formData.get(field)
 	return typeof value === 'string' ? value.trim() : ''
@@ -463,6 +481,18 @@ export const actions: Actions = {
 			)
 			if (chapterWording.length > MAX_WORDING_LENGTH || !offered.includes(chapterWording)) {
 				return chapterAnswerMissing()
+			}
+			// A tick over a No CiviCRM keeps (chapter_answer_held there): a version 2 No, or
+			// an objection, whose wording isn't the version 3 box left unticked. On an Airtable
+			// row the action checks it itself, as CiviCRM only hears of the row after the
+			// person has been answered.
+			if (
+				namedConsents &&
+				chapterAnswer === 'yes' &&
+				storedRow &&
+				holdsChapterNo(storedRow, chapterCountry)
+			) {
+				return chapterAnswerHeld()
 			}
 			fields['GDPR chapter share permission'] = chapterAnswer === 'yes'
 			fields['GDPR chapter share wording'] = chapterWording
