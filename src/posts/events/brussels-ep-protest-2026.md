@@ -4,7 +4,6 @@ slug: brussels-ep-protest-2026
 description: PauseAI demonstrated outside the European Parliament to call on the EU to initiate negotiations for a global treaty to pause the development of frontier AI systems.
 date: '2026-02-23'
 image: /protests-san-francisco-cropped.jpeg
-news: true
 eventStart: '2026-02-23'
 eventDates: '23 February 2026'
 eventLocation: 'Brussels'

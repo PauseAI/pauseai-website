@@ -69,6 +69,11 @@ const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/pauseconlondon26': '/events/pausecon-london-2026',
 	'/india-summit-2026': '/events/india-summit-2026',
 	'/if-anyone-builds-it-campaign': '/events/if-anyone-builds-it-campaign',
+	// Press releases and statements moved to /news/<name>; temporary until the website refresh settles their URLs
+	'/ai-is-not-just-coming-for-your-job': '/news/ai-is-not-just-coming-for-your-job',
+	'/protest-london-feb-2026': '/news/protest-london-feb-2026',
+	'/statement-sam-altman-attack-2026': '/news/statement-sam-altman-attack-2026',
+	'/uk-technology-secretary': '/news/uk-technology-secretary',
 	// US action now goes through People for a Pause, via /us-take-action; these pages' sources are in docs/archived-posts/
 	'/openai-protest': '/us-take-action',
 	'/nyc-un-vigil': '/us-take-action',

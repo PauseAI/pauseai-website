@@ -50,6 +50,21 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/events/2024-may')).toBeNull()
 	})
 
+	it('sends press releases and statements to their new home under /news, for now', () => {
+		for (const name of [
+			'ai-is-not-just-coming-for-your-job',
+			'protest-london-feb-2026',
+			'statement-sam-altman-attack-2026',
+			'uk-technology-secretary'
+		]) {
+			expect(redirectOf(`/${name}`), name).toEqual({ status: 302, location: `/news/${name}` })
+			expect(redirectOf(`/news/${name}`), `/news/${name}`).toBeNull()
+		}
+		expect(redirectOf('/news')).toBeNull()
+		// The campaign page with a similar name stays where it is
+		expect(redirectOf('/ai-not-just-coming-for-your-job')).toBeNull()
+	})
+
 	it('sends the retired US event pages to US take action for now', () => {
 		for (const from of [
 			'/openai-protest',

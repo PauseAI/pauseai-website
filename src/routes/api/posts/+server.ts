@@ -8,6 +8,7 @@ import { meta as statementMeta } from '../../statement/meta'
 import { meta as contactMeta } from '../../contact-us/meta'
 import { meta as linksMeta } from '../../links/meta'
 import { eventsMeta, pastEventsMeta } from '../../events/meta'
+import { newsMeta } from '../../news/meta'
 import type { RequestHandler } from './$types'
 
 export type PostsApiResponse = DescriptivePost[]
@@ -22,14 +23,21 @@ const hardCodedPages: StrictPost[] = [
 	contactMeta,
 	linksMeta,
 	eventsMeta,
-	pastEventsMeta
+	pastEventsMeta,
+	newsMeta
 ]
 
 function getPosts() {
 	let posts: DescriptivePost[] = []
 
-	// Pages about past events live in src/posts/events/ and are served at /events/<name>
-	const paths = import.meta.glob(['/src/posts/*.md', '/src/posts/events/*.md'], { eager: true })
+	// Pages about past events live in src/posts/events/ and are served at /events/<name>; press releases and
+	// statements live in src/posts/news/ and are served at /news/<name>
+	const paths = import.meta.glob(
+		['/src/posts/*.md', '/src/posts/events/*.md', '/src/posts/news/*.md'],
+		{
+			eager: true
+		}
+	)
 
 	for (const path in paths) {
 		const file = paths[path]

@@ -27,8 +27,9 @@
 	})
 	let editUrl: string | null = $derived.by(() => {
 		if (!relativePath) return null
-		// Event pages sit in a subfolder (src/posts/events/), which the CMS posts collection doesn't list
-		if (relativePath.startsWith('/src/posts/events/')) {
+		// Event and news pages sit in subfolders (src/posts/events/, src/posts/news/), which the CMS posts collection
+		// doesn't list
+		if (/^\/src\/posts\/(events|news)\//.test(relativePath)) {
 			return GITHUB_BASE_URL + relativePath.substring('/src/'.length)
 		}
 		if (relativePath.endsWith('.md')) {

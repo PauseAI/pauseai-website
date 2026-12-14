@@ -41,7 +41,7 @@ description: A list of upcoming and past protests.
 - [1st of May, Paris](https://luma.com/jqsi9hrk) and [Grenoble](https://luma.com/rtlg9u0g)
 - [13th of April, US Capitol, Washington, DC](https://luma.com/jogj70dj)
 - 21st of March, San Francisco (with Stop The AI Race) and [Google, Montréal](https://luma.com/vw3nk8e6)
-- [28th of February, London](/protest-london-feb-2026) (with Pull the Plug, 300+ people)
+- [28th of February, London](/news/protest-london-feb-2026) (with Pull the Plug, 300+ people)
 - [23rd of February, European Parliament, Brussels](/events/brussels-ep-protest-2026)
 
 ### 2025

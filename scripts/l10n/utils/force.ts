@@ -26,7 +26,9 @@ export function showForceHelp(): void {
 	)
 	console.error('\nPatterns match against:')
 	console.error('  - messages/en.json')
-	console.error('  - src/posts/*.md and src/posts/events/*.md (as events/<name>.md)')
+	console.error(
+		'  - src/posts/*.md, src/posts/events/*.md (as events/<name>.md) and src/posts/news/*.md (as news/<name>.md)'
+	)
 }
 
 /**
