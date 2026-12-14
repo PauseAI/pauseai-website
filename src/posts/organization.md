@@ -9,7 +9,7 @@ PauseAI is a federation of local chapters coordinated by a global entity (PauseA
 
 ### Leadership
 
-**Executive Team** — The decision-making body for PauseAI Global, composed of paid leadership staff. The Executive Team sets strategy, allocates resources, and coordinates the federation.
+**Executive Team** — The decision-making body for PauseAI Global, composed of paid and voluntary leadership staff. The Executive Team sets strategy, allocates resources, and coordinates the federation.
 
 - **President** — Maxime Fournes. Owns organizational strategy, governance, major external relationships, budget, and global operations.
 
