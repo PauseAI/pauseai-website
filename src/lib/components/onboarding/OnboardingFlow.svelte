@@ -72,6 +72,7 @@
 		getWeeklyHours,
 		getIntentOptions,
 		INTENT_VALUES,
+		isConsentVersion,
 		type ChapterAnswer,
 		type IntentKey
 	} from './options'
@@ -251,7 +252,7 @@
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
 	// A Volunteer or Lead request the row held that a signup picked up again did not
-	// carry over (droppedIntent): the browse card, which has no box for it, says so.
+	// carry over (droppedIntent): step 2 says so above its boxes.
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	// The saved signup picked up, while nothing has been sent since (resumed).
 	let pickedUp: SavedSignup | null = null
@@ -531,22 +532,19 @@
 
 	const showDiscoverySpecify = $derived(DISCOVERY_SPECIFY_TRIGGERS.includes(volunteer.discovery))
 
-	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
-	// of the signup held for this email, or of the one it would pick up for it.
 	// The browse card on a signup that already exists for this email (held, or about to
 	// be picked up) sends only PauseAI Global's email choice: the server leaves the row's
 	// Volunteer, Lead and chapter answers as they are, so the card shows no chapter box.
 	const browseHeld = $derived(
-		(!!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
+		(!!recordId &&
+			!unconfirmedCreate &&
+			(pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
 			!!savedFor(basics.email)
 	)
 
 	function startBrowse() {
 		mode = 'browse'
 		setIntent(null)
-		// Coming back, Continue sets the boxes again from the signup picked up.
-		appliedFor = null
-		intentTouched = { volunteer: false, lead: false }
 		goToStep(3)
 	}
 
@@ -623,8 +621,6 @@
 			setBoxes(beforeUS)
 			beforeUS = null
 		}
-		// Also the row this form posted to, after the browse card cleared the boxes
-		// (appliedFor reset), so its request comes back rather than being withdrawn.
 		const picked = saved ?? (resumed ? pickedUp : null)
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
@@ -671,8 +667,15 @@
 			if (posted(formData, 'mode') === 'browse' && !recordId) resume(email)
 			// A browse post on a signup that exists leaves its request as it was (the server
 			// doesn't write Intent), so the saved copy keeps it too.
-			const browseHeldPost = posted(formData, 'mode') === 'browse' && !!recordId
+			const browseHeldPost =
+				posted(formData, 'mode') === 'browse' && !!recordId && !unconfirmedCreate
 			const heldBefore = browseHeldPost ? savedFor(email) : null
+			// A create resent after an unconfirmed save is still a create, browse card or not.
+			if (unconfirmedCreate) formData.set('create_retry', '1')
+			// The row follows version 3 if this form saved it under a version 3 wording.
+			if (browseHeldPost && isConsentVersion(heldBefore?.consentVersion)) {
+				formData.set('held_v3', '1')
+			}
 
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)
@@ -714,13 +717,17 @@
 						dropped = null
 						if (resumed && pickedUp) beforeUS = null
 						resumed = false
-						rowChapterAnswer = saveSignupFromPost(
-							formData,
-							recordId,
-							recordToken,
-							rowChapterAnswer,
-							browseHeldPost ? (heldBefore ?? undefined) : undefined
-						)
+						// A browse post on a signup with no saved copy (expired, or another email)
+						// leaves the request unknown here: nothing is saved over it.
+						if (!browseHeldPost || heldBefore) {
+							rowChapterAnswer = saveSignupFromPost(
+								formData,
+								recordId,
+								recordToken,
+								rowChapterAnswer,
+								heldBefore ?? undefined
+							)
+						}
 					}
 					onSuccess(result.data, startValue)
 				} else if (result.type === 'failure') {

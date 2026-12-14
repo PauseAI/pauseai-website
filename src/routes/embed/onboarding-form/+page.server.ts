@@ -237,7 +237,9 @@ export const actions: Actions = {
 		// Volunteer, Lead or chapter box for it, so it leaves the row's Intent and chapter
 		// answer as they are, and never moves a version 2 row to version 3. A version 2
 		// row stays so until the full form is used.
-		const browseHeld = mode === 'browse' && !!getString(data, 'record_id')
+		// A create retried after an unconfirmed save (`create_retry`) is still a create.
+		const browseHeld =
+			mode === 'browse' && !!getString(data, 'record_id') && data.get('create_retry') !== '1'
 		const newsletter = data.get('newsletter') === 'on'
 		const keepInformed = data.get('keep_informed') === 'on'
 		// GDPR consent gates every record-creating submission. Updates carry no
@@ -366,14 +368,16 @@ export const actions: Actions = {
 		// overwrites them when non-empty, so a partial post can't blank what the
 		// create collected.
 		if (!existingRecordId || fullName) fields['Full name'] = fullName
-		if (!existingRecordId || country) fields.Country = country
-		if (!existingRecordId || city) fields.City = city
+		// Not from the browse card on a signup that exists: a new country there would leave
+		// the old country's chapter answer and request standing for it.
+		if (!browseHeld && (!existingRecordId || country)) fields.Country = country
+		if (!browseHeld && (!existingRecordId || city)) fields.City = city
 		// UK postcode shares Airtable's `Zip code` field with the US volunteer ZIP
 		// (written further down, in the volunteer block). Only ever set when
 		// non-empty, so a partial repost can't blank it.
-		if (isUK && ukPostcode) fields['Zip code'] = ukPostcode
+		if (isUK && ukPostcode && !browseHeld) fields['Zip code'] = ukPostcode
 		// Like the postcode, only set when non-empty so a partial repost can't blank it.
-		if (hasUniversities(country) && university) fields.University = university
+		if (hasUniversities(country) && university && !browseHeld) fields.University = university
 
 		if (intent === 'Volunteer' && hasVolunteerDetails) {
 			const languages = getStrings(data, 'languages').filter((l) => STORED_LANGUAGES.includes(l))
@@ -517,6 +521,14 @@ export const actions: Actions = {
 		// as chapter email. (CiviCRM makes the same check for its contacts,
 		// pauseai-civicrm #1503.)
 		const storedFormVersion = Number(storedRow?.['Form version']) || 0
+		// The browse card's email choice on a signup that exists is PauseAI Global's email
+		// only under version 3: under version 2, Email subscription also meant chapter
+		// mail. So it is written only to a row known to follow version 3: an Airtable row
+		// that says so, or a signup key the form saved under version 3 (`held_v3`; CiviCRM
+		// keeps it only for a version 3 contact anyway).
+		if (browseHeld && !(toCrm ? data.get('held_v3') === '1' : storedFormVersion >= FORM_VERSION)) {
+			delete fields['Email subscription']
+		}
 		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
 			return formOutdated()
 		}

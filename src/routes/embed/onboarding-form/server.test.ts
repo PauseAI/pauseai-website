@@ -1121,7 +1121,10 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		const result = await submit(browse)
 		expect(result).toMatchObject({ success: true })
 		const written = writtenFields(updateRecord)
-		expect(written['Email subscription']).toBe(true)
+		// On a version 2 row the email choice would also mean chapter mail: not written.
+		expect(written).not.toHaveProperty('Email subscription')
+		// Nor a new country, which would leave the old chapter answer standing for it.
+		expect(written).not.toHaveProperty('Country')
 		// Intent, the chapter answer and the launch notice are left as they are, and the
 		// version 2 row isn't moved to version 3 (no Form version, no stamp).
 		for (const field of [
@@ -1140,9 +1143,17 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Form version': FORM_VERSION
 		})
 		await submit(browse)
+		expect(writtenFields(updateRecord)['Email subscription']).toBe(true)
 		expect(writtenFields(updateRecord)['Consent version']).toBe(`${CONSENT_VERSION}/browse`)
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Form version')
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent')
+		// A create resent after an unconfirmed save is still a create, written whole.
+		updateRecord.mockClear()
+		await submit({ ...browse, create_retry: '1' })
+		expect(writtenFields(updateRecord)).toMatchObject({
+			Intent: 'Act now',
+			Country: 'United Kingdom'
+		})
 	})
 
 	it('refuses a step 2 signup with no box ticked', async () => {
