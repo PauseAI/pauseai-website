@@ -1,4 +1,5 @@
 import type { NationalGroup, NationalGroupLink } from '$lib/types.js'
+import { CHAT_LINK_FIELDS } from '$lib/chapterChatLinks'
 import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
 import { withTimeout } from '$lib/server/withTimeout'
 import type { ChapterBlockData, ChapterLink, WaitUntil } from './types.js'
@@ -16,6 +17,10 @@ const LINK_FIELDS: { field: NationalGroupLink; label: string }[] = [
 	{ field: 'website', label: 'Website' },
 	{ field: 'discordLink', label: 'Discord' },
 	{ field: 'whatsappLink', label: 'WhatsApp' },
+	...CHAT_LINK_FIELDS.map(({ field, platform, label }) => ({
+		field,
+		label: `${platform} ${label}`
+	})),
 	{ field: 'lumaLink', label: 'Events' },
 	{ field: 'substackLink', label: 'Substack' },
 	{ field: 'xLink', label: 'X' },

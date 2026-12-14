@@ -130,7 +130,9 @@ describe('renderOnboardingEmail', () => {
 	it('keeps a chapter its own email when the signup also speaks Spanish', async () => {
 		const email = await renderSpeaking('United Kingdom', 'Volunteer', ['English', 'Spanish'])
 		expect(email.subject).toBe('Welcome to PauseAI UK Alex!')
-		expect(email.text).toContain('F0nj2RjLNeB1P1hyoDFsTz')
+		expect(email.text).toContain(
+			'https://pauseai.uk/whatsapp?utm_source=pauseai-info-welcome-email-volunteer'
+		)
 	})
 
 	it('says less about the newsletter inside an email a chapter wrote', async () => {
@@ -187,7 +189,7 @@ describe('renderOnboardingEmail', () => {
 		for (const intent of ['None', 'Act now', 'Volunteer']) {
 			const email = await render('United Kingdom', intent)
 			expect(email.subject).toBe('Welcome to PauseAI UK Alex!')
-			expect(email.text).toContain('F0nj2RjLNeB1P1hyoDFsTz')
+			expect(email.text).toContain('https://pauseai.uk/whatsapp?utm_source=')
 			expect(email.text).toContain('March Against AI Extinction')
 			expect(email.text).toContain('PS: if you have questions')
 		}
@@ -197,6 +199,25 @@ describe('renderOnboardingEmail', () => {
 		const nonVolunteer = await render('United Kingdom', 'None')
 		expect(nonVolunteer.text).not.toContain('find your local group chat')
 		expect(nonVolunteer.text).toContain('protect yourself and your loved ones')
+	})
+
+	it('sends UK signups to the chapter WhatsApp page, never the reset group invite', async () => {
+		// The utm_source shows in the join message PauseAI UK receives, so the chapter can tell
+		// joiners from this email apart from its own site's. It must stay lower case, [a-z0-9-]
+		// and at most 40 characters, or pauseai.uk falls back to `site`.
+		const sources = {
+			None: 'pauseai-info-welcome-email',
+			'Act now': 'pauseai-info-welcome-email',
+			Volunteer: 'pauseai-info-welcome-email-volunteer'
+		}
+		for (const [intent, source] of Object.entries(sources)) {
+			expect(source).toMatch(/^[a-z0-9-]{1,40}$/)
+			const email = await render('United Kingdom', intent)
+			expect(email.html).toContain(`href="https://pauseai.uk/whatsapp?utm_source=${source}"`)
+			expect(email.html).not.toContain('href="https://pauseai.uk/whatsapp"')
+			expect(email.html).not.toContain('chat.whatsapp.com')
+			expect(email.text).not.toContain('chat.whatsapp.com')
+		}
 	})
 
 	it('keeps a two-line list item on two lines, without bold markers in the text', async () => {

@@ -129,6 +129,8 @@ export type NationalGroupLink =
 	| 'linkedinLink'
 	| 'lumaLink'
 	| 'substackLink'
+	| 'kakaotalkKoLink'
+	| 'kakaotalkEnLink'
 
 export type CarouselQuote = {
 	text: string

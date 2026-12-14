@@ -23,12 +23,16 @@ const REDIRECTS: Record<string, string> = {
 	'/dangers': '/risks',
 	'/polls': '/polls-and-surveys',
 	'/surveys': '/polls-and-surveys',
-	'/stipends': '/volunteer-stipends',
 	'/volunteer-vacancies': '/join#volunteer-vacancies',
 	'/contact': '/contact-us',
 	'/summits': '/summit',
 	'/privacy-policy': '/privacy',
-	'/australia-wins': '/australia-progress', // moved
+	// PauseAI Australia moved to its own site
+	'/australia': 'https://pauseai.org.au/',
+	'/australia-detail': 'https://pauseai.org.au/detail/',
+	'/australia-progress': 'https://pauseai.org.au/progress/',
+	'/australia-wins': 'https://pauseai.org.au/progress/',
+	'/australia-story': 'https://pauseai.org.au/',
 	// UK MP email tool moved to PauseAI UK's own site
 	'/uk-email-mp': 'https://pauseai.uk/campaigns/',
 	'/embed/uk-email-mp': 'https://pauseai.uk/campaigns/',
@@ -41,7 +45,11 @@ const OUR_XRISK_INTROS_YOUTUBE_PLAYLIST =
 /** Temporary redirects (302) - for time-limited campaigns, A/B tests, etc. */
 const TEMPORARY_REDIRECTS: Record<string, string> = {
 	'/see-why': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
-	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST
+	'/cy': OUR_XRISK_INTROS_YOUTUBE_PLAYLIST,
+	// The public volunteer stipend programme ended in December 2026. Temporary until the website refresh decides
+	// where these paths should go for good.
+	'/stipends': '/microgrants',
+	'/volunteer-stipends': '/microgrants'
 }
 
 /**
@@ -58,7 +66,9 @@ const SECTION_REDIRECTS: Record<string, string> = {
  * old paths are never prerendered.
  */
 export function handleRedirects(path: string, search: () => string = () => '') {
-	const permanent = REDIRECTS[path]
+	// Old links may end in a slash (e.g. /australia/); without a page there, nothing else strips it
+	const page = path.length > 1 ? path.replace(/\/$/, '') : path
+	const permanent = REDIRECTS[page]
 	if (permanent) throw redirectAsError(301, permanent)
 
 	for (const [from, to] of Object.entries(SECTION_REDIRECTS)) {
@@ -66,6 +76,6 @@ export function handleRedirects(path: string, search: () => string = () => '') {
 			throw redirectAsError(301, `${to}${path.slice(from.length)}${search()}`)
 	}
 
-	const temporary = TEMPORARY_REDIRECTS[path]
+	const temporary = TEMPORARY_REDIRECTS[page]
 	if (temporary) throw redirectAsError(302, temporary)
 }

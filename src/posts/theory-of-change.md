@@ -69,7 +69,7 @@ Without a disciplined, catastrophic-risk-focused movement ready to channel that 
 
 Our activities serve three functions: reaching new audiences, activating them into organisers who replicate the model, and converting the resulting constituency into political pressure.
 
-**Train organisers.** PauseCon conferences are our primary capacity-building tool. PauseCon Brussels (February 2026) trained ~80 organisers from 15 countries in leadership, campaign strategy and communications. Participants are already delivering independently: new chapters launched, meetings with parliamentarians secured, campaigns running. We run two PauseCons per year, each producing a cohort of trained organisers who return to their countries equipped to grow the movement locally.
+**Train organisers.** PauseCon conferences are our primary capacity-building tool. We have now held three: the first, [PauseCon London](https://pausecon.org/london-2025) (June 2025), then [PauseCon Brussels](https://pausecon.org/brussels-2026) (February 2026) and [PauseCon London](https://pausecon.org/london-2026) (September 2026). PauseCon Brussels trained ~80 organisers from 15 countries in leadership, campaign strategy and communications. Participants are already delivering independently: new chapters launched, meetings with parliamentarians secured, campaigns running. We run two PauseCons per year, each producing a cohort of trained organisers who return to their countries equipped to grow the movement locally.
 
 **Scale the federation.** We provide standardised support infrastructure for national chapters: organising playbooks, fundraising guidance, coordinated lobbying tools, and seed funding for new chapters. A [tiered model](https://pauseai-global.notion.site/pauseai-federation-charter?pvs=74) (Local group → Chapter → Independent entity) provides differentiated support based on chapter maturity, while non-negotiable standards ([core values](/values), mission, [core positions](https://pauseai-global.notion.site/core-positions), [messaging guidelines](https://pauseai-global.notion.site/core-messaging-and-talking-points), [code of conduct](/code-of-conduct)) protect the brand and the movement's integrity.
 
@@ -83,7 +83,7 @@ Our activities serve three functions: reaching new audiences, activating them in
 
 ## What we don't do
 
-**We don't tolerate violence or violent rhetoric.** We are a peaceful movement and make this clear in our [Protestor's Code of Conduct](/code-of-conduct), Discord rules, and Volunteer agreement. We are the good guys, and we want the public to be on our side.
+**We don't tolerate violence or violent rhetoric.** We are a peaceful movement and make this clear in our [Protestor's Code of Conduct](/protesters-code-of-conduct), Discord rules, and Volunteer agreement. We are the good guys, and we want the public to be on our side.
 
 **We don't take sides on unrelated issues.** We are a movement focused on an AI pause. We do not take positions on topics outside our remit, even when short-term opportunities make it tempting.
 

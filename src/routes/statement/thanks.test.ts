@@ -16,9 +16,11 @@ describe('StatementThanks', () => {
 		)
 	})
 
-	it('invites every signer to join PauseAI', () => {
+	it("invites every signer who hasn't joined yet to join PauseAI", () => {
 		const { body } = render(StatementThanks)
-		expect(body).toMatch(/Want to do more\?[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/)
+		expect(body).toMatch(
+			/Haven't joined PauseAI yet\?[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
+		)
 		expect(body).not.toMatch(/<a href="\/join"[^>]*target=/)
 	})
 

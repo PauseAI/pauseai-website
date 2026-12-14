@@ -51,7 +51,7 @@
 			"name": "Paris",
 			"lat": 48.8647,
 			"lon": 2.349,
-			"link": "$$DISCORD_FRANCE$$",
+			"link": "https://pauseia.fr/fr/groupes-locaux",
 			"parent_name": "France"
 		},
 		{
@@ -79,7 +79,56 @@
 			"name": "Marseille",
 			"lat": 43.2963,
 			"lon": 5.37,
-			"link": "$$DISCORD_FRANCE$$",
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Bordeaux",
+			"lat": 44.84,
+			"lon": -0.58,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Clermont-Ferrand",
+			"lat": 45.78,
+			"lon": 3.08,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Dordogne",
+			"lat": 45.18,
+			"lon": 0.72,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Grenoble",
+			"lat": 45.19,
+			"lon": 5.72,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Lille",
+			"lat": 50.63,
+			"lon": 3.06,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Lyon",
+			"lat": 45.76,
+			"lon": 4.84,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
+			"parent_name": "France"
+		},
+		{
+			"name": "Montpellier",
+			"lat": 43.61,
+			"lon": 3.88,
+			"link": "https://pauseia.fr/fr/groupes-locaux",
 			"parent_name": "France"
 		},
 		{
@@ -362,13 +411,6 @@
 			"lon": 4.35,
 			"link": "",
 			"parent_name": "Belgium"
-		},
-		{
-			"name": "Réunion Island",
-			"lat": -21.115,
-			"lon": 55.533,
-			"link": "",
-			"parent_name": "France"
 		},
 		{
 			"name": "Veszprém",

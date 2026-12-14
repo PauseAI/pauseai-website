@@ -58,7 +58,7 @@
 			"name": "Australia",
 			"lat": -25,
 			"lon": 134.5,
-			"link": "https://pauseai.info/australia",
+			"link": "https://pauseai.org.au/",
 			"lumaCalendarId": "cal-gnpo62PdSdau7KQ"
 		},
 		{
@@ -127,7 +127,7 @@
 			"name": "Switzerland",
 			"lat": 46.7985624,
 			"lon": 8.2319736,
-			"link": "https://chat.whatsapp.com/BKt0uKPVLDKFLomW4CrTVH",
+			"link": "https://pause-ai.ch/",
 			"lumaCalendarId": "cal-lMws4StD94Vb02J"
 		},
 		{
@@ -168,7 +168,17 @@
 			"lat": 36.638392,
 			"lon": 127.6961188,
 			"link": "mailto:southkorea@pauseai.info",
-			"country_local": "대한민국"
+			"country_local": "대한민국",
+			"chatLinks": [
+				{
+					"label": "한국어",
+					"url": "https://open.kakao.com/o/gFH2MgRi"
+				},
+				{
+					"label": "English",
+					"url": "https://open.kakao.com/o/pnOIX4Xi"
+				}
+			]
 		}
 	]
 }

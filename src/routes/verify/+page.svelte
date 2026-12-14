@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Sentry from '@sentry/svelte'
-	import { afterNavigate, goto, replaceState } from '$app/navigation'
+	import { afterNavigate, replaceState } from '$app/navigation'
 	import { page } from '$app/state'
 	import {
 		verificationConfirmedParameter,
@@ -8,12 +8,12 @@
 		verificationParameter
 	} from '$lib/config'
 	import { StatusCodes } from 'http-status-codes'
-	import toast from 'svelte-french-toast'
 	import Button from '$lib/components/Button.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import Processing from '$lib/components/Processing.svelte'
 	import LinkProblem from './LinkProblem.svelte'
 	import SignatureConfirmed from './SignatureConfirmed.svelte'
+	import SignupConfirmed from './SignupConfirmed.svelte'
 
 	const NEW_LINK_MAIL =
 		'mailto:info@pauseai.info?subject=' +
@@ -28,7 +28,14 @@
 		'Verification failed. Check your connection, then open the link from your email again.'
 
 	type Status =
-		'processing' | 'awaitingClick' | 'linkMissing' | 'notFound' | 'expired' | 'failed' | 'confirmed'
+		| 'processing'
+		| 'awaitingClick'
+		| 'linkMissing'
+		| 'notFound'
+		| 'expired'
+		| 'failed'
+		| 'signatureConfirmed'
+		| 'signupConfirmed'
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
@@ -65,16 +72,13 @@
 		const params = new URLSearchParams(linkParameters)
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params)) status = 'awaitingClick'
-		else if (await verify(linkParameters)) {
-			toast.success('Your email has been verified!')
-			void goto('/')
-		}
+		else if (await verify(linkParameters)) status = 'signupConfirmed'
 	}
 
 	async function confirm() {
 		status = 'processing'
 		if (await verify(`${linkParameters}&${verificationConfirmedParameter}=true`))
-			status = 'confirmed'
+			status = 'signatureConfirmed'
 	}
 
 	// Never throws: start() and confirm() leave rejections unhandled.
@@ -108,8 +112,10 @@
 	}
 </script>
 
-{#if status === 'confirmed'}
+{#if status === 'signatureConfirmed'}
 	<SignatureConfirmed />
+{:else if status === 'signupConfirmed'}
+	<SignupConfirmed />
 {:else if status === 'awaitingClick'}
 	<h1>Confirm your signature</h1>
 	<p>

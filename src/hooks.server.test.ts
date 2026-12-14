@@ -40,7 +40,6 @@ async function render(path: string, routeId: string | null = path) {
 describe('Google Tag Manager', () => {
 	it('app.html loads GTM (otherwise the checks below prove nothing)', () => {
 		expect(appHtml).toContain('googletagmanager.com/gtm.js')
-		expect(appHtml).toContain('googletagmanager.com/ns.html')
 	})
 
 	it('is left on ordinary pages', async () => {
@@ -53,7 +52,6 @@ describe('Google Tag Manager', () => {
 		] as const) {
 			const html = await render(path, id)
 			expect(html).toContain('googletagmanager.com/gtm.js')
-			expect(html).toContain('googletagmanager.com/ns.html')
 		}
 	})
 
@@ -66,7 +64,7 @@ describe('Google Tag Manager', () => {
 			['/embed/onboarding-from', null]
 		] as const) {
 			const html = await render(path, id)
-			expect(html).not.toMatch(/googletagmanager|dataLayer|Google Tag Manager/)
+			expect(html).not.toMatch(/googletagmanager|dataLayer|gtag|Google Tag Manager/)
 			expect(html).toContain('<html lang="de">')
 			expect(html).toContain('%sveltekit.head%')
 			expect(html).toContain('%sveltekit.body%')

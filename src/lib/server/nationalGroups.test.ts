@@ -59,10 +59,17 @@ describe('getNationalGroups', () => {
 					leaders: ['Ada Lovelace', 'Alan Turing'],
 					image: 'https://crm.example/public/media/chapter-images/1-abc.png'
 				},
-				{ country: 'Sweden', website: null, leaders: [], image: null }
+				{ country: 'Sweden', website: null, leaders: [], image: null },
+				{
+					country: 'South Korea',
+					kakaotalk_ko: 'https://open.kakao.com/o/ko',
+					kakaotalk_en: 'https://open.kakao.com/o/en',
+					leaders: [],
+					image: null
+				}
 			]
 		})
-		const [sweden, uk] = (await getNationalGroups())!
+		const [southKorea, sweden, uk] = (await getNationalGroups())!
 		expect(callCrmRows).toHaveBeenCalledWith('PauseaiChapterDetails/publicList', {}, 5000)
 		expect(uk).toMatchObject({
 			id: 'United Kingdom',
@@ -75,6 +82,11 @@ describe('getNationalGroups', () => {
 			image: 'https://crm.example/public/media/chapter-images/1-abc.png'
 		})
 		expect(sweden).toMatchObject({ name: 'Sweden', website: '', email: '' })
+		expect(southKorea).toMatchObject({
+			name: 'South Korea',
+			kakaotalkKoLink: 'https://open.kakao.com/o/ko',
+			kakaotalkEnLink: 'https://open.kakao.com/o/en'
+		})
 		// We don't name chapter leads publicly.
 		expect(uk).not.toHaveProperty('leader')
 		expect(sweden).not.toHaveProperty('leader')

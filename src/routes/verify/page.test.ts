@@ -9,13 +9,13 @@ vi.mock('$app/state', () => ({ page }))
 vi.mock('@sentry/svelte', () => sentry)
 vi.mock('$app/navigation', () => ({
 	afterNavigate,
-	goto: () => {},
 	replaceState: () => {},
 	pushState: () => {}
 }))
 
 const { default: Page } = await import('./+page.svelte')
 const { default: SignatureConfirmed } = await import('./SignatureConfirmed.svelte')
+const { default: SignupConfirmed } = await import('./SignupConfirmed.svelte')
 const { default: LinkProblem } = await import('./LinkProblem.svelte')
 
 /** Runs the page's start-up for `search` as a client navigation would, and lets it settle. */
@@ -39,9 +39,24 @@ describe('/verify', () => {
 
 	it('invites a confirmed signer to join PauseAI and to share the statement', () => {
 		const { body } = render(SignatureConfirmed)
-		expect(body).toMatch(/Get involved[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/)
+		expect(body).toMatch(
+			/Get involved[\s\S]*Haven't\s+joined\s+PauseAI\s+yet\?\s+Join\s+to\s+hear\s+about\s+upcoming\s+actions[\s\S]*<a href="\/join"[^>]*>(<!---->)?Join PauseAI/
+		)
 		expect(body).toMatch(/Spread the word[\s\S]*<button[^>]*>Copy link<\/button>/)
 		expect(body).toMatch(/aria-live="polite"/)
+	})
+
+	it('tells a confirmed signup they are signed up, and offers no way to sign up again', () => {
+		const { body } = render(SignupConfirmed)
+		expect(body).toMatch(/<h1[^>]*>You're signed up<\/h1>/)
+		expect(body).toMatch(
+			/Your\s+email\s+is\s+confirmed\.\s+You\s+can\s+go\s+back\s+to\s+our\s+welcome\s+email/
+		)
+		expect(body).toMatch(/<a href="\/proposal"[^>]*>(<!---->)?what we're calling for/)
+		// A sign-up link here gets people signing up twice.
+		expect(body).not.toMatch(
+			/href="(https:\/\/pauseai\.info)?(\/[a-z]{2})?\/(join|subscribe|action)\b/
+		)
 	})
 
 	it('server-renders no invite on first load', () => {

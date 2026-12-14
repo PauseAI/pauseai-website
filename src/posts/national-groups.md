@@ -72,7 +72,7 @@ _Focus: Create materials, set up platforms_
 - **Flyers**: Make them with our [materials maker](/tools/materials) or adapt from Figma; find photos in our [image Drive folder](https://drive.google.com/drive/folders/1zpBbJ6WOEjqtuPJWC1eEXTsh7R6xJ118?usp=sharing)
 - **Website**: Choose one approach:
 
-  - Page on pauseai.info (e.g., [PauseAI Australia](https://pauseai.info/australia))
+  - Page on pauseai.info
   - Clone the [GitHub repo](https://github.com/PauseAI/pauseai-website) and translate
   - Custom site (like [PauseIA France](https://pauseia.fr/))
 
@@ -161,7 +161,7 @@ Communications Lead (required for Chapter status):
 
 - Manages national social media accounts aligned with campaign messaging
 - Participates in fortnightly Global Communications calls
-- Coordinates messaging with Global Communications Director
+- Coordinates messaging with the Global Comms Lead
 - Primary contact for national press
 - Implements campaign communications strategies
 
