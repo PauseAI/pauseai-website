@@ -49,6 +49,7 @@
 		keptIntent,
 		resumedIntentKey,
 		nextIntentBoxes,
+		browseIntent,
 		type IntentBoxes,
 		browseDropped,
 		droppedIntent,
@@ -269,6 +270,8 @@
 	// The boxes as they were when the country became the US, which clears them, to
 	// put back on leaving it.
 	let beforeUS: IntentBoxes | null = null
+	// The boxes as step 2 showed them when the browse card was opened, which clears them.
+	let beforeBrowse: IntentBoxes | null = null
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -556,12 +559,17 @@
 		// Not while the card's post is in flight: it would land after the switch.
 		if (submitting) return
 		mode = 'contact'
-		setIntent(null)
+		// The boxes as step 2 last showed them, which the browse card cleared.
+		if (beforeBrowse) setBoxes(beforeBrowse)
+		else setIntent(null)
+		beforeBrowse = null
 		goToStep(1)
 	}
 
 	function startBrowse() {
 		mode = 'browse'
+		// Kept for the browse post and for coming back (browseIntent, chooseAgain).
+		beforeBrowse = { volunteer: volunteerTicked, lead: leadTicked }
 		setIntent(null)
 		goToStep(3)
 	}
@@ -619,6 +627,7 @@
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
 		beforeUS = null
+		beforeBrowse = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -689,15 +698,11 @@
 				// A picked-up request counts only for the country the card sends (keptIntent);
 				// after a post, the row's request is the one this form sent.
 				const country = posted(formData, 'country')
-				// A request the person unticked on step 2 stays withdrawn.
-				const touched = intentTouched.volunteer || intentTouched.lead
+				// Per box, as step 2 would: what the person left as it was, the rest following
+				// the request kept for this country (browseIntent).
 				const kept =
 					resumed && pickedUp
-						? touched
-							? intent
-								? INTENT_VALUES[intent]
-								: null
-							: keptIntent(pickedUp, country)
+						? browseIntent(beforeBrowse, intentTouched, resumedIntentKey(pickedUp, country))
 						: rowIntent
 				if (kept && intentKey(kept) && asksChapterQuestion(country)) {
 					formData.set('intent', kept)
@@ -738,8 +743,11 @@
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
 						rowIntent = postedIntent(formData)
-						// The row now holds what this post wrote.
+						// The row now holds what this post wrote: nothing picked up is left to
+						// restore or re-judge.
 						dropped = null
+						beforeUS = null
+						beforeBrowse = null
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
 					}

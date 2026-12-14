@@ -11,6 +11,7 @@ import {
 	droppedIntent,
 	resumedIntentKey,
 	nextIntentBoxes,
+	browseIntent,
 	browseDropped,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -254,6 +255,25 @@ describe('signupResume', () => {
 		expect(
 			nextIntentBoxes({ volunteer: false, lead: true }, { volunteer: false, lead: true }, null)
 		).toEqual({ volunteer: false, lead: true })
+	})
+
+	it('sends from the browse card what step 2 would, per box', () => {
+		const none = { volunteer: false, lead: false }
+		// Straight from step 1 (step 2 never shown): the request kept for the country.
+		expect(browseIntent(null, none, 'volunteer')).toBe('Volunteer')
+		expect(browseIntent(null, none, null)).toBeNull()
+		// Lead ticked and unticked, Volunteer shown ticked and untouched: Volunteer stays.
+		expect(
+			browseIntent({ volunteer: true, lead: false }, { volunteer: false, lead: true }, 'volunteer')
+		).toBe('Volunteer')
+		// Volunteer unticked by the person: withdrawn.
+		expect(browseIntent(none, { volunteer: true, lead: false }, 'volunteer')).toBeNull()
+		// Another country than the request's (kept null): an untouched box doesn't carry it.
+		expect(browseIntent({ volunteer: true, lead: false }, none, null)).toBeNull()
+		// Lead ticked by the person wins, as on step 2.
+		expect(
+			browseIntent({ volunteer: true, lead: true }, { volunteer: false, lead: true }, 'volunteer')
+		).toBe('Lead')
 	})
 
 	it("tells the browse card about the dropped request of the email it's for", () => {

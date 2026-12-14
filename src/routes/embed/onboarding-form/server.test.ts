@@ -991,6 +991,18 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(held.status).toBe(409)
 		expect(held.data?.chapterAnswerHeld).toBe(true)
 		expect(updateRecord).not.toHaveBeenCalled()
+		// Submitted with the box unticked: the rest is saved, the held answer and its
+		// wording left as they are, so a later tick is still held, as in CiviCRM.
+		const unticked = await submit({
+			...resumed,
+			keep_informed: 'on',
+			chapter_share: 'no',
+			chapter_share_wording: BOX_UK
+		})
+		expect(unticked.status).toBeUndefined()
+		expect(writtenFields(updateRecord)).toMatchObject({ 'Email subscription': true })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('GDPR chapter share wording')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('GDPR chapter share permission')
 		// An objection keeps its ticked wording with the flag off: held too.
 		getRecord.mockResolvedValue({
 			...row('United Kingdom', false, BOX_UK_YES),

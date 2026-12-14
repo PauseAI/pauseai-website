@@ -107,6 +107,23 @@ export function nextIntentBoxes(
 	}
 }
 
+// The Intent a set of boxes stands for: Lead wins, as on step 2.
+export function boxesIntent(boxes: IntentBoxes): 'Volunteer' | 'Lead' | null {
+	return boxes.lead ? 'Lead' : boxes.volunteer ? 'Volunteer' : null
+}
+
+// The Volunteer or Lead request the browse card's post sends for a picked-up signup:
+// the boxes as step 2 last showed them (`shown`, all unticked if it never did), each
+// one the person touched kept as they left it, the others following the request kept
+// for the country the card sends (nextIntentBoxes), as step 2 itself would.
+export function browseIntent(
+	shown: IntentBoxes | null,
+	touched: IntentBoxes,
+	kept: IntentKey | null
+): 'Volunteer' | 'Lead' | null {
+	return boxesIntent(nextIntentBoxes(shown ?? { volunteer: false, lead: false }, touched, kept))
+}
+
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
 // US, which offers neither (the form shows its note instead).
 export function droppedIntent(saved: SavedSignup, country: string): 'Volunteer' | 'Lead' | null {

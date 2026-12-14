@@ -483,16 +483,15 @@ export const actions: Actions = {
 			// an objection, whose wording isn't the version 3 box left unticked. On an Airtable
 			// row the action checks it itself, as CiviCRM only hears of the row after the
 			// person has been answered.
-			if (
-				namedConsents &&
-				chapterAnswer === 'yes' &&
-				storedRow &&
-				holdsChapterNo(storedRow, chapterCountry)
-			) {
-				return chapterAnswerHeld()
+			const held = namedConsents && !!storedRow && holdsChapterNo(storedRow, chapterCountry)
+			if (held && chapterAnswer === 'yes') return chapterAnswerHeld()
+			// Its box left unticked keeps the held answer as it is: overwriting its wording
+			// with the unticked box's would let a later tick replace it here while CiviCRM
+			// keeps the No.
+			if (!held) {
+				fields['GDPR chapter share permission'] = chapterAnswer === 'yes'
+				fields['GDPR chapter share wording'] = chapterWording
 			}
-			fields['GDPR chapter share permission'] = chapterAnswer === 'yes'
-			fields['GDPR chapter share wording'] = chapterWording
 		} else if (chapterCountry && (storedRow || !existingRecordId)) {
 			const storedWording = storedRow?.['GDPR chapter share wording']
 			const answered =
