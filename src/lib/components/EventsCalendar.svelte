@@ -71,7 +71,10 @@
 		See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
 	</p>
 {:else}
-	<p>See <Link href="/events">all our events</Link>, including past ones.</p>
+	<p>
+		See <Link href="/events">all our events</Link>, including past ones, or RSVP on
+		<Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
+	</p>
 {/if}
 
 <p>
