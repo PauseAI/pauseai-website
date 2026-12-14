@@ -8,6 +8,7 @@ news: true
 eventStart: '2026-09-05'
 eventDates: '5–7 September 2026'
 eventLocation: 'London'
+eventCountries: ['GB']
 lumaEvents:
   - '4be2eqz9'
 ---

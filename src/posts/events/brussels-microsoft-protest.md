@@ -4,6 +4,7 @@ description: PauseAI protested at Microsoft to demand a summit to pause AI devel
 eventStart: '2023-05-23'
 eventDates: '23 May 2023'
 eventLocation: 'Brussels'
+eventCountries: ['BE']
 ---
 
 <script>

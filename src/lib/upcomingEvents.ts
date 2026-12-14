@@ -1,4 +1,5 @@
 import type { Event } from '$api/calendar/+server'
+import { ONLINE } from '$lib/eventCountries'
 
 /** Where PauseAI's upcoming events are listed in full, for when our own list is empty or fails */
 export const LUMA_CALENDAR_URL = 'https://lu.ma/PauseAI'
@@ -61,4 +62,10 @@ export function coverThumbnail(url: string, size = 160): string {
 export function lumaKey(urlOrSlug: string): string {
 	const match = /^https?:\/\/(?:www\.)?(?:lu\.ma|luma\.com)\/([^/?#]+)\/?$/i.exec(urlOrSlug.trim())
 	return match ? match[1] : urlOrSlug.trim()
+}
+
+/** The countries an upcoming event counts under: its country, Online when it has no place, or none when unknown */
+export function upcomingEventCountries(event: Pick<Event, 'country_code' | 'place'>): string[] {
+	if (event.country_code) return [event.country_code.toUpperCase()]
+	return event.place === 'Online' ? [ONLINE] : []
 }

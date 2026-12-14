@@ -3,6 +3,7 @@ title: PauseAI Protest @ FCDO, London, July 18th
 eventStart: '2023-07-18'
 eventDates: '18 July 2023'
 eventLocation: 'London'
+eventCountries: ['GB']
 ---
 
 <script>

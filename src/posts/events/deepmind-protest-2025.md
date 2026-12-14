@@ -7,6 +7,7 @@ date: 2025-06-30T17:00:00.000Z
 eventStart: '2025-06-30'
 eventDates: '30 June 2025'
 eventLocation: 'London'
+eventCountries: ['GB']
 lumaEvents:
   - 'bvffgzmb'
 ---

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { coverThumbnail, eventUrl, formatEventStart } from './upcomingEvents'
+import {
+	coverThumbnail,
+	eventUrl,
+	formatEventStart,
+	upcomingEventCountries
+} from './upcomingEvents'
 
 describe('upcoming events', () => {
 	it('links Luma slugs to their Luma page and keeps absolute URLs', () => {
@@ -35,5 +40,13 @@ describe('upcoming events', () => {
 			'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,quality=75,width=80,height=80/event-covers/ab/c.png'
 		)
 		expect(coverThumbnail('https://example.com/c.png')).toBe('https://example.com/c.png')
+	})
+})
+
+describe('upcomingEventCountries', () => {
+	it('uses the country, Online for events with no place, and nothing when unknown', () => {
+		expect(upcomingEventCountries({ country_code: 'nl', place: 'Amsterdam' })).toEqual(['NL'])
+		expect(upcomingEventCountries({ place: 'Online' })).toEqual(['online'])
+		expect(upcomingEventCountries({ place: '' })).toEqual([])
 	})
 })

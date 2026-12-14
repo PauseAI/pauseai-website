@@ -4,6 +4,7 @@ description: PauseAI held a peaceful protest at the Melbourne Convention and Exh
 eventStart: '2023-06-16'
 eventDates: '16 June 2023'
 eventLocation: 'Melbourne'
+eventCountries: ['AU']
 ---
 
 <script>

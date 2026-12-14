@@ -1,0 +1,71 @@
+<script lang="ts">
+	import CountrySelect from '$lib/components/CountrySelect.svelte'
+	import Link from '$lib/components/Link.svelte'
+	import {
+		ALL,
+		countryName,
+		countryOptions,
+		countryQuery,
+		initialCountry,
+		type CountryOption
+	} from '$lib/eventCountries'
+	import { replaceState } from '$app/navigation'
+	import { page } from '$app/state'
+
+	interface Props {
+		/** Each listed event's countries; the dropdown offers the countries that occur */
+		eventCountries: string[][] | null
+		/** The chosen option: ALL, ONLINE or a country code */
+		selected: string
+		/** "upcoming" or "past", for the message when the visitor's country has none */
+		kind: 'upcoming' | 'past'
+		/** The visitor's country, once /api/geo has answered (undefined: unknown or not yet) */
+		visitor: string | undefined
+		/** Whether /api/geo has answered (or failed) */
+		visitorKnown: boolean
+	}
+
+	let { eventCountries, selected = $bindable(), kind, visitor, visitorKnown }: Props = $props()
+
+	let options: CountryOption[] = $derived(eventCountries ? countryOptions(eventCountries) : [])
+	let missing: string | undefined = $state()
+	let chosen = false
+
+	// Pick the first option once the events and the visitor's country are known; never override the visitor's choice
+	$effect(() => {
+		if (chosen || !eventCountries || !visitorKnown) return
+		chosen = true
+		const initial = initialCountry(options, { query: countryQuery(), visitor })
+		selected = initial.selected
+		missing = initial.missing === ALL ? undefined : initial.missing
+	})
+
+	function choose(value: string) {
+		missing = undefined
+		const url = new URL(page.url)
+		if (value === ALL) url.searchParams.delete('country')
+		else url.searchParams.set('country', value)
+		try {
+			replaceState(url, {})
+		} catch {
+			// Before the router is ready the URL just stays as it is
+		}
+	}
+</script>
+
+{#if options.length > 1}
+	<CountrySelect {options} bind:value={selected} onchange={choose} />
+{/if}
+
+{#if missing}
+	<p class="missing">
+		No {kind} events in {countryName(missing)} yet. Here are all of them. Want to change that?
+		<Link href="/national-groups">Start a group</Link>.
+	</p>
+{/if}
+
+<style>
+	.missing {
+		font-weight: bold;
+	}
+</style>

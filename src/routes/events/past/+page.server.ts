@@ -2,9 +2,9 @@ import type { PostsApiResponse } from '$api/posts/+server'
 import * as Calendar from '$lib/clients/luma/calendar'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import nationalChaptersJson from '$lib/data/national-chapters.json'
-import { EVENTS_PREFIX } from '../[slug]/markdown'
-import { isPastEvent } from './past'
-import { byYear, mergePastEvents } from './past-events'
+import { EVENTS_PREFIX } from '../../[slug]/markdown'
+import { isPastEvent } from '../past'
+import { byYear, mergePastEvents } from '../past-events'
 import type { PageServerLoad } from './$types'
 
 const chapterCalendarIds = nationalChaptersJson.communities

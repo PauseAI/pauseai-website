@@ -8,6 +8,7 @@ news: true
 eventStart: '2026-02-23'
 eventDates: '23 February 2026'
 eventLocation: 'Brussels'
+eventCountries: ['BE']
 lumaEvents:
   - '6msceffo'
 ---

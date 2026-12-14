@@ -4,6 +4,7 @@ description: PauseAI protested at Bletchley Park, during the AI Safety Summit
 eventStart: '2023-11-01'
 eventDates: '1 November 2023'
 eventLocation: 'Bletchley Park'
+eventCountries: ['GB']
 ---
 
 <script>

@@ -5,8 +5,10 @@
 		coverThumbnail,
 		eventUrl,
 		formatEventStart,
-		LUMA_CALENDAR_URL
+		LUMA_CALENDAR_URL,
+		upcomingEventCountries
 	} from '$lib/upcomingEvents'
+	import { ALL, matchesCountry } from '$lib/eventCountries'
 	import { onMount } from 'svelte'
 
 	/** How many upcoming events to list; the rest are on Luma */
@@ -15,14 +17,23 @@
 	interface Props {
 		/** On /events itself: point to Luma (where RSVPs live) instead of back to /events */
 		onEventsPage?: boolean
+		/** Show only events in this country (see $lib/eventCountries) */
+		country?: string
+		/** Called once the events have loaded, all of them, before the country filter */
+		onload?: (events: Event[]) => void
 	}
 
-	let { onEventsPage = false }: Props = $props()
+	let { onEventsPage = false, country = ALL, onload }: Props = $props()
 
 	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
 	// between deploys. /api/calendar is a function that reads PauseAI's and every chapter's Luma calendar (cached
 	// for an hour); the communities map asks for the same 30 days.
-	let events: Event[] | null = $state(null)
+	let allEvents = $state<Event[] | null>(null)
+	let events = $derived(
+		allEvents
+			?.filter((event) => matchesCountry(upcomingEventCountries(event), country))
+			.slice(0, MAX_EVENTS) ?? null
+	)
 	let failed = $state(false)
 
 	onMount(async () => {
@@ -30,7 +41,8 @@
 			const response = await fetch('/api/calendar?days=30')
 			if (!response.ok) throw new Error(response.statusText)
 			const data = (await response.json()) as CalendarResponse
-			events = data.entries.map((entry) => entry.event).slice(0, MAX_EVENTS)
+			allEvents = data.entries.map((entry) => entry.event)
+			onload?.(allEvents)
 		} catch (error) {
 			console.error('Failed to fetch events:', error)
 			failed = true
@@ -72,7 +84,8 @@
 	</p>
 {:else}
 	<p>
-		See <Link href="/events">all our events</Link>, including past ones, or RSVP on
+		See <Link href="/events">all our upcoming events</Link> and
+		<Link href="/events/past">past events</Link>, or RSVP on
 		<Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
 	</p>
 {/if}

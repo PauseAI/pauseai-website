@@ -1,5 +1,6 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
+import { countryCode } from '$lib/eventCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -25,6 +26,8 @@ export type Event = {
 	place?: string
 	/** Luma cover image */
 	cover_url?: string
+	/** ISO 3166-1 alpha-2 code of the country it's in; absent online or when unknown */
+	country_code?: string
 }
 
 export const prerender = false
@@ -84,7 +87,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 				place:
 					entry.event.geo_address_info?.city ||
 					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
-				cover_url: entry.event.cover_url || undefined
+				cover_url: entry.event.cover_url || undefined,
+				country_code:
+					entry.event.geo_address_info?.country_code ||
+					countryCode(entry.event.geo_address_info?.country ?? '') ||
+					undefined
 			}
 		}))
 	)
@@ -138,7 +145,9 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 						geo_longitude: coords?.longitude,
 						start_at: new Date(instance.start),
 						timezone: GoogleCalendar.eventTimeZone(vevent, data),
-						place: location ?? ''
+						place: location ?? '',
+						// A chapter's feed is in its own country
+						country_code: calendar.countries?.toUpperCase()
 					}
 				})
 			}
