@@ -167,12 +167,14 @@ describe('mergePastEvents across calendars', () => {
 		const b = luma('same', 'Protest in Oslo', '2026-05-01T12:00:00Z', { city: 'Oslo' })
 		;(b.event as { api_id?: string }).api_id = 'evt-1'
 		const c = luma('other', 'Oslo protest (chapter copy)', '2026-05-01T15:00:00Z', { city: 'Oslo' })
+		;(a.event as { calendar_api_id?: string }).calendar_api_id = 'cal-global'
+		;(c.event as { calendar_api_id?: string }).calendar_api_id = 'cal-norway'
 		expect(mergePastEvents([], [a, b, c]).map((row) => row.href)).toEqual(['https://lu.ma/same'])
 	})
 
 	it('leaves out socials, meetups and calls even when tagged as protests', () => {
 		expect(
-			isLumaProtest(luma('s', 'Protest social', '2026-05-01', { city: 'Oslo', tags: ['protest'] }))
+			isLumaProtest(luma('s', 'Chapter social', '2026-05-01', { city: 'Oslo', tags: ['protest'] }))
 		).toBe(false)
 		expect(
 			isLumaProtest(luma('t', 'Chapter Meeting', '2026-05-01', { city: 'Oslo', tags: ['protest'] }))
@@ -188,5 +190,31 @@ describe('isLumaProtest preparations', () => {
 			'Banner Making for the March Against AI Extinction'
 		])
 			expect(isLumaProtest(luma(name, name, '2026-11-21', { city: 'Oxford' })), name).toBe(false)
+	})
+})
+
+describe('isLumaProtest with common words', () => {
+	it('keeps protests whose names mention a meeting, making or social media', () => {
+		for (const name of [
+			"Protest at Google's annual shareholder meeting",
+			'Stop making AGI: protest at OpenAI',
+			'Protest against AI on social media at Meta HQ',
+			'Call for a Treaty: march for a pause'
+		])
+			expect(isLumaProtest(luma(name, name, '2026-05-01', { city: 'London' })), name).toBe(true)
+	})
+})
+
+describe('mergePastEvents on one calendar', () => {
+	it('keeps two different protests on the same day in the same town', () => {
+		const a = luma('deepmind', 'Protest at Google DeepMind', '2026-05-01T10:00:00Z', {
+			city: 'London'
+		})
+		const b = luma('openai', 'Protest at OpenAI', '2026-05-01T15:00:00Z', { city: 'London' })
+		for (const e of [a, b]) (e.event as { calendar_api_id?: string }).calendar_api_id = 'cal-uk'
+		expect(mergePastEvents([], [a, b]).map((row) => row.href)).toEqual([
+			'https://lu.ma/deepmind',
+			'https://lu.ma/openai'
+		])
 	})
 })

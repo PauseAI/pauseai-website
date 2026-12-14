@@ -19,8 +19,11 @@ export type PastEventRow = {
 // "march for…" but not a date such as "5 March to plan…"
 const PROTEST_NAME =
 	/protest|\bdemonstration\b(?! of)|manifestation|(?<!\d\s)\bmarch(e)? (for|against|pour|to)\b|\bmarches\b|vigil|rally|kundgebung|picket/i
-const NOT_A_PROTEST =
-	/planning|invitation|before the protest|flyer|workshop|social|meet-?up|meeting|hangout|\bcall\b|\bbus\b|making/i
+/** Never a protest, whatever the tag says: preparations around one */
+const PREPARATION =
+	/planning|invitation|before the protest|flyer|workshop|\bbus(es)?\b|(banner|sign)[- ]making/i
+/** Usually not a protest, unless the name also says it is one ("Protest at the shareholder meeting") */
+const GATHERING = /\bsocials?\b|\bmeet-?ups?\b|\bmeetings?\b|\bhangouts?\b|\bcalls?\b/i
 
 /**
  * Whether a past Luma event belongs in our list: in person, and tagged "protest" on Luma or named like one. The
@@ -29,9 +32,11 @@ const NOT_A_PROTEST =
 export function isLumaProtest(entry: Pick<Entry, 'event' | 'tags'>): boolean {
 	const { event } = entry
 	const inPerson = Boolean(event.geo_address_info) || event.location_type === 'offline'
-	if (!inPerson || NOT_A_PROTEST.test(event.name)) return false
+	if (!inPerson || PREPARATION.test(event.name)) return false
+	const namedAsProtest = PROTEST_NAME.test(event.name)
+	if (GATHERING.test(event.name) && !namedAsProtest) return false
 	const tagged = (entry.tags ?? []).some((tag) => tag.name.toLowerCase() === 'protest')
-	return tagged || PROTEST_NAME.test(event.name)
+	return tagged || namedAsProtest
 }
 
 /** The parts of a date in a zone, falling back to UTC for a zone Intl doesn't know */
@@ -109,11 +114,26 @@ export function mergePastEvents(
 		.filter((entry) => !covered.has(lumaKey(entry.event.url)))
 		// One event can sit on several calendars (a chapter's and PauseAI's)
 		.filter(firstOf((entry) => entry.event.api_id || lumaKey(entry.event.url)))
-		.map(lumaRow)
-		.filter((row) => !sameDayAndPlace(row))
-		// Or be entered twice, on different calendars: same day, same town
-		.filter(firstOf((row) => (row.place ? `${row.start}|${row.place.toLowerCase()}` : row.href)))
+		.map((entry) => ({ calendar: entry.event.calendar_api_id, row: lumaRow(entry) }))
+		.filter(({ row }) => !sameDayAndPlace(row))
+		// Or be entered twice, on different calendars: same day, same town. Two protests on one calendar both stay.
+		.filter(onceAcrossCalendars())
+		.map(({ row }) => row)
 	return [...pageRows, ...lumaRows].sort((a, b) => b.start.localeCompare(a.start))
+}
+
+/** Drops a row when another calendar already gave one on the same day in the same town */
+function onceAcrossCalendars(): (item: { calendar?: string; row: PastEventRow }) => boolean {
+	const calendarsByDayAndTown = new Map<string, string | undefined>()
+	return ({ calendar, row }) => {
+		if (!row.place) return true
+		const key = `${row.start}|${row.place.toLowerCase()}`
+		if (!calendarsByDayAndTown.has(key)) {
+			calendarsByDayAndTown.set(key, calendar)
+			return true
+		}
+		return calendarsByDayAndTown.get(key) === calendar
+	}
 }
 
 /** A filter that keeps the first item for each key */
