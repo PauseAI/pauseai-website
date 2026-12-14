@@ -11,7 +11,7 @@
 
 	let { data }: Props = $props()
 
-	const { signatories, totalCount } = $derived(data)
+	const { signatories, totalCount, chapters } = $derived(data)
 	const { title, description, date } = meta
 
 	// Variable to control how many signatories are shown
@@ -54,6 +54,13 @@
 				'en-US'
 			)}.
 		</p>
+		{#if chapters.length > 0}
+			<p class="counter chapters">
+				Including {#each chapters as chapter, i (chapter.name)}{i > 0
+						? ', '
+						: ''}{chapter.count.toLocaleString('en-US')} via {chapter.name}{/each}.
+			</p>
+		{/if}
 	{/snippet}
 </StatementForm>
 
@@ -103,6 +110,12 @@
 		font-size: 1.3rem;
 		line-height: 1.5;
 		color: var(--text);
+	}
+
+	/* Signatures gathered on national chapters' own sites, under the counter */
+	.counter.chapters {
+		margin-top: -1rem;
+		font-size: 0.85rem;
 	}
 
 	/* Rendered inside StatementForm's card, right under its heading. */
