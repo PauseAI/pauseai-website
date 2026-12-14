@@ -12,6 +12,13 @@
 	/** How many upcoming events to list; the rest are on Luma */
 	const MAX_EVENTS = 20
 
+	interface Props {
+		/** On /events itself: point to Luma (where RSVPs live) instead of back to /events */
+		onEventsPage?: boolean
+	}
+
+	let { onEventsPage = false }: Props = $props()
+
 	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
 	// between deploys. /api/calendar is a function that reads PauseAI's and every chapter's Luma calendar (cached
 	// for an hour); the communities map asks for the same 30 days.
@@ -59,9 +66,13 @@
 	</ul>
 {/if}
 
-<p>
-	See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
-</p>
+{#if onEventsPage}
+	<p>
+		See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
+	</p>
+{:else}
+	<p>See <Link href="/events">all our events</Link>, including past ones.</p>
+{/if}
 
 <p>
 	If you want to organize an event, please create an event on Luma and press the "submit event"

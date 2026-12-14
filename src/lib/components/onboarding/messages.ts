@@ -698,7 +698,7 @@ const en: OnboardingMessages = {
 	onboarding_section_ways_to_help: 'A few ways to help today',
 	onboarding_next_step_title: '★ Recommended next step',
 	onboarding_next_step_p1:
-		'Join one of our Member Community Welcome Meetings, or a local social event, to find out more about PauseAI\'s community: <a target="_blank" rel="noopener noreferrer" href="/communities#events">see upcoming events</a>.',
+		'Join one of our Member Community Welcome Meetings, or a local social event, to find out more about PauseAI\'s community: <a target="_blank" rel="noopener noreferrer" href="/events">see upcoming events</a>.',
 	onboarding_next_step_p2:
 		'Want to get kick-started into action straight away? Check out our <a target="_blank" rel="noopener noreferrer" href="/action">list of actions</a>.',
 	onboarding_footer_join_conversation: 'Join the conversation',
@@ -910,7 +910,7 @@ const de: OnboardingMessages = {
 	onboarding_section_ways_to_help: 'So kannst du heute helfen',
 	onboarding_next_step_title: '★ Empfohlener nächster Schritt',
 	onboarding_next_step_p1:
-		'Komm zu einem Willkommenstreffen für Mitglieder oder zu einem Treffen in deiner Nähe und lern die PauseAI-Community kennen: <a target="_blank" rel="noopener noreferrer" href="/communities#events">Termine ansehen</a>.',
+		'Komm zu einem Willkommenstreffen für Mitglieder oder zu einem Treffen in deiner Nähe und lern die PauseAI-Community kennen: <a target="_blank" rel="noopener noreferrer" href="/events">Termine ansehen</a>.',
 	onboarding_next_step_p2:
 		'Möchtest du sofort aktiv werden? Sieh dir unsere <a target="_blank" rel="noopener noreferrer" href="/action">Aktionsliste</a> an.',
 	onboarding_footer_join_conversation: 'Mitreden',
@@ -1129,7 +1129,7 @@ const fr: OnboardingMessages = {
 	onboarding_section_ways_to_help: "Quelques moyens d'aider dès aujourd'hui",
 	onboarding_next_step_title: '★ Prochaine étape recommandée',
 	onboarding_next_step_p1:
-		'Rejoins l\'une de nos réunions d\'accueil de la communauté des membres, ou un événement social local, pour en savoir plus sur la communauté PauseAI : <a target="_blank" rel="noopener noreferrer" href="/communities#events">voir les événements à venir</a>.',
+		'Rejoins l\'une de nos réunions d\'accueil de la communauté des membres, ou un événement social local, pour en savoir plus sur la communauté PauseAI : <a target="_blank" rel="noopener noreferrer" href="/events">voir les événements à venir</a>.',
 	onboarding_next_step_p2:
 		'Tu veux passer à l\'action tout de suite ? Consulte notre <a target="_blank" rel="noopener noreferrer" href="/action">liste d\'actions</a>.',
 	onboarding_footer_join_conversation: 'Rejoindre la conversation',
@@ -1347,7 +1347,7 @@ const es: OnboardingMessages = {
 	onboarding_section_ways_to_help: 'Algunas formas de ayudar hoy',
 	onboarding_next_step_title: '★ Siguiente paso recomendado',
 	onboarding_next_step_p1:
-		'Únete a una de nuestras reuniones de bienvenida para miembros, o a un encuentro local, para conocer mejor la comunidad de PauseAI: <a target="_blank" rel="noopener noreferrer" href="/communities#events">consulta los próximos eventos</a>.',
+		'Únete a una de nuestras reuniones de bienvenida para miembros, o a un encuentro local, para conocer mejor la comunidad de PauseAI: <a target="_blank" rel="noopener noreferrer" href="/events">consulta los próximos eventos</a>.',
 	onboarding_next_step_p2:
 		'¿Quieres ponerte en marcha ya mismo? Echa un vistazo a nuestra <a target="_blank" rel="noopener noreferrer" href="/action">lista de acciones</a>.',
 	onboarding_footer_join_conversation: 'Únete a la conversación',
@@ -1561,7 +1561,7 @@ const it: OnboardingMessages = {
 	onboarding_section_ways_to_help: 'Alcuni modi per aiutare già oggi',
 	onboarding_next_step_title: '★ Prossimo passo consigliato',
 	onboarding_next_step_p1:
-		'Partecipa a uno dei nostri incontri di benvenuto per la comunità dei membri, o a un evento sociale locale, per scoprire di più sulla comunità di PauseAI: <a target="_blank" rel="noopener noreferrer" href="/communities#events">vedi i prossimi eventi</a>.',
+		'Partecipa a uno dei nostri incontri di benvenuto per la comunità dei membri, o a un evento sociale locale, per scoprire di più sulla comunità di PauseAI: <a target="_blank" rel="noopener noreferrer" href="/events">vedi i prossimi eventi</a>.',
 	onboarding_next_step_p2:
 		'Vuoi passare subito all\'azione? Consulta la nostra <a target="_blank" rel="noopener noreferrer" href="/action">lista di azioni</a>.',
 	onboarding_footer_join_conversation: 'Unisciti alla conversazione',
