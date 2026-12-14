@@ -1236,7 +1236,7 @@
 				{/if}
 				<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			{/if}
-			<ActionCards />
+			<ActionCards country={basics.country} />
 			{@render confirmationFooter()}
 		{:else if step === 3 && intent === 'volunteer'}
 			<!-- Path C: native volunteer form -->

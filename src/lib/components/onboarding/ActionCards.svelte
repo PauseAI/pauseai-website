@@ -1,8 +1,13 @@
 <script lang="ts">
 	import Link from '$lib/components/Link.svelte'
 	import { getMessages } from './i18n.svelte'
+	import { volunteerCard } from './volunteerCard'
+
+	// The country of residence given on the form, or '' when it is not known.
+	let { country = '' }: { country?: string } = $props()
 
 	const msgs = $derived(getMessages())
+	const volunteer = $derived(volunteerCard(country))
 </script>
 
 <ul class="action-cards">
@@ -25,11 +30,11 @@
 	</li>
 	<li>
 		<h3>
-			<Link href="https://catalyse.up.railway.app">
-				{msgs.onboarding_action_catalyse_title}
+			<Link href={volunteer.href}>
+				{msgs[volunteer.title]}
 			</Link>
 		</h3>
-		<p>{msgs.onboarding_action_catalyse_sub}</p>
+		<p>{msgs[volunteer.sub]}</p>
 	</li>
 	<li>
 		<h3>{msgs.onboarding_action_petitions_title}</h3>
