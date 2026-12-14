@@ -1,6 +1,9 @@
 ---
 title: PauseAI Protest @ Melbourne - June 16th
-description: Join PauseAI for an upcoming peaceful protest at the Melbourne Convention and Exhibition Centre (MCEC) where Sam Altman will be having a talk in Melbourne.
+description: PauseAI held a peaceful protest at the Melbourne Convention and Exhibition Centre (MCEC) where Sam Altman was giving a talk in Melbourne.
+eventStart: '2023-06-16'
+eventDates: '16 June 2023'
+eventLocation: 'Melbourne'
 ---
 
 <script>
@@ -13,7 +16,7 @@ description: Join PauseAI for an upcoming peaceful protest at the Melbourne Conv
 </div>
 </WidgetConsent>
 
-Join #PauseAI for an upcoming peaceful protest at the Melbourne Convention and Exhibition Centre (MCEC) where Sam Altman will be having a talk.
+#PauseAI held a peaceful protest at the Melbourne Convention and Exhibition Centre (MCEC) where Sam Altman was giving a talk.
 
 - Date & Time: Friday, June 16, 2 pm AEST
 - Venue: Main entrance of MCEC, 1 Convention Centre Place, South Wharf, VIC 3006, Australia

@@ -1,4 +1,5 @@
 import * as Calendar from '$lib/clients/luma/calendar'
+import { isListedLumaEvent } from '$lib/usLumaEvents'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -18,6 +19,12 @@ export type Event = {
 	geo_latitude: number | undefined
 	geo_longitude: number | undefined
 	start_at: Date
+	/** IANA zone the event is set in (Luma only); clients fall back to the viewer's zone */
+	timezone?: string
+	/** Luma: town, or "Online", or blank when the venue is for guests only. Google: the feed's free-form location */
+	place?: string
+	/** Luma cover image */
+	cover_url?: string
 }
 
 export const prerender = false
@@ -64,14 +71,20 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 		)
 	)
 
-	const mergedEntries = allItems.flatMap((items) =>
-		items.entries.map((entry) => ({
+	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items) =>
+		// US events are listed through our US affiliate (see usLumaEvents)
+		items.entries.filter(isListedLumaEvent).map((entry) => ({
 			event: {
 				name: entry.event.name,
 				url: entry.event.url,
 				geo_latitude: entry.event.coordinate?.latitude,
 				geo_longitude: entry.event.coordinate?.longitude,
-				start_at: new Date(entry.event.start_at)
+				start_at: new Date(entry.event.start_at),
+				timezone: entry.event.timezone || undefined,
+				place:
+					entry.event.geo_address_info?.city ||
+					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
+				cover_url: entry.event.cover_url || undefined
 			}
 		}))
 	)
@@ -107,7 +120,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 			}
 		}
 		const coordinates = await geocodeAll([...locations], { countries: calendar.countries })
-		for (const { instances } of instanceRuns) {
+		for (const { vevent, instances } of instanceRuns) {
 			for (const instance of instances) {
 				const location = GoogleCalendar.text(instance.event.location)
 				const coords = location ? coordinates.get(location) : undefined
@@ -123,7 +136,9 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 							: GoogleCalendar.calendarUrl(calendarId),
 						geo_latitude: coords?.latitude,
 						geo_longitude: coords?.longitude,
-						start_at: new Date(instance.start)
+						start_at: new Date(instance.start),
+						timezone: GoogleCalendar.eventTimeZone(vevent, data),
+						place: location ?? ''
 					}
 				})
 			}

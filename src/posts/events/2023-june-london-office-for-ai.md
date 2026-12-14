@@ -1,11 +1,13 @@
 ---
 title: PauseAI Protest @ Office for AI - June 29th
+eventStart: '2023-06-29'
+eventDates: '29 June 2023'
+eventLocation: 'London'
 ---
 
 - PauseAI protest, urging Rishi Sunak to implement a pause on AI development.
 - Where: Office for AI, Department for Science, Innovation and Technology, 100 Parliament Street, Westminster, London, SW1A 2BQ
 - When: 29th of June, 4 PM - 6 PM
-- [Sign up here](https://forms.gle/t1FvzqaEBmZuBuXS7)
 
 ## Press Release
 

@@ -5,6 +5,9 @@ description: Protest in Amsterdam to urge the Dutch government and
   Netherlands-based company ASML to stop supplying to companies developing
   artificial superintelligence.
 image: /banner-all-cropped.jpeg
+eventStart: '2025-12-13'
+eventDates: '13 December 2025'
+eventLocation: 'Amsterdam'
 ---
 
 On December 13, 2025, we held a protest in Amsterdam to urge both the Dutch government and the Netherlands-based company ASML to stop supplying to companies developing artificial superintelligence.

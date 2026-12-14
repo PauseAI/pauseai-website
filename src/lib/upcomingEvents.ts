@@ -1,0 +1,64 @@
+import type { Event } from '$api/calendar/+server'
+
+/** Where PauseAI's upcoming events are listed in full, for when our own list is empty or fails */
+export const LUMA_CALENDAR_URL = 'https://lu.ma/PauseAI'
+
+/** Luma events carry their page's slug; Google ones an absolute URL (see /api/calendar) */
+export function eventUrl(event: Pick<Event, 'url'>): string {
+	return /^https?:\/\//i.test(event.url) ? event.url : `https://lu.ma/${event.url}`
+}
+
+/** Luma sometimes sends a zone Intl does not know; then use the viewer's own */
+function validTimeZone(timeZone?: string): string | undefined {
+	if (!timeZone) return undefined
+	try {
+		new Intl.DateTimeFormat('en-GB', { timeZone })
+		return timeZone
+	} catch {
+		return undefined
+	}
+}
+
+/** "Sun 13 Dec, 13:00 CET", in the event's own zone when it has one */
+export function formatEventStart(
+	event: Pick<Event, 'start_at' | 'timezone'>,
+	now = new Date()
+): string {
+	const start = new Date(event.start_at)
+	const timeZone = validTimeZone(event.timezone)
+	const sameYear =
+		new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone }).format(start) ===
+		new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone }).format(now)
+	const parts = Object.fromEntries(
+		new Intl.DateTimeFormat('en-GB', {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+			timeZone
+		})
+			.formatToParts(start)
+			.map((part) => [part.type, part.value])
+	)
+	const day = `${parts.weekday} ${parts.day} ${parts.month}${sameYear ? '' : ` ${parts.year}`}`
+	const time = new Intl.DateTimeFormat('en-GB', {
+		hour: '2-digit',
+		minute: '2-digit',
+		timeZoneName: 'short',
+		timeZone
+	}).format(start)
+	return `${day}, ${time}`
+}
+
+/** A small, square version of a Luma cover, via Luma's image CDN; other URLs as they are */
+export function coverThumbnail(url: string, size = 160): string {
+	const LUMA_CDN = 'https://images.lumacdn.com/'
+	if (!url.startsWith(LUMA_CDN)) return url
+	return `${LUMA_CDN}cdn-cgi/image/format=auto,fit=cover,dpr=2,quality=75,width=${size},height=${size}/${url.slice(LUMA_CDN.length)}`
+}
+
+/** A Luma event's slug, whether written as the slug or as its lu.ma / luma.com link; other URLs as they are */
+export function lumaKey(urlOrSlug: string): string {
+	const match = /^https?:\/\/(?:www\.)?(?:lu\.ma|luma\.com)\/([^/?#]+)\/?$/i.exec(urlOrSlug.trim())
+	return match ? match[1] : urlOrSlug.trim()
+}

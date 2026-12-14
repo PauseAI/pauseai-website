@@ -19,8 +19,8 @@ describe('Force mode integration tests', () => {
 			'learn.md': 'src/posts/learn.md',
 			'action.md': 'src/posts/action.md',
 			'faq.md': 'src/posts/faq.md',
-			'2024-november.md': 'src/posts/2024-november.md',
-			'2024-february.md': 'src/posts/2024-february.md'
+			'2024-vacancy-organizing-director.md': 'src/posts/2024-vacancy-organizing-director.md',
+			'2024-vacancy-comms-director.md': 'src/posts/2024-vacancy-comms-director.md'
 		}
 	}
 
@@ -59,27 +59,29 @@ describe('Force mode integration tests', () => {
 			expect(result).toContain('en.json')
 			expect(result).toContain('join.md')
 			expect(result).toContain('donate.md')
-			expect(result).toContain('2024-november.md')
+			expect(result).toContain('2024-vacancy-organizing-director.md')
 			// Should have many files
 			expect(result.length).toBeGreaterThan(10)
 		})
 
 		it('resolves prefix patterns like "2024-*"', async () => {
 			const result = await resolveForcePatterns(['2024-*'], MARKDOWN_SOURCE)
-			expect(result).toContain('2024-november.md')
-			expect(result).toContain('2024-february.md')
+			expect(result).toContain('2024-vacancy-organizing-director.md')
+			expect(result).toContain('2024-vacancy-comms-director.md')
 			expect(result).not.toContain('join.md')
 			expect(result).not.toContain('en.json')
+			// Matches by file name, in subfolders too
+			expect(result).toContain('events/2024-may.md')
 			// All results should start with "2024-"
-			expect(result.every((f) => f.startsWith('2024-'))).toBe(true)
+			expect(result.every((f) => f.split('/').at(-1)!.startsWith('2024-'))).toBe(true)
 		})
 
 		it('combines different pattern types', async () => {
 			const result = await resolveForcePatterns(['en.json', '2024-*', 'donate.md'], MARKDOWN_SOURCE)
 			expect(result).toContain('en.json')
 			expect(result).toContain('donate.md')
-			expect(result).toContain('2024-november.md')
-			expect(result).toContain('2024-february.md')
+			expect(result).toContain('2024-vacancy-organizing-director.md')
+			expect(result).toContain('2024-vacancy-comms-director.md')
 		})
 
 		it('handles non-existent files gracefully', async () => {
@@ -116,7 +118,9 @@ describe('Force mode integration tests', () => {
 		it('supports patterns with extensions like 2024-*.md', async () => {
 			const result = await resolveForcePatterns(['2024-*.md'], MARKDOWN_SOURCE)
 			expect(result.length).toBeGreaterThan(0)
-			expect(result.every((f) => f.startsWith('2024-') && f.endsWith('.md'))).toBe(true)
+			expect(
+				result.every((f) => f.split('/').at(-1)!.startsWith('2024-') && f.endsWith('.md'))
+			).toBe(true)
 		})
 	})
 
@@ -128,11 +132,17 @@ describe('Force mode integration tests', () => {
 			expect(result).toContain('join.md')
 		})
 
-		it('should support character classes like 202[34]-*.md', async () => {
-			const result = await resolveForcePatterns(['202[34]-*.md'], MARKDOWN_SOURCE)
-			expect(result).toContain('2024-november.md')
-			expect(result).toContain('2023-november-uk.md')
-			expect(result).not.toContain('2025-something.md')
+		it('should support character classes like 202[45]-*.md', async () => {
+			const result = await resolveForcePatterns(['202[45]-*.md'], MARKDOWN_SOURCE)
+			expect(result).toContain('2024-vacancy-organizing-director.md')
+			expect(result).toContain('2025-organizing-director.md')
+			expect(result).not.toContain('faq.md')
+		})
+
+		it('matches event pages by their path under the posts folder', async () => {
+			const result = await resolveForcePatterns(['events/2024-*.md'], MARKDOWN_SOURCE)
+			expect(result).toContain('events/2024-may.md')
+			expect(result.every((f) => f.startsWith('events/2024-'))).toBe(true)
 		})
 
 		it('should support brace expansion like {join,donate,learn}.md', async () => {

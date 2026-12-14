@@ -2,6 +2,7 @@
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import CommunitiesList from './CommunitiesList.svelte'
+	import EventsCalendar from '$lib/components/EventsCalendar.svelte'
 	import type { GeoApiResponse } from '$api/geo/+server'
 	import type { CalendarResponse } from '$api/calendar/+server'
 	import type { StyleSpecification } from 'maplibre-gl'
@@ -201,24 +202,9 @@
 
 <p>Interested in attending a PauseAI community event? Find one below.</p>
 
-<iframe
-	src="https://lu.ma/embed/calendar/cal-E1qhLPs5IvlQr8S/events?"
-	height="450"
-	frameborder="0"
-	style="border: 1px solid var(--border-luma-embed); border-radius: 24px; width: 100%;"
-	allowfullscreen
-	aria-hidden="false"
-	title="PauseAI Events Calendar"
-></iframe>
+<EventsCalendar />
 
-<p>
-	Find the full list of events <Link href="https://lu.ma/PauseAI">here</Link>.
-</p>
-
-<p>
-	If you want to organize an event, please create an event on Luma and press the "submit event"
-	button on <Link href="https://lu.ma/PauseAI">our calendar page</Link>.
-</p>
+<p>See <Link href="/events">all events</Link>, including past ones.</p>
 
 <style>
 	.map-wrap {

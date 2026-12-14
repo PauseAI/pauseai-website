@@ -86,3 +86,18 @@ export function text(value: unknown): string {
 	}
 	return ''
 }
+
+/**
+ * The IANA zone an event happens in: its start's own zone, unless that is UTC (Google stores many times as UTC),
+ * then the calendar's (X-WR-TIMEZONE). Undefined when neither says.
+ */
+export function eventTimeZone(
+	vevent: ical.VEvent,
+	calendar: ical.CalendarResponse
+): string | undefined {
+	const own = (vevent.start as (Date & { tz?: string }) | undefined)?.tz
+	if (own && !/^(etc\/)?(utc|gmt)$/i.test(own) && own.includes('/')) return own
+	const vcalendar = calendar.vcalendar as { 'WR-TIMEZONE'?: unknown } | undefined
+	const calendarZone = text(vcalendar?.['WR-TIMEZONE'])
+	return calendarZone || undefined
+}
