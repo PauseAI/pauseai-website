@@ -12,8 +12,9 @@
 	let { data }: { data: PageData } = $props()
 	const { title, description } = newsMeta
 
-	// Thumbnails are 8rem wide on desktop, 5rem on phones
-	const thumbSizes = '(max-width: 600px) 5rem, 8rem'
+	// Images are 16:9 (Substack's cover shape): a 12rem thumbnail beside the text, or the full width above the title on
+	// phones
+	const thumbSizes = '(max-width: 600px) calc(100vw - 2rem), 12rem'
 	/** Substack covers that failed in the browser after the build checked them */
 	const failedImages = new SvelteSet<string>()
 </script>
@@ -44,9 +45,8 @@
 							<NetlifyImage
 								src={row.image}
 								alt=""
-								widths={[160, 320]}
+								widths={[320, 640, 960]}
 								sizes={thumbSizes}
-								fit="cover"
 								imgClass="thumb-image"
 								onFailed={() => failedImages.add(row.href)}
 							/>
@@ -57,7 +57,7 @@
 								alt=""
 								class="thumb-image"
 								sizes={thumbSizes}
-								aspectRatio={16 / 10}
+								aspectRatio={16 / 9}
 							/>
 						{/if}
 					{:else}
@@ -110,8 +110,8 @@
 	}
 
 	.thumb {
-		flex: 0 0 8rem;
-		aspect-ratio: 16 / 10;
+		flex: 0 0 12rem;
+		aspect-ratio: 16 / 9;
 		border-radius: 6px;
 		overflow: hidden;
 		display: flex;
@@ -126,6 +126,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: center;
 	}
 
 	.symbol {
@@ -154,16 +155,18 @@
 	}
 
 	@media (max-width: 600px) {
+		.news-list :global(.news-row) {
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
 		.thumb {
-			flex-basis: 5rem;
+			flex: none;
+			width: 100%;
 		}
 
-		.row-title {
-			font-size: 1rem;
-		}
-
-		.subtitle {
-			display: none;
+		.symbol {
+			width: 25%;
 		}
 	}
 </style>

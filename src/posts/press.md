@@ -14,8 +14,6 @@ date: 2024-05-15
 
 > "We call on the governments of the world to sign an international treaty implementing a pause on the training of the most powerful general AI systems, until we know how to build them safely and keep them under democratic control."
 
-[Read and sign our statement](/statement).
-
 PauseAI is a peaceful, democratic, global movement advocating the safe development of AI. We condemn violence in any form. [Read our statement](/news/statement-sam-altman-attack-2026).
 
 ## Press contact

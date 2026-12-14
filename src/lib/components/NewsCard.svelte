@@ -55,7 +55,7 @@
 							alt={item.title}
 							class="image"
 							sizes={imageSizes}
-							aspectRatio={16 / 10}
+							aspectRatio={16 / 9}
 						/>
 					{/if}
 				{:else}
@@ -117,7 +117,7 @@
 
 	.image-container {
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 	}
 
