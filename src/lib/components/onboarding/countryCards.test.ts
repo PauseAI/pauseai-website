@@ -44,6 +44,8 @@ describe('email your representatives card', () => {
 		const card = emailRepsCard('United Kingdom')
 		expect(card.href).toBe('https://pauseai.uk/campaigns/regulate-letter-pm')
 		expect(card.href).toBe(PAUSEAI_UK_PM_LETTER_URL)
+		expect(card.title).toBe('onboarding_action_uk_email_mp_title')
+		expect(card.sub).toBe('onboarding_action_uk_email_mp_sub')
 		expect(onboardingMessages.en[card.title]).toContain('MP')
 	})
 

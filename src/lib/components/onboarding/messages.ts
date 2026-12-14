@@ -851,7 +851,7 @@ const en: OnboardingMessages = {
 		'See what PauseAI UK has coming up, from local meetups to protests, and sign up.',
 	onboarding_action_uk_email_mp_title: 'Email your MP: regulate AI developers now',
 	onboarding_action_uk_email_mp_sub:
-		"Use PauseAI UK's tool to ask your MP to back its letter urging the Prime Minister to regulate frontier AI.",
+		"Use PauseAI UK's tool to ask your MP to back the letter to the Prime Minister calling for AI developers to be regulated.",
 	onboarding_action_petitions_title: 'Sign the petitions',
 	onboarding_action_petitions_sub:
 		'Add your name alongside thousands of others calling for safer AI.',
@@ -1077,7 +1077,7 @@ const de: OnboardingMessages = {
 	onboarding_action_uk_email_mp_title:
 		'Schreib deinem Abgeordneten: KI-Entwickler jetzt regulieren',
 	onboarding_action_uk_email_mp_sub:
-		'Nutze das Tool von PauseAI UK und bitte deinen Abgeordneten im britischen Parlament, den Brief an den Premierminister zur Regulierung von Frontier-KI zu unterstützen.',
+		'Nutze das Tool von PauseAI UK und bitte deinen Abgeordneten im britischen Parlament, den Brief an den Premierminister zu unterstützen, der die Regulierung von KI-Entwicklern fordert.',
 	onboarding_action_petitions_title: 'Unterschreib unsere Petitionen',
 	onboarding_action_petitions_sub:
 		'Schon Tausende fordern mit ihrer Unterschrift mehr KI-Sicherheit. Setz deinen Namen dazu.',
@@ -1302,7 +1302,7 @@ const fr: OnboardingMessages = {
 	onboarding_action_uk_email_mp_title:
 		'Écris à ton député : réguler les développeurs d’IA maintenant',
 	onboarding_action_uk_email_mp_sub:
-		'Avec l’outil de PauseAI UK, demande à ton député britannique de soutenir sa lettre appelant le Premier ministre à réguler l’IA de pointe.',
+		'Avec l’outil de PauseAI UK, demande à ton député britannique de soutenir la lettre au Premier ministre qui appelle à réguler les développeurs d’IA.',
 	onboarding_action_petitions_title: 'Signe les pétitions',
 	onboarding_action_petitions_sub:
 		"Ajoute ton nom à ceux de milliers d'autres personnes appelant à une IA plus sûre.",
@@ -1525,7 +1525,7 @@ const es: OnboardingMessages = {
 	onboarding_action_uk_email_mp_title:
 		'Escribe a tu diputado: regular ya a los desarrolladores de IA',
 	onboarding_action_uk_email_mp_sub:
-		'Usa la herramienta de PauseAI UK para pedir a tu diputado británico que apoye su carta al primer ministro para regular la IA de frontera.',
+		'Usa la herramienta de PauseAI UK para pedir a tu diputado británico que apoye la carta al primer ministro que pide regular a los desarrolladores de IA.',
 	onboarding_action_petitions_title: 'Firma las peticiones',
 	onboarding_action_petitions_sub:
 		'Suma tu nombre al de miles de personas que piden una IA más segura.',
@@ -1746,7 +1746,7 @@ const it: OnboardingMessages = {
 	onboarding_action_uk_email_mp_title:
 		'Scrivi al tuo deputato: regolamentare subito chi sviluppa l’IA',
 	onboarding_action_uk_email_mp_sub:
-		'Usa lo strumento di PauseAI UK per chiedere al tuo deputato britannico di sostenere la sua lettera al Primo Ministro per regolamentare l’IA di frontiera.',
+		'Usa lo strumento di PauseAI UK per chiedere al tuo deputato britannico di sostenere la lettera al Primo Ministro che chiede di regolamentare chi sviluppa l’IA.',
 	onboarding_action_petitions_title: 'Firma le petizioni',
 	onboarding_action_petitions_sub:
 		"Aggiungi il tuo nome a quello di migliaia di altre persone che chiedono un'IA più sicura.",
