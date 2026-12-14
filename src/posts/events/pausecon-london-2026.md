@@ -4,7 +4,6 @@ slug: pausecon-london-2026
 description: Applications for PauseCon London '26 are now closed.
 image: /pausecon-applynow.png
 date: 2026-07-06T16:56:00.000+01:00
-news: true
 eventStart: '2026-09-05'
 eventDates: '5–7 September 2026'
 eventLocation: 'London'

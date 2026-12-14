@@ -4,7 +4,7 @@
 	import { setPostPictures } from '$lib/post-pictures-context.svelte'
 	import type { PageData } from './$types'
 
-	/** A markdown post page; shared by /[slug] and /events/[slug] */
+	/** A markdown post page; shared by /[slug], /events/[slug] and /news/[slug] */
 	import type { Snippet } from 'svelte'
 
 	interface Props {
