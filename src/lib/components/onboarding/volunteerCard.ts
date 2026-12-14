@@ -10,9 +10,10 @@ type VolunteerCard = {
 }
 
 // The "find something to do" card in the act-now list. PauseAI UK does not use the
-// Action Hub and asked for UK people to go to its events calendar instead, so a UK
-// country of residence gets that card; everyone else, and anyone whose country is
-// not known yet (browsing without signing up), gets the Action Hub.
+// Action Hub and asked for UK people to go to its events calendar instead, so the
+// card follows the country picked on the form: United Kingdom gets that card;
+// any other country, or none picked yet (browsing without signing up), gets the
+// Action Hub.
 export function volunteerCard(country: string): VolunteerCard {
 	return country === 'United Kingdom'
 		? {
