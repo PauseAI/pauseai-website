@@ -63,21 +63,21 @@ export function keptIntent(saved: SavedSignup, country: string): Intent | null {
 }
 
 // The Volunteer or Lead request the browse card's post would drop, for it to say so
-// before it is sent: the held signup's (`held`, from droppedIntent when it was picked
-// up) while the card's email is the one it was picked up for, or one created in this
-// mount; otherwise the saved signup the post would pick up for that email (`saved`),
-// since the post starts over for another email.
+// before it is sent, for the country it sends: of the signup picked up (`held`) while
+// the card's email is the one it was picked up for (none for a signup created in this
+// mount); otherwise of the saved signup the post would pick up for that email
+// (`saved`), since the post starts over for another email.
 export function browseDropped(
 	recordId: string,
 	pickedUpFor: string | null,
-	held: 'Volunteer' | 'Lead' | null,
+	held: SavedSignup | null,
 	email: string,
 	saved: SavedSignup | null,
 	country: string
 ): 'Volunteer' | 'Lead' | null {
 	const holdsThisEmail = !!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, email))
-	if (holdsThisEmail) return held
-	return saved ? droppedIntent(saved, country) : null
+	const signup = holdsThisEmail ? held : saved
+	return signup ? droppedIntent(signup, country) : null
 }
 
 // The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the

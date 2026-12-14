@@ -239,16 +239,23 @@ describe('signupResume', () => {
 			chapterAnswer: null,
 			consentVersion: ''
 		}
+		const v2Lead = { ...v2Volunteer, intent: 'Lead' as const }
+		// A request kept for France, held: dropped for a card sending Germany.
+		const keptFrance = { ...v2Volunteer, consentVersion: CONSENT_VERSION, country: 'France' }
+		expect(browseDropped('recA', 'a@x.org', keptFrance, 'a@x.org', null, 'France')).toBeNull()
+		expect(browseDropped('recA', 'a@x.org', keptFrance, 'a@x.org', null, 'Germany')).toBe(
+			'Volunteer'
+		)
 		// Nothing held: the signup the post would pick up for this email.
 		expect(browseDropped('', null, null, 'b@x.org', v2Volunteer, 'France')).toBe('Volunteer')
 		expect(browseDropped('', null, null, 'b@x.org', null, 'France')).toBeNull()
-		// Held for this email: what was dropped when it was picked up.
-		expect(browseDropped('recA', 'a@x.org', 'Lead', ' A@x.org', null, 'France')).toBe('Lead')
+		// Held for this email: what its post would drop.
+		expect(browseDropped('recA', 'a@x.org', v2Lead, ' A@x.org', null, 'France')).toBe('Lead')
 		// Held for another email: the post starts over, so the new email's own signup.
-		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', v2Volunteer, 'France')).toBe(
+		expect(browseDropped('recA', 'a@x.org', v2Lead, 'b@x.org', v2Volunteer, 'France')).toBe(
 			'Volunteer'
 		)
-		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', null, 'France')).toBeNull()
+		expect(browseDropped('recA', 'a@x.org', v2Lead, 'b@x.org', null, 'France')).toBeNull()
 		// Created in this mount: nothing was dropped.
 		expect(browseDropped('recC', null, null, 'c@x.org', v2Volunteer, 'France')).toBeNull()
 	})

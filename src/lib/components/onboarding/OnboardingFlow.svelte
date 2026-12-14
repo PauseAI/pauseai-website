@@ -255,6 +255,8 @@
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	// The saved signup picked up, while nothing has been sent since (resumed).
 	let pickedUp: SavedSignup | null = null
+	// The country the picked-up request was last applied for on step 2.
+	let appliedFor: string | null = null
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -529,7 +531,7 @@
 		browseDropped(
 			recordId,
 			pickedUpFor,
-			dropped,
+			resumed ? pickedUp : null,
 			basics.email,
 			savedFor(basics.email),
 			basics.country
@@ -601,6 +603,7 @@
 		rowIntent = null
 		dropped = null
 		pickedUp = null
+		appliedFor = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -615,8 +618,11 @@
 		// country (kept), so the post sends only what is on screen and the person can
 		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
 		// nothing has been sent, so a trip through another country doesn't lose it.
+		// Only on the pick-up and when the country has changed since, so the person's own
+		// untick survives Back and Continue.
 		const picked = saved ?? (resumed ? pickedUp : null)
-		if (picked) {
+		if (picked && (saved || appliedFor !== basics.country)) {
+			appliedFor = basics.country
 			setIntent(resumedIntentKey(picked, basics.country))
 			rowIntent = keptIntent(picked, basics.country)
 			dropped = droppedIntent(picked, basics.country)
@@ -651,8 +657,12 @@
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			if (posted(formData, 'mode') === 'browse') {
 				if (!recordId) resume(email)
-				if (rowIntent && intentKey(rowIntent) && asksChapterQuestion(posted(formData, 'country'))) {
-					formData.set('intent', rowIntent)
+				// A picked-up request counts only for the country the card sends (keptIntent);
+				// after a post, the row's request is the one this form sent.
+				const country = posted(formData, 'country')
+				const kept = resumed && pickedUp ? keptIntent(pickedUp, country) : rowIntent
+				if (kept && intentKey(kept) && asksChapterQuestion(country)) {
+					formData.set('intent', kept)
 				}
 			}
 			// The only place record_id is posted, so every form gets the checks above.
