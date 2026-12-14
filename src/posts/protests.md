@@ -7,13 +7,13 @@ description: A list of upcoming and past protests.
 
 **See our [events](/communities#events) for upcoming protests.**
 
-- [13th of December 2026, Amsterdam](https://luma.com/jjvwvkuk)
 - [10th of April 2027, London](https://pauseai.uk/demonstrations/march-against-ai-extinction-apr-27) (March Against AI Extinction)
 
 ## Past Protests
 
 ### 2026
 
+- [13th of December, Amsterdam](https://luma.com/jjvwvkuk)
 - [5th of December, London](https://luma.com/1387rdxf) (PauseAI bloc at the March Against the Machines)
 - [5th of December, Stockholm](https://luma.com/39ydlykg)
 - [28th of November, Munich](https://luma.com/e27yijnw)

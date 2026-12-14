@@ -1,23 +1,23 @@
 ---
 title: PauseAI's Little Helpers
-description: Help fund volunteer stipends for PauseAI advocates working to address AI safety concerns.
+description: PauseAI's Little Helpers was our December 2025 holiday campaign to support PauseAI volunteers. It has finished. Thank you to everyone who gave.
 ---
 
 <script>
 	import DonorBoxEmbed from '$lib/components/DonorBoxEmbed.svelte'
 </script>
 
+**This campaign ran in December 2025 and has finished. Thank you to everyone who gave.** You can still [support PauseAI with a donation](/donate).
+
 ![PauseAI volunteers wearing Santa hats](/littlehelpers-banner.webp)
 
-Volunteers like Maxime, Raluca, and Mark are the heartbeat of PauseAI—from organizing protests in Paris to building chapters across four continents.
+The campaign celebrated volunteers like Maxime, Raluca, and Mark, the heartbeat of PauseAI: from organizing protests in Paris to building chapters across four continents.
 
-A €175/month stipend transforms a volunteer who can squeeze in a few hours on weekends into someone who can dedicate real time to this work. It's the difference between sending a few emails and leading a chapter, between attending one meeting and coordinating with policymakers.
+It raised money for volunteer stipends, so that volunteers who could only squeeze in a few hours on weekends could dedicate real time to this work.
 
-In December 2025, we showcased their work in videos - you'll find them on our social media channels, and with the help of generous donation matching we met our goal to raise €21,000 to fund stipends for at least ten volunteers throughout 2026.
+In December 2025, we showcased their work in videos, which you'll find on our social media channels. With the help of generous donation matching, we met our goal of raising €21,000, which funded volunteer stipends during 2026.
 
 Thanks to all!
-
-[Although this campaign is over we continue to welcome your help!](/donate)
 
 <iframe
 	src="/api/donorbox-meter/pauseai-s-little-helpers"
