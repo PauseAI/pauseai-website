@@ -1004,6 +1004,18 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		})
 		await submit(resumed)
 		expect(writtenFields(updateRecord)['GDPR chapter share permission']).toBe(true)
+		// A note that no box was shown (the list couldn't be read) isn't an answer to keep.
+		getRecord.mockResolvedValue({
+			...row(
+				'United Kingdom',
+				false,
+				onboardingMessages.en.onboarding_chapter_box_unavailable('United Kingdom')
+			),
+			'Form version': FORM_VERSION
+		})
+		updateRecord.mockClear()
+		await submit(resumed)
+		expect(writtenFields(updateRecord)['GDPR chapter share permission']).toBe(true)
 		// A No for another country is another chapter's.
 		getRecord.mockResolvedValue({
 			...row('France', false, WORDING_UK),

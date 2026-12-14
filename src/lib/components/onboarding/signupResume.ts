@@ -39,6 +39,9 @@ export type SavedSignup = {
 	// Volunteer or Lead was ticked under. '' for a version 2 form; loadSignup also
 	// reads one saved before this was recorded as '' (only version 2 forms did that).
 	consentVersion?: string
+	// The country the post that saved it was for: a Volunteer or Lead request is for
+	// that country's chapter (keptIntent). '' when unknown.
+	country?: string
 }
 
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
@@ -47,9 +50,16 @@ export type SavedSignup = {
 // the person's details: a version 2 row's, which the post that picks it up moves
 // to version 3 (where a volunteer or lead goes to the chapter whatever its box
 // says), or one ticked under an earlier wording. It is not carried over; the
-// person ticks it again on step 2 if they still want it (droppedIntent).
-export function keptIntent(saved: SavedSignup): Intent | null {
-	return saved.consentVersion === CONSENT_VERSION ? saved.intent : null
+// person ticks it again on step 2 if they still want it (droppedIntent). Also only
+// for the country it was made for (its line named that country's chapter), and never
+// in the US, which has no Volunteer or Lead.
+export function keptIntent(saved: SavedSignup, country: string): Intent | null {
+	if (saved.consentVersion !== CONSENT_VERSION) return null
+	const sameCountry = saved.country?.trim().toLowerCase() === country.trim().toLowerCase()
+	if (!asksChapterQuestion(country) || !saved.country || !sameCountry) {
+		return null
+	}
+	return saved.intent
 }
 
 // The Volunteer or Lead request the browse card's post would drop, for it to say so
@@ -62,11 +72,12 @@ export function browseDropped(
 	pickedUpFor: string | null,
 	held: 'Volunteer' | 'Lead' | null,
 	email: string,
-	saved: SavedSignup | null
+	saved: SavedSignup | null,
+	country: string
 ): 'Volunteer' | 'Lead' | null {
 	const holdsThisEmail = !!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, email))
 	if (holdsThisEmail) return held
-	return saved ? droppedIntent(saved) : null
+	return saved ? droppedIntent(saved, country) : null
 }
 
 // The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the
@@ -74,14 +85,14 @@ export function browseDropped(
 // person can untick it to withdraw it, and a volunteer goes on to the volunteer step.
 // None where it is dropped, or in the US, which has neither box.
 export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey | null {
-	if (!asksChapterQuestion(country)) return null
-	const kept = keptIntent(saved)
+	const kept = keptIntent(saved, country)
 	return kept ? intentKey(kept) : null
 }
 
-// The Volunteer or Lead request keptIntent drops, for the form to say so.
-export function droppedIntent(saved: SavedSignup): 'Volunteer' | 'Lead' | null {
-	if (keptIntent(saved) !== null) return null
+// The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
+// US, which offers neither (the form shows its note instead).
+export function droppedIntent(saved: SavedSignup, country: string): 'Volunteer' | 'Lead' | null {
+	if (!asksChapterQuestion(country) || keptIntent(saved, country) !== null) return null
 	return saved.intent === 'Volunteer' || saved.intent === 'Lead' ? saved.intent : null
 }
 
@@ -177,7 +188,8 @@ export function saveSignupFromPost(
 		keepInformed: posted(formData, 'keep_informed') === 'on',
 		intent: postedIntent(formData),
 		chapterAnswer,
-		consentVersion: posted(formData, 'consent_version')
+		consentVersion: posted(formData, 'consent_version'),
+		country
 	})
 	return chapterAnswer
 }
@@ -273,6 +285,7 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		keepInformed: stored.keepInformed === true,
 		intent: isIntent(stored.intent) ? stored.intent : 'None',
 		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null,
-		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : ''
+		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : '',
+		country: typeof stored.country === 'string' ? stored.country : ''
 	}
 }

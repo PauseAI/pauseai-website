@@ -56,7 +56,8 @@ describe('signupResume', () => {
 			keepInformed: true,
 			intent: 'Act now',
 			chapterAnswer: { answer: 'yes', country: 'Germany' },
-			consentVersion: ''
+			consentVersion: '',
+			country: ''
 		})
 	})
 
@@ -190,26 +191,32 @@ describe('signupResume', () => {
 		// Ticked under the line saying the chapter gets the details: kept, and step 2
 		// shows it ticked, so the screen matches the post and it can be unticked.
 		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
 		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
 		// Never in the US, which has no Volunteer or Lead box.
 		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'United States')).toBeNull()
-		expect(droppedIntent(loadSignup('ada@example.org')!)).toBeNull()
+		// Nor for another country: its line named France's chapter, not Germany's. It is
+		// dropped there and asked again.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'Germany')).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'Germany')).toBe('Volunteer')
+		// Back in France it is kept again, so a trip through another country loses nothing.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
 		// Ticked under the previous wording set (join-2026-12-13.1, before the label
 		// change): dropped, and asked again under today's.
 		saveSignupFromPost(post('join-2026-12-13.1'), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
-		expect(droppedIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
 		// Ticked under another wording set: not carried into a post stamped with this one.
 		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
 		// From a version 2 form (no consent_version): the request was made without that
 		// line, and picking it up moves the row to version 3, so it isn't carried over.
 		saveSignupFromPost(post(), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
 		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBeNull()
 		// The browse card, which has no box for it, says it was dropped.
-		expect(droppedIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
 		// Saved by a form from before this was recorded: the same.
 		sessionStorage.setItem(
 			'pauseai-onboarding-signup',
@@ -220,7 +227,7 @@ describe('signupResume', () => {
 				savedAt: Date.now()
 			})
 		)
-		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
 	})
 
 	it("tells the browse card about the dropped request of the email it's for", () => {
@@ -233,15 +240,17 @@ describe('signupResume', () => {
 			consentVersion: ''
 		}
 		// Nothing held: the signup the post would pick up for this email.
-		expect(browseDropped('', null, null, 'b@x.org', v2Volunteer)).toBe('Volunteer')
-		expect(browseDropped('', null, null, 'b@x.org', null)).toBeNull()
+		expect(browseDropped('', null, null, 'b@x.org', v2Volunteer, 'France')).toBe('Volunteer')
+		expect(browseDropped('', null, null, 'b@x.org', null, 'France')).toBeNull()
 		// Held for this email: what was dropped when it was picked up.
-		expect(browseDropped('recA', 'a@x.org', 'Lead', ' A@x.org', null)).toBe('Lead')
+		expect(browseDropped('recA', 'a@x.org', 'Lead', ' A@x.org', null, 'France')).toBe('Lead')
 		// Held for another email: the post starts over, so the new email's own signup.
-		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', v2Volunteer)).toBe('Volunteer')
-		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', null)).toBeNull()
+		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', v2Volunteer, 'France')).toBe(
+			'Volunteer'
+		)
+		expect(browseDropped('recA', 'a@x.org', 'Lead', 'b@x.org', null, 'France')).toBeNull()
 		// Created in this mount: nothing was dropped.
-		expect(browseDropped('recC', null, null, 'c@x.org', v2Volunteer)).toBeNull()
+		expect(browseDropped('recC', null, null, 'c@x.org', v2Volunteer, 'France')).toBeNull()
 	})
 
 	it('says a dropped request in every locale, as plain text', () => {
@@ -269,7 +278,8 @@ describe('signupResume', () => {
 		expect(loadSignup('ada@example.org')).toEqual({
 			...saved,
 			chapterAnswer: null,
-			consentVersion: ''
+			consentVersion: '',
+			country: ''
 		})
 		forgetSignup()
 		forgetChapterAnswer()
@@ -293,7 +303,8 @@ describe('signupResume', () => {
 			keepInformed: true,
 			intent: 'Lead',
 			chapterAnswer: null,
-			consentVersion: ''
+			consentVersion: '',
+			country: ''
 		})
 		formData.set('intent', 'Overlord')
 		formData.delete('keep_informed')
@@ -304,7 +315,8 @@ describe('signupResume', () => {
 			keepInformed: false,
 			intent: 'None',
 			chapterAnswer: null,
-			consentVersion: ''
+			consentVersion: '',
+			country: ''
 		})
 	})
 

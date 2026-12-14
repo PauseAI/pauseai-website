@@ -253,6 +253,8 @@
 	// A Volunteer or Lead request the row held that a signup picked up again did not
 	// carry over (droppedIntent): the browse card, which has no box for it, says so.
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
+	// The saved signup picked up, while nothing has been sent since (resumed).
+	let pickedUp: SavedSignup | null = null
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -524,7 +526,14 @@
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
 	// of the signup held for this email, or of the one it would pick up for it.
 	const browseDroppedRequest = $derived(
-		browseDropped(recordId, pickedUpFor, dropped, basics.email, savedFor(basics.email))
+		browseDropped(
+			recordId,
+			pickedUpFor,
+			dropped,
+			basics.email,
+			savedFor(basics.email),
+			basics.country
+		)
 	)
 
 	// From the browse card back to step 1, its fields kept: Continue checks them and
@@ -564,8 +573,9 @@
 		pickedUpFor = email
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
-		rowIntent = keptIntent(saved)
-		dropped = droppedIntent(saved)
+		pickedUp = saved
+		rowIntent = keptIntent(saved, basics.country)
+		dropped = droppedIntent(saved, basics.country)
 		resumed = true
 		// Every box starts unticked, as on a first visit: what step 2 posts is what the
 		// person ticks on it, and the post is stamped as their consent. A row's earlier
@@ -590,6 +600,7 @@
 		pickedUpFor = null
 		rowIntent = null
 		dropped = null
+		pickedUp = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -600,10 +611,16 @@
 		if (startOverUnlessFor(basics.email)) setIntent(null)
 		const saved = recordId ? null : resume(basics.email)
 		// The email boxes start unticked on a signup picked up again. Volunteer or Lead
-		// shows ticked if the row's request was made under today's wording (kept), so
-		// the post sends only what is on screen and the person can untick it; otherwise
-		// unticked (resumedIntentKey).
-		if (saved) setIntent(resumedIntentKey(saved, basics.country))
+		// shows ticked if the row's request was made under today's wording for this
+		// country (kept), so the post sends only what is on screen and the person can
+		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
+		// nothing has been sent, so a trip through another country doesn't lose it.
+		const picked = saved ?? (resumed ? pickedUp : null)
+		if (picked) {
+			setIntent(resumedIntentKey(picked, basics.country))
+			rowIntent = keptIntent(picked, basics.country)
+			dropped = droppedIntent(picked, basics.country)
+		}
 		// No Volunteer or Lead in the US: a pick made for another country doesn't carry over.
 		if (isUS) setIntent(null)
 		goToStep(2)

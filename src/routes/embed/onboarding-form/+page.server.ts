@@ -127,21 +127,18 @@ const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
 const MAX_WORDING_LENGTH = 2000
 
 // Whether a stored row holds a chapter No that a fresh tick doesn't replace, as
-// CiviCRM rules (pauseai-civicrm #1559): an answer for this country that isn't Yes,
-// with a wording other than the version 3 box left unticked ("[not ticked] …"). That
-// is a version 2 No, or a No staff recorded as an objection (the wording left as it
-// was). A row never asked (no wording) or answered for another country has none.
+// CiviCRM rules (pauseai-civicrm #1559), for this country with the flag off: a version
+// 2 answer (its wording ends with the option picked, "[chosen] …"), or the version 3
+// box ticked and then objected to (staff turn the flag off and leave the wording).
+// Not the version 3 box left unticked, and not a note saying no box was shown (no
+// chapter yet, or the list couldn't be read): neither is an answer to keep.
 function holdsChapterNo(row: FieldSet, country: string): boolean {
 	const wording = row['GDPR chapter share wording']
 	const rowCountry = row.Country
-	return (
-		row['GDPR chapter share permission'] !== true &&
-		typeof wording === 'string' &&
-		wording.trim() !== '' &&
-		!wording.startsWith('[not ticked] ') &&
-		typeof rowCountry === 'string' &&
-		rowCountry.trim().toLowerCase() === country.trim().toLowerCase()
-	)
+	if (row['GDPR chapter share permission'] === true || typeof wording !== 'string') return false
+	if (typeof rowCountry !== 'string') return false
+	if (rowCountry.trim().toLowerCase() !== country.trim().toLowerCase()) return false
+	return wording.startsWith('[ticked] ') || /(^|\n)\[chosen\] /.test(wording)
 }
 
 function getString(formData: FormData, field: string): string {
