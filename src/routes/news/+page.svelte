@@ -4,9 +4,9 @@
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { HERO_ORANGE } from '$lib/colors'
-	import { formatDate } from '$lib/utils'
 	import { SvelteSet } from 'svelte/reactivity'
 	import { newsMeta } from './meta'
+	import { formatNewsDate } from './news-list'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()
@@ -75,7 +75,7 @@
 				<div class="text">
 					<h2 class="row-title toc-exclude">{row.title}</h2>
 					<p class="meta">
-						<time datetime={row.date}>{formatDate(row.date, 'long')}</time>
+						<time datetime={row.date}>{formatNewsDate(row.date)}</time>
 						{#if external}· Newsletter{/if}
 					</p>
 					{#if row.subtitle}<p class="subtitle">{row.subtitle}</p>{/if}

@@ -44,7 +44,19 @@ export function substackNewsRows(posts: SubstackPost[]): NewsRow[] {
 	}))
 }
 
-/** Every row, newest first */
+/** Every row, newest first, each link once (the list is keyed by link) */
 export function mergeNewsRows(...lists: NewsRow[][]): NewsRow[] {
-	return lists.flat().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+	const seen = new Set<string>()
+	return lists
+		.flat()
+		.filter((row) => !seen.has(row.href) && seen.add(row.href))
+		.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+}
+
+/**
+ * The date as written, in UTC: site posts often give a bare date (2026-02-28), which is UTC midnight, so formatting
+ * it in the reader's time zone would show the day before west of UTC
+ */
+export function formatNewsDate(iso: string): string {
+	return new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
 }

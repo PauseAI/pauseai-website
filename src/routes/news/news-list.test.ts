@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { DescriptivePost } from '$lib/types'
-import { mergeNewsRows, siteNewsRows, substackNewsRows } from './news-list'
+import { formatNewsDate, mergeNewsRows, siteNewsRows, substackNewsRows } from './news-list'
 
 const noPicture = () => null
 
@@ -73,5 +73,21 @@ describe('news list', () => {
 			noPicture
 		)
 		expect(mergeNewsRows(site, substackNewsRows([]))).toHaveLength(1)
+	})
+
+	it('lists each link once', () => {
+		const row = substackNewsRows([
+			{ title: 'S', subtitle: '', date: '2026-01-01T00:00:00.000Z', url: 'https://x/p/s' }
+		])
+		expect(mergeNewsRows(row, row)).toHaveLength(1)
+	})
+
+	it("shows the date as written, whatever the reader's time zone", () => {
+		vi.stubEnv('TZ', 'America/New_York')
+		try {
+			expect(formatNewsDate('2026-02-28T00:00:00.000Z')).toBe('February 28, 2026')
+		} finally {
+			vi.unstubAllEnvs()
+		}
 	})
 })

@@ -49,11 +49,22 @@ describe('fetchSubstackArchive', () => {
 		})
 	})
 
+	it('lists a post once when it repeats across pages, and stops if the cursor stops moving', async () => {
+		const { mock, fetchFn } = mockFetch(() =>
+			jsonResponse({ posts: [archivePost(1)], nextCursor: 'same' })
+		)
+		const posts = await fetchSubstackArchive(fetchFn)
+		expect(posts).toHaveLength(1)
+		expect(mock).toHaveBeenCalledTimes(2)
+	})
+
 	it('skips paid posts and posts without a title, date or link', async () => {
 		const { fetchFn } = mockFetch(() =>
 			jsonResponse({
 				posts: [
 					archivePost(1, { audience: 'only_paid' }),
+					archivePost(6, { audience: 'founding' }),
+					archivePost(7, { audience: 'only_free', canonical_url: 'https://x/p/free' }),
 					archivePost(2, { title: null }),
 					archivePost(3, { post_date: 'not a date' }),
 					archivePost(4, { canonical_url: null, slug: 'from-slug' }),
@@ -62,7 +73,10 @@ describe('fetchSubstackArchive', () => {
 			})
 		)
 		const posts = await fetchSubstackArchive(fetchFn)
-		expect(posts.map((p) => p.url)).toEqual(['https://pauseai.substack.com/p/from-slug'])
+		expect(posts.map((p) => p.url)).toEqual([
+			'https://x/p/free',
+			'https://pauseai.substack.com/p/from-slug'
+		])
 	})
 
 	it('throws when the first page fails', async () => {

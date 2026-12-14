@@ -52,6 +52,7 @@ function toPost(post: ArchivePost): SubstackPost | null {
 /** All posts in the archive, newest first. Throws if the first page fails; a later page failing keeps what came before. */
 export async function fetchSubstackArchive(fetchFn: typeof fetch = fetch): Promise<SubstackPost[]> {
 	const posts: SubstackPost[] = []
+	const seen = new Set<string>()
 	let cursor: string | null | undefined
 	for (let page = 0; page < MAX_PAGES; page++) {
 		const url = cursor ? `${ARCHIVE_URL}&cursor=${encodeURIComponent(cursor)}` : ARCHIVE_URL
@@ -67,13 +68,18 @@ export async function fetchSubstackArchive(fetchFn: typeof fetch = fetch): Promi
 		}
 		const pagePosts = body.posts ?? []
 		for (const post of pagePosts) {
-			// Paid-only posts would land readers on a paywall; PauseAI's are all free today.
-			if (post.audience && post.audience !== 'everyone') continue
+			// Paid posts would land readers on a paywall; PauseAI's are all free today. Free subscriber-only posts stay.
+			if (post.audience === 'only_paid' || post.audience === 'founding') continue
 			const parsed = toPost(post)
-			if (parsed) posts.push(parsed)
+			// A post repeated across a page boundary would give the /news list a duplicate key
+			if (parsed && !seen.has(parsed.url)) {
+				seen.add(parsed.url)
+				posts.push(parsed)
+			}
 		}
+		// Stop when the archive ends, or if the cursor stops moving
+		if (!body.nextCursor || body.nextCursor === cursor || pagePosts.length === 0) break
 		cursor = body.nextCursor
-		if (!cursor || pagePosts.length === 0) break
 	}
 	return posts
 }
