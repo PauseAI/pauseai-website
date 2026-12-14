@@ -7,7 +7,7 @@ date: 2026-07-06T16:56:00.000+01:00
 news: true
 ---
 
-**PauseCon London '26 took place on 5 and 6 September 2026. Applications are now closed. Thank you to everyone who applied.**
+**PauseCon London '26 took place on 5–7 September 2026. Applications are now closed. Thank you to everyone who applied.**
 
 ## What is PauseCon?
 
@@ -39,7 +39,7 @@ Become part of a community of talented, like-minded people who are extremely mot
 
 Participation is free of charge and PauseAI can provide accommodation: we do not want cost to be barrier to participation. However we do encourage participants to make a donation if they are able.
 
-The conference will take place over **Saturday 5 and Sunday 6 September**. **A panel discussion is being planned for the morning of Monday 7 Septembe**r; more information will follow.
+The conference ran from **Saturday 5 to Monday 7 September 2026**.
 
 Accommodation will be provided for three nights: Friday, Saturday and Sunday. We recommend participants arrive on Friday night and plan to leave on Monday afternoon/evening.
 
