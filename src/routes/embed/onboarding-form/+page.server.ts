@@ -438,7 +438,8 @@ export const actions: Actions = {
 			const offered = possibleWordings(
 				namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
 				chapterCountry,
-				chapterAnswer
+				chapterAnswer,
+				postedConsentVersion
 			)
 			if (chapterWording.length > MAX_WORDING_LENGTH || !offered.includes(chapterWording)) {
 				return chapterAnswerMissing()

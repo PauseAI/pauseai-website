@@ -10,6 +10,7 @@ import {
 	shownAnswer
 } from './chapterShare.js'
 import { onboardingMessages, retiredChapterWordings } from './messages.js'
+import { CONSENT_VERSION } from './options.js'
 
 const en = onboardingMessages.en
 
@@ -263,6 +264,15 @@ describe('the chapter email box', () => {
 				`${mark}Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.`
 			)
 		}
+		// Only for a post from a form loaded before the change: with today's id, the text
+		// stored must be today's.
+		const today = possibleWordings(['box'], 'United Kingdom', 'yes', CONSENT_VERSION)
+		expect(today.some((wording) => wording.includes('Email me updates from'))).toBe(false)
+		expect(
+			possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-13.1').some((wording) =>
+				wording.includes('Email me updates from PauseAI UK')
+			)
+		).toBe(true)
 		// Not its local-chapter variant for the UK, which is always a separate organisation.
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes').join('\n')).not.toContain(
 			"Email me updates from PauseAI UK\nPauseAI UK is PauseAI's local chapter"

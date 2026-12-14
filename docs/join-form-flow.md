@@ -541,7 +541,9 @@ second one to keep in sync, which is how it came to be missing a field.
 Every email a person can agree to on these forms has its own unticked box naming
 the organisation that will send it, and no consent is inferred from another
 answer (the legal approver's decision of 4 Dec 2026: an email needs a clear yes
-naming the sender; legal-pack #43 and #28). Every email box reads "Email me news, events and campaigns from <sender>", one pattern that also meets Canada's CASL (Harry, 14 Dec, legal-pack #28; `join-2026-12-14.1`). The boxes:
+naming the sender; legal-pack #43 and #28). Every email box reads "Email me
+news, events and campaigns from <sender>", one pattern that also meets Canada's
+CASL (Harry, 14 Dec, legal-pack #28; `join-2026-12-14.1`). The boxes:
 
 - **The chapter's email:** "Email me news, events and campaigns from PauseAI UK", with "We'll share
   your name, email and location with PauseAI UK, a separate organisation, so

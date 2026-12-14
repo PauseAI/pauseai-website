@@ -8,7 +8,7 @@ import {
 	retiredChapterWordings,
 	type OnboardingMessages
 } from './messages'
-import { asksChapterQuestion, type ChapterAnswer } from './options'
+import { CONSENT_VERSION, asksChapterQuestion, type ChapterAnswer } from './options'
 
 const CHOSEN_PREFIX = '[chosen] '
 const TICKED_PREFIX = '[ticked] '
@@ -211,11 +211,17 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 // (retiredChapterWordings). Independent of any chapter list, so a form and the
 // server holding different copies of it cannot disagree. The server stores a posted
 // wording only if it is one of these.
+// `consentVersion`: the id the post carried. The chapter box's retired texts
+// (retiredBoxWordings) are offered only to a post from a form loaded before the
+// change (an id other than CONSENT_VERSION), so the text stored always matches the
+// id stored with it. Left out, they are offered whatever the id.
 export function possibleWordings(
 	forms: readonly ChapterForm[],
 	country: string,
-	answer: ChapterAnswer
+	answer: ChapterAnswer,
+	consentVersion?: string
 ): string[] {
+	const retiredBoxes = consentVersion !== CONSENT_VERSION
 	const named = chapterName(country, [country])
 	// A legacy form named a chapter missing from CHAPTER_DISPLAY_NAMES at the time
 	// by the default "PauseAI <country>", which a form loaded then still posts.
@@ -242,7 +248,7 @@ export function possibleWordings(
 				const retired = !name
 					? []
 					: form === 'box'
-						? (retiredBoxWordings[locale] ?? []).flatMap((wording) =>
+						? (retiredBoxes ? (retiredBoxWordings[locale] ?? []) : []).flatMap((wording) =>
 								(isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => {
 									const { yes, body } = wording(name, country, separate)
 									return { kind: 'box' as const, heading: '', body, yes, no: yes }

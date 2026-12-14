@@ -47,8 +47,9 @@ export const CONSENT_VERSION = 'join-2026-12-14.1'
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.
 // Ids a form loaded before the last change may still post; each stays valid.
-// join-2026-12-13.1: the email boxes read "Email me updates from <sender>" (its
-// chapter box text is in retiredBoxWordings, messages.ts).
+// join-2026-12-13.1: every email box read "Email me updates from <sender>": the
+// chapter box's text is in retiredBoxWordings (messages.ts), and PauseAI Global's
+// box was that same label with "PauseAI Global" as the sender, in every locale.
 const PAST_CONSENT_VERSIONS: readonly string[] = ['join-2026-12-13.1']
 
 export function isConsentVersion(value: unknown): value is string {
@@ -62,7 +63,7 @@ export function isConsentVersion(value: unknown): value is string {
 export type ConsentForm = 'join' | 'browse' | 'subscribe' | 'continuation'
 
 // What `Consent version` stores: the wording set's id and the form that showed it,
-// e.g. "join-2026-12-13.1/browse", so the record tells the forms apart.
+// e.g. "join-2026-12-14.1/browse", so the record tells the forms apart.
 export function consentVersionFor(version: string, form: ConsentForm): string {
 	return `${version}/${form}`
 }
