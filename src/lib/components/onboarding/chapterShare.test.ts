@@ -15,7 +15,7 @@ const en = onboardingMessages.en
 
 describe('the chapter email box', () => {
 	it('is one box naming the chapter as the sender, saying the details are passed to it', () => {
-		const label = 'Email me updates from PauseAI UK'
+		const label = 'Email me news, events and campaigns from PauseAI UK'
 		expect(chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')).toEqual({
 			kind: 'box',
 			heading: '',
@@ -27,7 +27,7 @@ describe('the chapter email box', () => {
 
 	it('says a separate organisation only for a chapter that is its own legal entity', () => {
 		const local = chapterQuestion(en, 'box', 'Netherlands', 'PauseAI Netherlands', false, false)!
-		expect(local.yes).toBe('Email me updates from PauseAI Netherlands')
+		expect(local.yes).toBe('Email me news, events and campaigns from PauseAI Netherlands')
 		expect(local.body).toBe(
 			"PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share your name, email and location with its organisers so they can email you."
 		)
@@ -86,7 +86,7 @@ describe('the chapter email box', () => {
 		expect(chapterName('France', ['france'])).toBe('Pause IA')
 		expect(chapterName('united kingdom', ['United Kingdom'])).toBe('PauseAI UK')
 		const box = chapterQuestion(en, 'box', 'France', name)
-		expect(box?.yes).toBe('Email me updates from Pause IA')
+		expect(box?.yes).toBe('Email me news, events and campaigns from Pause IA')
 		expect(box?.body).toMatch(/^We'll share your name, email and location with Pause IA, /)
 	})
 
@@ -239,6 +239,34 @@ describe('the chapter email box', () => {
 			// Not PauseAI Global's director, as step 2 said the chapter would be in touch.
 			expect(text, locale).not.toContain('Irina')
 		}
+	})
+
+	it('labels every email box the same way, naming its sender (GDPR, PECR and CASL)', () => {
+		expect(en.onboarding_intent_keep_informed_label).toBe(
+			'Email me news, events and campaigns from PauseAI Global'
+		)
+		expect(en.onboarding_browse_keep_informed_title).toBe(en.onboarding_intent_keep_informed_label)
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			// Global's box is the chapter box's label with PauseAI Global as the sender.
+			expect(msgs.onboarding_intent_keep_informed_label, locale).toBe(
+				msgs.onboarding_chapter_box_label('PauseAI Global')
+			)
+		}
+	})
+
+	it('still accepts the chapter box text from before the label change, as it was', () => {
+		// A form loaded before the change posts join-2026-12-13.1 and its box text.
+		for (const answer of ['yes', 'no'] as const) {
+			const offered = possibleWordings(['box'], 'United Kingdom', answer)
+			const mark = answer === 'yes' ? '[ticked] ' : '[not ticked] '
+			expect(offered).toContain(
+				`${mark}Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.`
+			)
+		}
+		// Not its local-chapter variant for the UK, which is always a separate organisation.
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes').join('\n')).not.toContain(
+			"Email me updates from PauseAI UK\nPauseAI UK is PauseAI's local chapter"
+		)
 	})
 
 	it('names PauseAI Global as the sender of its own email and Substack', () => {

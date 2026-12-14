@@ -766,7 +766,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(BOX_UK_YES).toBe(
-			"[ticked] Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you."
+			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you."
 		)
 		const at = Date.parse(String(created()['Consent recorded at']))
 		expect(at).toBeGreaterThanOrEqual(before)
@@ -786,6 +786,21 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()['Consent version']).toBe(`${CONSENT_VERSION}/browse`)
 		await submit({ ...signup, consent_shown: '1', subscribe_form: '1', keep_informed: 'on' })
 		expect(created()['Consent version']).toBe(`${CONSENT_VERSION}/subscribe`)
+		// A form loaded before the label change still saves, recording the id it showed.
+		const old = await submit({
+			...signup,
+			consent_shown: '1',
+			consent_version: 'join-2026-12-13.1',
+			chapter_share: 'yes',
+			chapter_share_wording:
+				"[ticked] Email me updates from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you."
+		})
+		expect(old.status).toBeUndefined()
+		expect(created()).toMatchObject({
+			'Consent version': 'join-2026-12-13.1/join',
+			'Form version': FORM_VERSION,
+			'GDPR chapter share permission': true
+		})
 	})
 
 	it('records an unticked box as a No, and infers no consent from any other answer', async () => {

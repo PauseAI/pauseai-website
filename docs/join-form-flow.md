@@ -376,7 +376,7 @@ stateDiagram-v2
     Submit2 --> Step3Volunteer: Volunteer ticked (Lead not)
     Submit2 --> Step3Lead: Lead ticked
 
-    Browse --> BrowseSignup: "Email me updates from PauseAI Global" inline form
+    Browse --> BrowseSignup: "Email me news, events and campaigns from PauseAI Global" inline form
     BrowseSignup: POST /embed/onboarding-form?/submit<br/>(mode=browse, intent=Act now)
     BrowseSignup --> Browse: success → inline confirmation
 
@@ -541,9 +541,9 @@ second one to keep in sync, which is how it came to be missing a field.
 Every email a person can agree to on these forms has its own unticked box naming
 the organisation that will send it, and no consent is inferred from another
 answer (the legal approver's decision of 4 Dec 2026: an email needs a clear yes
-naming the sender; legal-pack #43 and #28). The boxes:
+naming the sender; legal-pack #43 and #28). Every email box reads "Email me news, events and campaigns from <sender>", one pattern that also meets Canada's CASL (Harry, 14 Dec, legal-pack #28; `join-2026-12-14.1`). The boxes:
 
-- **The chapter's email:** "Email me updates from PauseAI UK", with "We'll share
+- **The chapter's email:** "Email me news, events and campaigns from PauseAI UK", with "We'll share
   your name, email and location with PauseAI UK, a separate organisation, so
   they can email you." under it where the chapter is its own legal entity, and
   "PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share
@@ -559,7 +559,7 @@ naming the sender; legal-pack #43 and #28). The boxes:
   lookup), the UK and France still get their box (the form knows them without
   the list); elsewhere neither box is shown, and the stored note says the list
   could not be loaded rather than that there is no chapter.
-- **PauseAI Global's email:** "Email me updates from PauseAI Global" on step 2
+- **PauseAI Global's email:** "Email me news, events and campaigns from PauseAI Global" on step 2
   (`keep_informed`). The browse signup card is titled with the same words and
   always posts it, as signing up there is that request; `/subscribe` exists to
   sign up to PauseAI Global's newsletter, names it in its intro and microcopy,
@@ -584,7 +584,7 @@ What is stored, per organisation:
 | `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                   |
 | `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it; where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
 | `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                          |
-| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-13.1/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                          |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-14.1/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                          |
 | `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                         |
 | `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                |
 

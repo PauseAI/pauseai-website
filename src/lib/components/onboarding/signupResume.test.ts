@@ -185,6 +185,11 @@ describe('signupResume', () => {
 		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
 		expect(droppedIntent(loadSignup('ada@example.org')!)).toBeNull()
+		// Ticked under the previous wording set (join-2026-12-13.1, before the label
+		// change): dropped, and asked again under today's.
+		saveSignupFromPost(post('join-2026-12-13.1'), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!)).toBe('Volunteer')
 		// Ticked under another wording set: not carried into a post stamped with this one.
 		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!)).toBeNull()
