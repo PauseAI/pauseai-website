@@ -71,3 +71,20 @@ export function lumaKey(urlOrSlug: string): string {
 export function upcomingEventCountries(event: Pick<Event, 'country_code' | 'place'>): string[] {
 	return event.country_code ? [event.country_code.toUpperCase()] : [ONLINE]
 }
+
+/** At least this many events are listed, however far ahead, when the next 30 days have fewer */
+export const MIN_UPCOMING = 5
+const WINDOW_DAYS = 30
+
+/**
+ * The upcoming events to list (sorted by start): every one in the next 30 days, or the next 5 if that's more, so a
+ * quiet country still shows what's coming
+ */
+export function upcomingSelection<T extends Pick<Event, 'start_at'>>(
+	events: T[],
+	now = new Date()
+): T[] {
+	const until = new Date(now.getTime() + WINDOW_DAYS * 24 * 60 * 60 * 1000)
+	const soon = events.filter((event) => new Date(event.start_at) <= until)
+	return soon.length >= MIN_UPCOMING ? soon : events.slice(0, MIN_UPCOMING)
+}
