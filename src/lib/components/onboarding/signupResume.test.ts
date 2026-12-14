@@ -11,8 +11,7 @@ import {
 	droppedIntent,
 	resumedIntentKey,
 	nextIntentBoxes,
-	browseIntent,
-	browseDropped,
+	browseKeepsRequest,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -257,69 +256,30 @@ describe('signupResume', () => {
 		).toEqual({ volunteer: false, lead: true })
 	})
 
-	it('sends from the browse card what step 2 would, per box', () => {
-		const none = { volunteer: false, lead: false }
-		// No snapshot (the card's own post picks the signup up): the request kept for the
-		// country.
-		expect(browseIntent(null, none, 'volunteer', true)).toBe('Volunteer')
-		expect(browseIntent(null, none, null, true)).toBeNull()
-		// Lead ticked and unticked, Volunteer shown ticked and untouched: Volunteer stays.
-		expect(
-			browseIntent(
-				{ volunteer: true, lead: false },
-				{ volunteer: false, lead: true },
-				'volunteer',
-				true
-			)
-		).toBe('Volunteer')
-		// Volunteer unticked by the person: withdrawn.
-		expect(browseIntent(none, { volunteer: true, lead: false }, 'volunteer', true)).toBeNull()
-		// Another country than the request's (kept null): an untouched box doesn't carry it.
-		expect(browseIntent({ volunteer: true, lead: false }, none, null, false)).toBeNull()
-		// Lead ticked by the person wins, as on step 2.
-		expect(
-			browseIntent(
-				{ volunteer: true, lead: true },
-				{ volunteer: false, lead: true },
-				'volunteer',
-				true
-			)
-		).toBe('Lead')
-		// But not for another country than the one it was ticked for: its line named
-		// another chapter.
-		expect(
-			browseIntent({ volunteer: true, lead: true }, { volunteer: false, lead: true }, null, false)
-		).toBeNull()
-	})
-
-	it("tells the browse card about the dropped request of the email it's for", () => {
-		const v2Volunteer = {
-			recordId: 'recB',
-			recordToken: 'tokB',
+	it('lets the browse card leave a request that still holds, and nothing else', () => {
+		const volunteer = {
+			recordId: 'recA',
+			recordToken: 'tokA',
 			keepInformed: false,
 			intent: 'Volunteer' as const,
 			chapterAnswer: null,
-			consentVersion: ''
+			consentVersion: CONSENT_VERSION,
+			country: 'France'
 		}
-		const v2Lead = { ...v2Volunteer, intent: 'Lead' as const }
-		// A request kept for France, held: dropped for a card sending Germany.
-		const keptFrance = { ...v2Volunteer, consentVersion: CONSENT_VERSION, country: 'France' }
-		expect(browseDropped('recA', 'a@x.org', keptFrance, 'a@x.org', null, 'France')).toBeNull()
-		expect(browseDropped('recA', 'a@x.org', keptFrance, 'a@x.org', null, 'Germany')).toBe(
-			'Volunteer'
+		// Made under today's wording for France: left as it is for France.
+		expect(browseKeepsRequest(volunteer, 'France')).toBe(true)
+		// For another country, under older wording, or in the US: not kept (Act now
+		// replaces it, and the card says so before it is sent, except in the US).
+		expect(browseKeepsRequest(volunteer, 'Germany')).toBe(false)
+		expect(
+			browseKeepsRequest({ ...volunteer, consentVersion: 'join-2026-12-13.1' }, 'France')
+		).toBe(false)
+		expect(browseKeepsRequest({ ...volunteer, country: 'United States' }, 'United States')).toBe(
+			false
 		)
-		// Nothing held: the signup the post would pick up for this email.
-		expect(browseDropped('', null, null, 'b@x.org', v2Volunteer, 'France')).toBe('Volunteer')
-		expect(browseDropped('', null, null, 'b@x.org', null, 'France')).toBeNull()
-		// Held for this email: what its post would drop.
-		expect(browseDropped('recA', 'a@x.org', v2Lead, ' A@x.org', null, 'France')).toBe('Lead')
-		// Held for another email: the post starts over, so the new email's own signup.
-		expect(browseDropped('recA', 'a@x.org', v2Lead, 'b@x.org', v2Volunteer, 'France')).toBe(
-			'Volunteer'
-		)
-		expect(browseDropped('recA', 'a@x.org', v2Lead, 'b@x.org', null, 'France')).toBeNull()
-		// Created in this mount: nothing was dropped.
-		expect(browseDropped('recC', null, null, 'c@x.org', v2Volunteer, 'France')).toBeNull()
+		// No request, or no saved signup: nothing to keep.
+		expect(browseKeepsRequest({ ...volunteer, intent: 'None' }, 'France')).toBe(false)
+		expect(browseKeepsRequest(null, 'France')).toBe(false)
 	})
 
 	it('says a dropped request in every locale, as plain text', () => {

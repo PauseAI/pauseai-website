@@ -123,6 +123,10 @@ const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
 const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
 // The form's own English copy, as for CHAPTER_ANSWER_HELD.
 const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
+// What the browse card posts as `intent` on a signup it updates, to leave the row's
+// Intent alone (a Volunteer or Lead request it can't show is neither kept nor lowered
+// by it); see browseIntentFor in OnboardingFlow.
+const KEEP_INTENT = 'Keep'
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
 
@@ -230,7 +234,16 @@ export const actions: Actions = {
 		const email = getString(data, 'email')
 		const country = getString(data, 'country')
 		const city = getString(data, 'city')
-		const intent = getString(data, 'intent')
+		// The browse card has no Volunteer or Lead box: on an existing signup it posts
+		// `Keep`, which leaves the row's Intent as it is (KEEP_INTENT).
+		const postedIntent = getString(data, 'intent')
+		const browseKeep =
+			postedIntent === KEEP_INTENT &&
+			getString(data, 'mode') === 'browse' &&
+			!!getString(data, 'record_id')
+		// No Volunteer or Lead request is kept in the US: Act now replaces it there.
+		const keepIntent = browseKeep && asksChapterQuestion(getString(data, 'country'))
+		const intent = browseKeep ? 'Act now' : postedIntent
 		const mode = getString(data, 'mode') === 'browse' ? 'browse' : 'contact'
 		const newsletter = data.get('newsletter') === 'on'
 		const keepInformed = data.get('keep_informed') === 'on'
@@ -321,7 +334,7 @@ export const actions: Actions = {
 
 		const fields: FieldSet = {
 			Email: email,
-			Intent: intent,
+			...(keepIntent ? {} : { Intent: intent }),
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,

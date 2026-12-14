@@ -1101,6 +1101,26 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(updateRecord).not.toHaveBeenCalled()
 	})
 
+	it("lets the browse card leave the row's Intent as it is, never in the US", async () => {
+		const created = await submit({ ...signup, intent: 'Volunteer' })
+		const browse = {
+			...update(String(created.recordToken)),
+			mode: 'browse',
+			keep_informed: 'on',
+			country: 'United Kingdom',
+			intent: 'Keep'
+		}
+		updateRecord.mockClear()
+		await submit(browse)
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent')
+		// Only from the browse card on an existing signup.
+		expect((await submit({ ...signup, intent: 'Keep' })).status).toBe(400)
+		// In the US, Act now replaces it.
+		getRecord.mockResolvedValue({ Email: 'ada@example.org', Country: 'United States' })
+		await submit({ ...browse, country: 'United States' })
+		expect(writtenFields(updateRecord).Intent).toBe('Act now')
+	})
+
 	it('refuses a step 2 signup with no box ticked', async () => {
 		const refused = await submit({ ...signupNothingTicked, consent_shown: '1' })
 		expect(refused.status).toBe(400)

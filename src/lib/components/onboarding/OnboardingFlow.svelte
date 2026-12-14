@@ -43,15 +43,12 @@
 		heldChapterAnswer,
 		loadSignup as loadSavedSignup,
 		posted,
-		postedIntent,
 		sameEmail,
 		saveSignupFromPost,
-		keptIntent,
 		resumedIntentKey,
 		nextIntentBoxes,
-		browseIntent,
 		type IntentBoxes,
-		browseDropped,
+		browseKeepsRequest,
 		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
@@ -76,9 +73,7 @@
 		getWeeklyHours,
 		getIntentOptions,
 		INTENT_VALUES,
-		intentKey,
 		type ChapterAnswer,
-		type Intent,
 		type IntentKey
 	} from './options'
 
@@ -223,8 +218,6 @@
 	// own instead of overwriting the earlier signup. An id created in this mount
 	// isn't bound, so fixing a typo in the email after Back corrects that row.
 	let pickedUpFor = $state<string | null>(null)
-	// What the row holds for Intent, which the browse form must not lower.
-	let rowIntent: Intent | null = null
 	// From picking the id up out of sessionStorage until a post succeeds. The
 	// server (resumed=1) then treats the post as this form's signup.
 	let resumed = false
@@ -270,11 +263,7 @@
 	// The boxes as they were when the country became the US, which clears them, to
 	// put back on leaving it.
 	let beforeUS: IntentBoxes | null = null
-	// The boxes as step 2 showed them when the browse card was opened, which clears them.
-	let beforeBrowse: IntentBoxes | null = null
-	// The country step 2's Volunteer and Lead boxes were last shown for (not the US,
-	// where they're parked in beforeUS).
-	let boxesFor: string | null = null
+
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -545,16 +534,10 @@
 
 	// The Volunteer or Lead request the browse card's post would drop (droppedIntent):
 	// of the signup held for this email, or of the one it would pick up for it.
-	const browseDroppedRequest = $derived(
-		browseDropped(
-			recordId,
-			pickedUpFor,
-			resumed ? pickedUp : null,
-			basics.email,
-			savedFor(basics.email),
-			basics.country
-		)
-	)
+	const browseDroppedRequest = $derived.by(() => {
+		const saved = savedFor(basics.email)
+		return saved ? droppedIntent(saved, basics.country) : null
+	})
 
 	// From the browse card back to step 1, its fields kept: Continue checks them and
 	// picks the signup up again, and step 2 asks for the request again.
@@ -563,18 +546,19 @@
 		if (submitting) return
 		mode = 'contact'
 		// The boxes as step 2 last showed them, which the browse card cleared.
-		if (beforeBrowse) setBoxes(beforeBrowse)
-		else setIntent(null)
-		beforeBrowse = null
+		setIntent(null)
+		// Continue sets the boxes again from the signup picked up.
+		appliedFor = null
+		intentTouched = { volunteer: false, lead: false }
 		goToStep(1)
 	}
 
 	function startBrowse() {
 		mode = 'browse'
-		// Kept for the browse post and for coming back (browseIntent, chooseAgain): the
-		// boxes as step 2 would show them, the ones parked for the US included.
-		beforeBrowse = beforeUS ?? { volunteer: volunteerTicked, lead: leadTicked }
 		setIntent(null)
+		// Coming back, Continue sets the boxes again from the signup picked up.
+		appliedFor = null
+		intentTouched = { volunteer: false, lead: false }
 		goToStep(3)
 	}
 
@@ -601,7 +585,6 @@
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
 		intentTouched = { volunteer: false, lead: false }
-		rowIntent = keptIntent(saved, basics.country)
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
 		// Every box starts unticked, as on a first visit: what step 2 posts is what the
@@ -625,14 +608,11 @@
 		recordId = ''
 		recordToken = ''
 		pickedUpFor = null
-		rowIntent = null
 		dropped = null
 		pickedUp = null
 		appliedFor = null
 		intentTouched = { volunteer: false, lead: false }
 		beforeUS = null
-		beforeBrowse = null
-		boxesFor = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -658,7 +638,6 @@
 		const picked = saved ?? (resumed ? pickedUp : null)
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
-			rowIntent = keptIntent(picked, basics.country)
 			dropped = droppedIntent(picked, basics.country)
 			if (!isUS) {
 				const kept = resumedIntentKey(picked, basics.country)
@@ -667,7 +646,6 @@
 				)
 			}
 		}
-		if (!isUS) boxesFor = basics.country
 		// No Volunteer or Lead in the US: the boxes are cleared, and kept for leaving it.
 		if (isUS && (volunteerTicked || leadTicked)) {
 			beforeUS = { volunteer: volunteerTicked, lead: leadTicked }
@@ -701,24 +679,15 @@
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			if (posted(formData, 'mode') === 'browse') {
 				if (!recordId) resume(email)
-				// A picked-up request counts only for the country the card sends (keptIntent);
-				// after a post, the row's request is the one this form sent.
-				const country = posted(formData, 'country')
-				// Per box, as step 2 would: what the person left as it was, the rest following
-				// the request kept for this country (browseIntent).
-				const kept =
-					resumed && pickedUp
-						? browseIntent(
-								beforeBrowse,
-								intentTouched,
-								resumedIntentKey(pickedUp, country),
-								boxesFor !== null && boxesFor.trim().toLowerCase() === country.trim().toLowerCase()
-							)
-						: rowIntent
-				if (kept && intentKey(kept) && asksChapterQuestion(country)) {
-					formData.set('intent', kept)
+				// No Volunteer or Lead box here, and unsent step 2 picks don't count: on a
+				// signup it updates, the card leaves the row's request as it is (`Keep`), unless
+				// it no longer holds for the wording or the country sent, which the card says
+				// before it is sent (browseDroppedRequest); then Act now replaces it.
+				if (recordId && browseKeepsRequest(savedFor(email), posted(formData, 'country'))) {
+					formData.set('intent', 'Keep')
 				}
 			}
+
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)
 			if (recordId && recordToken) formData.set('record_token', recordToken)
@@ -753,13 +722,11 @@
 						const token: unknown = result.data.recordToken
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
-						rowIntent = postedIntent(formData)
 						// The row now holds what this post wrote. A picked-up signup has nothing
 						// left to restore or re-judge; the person's own ticks parked for the US in
 						// a fresh signup stay for leaving it.
 						dropped = null
-						if (resumed) beforeUS = null
-						beforeBrowse = null
+						if (pickedUp) beforeUS = null
 						resumed = false
 						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
 					}

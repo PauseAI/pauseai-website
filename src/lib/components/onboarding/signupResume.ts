@@ -62,22 +62,14 @@ export function keptIntent(saved: SavedSignup, country: string): Intent | null {
 	return saved.intent
 }
 
-// The Volunteer or Lead request the browse card's post would drop, for it to say so
-// before it is sent, for the country it sends: of the signup picked up (`held`) while
-// the card's email is the one it was picked up for (none for a signup created in this
-// mount); otherwise of the saved signup the post would pick up for that email
-// (`saved`), since the post starts over for another email.
-export function browseDropped(
-	recordId: string,
-	pickedUpFor: string | null,
-	held: SavedSignup | null,
-	email: string,
-	saved: SavedSignup | null,
-	country: string
-): 'Volunteer' | 'Lead' | null {
-	const holdsThisEmail = !!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, email))
-	const signup = holdsThisEmail ? held : saved
-	return signup ? droppedIntent(signup, country) : null
+// Whether the browse card's post leaves the row's Volunteer or Lead request as it is
+// (it posts `Keep`): when the saved signup holds one that still holds for the country
+// the card sends (not droppedIntent). Its own last post is what the saved signup holds.
+export function browseKeepsRequest(saved: SavedSignup | null, country: string): boolean {
+	if (!saved || (saved.intent !== 'Volunteer' && saved.intent !== 'Lead')) return false
+	// Never in the US, which has neither (the server lowers it there too).
+	if (!asksChapterQuestion(country)) return false
+	return droppedIntent(saved, country) === null
 }
 
 // The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the
@@ -110,22 +102,6 @@ export function nextIntentBoxes(
 // The Intent a set of boxes stands for: Lead wins, as on step 2.
 export function boxesIntent(boxes: IntentBoxes): 'Volunteer' | 'Lead' | null {
 	return boxes.lead ? 'Lead' : boxes.volunteer ? 'Volunteer' : null
-}
-
-// The Volunteer or Lead request the browse card's post sends for a picked-up signup:
-// the boxes as step 2 last showed them (`shown`, all unticked when there's no
-// snapshot), each one the person touched kept as they left it, but only while the card
-// sends the country they were shown for (`sameCountry`: its line named that chapter);
-// the others following the request kept for the country the card sends
-// (nextIntentBoxes), as step 2 itself would.
-export function browseIntent(
-	shown: IntentBoxes | null,
-	touched: IntentBoxes,
-	kept: IntentKey | null,
-	sameCountry: boolean
-): 'Volunteer' | 'Lead' | null {
-	const untouched = { volunteer: false, lead: false }
-	return boxesIntent(nextIntentBoxes(shown ?? untouched, sameCountry ? touched : untouched, kept))
 }
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
