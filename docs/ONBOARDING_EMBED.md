@@ -19,7 +19,7 @@ the bare domain instead of the page (see [Attribution](#attribution-signup-sourc
 It sends the full URL only between HTTPS origins, and the query string is
 dropped on our side.
 
-Unlike `/join`, the embed has no "I just want to take action now" button on its first step, which skips signing up: a visitor on the host's page came there to join, so signing up is the only path offered. Step 2's choice of the same name stays; it signs the person up.
+Unlike `/join`, the embed has no "I just want to take action now" button on its first step, which skips signing up: a visitor on the host's page came there to join, so signing up is the only path offered.
 
 The page reports its height so the host can resize the iframe as the form's steps change: see [Resizing the iframe](#resizing-the-iframe).
 
