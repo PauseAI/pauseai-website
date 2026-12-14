@@ -113,15 +113,19 @@ export function boxesIntent(boxes: IntentBoxes): 'Volunteer' | 'Lead' | null {
 }
 
 // The Volunteer or Lead request the browse card's post sends for a picked-up signup:
-// the boxes as step 2 last showed them (`shown`, all unticked if it never did), each
-// one the person touched kept as they left it, the others following the request kept
-// for the country the card sends (nextIntentBoxes), as step 2 itself would.
+// the boxes as step 2 last showed them (`shown`, all unticked when there's no
+// snapshot), each one the person touched kept as they left it, but only while the card
+// sends the country they were shown for (`sameCountry`: its line named that chapter);
+// the others following the request kept for the country the card sends
+// (nextIntentBoxes), as step 2 itself would.
 export function browseIntent(
 	shown: IntentBoxes | null,
 	touched: IntentBoxes,
-	kept: IntentKey | null
+	kept: IntentKey | null,
+	sameCountry: boolean
 ): 'Volunteer' | 'Lead' | null {
-	return boxesIntent(nextIntentBoxes(shown ?? { volunteer: false, lead: false }, touched, kept))
+	const untouched = { volunteer: false, lead: false }
+	return boxesIntent(nextIntentBoxes(shown ?? untouched, sameCountry ? touched : untouched, kept))
 }
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
