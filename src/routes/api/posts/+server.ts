@@ -7,7 +7,7 @@ import { meta as emailBuilderMeta } from '../../email-builder/meta'
 import { meta as statementMeta } from '../../statement/meta'
 import { meta as contactMeta } from '../../contact-us/meta'
 import { meta as linksMeta } from '../../links/meta'
-import { eventsMeta } from '../../events/meta'
+import { eventsMeta, pastEventsMeta } from '../../events/meta'
 import type { RequestHandler } from './$types'
 
 export type PostsApiResponse = DescriptivePost[]
@@ -21,7 +21,8 @@ const hardCodedPages: StrictPost[] = [
 	statementMeta,
 	contactMeta,
 	linksMeta,
-	eventsMeta
+	eventsMeta,
+	pastEventsMeta
 ]
 
 function getPosts() {

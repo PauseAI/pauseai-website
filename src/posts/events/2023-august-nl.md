@@ -4,6 +4,7 @@ description: PauseAI protested to demand a pause on dangerous AI development.
 eventStart: '2023-08-11'
 eventDates: '11 August 2023'
 eventLocation: 'The Hague'
+eventCountries: ['NL']
 ---
 
 <script>

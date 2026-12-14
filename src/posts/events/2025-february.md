@@ -4,6 +4,8 @@ description: AI Safety should be the focus of the Paris AI Action Summit!
 eventStart: '2025-02-07'
 eventDates: '7–11 February 2025'
 eventLocation: 'Paris and cities around the world'
+eventCountries:
+  ['FR', 'CA', 'GB', 'DE', 'BE', 'CH', 'CZ', 'IT', 'SE', 'DK', 'NO', 'CD', 'CG', 'TD', 'AU']
 lumaEvents:
   - '0h69asxw'
   - '6t4fmgw0'

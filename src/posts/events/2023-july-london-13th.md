@@ -5,6 +5,7 @@ description: PauseAI protest, urging the United Nations Security Council to
 eventStart: '2023-07-13'
 eventDates: '13 July 2023'
 eventLocation: 'London'
+eventCountries: ['GB']
 ---
 
 - PauseAI protest, urging the United Nations Security Council to implement a global pause on the largest AI training runs.

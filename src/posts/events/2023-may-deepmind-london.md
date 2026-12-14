@@ -4,6 +4,7 @@ description: PauseAI protested at Google DeepMind to demand a summit to pause AI
 eventStart: '2023-05-19'
 eventDates: '19–22 May 2023'
 eventLocation: 'London'
+eventCountries: ['GB']
 ---
 
 <script>

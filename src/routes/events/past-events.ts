@@ -2,6 +2,8 @@ import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
 import { eventUrl, lumaKey } from '$lib/upcomingEvents'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
+import { lumaCountryCode } from '$lib/chapterCountries'
+import { ONLINE } from '$lib/eventCountries'
 
 /** One row in the past events list on /events: one of our event pages, or an event only on Luma */
 export type PastEventRow = {
@@ -13,6 +15,8 @@ export type PastEventRow = {
 	/** As readers see it, e.g. "19–22 May 2023" */
 	dates?: string
 	place?: string
+	/** Country codes, for the country filter (see $lib/eventCountries) */
+	countries: string[]
 	onLuma: boolean
 }
 
@@ -56,6 +60,16 @@ function dateParts(
 	}
 }
 
+/**
+ * A past Luma protest's country: from its address, else its chapter calendar's. Without either: Online when it has
+ * no address, or no country (All countries only) when its address doesn't say
+ */
+function lumaCountries(event: Entry['event']): string[] {
+	const code = lumaCountryCode({ event })
+	if (code) return [code]
+	return event.geo_address_info ? [] : [ONLINE]
+}
+
 export function lumaRow(entry: Pick<Entry, 'event'>): PastEventRow {
 	const { event } = entry
 	const start = new Date(event.start_at)
@@ -67,6 +81,7 @@ export function lumaRow(entry: Pick<Entry, 'event'>): PastEventRow {
 		start: `${numeric.year}-${numeric.month}-${numeric.day}`,
 		dates: `${Number(named.day)} ${named.month} ${named.year}`,
 		place: event.geo_address_info?.city || undefined,
+		countries: lumaCountries(event),
 		onLuma: true
 	}
 }
@@ -78,6 +93,7 @@ function pageRow(post: DescriptivePost): PastEventRow {
 		start: post.eventStart ?? '',
 		dates: post.eventDates,
 		place: post.eventLocation,
+		countries: (post.eventCountries ?? []).map((code) => code.toUpperCase()),
 		onLuma: false
 	}
 }

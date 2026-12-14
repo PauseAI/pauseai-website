@@ -6,6 +6,7 @@ image: /iabied-event.jpg
 eventStart: '2025-09-22'
 eventDates: '22 September – 20 October 2025'
 eventLocation: '8 cities in 4 countries'
+eventCountries: ['GB', 'DE', 'AU']
 lumaEvents:
   - '1h4nc48h'
   - 'asa28ws0'

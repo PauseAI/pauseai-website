@@ -13,8 +13,9 @@ function luma(
 	{
 		city,
 		tags = [],
-		timezone = 'Europe/London'
-	}: { city?: string; tags?: string[]; timezone?: string } = {}
+		timezone = 'Europe/London',
+		country_code
+	}: { city?: string; tags?: string[]; timezone?: string; country_code?: string } = {}
 ): LumaEntry {
 	return {
 		event: {
@@ -23,7 +24,7 @@ function luma(
 			start_at: new Date(startAt),
 			timezone,
 			location_type: city ? 'offline' : 'online',
-			geo_address_info: city ? { city } : null
+			geo_address_info: city ? { city, country_code } : null
 		},
 		tags: tags.map((tag) => ({ api_id: tag, name: tag }))
 	} as unknown as LumaEntry
@@ -75,7 +76,8 @@ describe('lumaRow', () => {
 		const row = lumaRow(
 			luma('abc', 'Night protest', '2026-11-21T23:30:00Z', {
 				city: 'Berlin',
-				timezone: 'Europe/Berlin'
+				timezone: 'Europe/Berlin',
+				country_code: 'DE'
 			})
 		)
 		expect(row).toEqual({
@@ -84,6 +86,7 @@ describe('lumaRow', () => {
 			start: '2026-11-22',
 			dates: '22 November 2026',
 			place: 'Berlin',
+			countries: ['DE'],
 			onLuma: true
 		})
 	})
@@ -216,5 +219,30 @@ describe('mergePastEvents on one calendar', () => {
 			'https://lu.ma/deepmind',
 			'https://lu.ma/openai'
 		])
+	})
+})
+
+describe('past rows carry their countries', () => {
+	it("uses our page's eventCountries and the Luma event's country", () => {
+		const pages = [
+			{ ...page('2024-may', '2024-05-13', 'cities around the world'), eventCountries: ['gb', 'DE'] }
+		]
+		const rows = mergePastEvents(pages, [
+			luma('nl', 'PauseAI Protest Amsterdam', '2025-12-13T13:00:00Z', {
+				city: 'Amsterdam',
+				country_code: 'NL'
+			})
+		])
+		expect(rows.map((row) => row.countries)).toEqual([['NL'], ['GB', 'DE']])
+	})
+})
+
+describe('past Luma rows without a country in their address', () => {
+	it("take their chapter calendar's country, or none on the global calendar when the address doesn't say", () => {
+		const be = luma('be', 'Protest in Brussels', '2026-05-01T12:00:00Z', { city: 'Bruxelles' })
+		;(be.event as { calendar_api_id?: string }).calendar_api_id = 'cal-UGDktH7dp8kRqiv'
+		const global = luma('gl', 'Protest somewhere', '2026-04-01T12:00:00Z', { city: 'Somewhere' })
+		;(global.event as { calendar_api_id?: string }).calendar_api_id = 'cal-E1qhLPs5IvlQr8S'
+		expect(mergePastEvents([], [be, global]).map((row) => row.countries)).toEqual([['BE'], []])
 	})
 })

@@ -48,6 +48,11 @@ type StrictFrontmatterMeta = {
 	eventDates?: string
 	/** Event pages: where it happened, e.g. "Brussels" */
 	eventLocation?: string
+	/**
+	 * Event pages: the countries it took place in, as ISO codes, for the /events/past country filter. US events are
+	 * listed through People for a Pause, so international pages leave out their US cities.
+	 */
+	eventCountries?: string[]
 	/** Event pages: the Luma events (their slug or URL) this page covers, so /events lists them once */
 	lumaEvents?: string[]
 	/**

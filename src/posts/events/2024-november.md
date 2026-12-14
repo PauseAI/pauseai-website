@@ -4,6 +4,7 @@ description: PauseAI protested to demand a pause on dangerous AI development.
 eventStart: '2024-11-20'
 eventDates: '20–22 November 2024'
 eventLocation: 'cities around the world'
+eventCountries: ['GB', 'DE', 'FR', 'NO', 'CH', 'CD', 'IT', 'GR']
 lumaEvents:
   - '0tjhnnf9'
   - 'glguga9k'
