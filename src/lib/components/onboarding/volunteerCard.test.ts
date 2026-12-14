@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { onboardingMessages } from './messages.js'
+import { ACTION_HUB_URL, PAUSEAI_UK_EVENTS_URL, volunteerCard } from './volunteerCard.js'
+
+describe('volunteer card', () => {
+	it('sends UK residents to the PauseAI UK events calendar', () => {
+		const card = volunteerCard('United Kingdom')
+		expect(card.href).toBe('https://luma.com/pauseai.uk')
+		expect(card.href).toBe(PAUSEAI_UK_EVENTS_URL)
+		expect(onboardingMessages.en[card.title]).toContain('PauseAI UK')
+	})
+
+	it('sends everyone else, and an unknown country, to the Action Hub', () => {
+		for (const country of ['Germany', 'United States', 'Ireland', '']) {
+			const card = volunteerCard(country)
+			expect(card.href, country).toBe('https://action.pauseai.info')
+			expect(card.href, country).toBe(ACTION_HUB_URL)
+			expect(onboardingMessages.en[card.title], country).toContain('Action Hub')
+		}
+	})
+
+	it('names the Action Hub in every language and never the old Catalyse name', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const country of ['United Kingdom', 'France']) {
+				const { title, sub } = volunteerCard(country)
+				expect(msgs[title], `${locale} ${country}`).toBeTruthy()
+				expect(msgs[sub], `${locale} ${country}`).toBeTruthy()
+			}
+			expect(msgs.onboarding_action_hub_title, locale).toContain('Action Hub')
+			expect(JSON.stringify(msgs), locale).not.toMatch(/catalyse/i)
+		}
+	})
+})

@@ -632,8 +632,10 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_action_lobby_sub: string
 	onboarding_action_talk_title: string
 	onboarding_action_talk_sub: string
-	onboarding_action_catalyse_title: string
-	onboarding_action_catalyse_sub: string
+	onboarding_action_hub_title: string
+	onboarding_action_hub_sub: string
+	onboarding_action_uk_events_title: string
+	onboarding_action_uk_events_sub: string
 	onboarding_action_petitions_title: string
 	onboarding_action_petitions_sub: string
 	onboarding_action_donate_title: string
@@ -839,9 +841,12 @@ const en: OnboardingMessages = {
 	onboarding_action_talk_title: 'Talk to someone in your life about AI safety',
 	onboarding_action_talk_sub:
 		'A friend, neighbour, colleague, or family member. Our <a target="_blank" rel="noopener noreferrer" href="/counterarguments">counterarguments guide</a> can help you answer tough questions and encourage others to act.',
-	onboarding_action_catalyse_title: 'Catalyse — find a volunteer project',
-	onboarding_action_catalyse_sub:
+	onboarding_action_hub_title: 'Action Hub — find a volunteer project',
+	onboarding_action_hub_sub:
 		'Browse volunteer projects and join one that matches your skills and time.',
+	onboarding_action_uk_events_title: 'PauseAI UK events — join one near you',
+	onboarding_action_uk_events_sub:
+		'See what PauseAI UK has coming up, from local meetups to protests, and sign up.',
 	onboarding_action_petitions_title: 'Sign the petitions',
 	onboarding_action_petitions_sub:
 		'Add your name alongside thousands of others calling for safer AI.',
@@ -1058,9 +1063,12 @@ const de: OnboardingMessages = {
 	onboarding_action_talk_title: 'Sprich mit Menschen in deinem Umfeld über KI-Sicherheit',
 	onboarding_action_talk_sub:
 		'Zum Beispiel im Freundeskreis, in der Nachbarschaft, bei der Arbeit oder in der Familie. Unser <a target="_blank" rel="noopener noreferrer" href="/counterarguments">Leitfaden für Gegenargumente</a> hilft dir, schwierige Fragen zu beantworten und andere zum Handeln zu bewegen.',
-	onboarding_action_catalyse_title: 'Catalyse: Finde ein Freiwilligenprojekt',
-	onboarding_action_catalyse_sub:
+	onboarding_action_hub_title: 'Action Hub: Finde ein Freiwilligenprojekt',
+	onboarding_action_hub_sub:
 		'Durchstöbere die Freiwilligenprojekte und such dir eines aus, das zu deinen Fähigkeiten und deiner verfügbaren Zeit passt.',
+	onboarding_action_uk_events_title: 'Veranstaltungen von PauseAI UK: Mach in deiner Nähe mit',
+	onboarding_action_uk_events_sub:
+		'Sieh dir an, was bei PauseAI UK ansteht, von lokalen Treffen bis zu Protesten, und melde dich an.',
 	onboarding_action_petitions_title: 'Unterschreib unsere Petitionen',
 	onboarding_action_petitions_sub:
 		'Schon Tausende fordern mit ihrer Unterschrift mehr KI-Sicherheit. Setz deinen Namen dazu.',
@@ -1276,9 +1284,12 @@ const fr: OnboardingMessages = {
 	onboarding_action_talk_title: "Parle à quelqu'un de ton entourage de la sécurité de l'IA",
 	onboarding_action_talk_sub:
 		'Un ami, un voisin, un collègue ou un membre de la famille. Notre <a target="_blank" rel="noopener noreferrer" href="/counterarguments">guide des contre-arguments</a> peut t\'aider à répondre aux questions difficiles et à encourager les autres à agir.',
-	onboarding_action_catalyse_title: 'Catalyse — trouve un projet de bénévolat',
-	onboarding_action_catalyse_sub:
+	onboarding_action_hub_title: 'Action Hub — trouve un projet de bénévolat',
+	onboarding_action_hub_sub:
 		'Parcours les projets de bénévolat et rejoins-en un adapté à tes compétences et à ton temps disponible.',
+	onboarding_action_uk_events_title: 'Événements de PauseAI UK — participe près de chez toi',
+	onboarding_action_uk_events_sub:
+		'Découvre les prochains événements de PauseAI UK, des rencontres locales aux manifestations, et inscris-toi.',
 	onboarding_action_petitions_title: 'Signe les pétitions',
 	onboarding_action_petitions_sub:
 		"Ajoute ton nom à ceux de milliers d'autres personnes appelant à une IA plus sûre.",
@@ -1492,9 +1503,12 @@ const es: OnboardingMessages = {
 	onboarding_action_talk_title: 'Habla de la seguridad de la IA con alguien de tu entorno',
 	onboarding_action_talk_sub:
 		'Una amistad, un vecino, un compañero de trabajo o un familiar. Nuestra <a target="_blank" rel="noopener noreferrer" href="/counterarguments">guía de contraargumentos</a> te ayudará a responder preguntas difíciles y a animar a otras personas a actuar.',
-	onboarding_action_catalyse_title: 'Catalyse: encuentra un proyecto de voluntariado',
-	onboarding_action_catalyse_sub:
+	onboarding_action_hub_title: 'Action Hub: encuentra un proyecto de voluntariado',
+	onboarding_action_hub_sub:
 		'Explora proyectos de voluntariado y únete a uno que se ajuste a tus habilidades y tu tiempo.',
+	onboarding_action_uk_events_title: 'Eventos de PauseAI UK: participa cerca de ti',
+	onboarding_action_uk_events_sub:
+		'Mira lo que PauseAI UK tiene próximamente, desde encuentros locales hasta protestas, e inscríbete.',
 	onboarding_action_petitions_title: 'Firma las peticiones',
 	onboarding_action_petitions_sub:
 		'Suma tu nombre al de miles de personas que piden una IA más segura.',
@@ -1706,9 +1720,12 @@ const it: OnboardingMessages = {
 	onboarding_action_talk_title: "Parla di sicurezza dell'IA con qualcuno che conosci",
 	onboarding_action_talk_sub:
 		'Un amico, un vicino, un collega o un familiare. La nostra <a target="_blank" rel="noopener noreferrer" href="/counterarguments">guida alle obiezioni</a> può aiutarti a rispondere alle domande difficili e a incoraggiare gli altri ad agire.',
-	onboarding_action_catalyse_title: 'Catalyse — trova un progetto di volontariato',
-	onboarding_action_catalyse_sub:
+	onboarding_action_hub_title: 'Action Hub — trova un progetto di volontariato',
+	onboarding_action_hub_sub:
 		'Sfoglia i progetti di volontariato e unisciti a uno adatto alle tue competenze e al tuo tempo.',
+	onboarding_action_uk_events_title: 'Eventi di PauseAI UK — partecipa vicino a te',
+	onboarding_action_uk_events_sub:
+		'Scopri i prossimi eventi di PauseAI UK, dagli incontri locali alle proteste, e iscriviti.',
 	onboarding_action_petitions_title: 'Firma le petizioni',
 	onboarding_action_petitions_sub:
 		"Aggiungi il tuo nome a quello di migliaia di altre persone che chiedono un'IA più sicura.",
