@@ -4,6 +4,7 @@
 	import { beforeNavigate } from '$app/navigation'
 	import { page, updated } from '$app/state'
 	import Banner from '$lib/components/Banner.svelte'
+	import CookieConsent from '$lib/components/CookieConsent.svelte'
 	import Hero from '$lib/components/Hero.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
@@ -13,6 +14,7 @@
 	import Toc from '$lib/components/Toc.svelte'
 	import UsVisitorModal from '$lib/components/UsVisitorModal.svelte'
 	import { url as rootUrl } from '$lib/config'
+	import { isReloadPending } from '$lib/cookieConsent'
 	import { searchOpen } from '$lib/stores/searchModal'
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
@@ -97,7 +99,9 @@
 	beforeNavigate(({ type }) => {
 		// The address bar already shows the target, so reload it: assigning a URL with a hash would only
 		// scroll. Not cancelled: SvelteKit undoes a cancelled popstate with history.go().
-		if (updated.current && type === 'popstate') location.reload()
+		// Also after declining cookies on a page with unsaved input, to leave Google Tag Manager behind
+		// (links do a full load then too: see reloadOnNextNavigation).
+		if ((updated.current || isReloadPending()) && type === 'popstate') location.reload()
 	})
 
 	onMount(async () => {
@@ -120,15 +124,16 @@
 
 		visitorCountry = countryString ?? null
 
-		if (countryString && countryString !== geoCountryCookie) {
+		if (countryString) {
+			// Session-only: no Max-Age or Expires. Rewritten on every load so a cookie from before,
+			// when it lasted a year, becomes a session cookie too.
 			document.cookie = new SetCookie({
 				name: 'geo_country',
 				value: countryString,
 				path: '/',
-				maxAge: 31536000,
 				sameSite: 'Lax'
-			}).toString() // 1 year
-			window.selectBanners()
+			}).toString()
+			if (countryString !== geoCountryCookie) window.selectBanners()
 		}
 
 		// Don't show NearbyEvent if a geo banner is active (geo banners take priority)
@@ -281,6 +286,7 @@
 
 {#if !embed}
 	<SearchModal bind:open={$searchOpen} />
+	<CookieConsent />
 	<UsVisitorModal country={visitorCountry} />
 
 	<Toaster
