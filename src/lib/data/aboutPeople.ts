@@ -17,7 +17,6 @@ export const ABOUT_PEOPLE: AboutApiResponse = {
 		}
 	],
 	'Executive Team': [
-		{ name: 'Joep Meindertsma', title: 'Founder', image: '/images/about/joep-meindertsma.jpg' },
 		{ name: 'Maxime Fournes', title: 'President', image: '/images/about/maxime-fournes.png' }
 	],
 	'National Leaders': [

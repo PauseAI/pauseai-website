@@ -9,8 +9,13 @@ PauseAI Global is the international coordinating body of the PauseAI federation.
 
 PauseAI Global is led by:
 
-- **Joep Meindertsma** (Founder)
 - **Maxime Fournes** (President)
+
+The Board:
+
+- **Joep Meindertsma** (Founder, Board Chair)
+- **Otto Barten** (Board Member)
+- **Michiel van den Ingh** (Board Member)
 
 See our [funding page](/funding) for up-to-date info on how much we've received and from whom.
 
