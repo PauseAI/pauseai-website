@@ -69,12 +69,9 @@ export function countryOptions(eventCountries: string[][]): CountryOption[] {
 	]
 }
 
-/**
- * Whether an event with these countries shows under the chosen option. An event whose country we don't know shows
- * under every option, so that it can't disappear from the country it is in.
- */
+/** Whether an event with these countries shows under the chosen option (one with none shows under All only) */
 export function matchesCountry(countries: string[], selected: string): boolean {
-	return selected === ALL || countries.length === 0 || countries.includes(selected)
+	return selected === ALL || countries.includes(selected)
 }
 
 /**

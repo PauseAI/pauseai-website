@@ -1,6 +1,6 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
-import { countryCode } from '$lib/eventCountries'
+import { lumaCountryCode } from '$lib/chapterCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -76,7 +76,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 		)
 	)
 
-	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items) =>
+	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((items, index) =>
 		// US events are listed through our US affiliate (see usLumaEvents)
 		items.entries.filter(isListedLumaEvent).map((entry) => ({
 			event: {
@@ -90,10 +90,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 					entry.event.geo_address_info?.city ||
 					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
 				cover_url: entry.event.cover_url || undefined,
-				country_code:
-					entry.event.geo_address_info?.country_code ||
-					countryCode(entry.event.geo_address_info?.country ?? '') ||
-					undefined
+				country_code: lumaCountryCode(entry.event, CALENDAR_IDS[index])
 			}
 		}))
 	)

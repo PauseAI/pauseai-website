@@ -47,6 +47,6 @@ describe('upcomingEventCountries', () => {
 	it('uses the country, Online for events with no place, and nothing when unknown', () => {
 		expect(upcomingEventCountries({ country_code: 'nl', place: 'Amsterdam' })).toEqual(['NL'])
 		expect(upcomingEventCountries({ place: 'Online' })).toEqual(['online'])
-		expect(upcomingEventCountries({ place: '' })).toEqual([])
+		expect(upcomingEventCountries({ place: '' })).toEqual(['online'])
 	})
 })

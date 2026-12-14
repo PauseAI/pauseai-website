@@ -236,3 +236,16 @@ describe('past rows carry their countries', () => {
 		expect(rows.map((row) => row.countries)).toEqual([['NL'], ['GB', 'DE']])
 	})
 })
+
+describe('past Luma rows without a country in their address', () => {
+	it("take their chapter calendar's country, or Online on the global calendar", () => {
+		const be = luma('be', 'Protest in Brussels', '2026-05-01T12:00:00Z', { city: 'Bruxelles' })
+		;(be.event as { calendar_api_id?: string }).calendar_api_id = 'cal-UGDktH7dp8kRqiv'
+		const global = luma('gl', 'Protest somewhere', '2026-04-01T12:00:00Z', { city: 'Somewhere' })
+		;(global.event as { calendar_api_id?: string }).calendar_api_id = 'cal-E1qhLPs5IvlQr8S'
+		expect(mergePastEvents([], [be, global]).map((row) => row.countries)).toEqual([
+			['BE'],
+			['online']
+		])
+	})
+})

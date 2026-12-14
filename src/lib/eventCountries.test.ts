@@ -45,8 +45,7 @@ describe('matchesCountry', () => {
 		expect(matchesCountry(['GB', 'DE'], 'DE')).toBe(true)
 		expect(matchesCountry([ONLINE], 'GB')).toBe(false)
 		expect(matchesCountry([], ALL)).toBe(true)
-		// Country unknown: shown under every option rather than lost
-		expect(matchesCountry([], 'GB')).toBe(true)
+		expect(matchesCountry([], 'GB')).toBe(false)
 	})
 })
 

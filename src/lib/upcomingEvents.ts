@@ -64,8 +64,10 @@ export function lumaKey(urlOrSlug: string): string {
 	return match ? match[1] : urlOrSlug.trim()
 }
 
-/** The countries an upcoming event counts under: its country, Online when it has no place, or none when unknown */
+/**
+ * The countries an upcoming event counts under: its country (see lumaCountryCode, which gives chapter events without
+ * an address their chapter's country), else Online
+ */
 export function upcomingEventCountries(event: Pick<Event, 'country_code' | 'place'>): string[] {
-	if (event.country_code) return [event.country_code.toUpperCase()]
-	return event.place === 'Online' ? [ONLINE] : []
+	return event.country_code ? [event.country_code.toUpperCase()] : [ONLINE]
 }
