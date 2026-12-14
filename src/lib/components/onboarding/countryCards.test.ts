@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { onboardingMessages } from './messages.js'
-import { ACTION_HUB_URL, PAUSEAI_UK_EVENTS_URL, volunteerCard } from './volunteerCard.js'
+import {
+	ACTION_HUB_URL,
+	emailRepsCard,
+	EMAIL_BUILDER_PATH,
+	PAUSEAI_UK_EVENTS_URL,
+	PAUSEAI_UK_PM_LETTER_URL,
+	volunteerCard
+} from './countryCards.js'
 
 describe('volunteer card', () => {
 	it('sends UK residents to the PauseAI UK events calendar', () => {
@@ -28,6 +35,34 @@ describe('volunteer card', () => {
 			}
 			expect(msgs.onboarding_action_hub_title, locale).toContain('Action Hub')
 			expect(JSON.stringify(msgs), locale).not.toMatch(/catalyse/i)
+		}
+	})
+})
+
+describe('email your representatives card', () => {
+	it("sends UK residents to PauseAI UK's tool for emailing their MP", () => {
+		const card = emailRepsCard('United Kingdom')
+		expect(card.href).toBe('https://pauseai.uk/campaigns/regulate-letter-pm')
+		expect(card.href).toBe(PAUSEAI_UK_PM_LETTER_URL)
+		expect(onboardingMessages.en[card.title]).toContain('MP')
+	})
+
+	it('sends everyone else, and an unknown country, to the Email Builder', () => {
+		for (const country of ['Germany', 'United States', 'Ireland', '']) {
+			const card = emailRepsCard(country)
+			expect(card.href, country).toBe('/email-builder')
+			expect(card.href, country).toBe(EMAIL_BUILDER_PATH)
+			expect(card.title, country).toBe('onboarding_action_email_reps_title')
+		}
+	})
+
+	it('has wording for both cards in every language', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const country of ['United Kingdom', 'France']) {
+				const { title, sub } = emailRepsCard(country)
+				expect(msgs[title], `${locale} ${country}`).toBeTruthy()
+				expect(msgs[sub], `${locale} ${country}`).toBeTruthy()
+			}
 		}
 	})
 })

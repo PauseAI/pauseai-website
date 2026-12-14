@@ -636,6 +636,8 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_action_hub_sub: string
 	onboarding_action_uk_events_title: string
 	onboarding_action_uk_events_sub: string
+	onboarding_action_uk_email_mp_title: string
+	onboarding_action_uk_email_mp_sub: string
 	onboarding_action_petitions_title: string
 	onboarding_action_petitions_sub: string
 	onboarding_action_donate_title: string
@@ -847,6 +849,9 @@ const en: OnboardingMessages = {
 	onboarding_action_uk_events_title: 'PauseAI UK events — join one near you',
 	onboarding_action_uk_events_sub:
 		'See what PauseAI UK has coming up, from local meetups to protests, and sign up.',
+	onboarding_action_uk_email_mp_title: 'Email your MP: regulate AI developers now',
+	onboarding_action_uk_email_mp_sub:
+		"Use PauseAI UK's tool to ask your MP to back its letter urging the Prime Minister to regulate frontier AI.",
 	onboarding_action_petitions_title: 'Sign the petitions',
 	onboarding_action_petitions_sub:
 		'Add your name alongside thousands of others calling for safer AI.',
@@ -1069,6 +1074,10 @@ const de: OnboardingMessages = {
 	onboarding_action_uk_events_title: 'Veranstaltungen von PauseAI UK: Mach in deiner Nähe mit',
 	onboarding_action_uk_events_sub:
 		'Sieh dir an, was bei PauseAI UK ansteht, von lokalen Treffen bis zu Protesten, und melde dich an.',
+	onboarding_action_uk_email_mp_title:
+		'Schreib deinem Abgeordneten: KI-Entwickler jetzt regulieren',
+	onboarding_action_uk_email_mp_sub:
+		'Nutze das Tool von PauseAI UK und bitte deinen Abgeordneten im britischen Parlament, den Brief an den Premierminister zur Regulierung von Frontier-KI zu unterstützen.',
 	onboarding_action_petitions_title: 'Unterschreib unsere Petitionen',
 	onboarding_action_petitions_sub:
 		'Schon Tausende fordern mit ihrer Unterschrift mehr KI-Sicherheit. Setz deinen Namen dazu.',
@@ -1290,6 +1299,10 @@ const fr: OnboardingMessages = {
 	onboarding_action_uk_events_title: 'Événements de PauseAI UK — participe près de chez toi',
 	onboarding_action_uk_events_sub:
 		'Découvre les prochains événements de PauseAI UK, des rencontres locales aux manifestations, et inscris-toi.',
+	onboarding_action_uk_email_mp_title:
+		'Écris à ton député : réguler les développeurs d’IA maintenant',
+	onboarding_action_uk_email_mp_sub:
+		'Avec l’outil de PauseAI UK, demande à ton député britannique de soutenir sa lettre appelant le Premier ministre à réguler l’IA de pointe.',
 	onboarding_action_petitions_title: 'Signe les pétitions',
 	onboarding_action_petitions_sub:
 		"Ajoute ton nom à ceux de milliers d'autres personnes appelant à une IA plus sûre.",
@@ -1509,6 +1522,10 @@ const es: OnboardingMessages = {
 	onboarding_action_uk_events_title: 'Eventos de PauseAI UK: participa cerca de ti',
 	onboarding_action_uk_events_sub:
 		'Mira lo que PauseAI UK tiene próximamente, desde encuentros locales hasta protestas, e inscríbete.',
+	onboarding_action_uk_email_mp_title:
+		'Escribe a tu diputado: regular ya a los desarrolladores de IA',
+	onboarding_action_uk_email_mp_sub:
+		'Usa la herramienta de PauseAI UK para pedir a tu diputado británico que apoye su carta al primer ministro para regular la IA de frontera.',
 	onboarding_action_petitions_title: 'Firma las peticiones',
 	onboarding_action_petitions_sub:
 		'Suma tu nombre al de miles de personas que piden una IA más segura.',
@@ -1726,6 +1743,10 @@ const it: OnboardingMessages = {
 	onboarding_action_uk_events_title: 'Eventi di PauseAI UK — partecipa vicino a te',
 	onboarding_action_uk_events_sub:
 		'Scopri i prossimi eventi di PauseAI UK, dagli incontri locali alle proteste, e iscriviti.',
+	onboarding_action_uk_email_mp_title:
+		'Scrivi al tuo deputato: regolamentare subito chi sviluppa l’IA',
+	onboarding_action_uk_email_mp_sub:
+		'Usa lo strumento di PauseAI UK per chiedere al tuo deputato britannico di sostenere la sua lettera al Primo Ministro per regolamentare l’IA di frontiera.',
 	onboarding_action_petitions_title: 'Firma le petizioni',
 	onboarding_action_petitions_sub:
 		"Aggiungi il tuo nome a quello di migliaia di altre persone che chiedono un'IA più sicura.",
