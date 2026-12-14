@@ -48,6 +48,7 @@
 		saveSignupFromPost,
 		keptIntent,
 		resumedIntentKey,
+		reapplyPickedUpIntent,
 		browseDropped,
 		droppedIntent,
 		afterChapterAnswerMissing,
@@ -257,6 +258,8 @@
 	let pickedUp: SavedSignup | null = null
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
+	// Whether the person has ticked or unticked Volunteer or Lead since the pick-up.
+	let intentTouched = false
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -576,6 +579,7 @@
 		// Only a request made on a version 3 form is kept (keptIntent): a version 2
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
+		intentTouched = false
 		rowIntent = keptIntent(saved, basics.country)
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
@@ -604,6 +608,7 @@
 		dropped = null
 		pickedUp = null
 		appliedFor = null
+		intentTouched = false
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -618,10 +623,11 @@
 		// country (kept), so the post sends only what is on screen and the person can
 		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
 		// nothing has been sent, so a trip through another country doesn't lose it.
-		// Only on the pick-up and when the country has changed since, so the person's own
-		// untick survives Back and Continue.
+		// Only on the pick-up, and after a change of country while the person hasn't
+		// touched the Volunteer or Lead boxes, so their own picks survive Back, Continue
+		// and a change of country (reapplyPickedUpIntent).
 		const picked = saved ?? (resumed ? pickedUp : null)
-		if (picked && (saved || appliedFor !== basics.country)) {
+		if (picked && reapplyPickedUpIntent(!!saved, appliedFor, basics.country, intentTouched)) {
 			appliedFor = basics.country
 			setIntent(resumedIntentKey(picked, basics.country))
 			rowIntent = keptIntent(picked, basics.country)
@@ -1152,6 +1158,7 @@
 							inTouch(msgs, option.key, contact),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
 							() => {
+								intentTouched = true
 								if (option.key === 'volunteer') volunteerTicked = !volunteerTicked
 								else leadTicked = !leadTicked
 								syncIntent()

@@ -10,6 +10,7 @@ import {
 	keptIntent,
 	droppedIntent,
 	resumedIntentKey,
+	reapplyPickedUpIntent,
 	browseDropped,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -228,6 +229,17 @@ describe('signupResume', () => {
 			})
 		)
 		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+	})
+
+	it("re-applies a picked-up request on a change of country, never over the person's picks", () => {
+		// The pick-up itself always sets the boxes.
+		expect(reapplyPickedUpIntent(true, 'France', 'France', true)).toBe(true)
+		// Back and Continue with the same country: their boxes stand.
+		expect(reapplyPickedUpIntent(false, 'France', 'France', false)).toBe(false)
+		// Another country, boxes untouched: set again for it.
+		expect(reapplyPickedUpIntent(false, 'France', 'Germany', false)).toBe(true)
+		// Another country after they ticked or unticked one: their picks stand.
+		expect(reapplyPickedUpIntent(false, 'France', 'Germany', true)).toBe(false)
 	})
 
 	it("tells the browse card about the dropped request of the email it's for", () => {

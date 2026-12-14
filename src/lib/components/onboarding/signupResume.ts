@@ -89,6 +89,20 @@ export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey
 	return kept ? intentKey(kept) : null
 }
 
+// Whether step 2's Volunteer and Lead boxes are set from a picked-up request on this
+// Continue: on the pick-up itself, and after a change of country (its line names
+// another chapter) while the person hasn't touched those boxes; never over their own
+// picks.
+export function reapplyPickedUpIntent(
+	pickedUpNow: boolean,
+	appliedFor: string | null,
+	country: string,
+	touched: boolean
+): boolean {
+	if (pickedUpNow) return true
+	return !touched && appliedFor !== country
+}
+
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
 // US, which offers neither (the form shows its note instead).
 export function droppedIntent(saved: SavedSignup, country: string): 'Volunteer' | 'Lead' | null {
