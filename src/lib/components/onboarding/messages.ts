@@ -745,6 +745,9 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	// CiviCRM kept an earlier No over a tick of the chapter box and saved nothing
 	// (`chapterAnswerHeld`, a 409): only staff change it.
 	onboarding_chapter_answer_held: string
+	// The browse card on an earlier signup it can't record the email choice for (made
+	// on an older form): nothing was saved; where to make the choice instead.
+	onboarding_email_choice_not_saved: string
 }
 
 const en: OnboardingMessages = {
@@ -963,7 +966,9 @@ const en: OnboardingMessages = {
 	onboarding_error_generic: 'Something went wrong. Please try again.',
 	onboarding_error_unexpected: 'An unexpected error occurred. Please try again.',
 	onboarding_form_outdated: 'This form has been updated. Please reload the page and submit again.',
-	onboarding_chapter_answer_held: `We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email ${PRIVACY_EMAIL} and our team will update it. If you ticked other boxes, untick the chapter box and submit again to save those.`
+	onboarding_chapter_answer_held: `We've kept your earlier answer about sharing your details with your local chapter, so this wasn't saved. To change that answer, email ${PRIVACY_EMAIL} and our team will update it. If you ticked other boxes, untick the chapter box and submit again to save those.`,
+	onboarding_email_choice_not_saved:
+		"Your email choice wasn't saved here, as your earlier signup used an older version of this form. Please use the join form to make it, or the unsubscribe link in any of our emails to stop them."
 }
 
 const de: OnboardingMessages = {
@@ -1194,7 +1199,9 @@ const de: OnboardingMessages = {
 	onboarding_error_unexpected: 'Es gab einen unerwarteten Fehler. Versuch es bitte noch einmal.',
 	onboarding_form_outdated:
 		'Dieses Formular wurde aktualisiert. Bitte lade die Seite neu und sende es erneut ab.',
-	onboarding_chapter_answer_held: `Wir haben deine frühere Antwort zur Weitergabe deiner Daten an deine lokale Gruppe beibehalten, daher wurde dies nicht gespeichert. Um diese Antwort zu ändern, schreib an ${PRIVACY_EMAIL}, dann passt unser Team sie an. Wenn du weitere Kästchen angekreuzt hast, entferne das Häkchen bei der Gruppe und sende erneut ab, um diese zu speichern.`
+	onboarding_chapter_answer_held: `Wir haben deine frühere Antwort zur Weitergabe deiner Daten an deine lokale Gruppe beibehalten, daher wurde dies nicht gespeichert. Um diese Antwort zu ändern, schreib an ${PRIVACY_EMAIL}, dann passt unser Team sie an. Wenn du weitere Kästchen angekreuzt hast, entferne das Häkchen bei der Gruppe und sende erneut ab, um diese zu speichern.`,
+	onboarding_email_choice_not_saved:
+		'Deine E-Mail-Auswahl wurde hier nicht gespeichert, weil deine frühere Anmeldung eine ältere Version dieses Formulars genutzt hat. Triff sie bitte über das Beitrittsformular, oder nutze den Abmeldelink in einer unserer E-Mails, um sie zu beenden.'
 }
 
 const fr: OnboardingMessages = {
@@ -1424,7 +1431,9 @@ const fr: OnboardingMessages = {
 	onboarding_error_unexpected: "Une erreur inattendue s'est produite. Merci de réessayer.",
 	onboarding_form_outdated:
 		'Ce formulaire a été mis à jour. Recharge la page et envoie-le à nouveau.',
-	onboarding_chapter_answer_held: `Nous avons conservé ta réponse précédente sur le partage de tes données avec ton groupe local, donc ceci n'a pas été enregistré. Pour modifier cette réponse, écris à ${PRIVACY_EMAIL} et notre équipe la mettra à jour. Si tu as coché d'autres cases, décoche celle du groupe et envoie à nouveau pour les enregistrer.`
+	onboarding_chapter_answer_held: `Nous avons conservé ta réponse précédente sur le partage de tes données avec ton groupe local, donc ceci n'a pas été enregistré. Pour modifier cette réponse, écris à ${PRIVACY_EMAIL} et notre équipe la mettra à jour. Si tu as coché d'autres cases, décoche celle du groupe et envoie à nouveau pour les enregistrer.`,
+	onboarding_email_choice_not_saved:
+		"Ton choix d'e-mails n'a pas été enregistré ici, car ton inscription précédente utilisait une ancienne version de ce formulaire. Fais-le avec le formulaire d'adhésion, ou utilise le lien de désinscription dans l'un de nos e-mails pour les arrêter."
 }
 
 const es: OnboardingMessages = {
@@ -1653,7 +1662,9 @@ const es: OnboardingMessages = {
 	onboarding_error_unexpected: 'Se ha producido un error inesperado. Inténtalo de nuevo.',
 	onboarding_form_outdated:
 		'Este formulario se ha actualizado. Recarga la página y vuelve a enviarlo.',
-	onboarding_chapter_answer_held: `Hemos mantenido tu respuesta anterior sobre compartir tus datos con tu grupo local, así que esto no se ha guardado. Para cambiar esa respuesta, escribe a ${PRIVACY_EMAIL} y nuestro equipo la actualizará. Si marcaste otras casillas, desmarca la del grupo y vuelve a enviar para guardarlas.`
+	onboarding_chapter_answer_held: `Hemos mantenido tu respuesta anterior sobre compartir tus datos con tu grupo local, así que esto no se ha guardado. Para cambiar esa respuesta, escribe a ${PRIVACY_EMAIL} y nuestro equipo la actualizará. Si marcaste otras casillas, desmarca la del grupo y vuelve a enviar para guardarlas.`,
+	onboarding_email_choice_not_saved:
+		'Tu elección de correos no se ha guardado aquí, porque tu inscripción anterior usó una versión antigua de este formulario. Hazla con el formulario de inscripción, o usa el enlace para darte de baja en cualquiera de nuestros correos para dejar de recibirlos.'
 }
 
 const it: OnboardingMessages = {
@@ -1879,7 +1890,9 @@ const it: OnboardingMessages = {
 	onboarding_error_unexpected: 'Si è verificato un errore imprevisto. Riprova.',
 	onboarding_form_outdated:
 		'Questo modulo è stato aggiornato. Ricarica la pagina e invialo di nuovo.',
-	onboarding_chapter_answer_held: `Abbiamo mantenuto la tua risposta precedente sulla condivisione dei tuoi dati con il tuo gruppo locale, quindi questo non è stato salvato. Per cambiare quella risposta, scrivi a ${PRIVACY_EMAIL} e il nostro team la aggiornerà. Se hai selezionato altre caselle, togli la spunta da quella del gruppo e invia di nuovo per salvarle.`
+	onboarding_chapter_answer_held: `Abbiamo mantenuto la tua risposta precedente sulla condivisione dei tuoi dati con il tuo gruppo locale, quindi questo non è stato salvato. Per cambiare quella risposta, scrivi a ${PRIVACY_EMAIL} e il nostro team la aggiornerà. Se hai selezionato altre caselle, togli la spunta da quella del gruppo e invia di nuovo per salvarle.`,
+	onboarding_email_choice_not_saved:
+		"La tua scelta sulle e-mail non è stata salvata qui, perché la tua iscrizione precedente usava una versione precedente di questo modulo. Falla con il modulo di adesione, oppure usa il link per annullare l'iscrizione in una delle nostre e-mail per interromperle."
 }
 
 export const onboardingMessages: Record<string, OnboardingMessages> = { en, de, fr, es, it }

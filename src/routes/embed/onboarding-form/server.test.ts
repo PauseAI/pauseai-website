@@ -1119,31 +1119,31 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			chapter_share_wording: BOX_UK_YES
 		}
 		const result = await submit(browse)
-		expect(result).toMatchObject({ success: true })
+		// On a version 2 row the email choice would also mean chapter mail: nothing is
+		// saved, and the person is told so rather than shown a success.
+		expect(result.status).toBe(409)
+		expect(result.data?.emailChoiceNotSaved).toBe(true)
+		expect(updateRecord).not.toHaveBeenCalled()
+		// On a version 3 row the email choice is stamped, still without a Form version.
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
+		expect(await submit(browse)).toMatchObject({ success: true })
 		const written = writtenFields(updateRecord)
-		// On a version 2 row the email choice would also mean chapter mail: not written.
-		expect(written).not.toHaveProperty('Email subscription')
-		// Nor a new country, which would leave the old chapter answer standing for it.
-		expect(written).not.toHaveProperty('Country')
-		// Intent, the chapter answer and the launch notice are left as they are, and the
-		// version 2 row isn't moved to version 3 (no Form version, no stamp).
+		expect(written['Email subscription']).toBe(true)
+		// Intent, the chapter answer, the launch notice and the country are left as they
+		// are, and no Form version is sent.
 		for (const field of [
 			'Intent',
 			'GDPR chapter share permission',
 			'GDPR chapter share wording',
 			'Chapter launch notice',
 			'Form version',
-			'Consent version'
+			'Country'
 		]) {
 			expect(written, field).not.toHaveProperty(field)
 		}
-		// On a version 3 row the email choice is stamped, still without a Form version.
-		getRecord.mockResolvedValue({
-			...row('United Kingdom', false, BOX_UK),
-			'Form version': FORM_VERSION
-		})
-		await submit(browse)
-		expect(writtenFields(updateRecord)['Email subscription']).toBe(true)
 		expect(writtenFields(updateRecord)['Consent version']).toBe(`${CONSENT_VERSION}/browse`)
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Form version')
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent')

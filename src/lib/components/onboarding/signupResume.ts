@@ -244,6 +244,7 @@ export function failureMessage(
 		| 'onboarding_form_outdated'
 		| 'onboarding_chapter_answer_held'
 		| 'onboarding_us_note'
+		| 'onboarding_email_choice_not_saved'
 		| 'onboarding_error_generic'
 	>
 ): string {
@@ -252,6 +253,7 @@ export function failureMessage(
 	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
 	// The step 1 note, as plain text for the toast.
 	if (data?.usVolunteering === true) return usNoteText(msgs)
+	if (data?.emailChoiceNotSaved === true) return msgs.onboarding_email_choice_not_saved
 	const message = data?.message
 	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
 }

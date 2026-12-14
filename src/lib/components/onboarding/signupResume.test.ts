@@ -164,6 +164,9 @@ describe('signupResume', () => {
 			expect(failureMessage({ chapterAnswerHeld: true, message: 'English' }, msgs), locale).toBe(
 				msgs.onboarding_chapter_answer_held
 			)
+			expect(failureMessage({ emailChoiceNotSaved: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_email_choice_not_saved
+			)
 			// The US note, as plain text.
 			const us = failureMessage({ usVolunteering: true, message: 'English' }, msgs)
 			expect(us, locale).toContain('People for a Pause')

@@ -121,6 +121,9 @@ const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: tru
 // The English copy is the form's own, so the two never drift apart.
 const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
 const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
+// The browse card's email choice on a signup it can't record it for (an older form's):
+// the form's own English copy.
+const EMAIL_CHOICE_NOT_SAVED = onboardingMessages.en.onboarding_email_choice_not_saved
 // The form's own English copy, as for CHAPTER_ANSWER_HELD.
 const US_VOLUNTEERING = usNoteText(onboardingMessages.en)
 // Far above the longest wording any locale renders; only stops a bloated post.
@@ -526,8 +529,10 @@ export const actions: Actions = {
 		// mail. So it is written only to a row known to follow version 3: an Airtable row
 		// that says so, or a signup key the form saved under version 3 (`held_v3`; CiviCRM
 		// keeps it only for a version 3 contact anyway).
+		// Where it can't be, nothing is saved and the person is told, rather than shown a
+		// success they'd read as their choice being recorded.
 		if (browseHeld && !(toCrm ? data.get('held_v3') === '1' : storedFormVersion >= FORM_VERSION)) {
-			delete fields['Email subscription']
+			return fail(409, { message: EMAIL_CHOICE_NOT_SAVED, emailChoiceNotSaved: true })
 		}
 		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
 			return formOutdated()
