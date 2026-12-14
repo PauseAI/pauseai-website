@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { chapterShareWording, shownAnswer, type ChapterQuestion } from './chapterShare'
 	import type { ChapterAnswer } from './options'
+	import ChapterBoxContact from './ChapterBoxContact.svelte'
 
 	let {
 		question,
@@ -80,6 +81,7 @@
 					<span class="box-body" id="{id}-body">{question.body}</span>
 				</span>
 			</button>
+			<ChapterBoxContact contact={question.contact ?? ''} />
 		</div>
 	{/key}
 {:else if question.kind === 'none' && question.yes}

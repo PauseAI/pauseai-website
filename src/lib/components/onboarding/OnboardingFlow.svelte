@@ -14,6 +14,7 @@
 	import type { OnboardingModeApiResponse } from '$api/onboarding-mode/+server.js'
 	import { toast } from 'svelte-french-toast'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
+	import ChapterBoxContact from './ChapterBoxContact.svelte'
 	import Socials from '$lib/components/Socials.svelte'
 	import Combobox from '$lib/components/Combobox.svelte'
 	import Turnstile from '$lib/components/Turnstile.svelte'
@@ -1069,6 +1070,7 @@
 										answer: answerForCountry === 'yes' ? 'no' : 'yes'
 									})
 							)}
+							<ChapterBoxContact contact={chapterQ.contact ?? ''} />
 						{/if}
 						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(

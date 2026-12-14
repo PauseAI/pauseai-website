@@ -3,6 +3,7 @@
 // sharing".
 import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
 import {
+	PRIVACY_EMAIL,
 	onboardingMessages,
 	retiredBoxWordings,
 	retiredChapterWordings,
@@ -37,6 +38,16 @@ export type ChapterQuestion = {
 	body: string
 	yes: string
 	no: string
+	// A box's fixed contact line under it (chapterBoxContact), stored as its last line;
+	// '' for the others and for retired box texts, which had none.
+	contact?: string
+}
+
+// The line under the chapter box that makes the sender reachable, as stored (the
+// form links the policy name to /privacy). Fixed text, no live data, so the server
+// can check it against its own copy. See onboarding_chapter_box_contact_lead.
+export function chapterBoxContact(msgs: OnboardingMessages): string {
+	return `${msgs.onboarding_chapter_box_contact_lead} ${PRIVACY_EMAIL} · ${msgs.onboarding_chapter_box_contact_policy}`
 }
 
 // The chapter list names a chapter only by its country, so a chapter
@@ -114,7 +125,8 @@ export function chapterQuestion(
 						? msgs.onboarding_chapter_box_body(chapter)
 						: msgs.onboarding_chapter_box_body_local(chapter, country),
 					yes: msgs.onboarding_chapter_box_label(chapter),
-					no: msgs.onboarding_chapter_box_label(chapter)
+					no: msgs.onboarding_chapter_box_label(chapter),
+					contact: chapterBoxContact(msgs)
 				}
 			: {
 					kind: 'none',
@@ -197,7 +209,11 @@ export function shownAnswer(
 export function chapterShareWording(question: ChapterQuestion, answer: ChapterAnswer): string {
 	if (question.kind === 'none') return question.no
 	if (question.kind === 'box') {
-		return [`${answer === 'yes' ? TICKED_PREFIX : NOT_TICKED_PREFIX}${question.yes}`, question.body]
+		return [
+			`${answer === 'yes' ? TICKED_PREFIX : NOT_TICKED_PREFIX}${question.yes}`,
+			question.body,
+			question.contact ?? ''
+		]
 			.filter(Boolean)
 			.join('\n')
 	}

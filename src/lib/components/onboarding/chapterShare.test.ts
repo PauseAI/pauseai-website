@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	followUp,
+	chapterBoxContact,
 	chapterName,
 	chapterQuestion,
 	chapterShareWording,
@@ -22,8 +23,23 @@ describe('the chapter email box', () => {
 			heading: '',
 			body: "We'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.",
 			yes: label,
-			no: label
+			no: label,
+			contact: 'Questions, or to stop: privacy@pauseai.info · Privacy policy'
 		})
+	})
+
+	it('puts a fixed line under the box saying how to reach PauseAI, in every locale', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const box = chapterQuestion(msgs, 'box', 'France', 'Pause IA')!
+			expect(box.contact, locale).toBe(chapterBoxContact(msgs))
+			expect(box.contact, locale).toContain('privacy@pauseai.info · ')
+			// The same for every chapter: fixed text the server checks, no live data.
+			expect(chapterQuestion(msgs, 'box', 'Germany', 'PauseAI Deutschland')!.contact).toBe(
+				box.contact
+			)
+		}
+		// Where there is no box, there is no line.
+		expect(chapterQuestion(en, 'box', 'Portugal', null)!.contact).toBeUndefined()
 	})
 
 	it('says a separate organisation only for a chapter that is its own legal entity', () => {
@@ -149,8 +165,10 @@ describe('the chapter email box', () => {
 
 	it('stores the label marked ticked or not, and the line under it', () => {
 		const box = chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')!
-		expect(chapterShareWording(box, 'yes')).toBe(`[ticked] ${box.yes}\n${box.body}`)
-		expect(chapterShareWording(box, 'no')).toBe(`[not ticked] ${box.yes}\n${box.body}`)
+		expect(chapterShareWording(box, 'yes')).toBe(`[ticked] ${box.yes}\n${box.body}\n${box.contact}`)
+		expect(chapterShareWording(box, 'no')).toBe(
+			`[not ticked] ${box.yes}\n${box.body}\n${box.contact}`
+		)
 	})
 
 	it('accepts only the box wordings for the box, and none of version 2', () => {
