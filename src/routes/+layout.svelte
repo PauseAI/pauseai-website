@@ -299,8 +299,9 @@
 		}}
 	/>
 
-	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list. -->
-	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
+	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list.
+	     /statement has its sign form in a right-hand sidebar, which leaves no room for one. -->
+	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes', '/statement'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
 		<Toc />
 	{/if}
 

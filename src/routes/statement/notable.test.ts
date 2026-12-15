@@ -10,9 +10,8 @@ describe('NotableSignatories', () => {
 	it('renders every notable signatory with their distinction, affiliation and country', () => {
 		const { body } = render(NotableSignatories)
 		expect(notableSignatories.length).toBeGreaterThan(0)
-		expect(body).toContain(`Notable signatories (${notableSignatories.length})`)
+		expect(body).toContain(`${notableSignatories.length} notable signatories`)
 		for (const { name, country, distinction, affiliation } of notableSignatories) {
-			expect(body).toContain(`<h3 class="name toc-exclude svelte-`)
 			expect(body).toContain(escape(name))
 			expect(body).toContain(escape(country))
 			expect(body).toContain(escape(distinction))
@@ -20,7 +19,7 @@ describe('NotableSignatories', () => {
 		}
 	})
 
-	it('shows an affiliation line only for signatories that have one', () => {
+	it('joins distinction, affiliation and country, skipping a missing affiliation', () => {
 		const { body } = render(NotableSignatories, {
 			props: {
 				signatories: [
@@ -29,8 +28,8 @@ describe('NotableSignatories', () => {
 				]
 			}
 		})
-		expect(body.match(/class="affiliation/g)).toHaveLength(1)
-		expect(body).toContain('Some University')
+		expect(body).toContain('D · Some University · X')
+		expect(body).toContain('D · Y')
 		expect(body).not.toContain('undefined')
 	})
 
@@ -40,25 +39,21 @@ describe('NotableSignatories', () => {
 		expect(body.match(/Same Name/g)).toHaveLength(2)
 	})
 
+	it('says "signatory" for a list of one', () => {
+		const { body } = render(NotableSignatories, {
+			props: { signatories: [{ name: 'A', country: 'B', distinction: 'C' }] }
+		})
+		expect(body).toContain('1 notable signatory<')
+	})
+
 	it('counts the signatories it is given in the heading', () => {
 		const one = { name: 'A', country: 'B', distinction: 'C' }
 		const { body } = render(NotableSignatories, { props: { signatories: [one, one, one] } })
-		expect(body).toContain('Notable signatories (3)')
-	})
-
-	it('is a labelled, keyboard-scrollable carousel with labelled arrow buttons', () => {
-		const { body } = render(NotableSignatories)
-		const headingId = body.match(/<h2 id="([^"]+)"/)?.[1]
-		expect(headingId).toBeTruthy()
-		expect(body).toContain(`<section class="notable svelte-`)
-		expect(body).toMatch(new RegExp(`<section[^>]*aria-labelledby="${headingId}"`))
-		expect(body).toMatch(new RegExp(`<ul id="${headingId}-track"[^>]*tabindex="0"`))
-		expect(body).toMatch(/<button[^>]*aria-label="Previous notable signatories"/)
-		expect(body).toMatch(/<button[^>]*aria-label="Next notable signatories"/)
+		expect(body).toContain('3 notable signatories')
 	})
 
 	it('renders nothing when the list is empty', () => {
 		const { body } = render(NotableSignatories, { props: { signatories: [] } })
-		expect(body).not.toMatch(/Notable signatories/)
+		expect(body).not.toMatch(/notable signator/)
 	})
 })
