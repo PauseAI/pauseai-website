@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { meta } from './meta'
+	import NotableSignatories from './NotableSignatories.svelte'
 	import Signatory from './signatory.svelte'
 	import StatementForm from './StatementForm.svelte'
 	import type { PageData } from './$types'
@@ -46,6 +47,8 @@
 	the training of the most powerful general AI systems, until we know how to build them safely and
 	keep them under democratic control.
 </blockquote>
+
+<NotableSignatories />
 
 <StatementForm>
 	{#snippet counter()}
