@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { meta } from './meta'
+	import FloatingSignButton from './FloatingSignButton.svelte'
 	import NotableSignatories from './NotableSignatories.svelte'
 	import Signatory from './signatory.svelte'
 	import StatementForm from './StatementForm.svelte'
@@ -28,6 +29,7 @@
 	// by scrolling the page (an inner scroll box would clip the country dropdown).
 	let windowHeight = $state(0)
 	let sidebarHeight = $state(0)
+	let sidebar = $state<HTMLElement>()
 	const stickyGap = 16
 	let sidebarTop = $derived(
 		windowHeight ? Math.min(stickyGap, windowHeight - sidebarHeight - stickyGap) : stickyGap
@@ -71,7 +73,12 @@
 			</div>
 		</div>
 
-		<aside class="sign" bind:clientHeight={sidebarHeight} style:--sidebar-top="{sidebarTop}px">
+		<aside
+			class="sign"
+			bind:this={sidebar}
+			bind:clientHeight={sidebarHeight}
+			style:--sidebar-top="{sidebarTop}px"
+		>
 			<StatementForm>
 				{#snippet counter()}
 					<p class="counter">
@@ -143,6 +150,7 @@
 			{/if}
 		</div>
 	</div>
+	<FloatingSignButton target={sidebar} />
 </div>
 
 <style>
