@@ -150,7 +150,7 @@
 	   sign form in a sidebar that stays in view while scrolling the signatories. */
 	.page {
 		--sidebar-width: 20rem;
-		--wide-width: min(100dvw - 2 * var(--page-gutter), 72rem);
+		--wide-width: min(100dvw - 2 * var(--page-gutter, 3rem), 72rem);
 	}
 
 	.layout {
