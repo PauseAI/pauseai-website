@@ -14,6 +14,8 @@ Since February 2024, PauseAI is a [registered non-profit foundation](/legal).
 
 ## How to donate to PauseAI
 
+If you would like to give more than $10,000 (or the equivalent in your currency), please email [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first.
+
 Whether your donation is tax-deductible depends on your country: see [tax-deductible donations](/tax-deductible-donations).
 
 ### IBAN Bank transfer (no fees)
