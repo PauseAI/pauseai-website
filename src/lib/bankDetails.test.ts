@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-const posts = import.meta.glob('/src/posts/{donate,legal}.md', {
+const posts = import.meta.glob<string>('/src/posts/{donate,legal}.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true
-}) as Record<string, string>
+})
 
 /** The first IBAN-shaped value after `label` on a line, with spaces removed. */
 function ibanAfter(markdown: string, label: string): string | undefined {
