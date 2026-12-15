@@ -59,7 +59,15 @@ describe('chapter field defaults', () => {
 	})
 
 	it('prints pauseai.info when the chapter link is a group chat', () => {
-		expect(printableLink(getChapter('Netherlands'))).toBe('pauseai.info/join')
+		const groupChat = {
+			...GLOBAL_CHAPTER,
+			id: 'Netherlands',
+			label: 'Netherlands (Nederland)',
+			country: 'Netherlands',
+			link: 'https://chat.whatsapp.com/EOGvhoPCiCqDqwuf9JUxtB',
+			shortName: 'Nederland'
+		}
+		expect(printableLink(groupChat)).toBe('pauseai.info/join')
 	})
 
 	it('keeps every default within its field', () => {
