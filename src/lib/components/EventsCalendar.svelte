@@ -1,0 +1,162 @@
+<script lang="ts">
+	import Link from '$lib/components/Link.svelte'
+	import type { CalendarResponse, Event } from '$api/calendar/+server'
+	import {
+		coverThumbnail,
+		eventUrl,
+		formatEventStart,
+		LUMA_CALENDAR_URL,
+		upcomingEventCountries,
+		upcomingSelection,
+		eventPlaceLabel
+	} from '$lib/upcomingEvents'
+	import { ALL, matchesCountry } from '$lib/eventCountries'
+	import { onMount } from 'svelte'
+
+	/** How many upcoming events to list; the rest are on Luma */
+	const MAX_EVENTS = 20
+
+	interface Props {
+		/** On /events itself: point to Luma (where RSVPs live) instead of back to /events */
+		onEventsPage?: boolean
+		/** Show only events in this country (see $lib/eventCountries) */
+		country?: string
+		/** Called once the events have loaded, all of them, before the country filter */
+		onload?: (events: Event[]) => void
+		/** False while the page is still choosing the country, so the list doesn't jump */
+		ready?: boolean
+	}
+
+	let { onEventsPage = false, country = ALL, onload, ready = true }: Props = $props()
+	let showAll = $state(false)
+
+	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
+	// between deploys. /api/calendar is a function that reads PauseAI's and every chapter's Luma calendar (cached
+	// for an hour); the communities map asks for the same 30 days.
+	let allEvents = $state<Event[] | null>(null)
+	// On /events: the next 30 days in the chosen country, or its next 5 events if that's more. Elsewhere (the
+	// communities page) the list is the next 30 days, as asked of the API.
+	let selected = $derived(
+		(ready ? allEvents : null)?.filter((event) =>
+			matchesCountry(upcomingEventCountries(event), country)
+		) ?? null
+	)
+	let chosen = $derived(selected && (onEventsPage ? upcomingSelection(selected) : selected))
+	let events = $derived(chosen && (showAll ? chosen : chosen.slice(0, MAX_EVENTS)))
+	let hidden = $derived(chosen && events ? chosen.length - events.length : 0)
+	let failed = $state(false)
+
+	onMount(async () => {
+		try {
+			// /events reads every upcoming event (the Luma calls are the same either way; the window only filters)
+			const response = await fetch(onEventsPage ? '/api/calendar' : '/api/calendar?days=30')
+			if (!response.ok) throw new Error(response.statusText)
+			const data = (await response.json()) as CalendarResponse
+			allEvents = data.entries.map((entry) => entry.event)
+			onload?.(allEvents)
+		} catch (error) {
+			console.error('Failed to fetch events:', error)
+			failed = true
+		}
+	})
+</script>
+
+<p class="status" class:listed={events && events.length > 0} aria-live="polite">
+	{#if failed}
+		We couldn't load the list of events just now.
+	{:else if events === null}
+		Loading upcoming events…
+	{:else if events.length === 0}
+		{onEventsPage
+			? 'There are no upcoming events on our calendar yet.'
+			: 'There are no events in the next 30 days on our calendar yet.'}
+	{/if}
+</p>
+
+{#if events && events.length > 0}
+	<ul class="events">
+		{#each events as event (`${event.url}|${String(event.start_at)}|${event.name}`)}
+			<li>
+				<div class="text">
+					<Link href={eventUrl(event)}>{event.name}</Link>
+					<span class="meta">
+						{[formatEventStart(event), eventPlaceLabel(event)].filter(Boolean).join(' · ')}
+					</span>
+				</div>
+				{#if event.cover_url}
+					<img src={coverThumbnail(event.cover_url)} alt="" width="64" height="64" loading="lazy" />
+				{/if}
+			</li>
+		{/each}
+	</ul>
+	{#if hidden > 0}
+		<button type="button" class="show-more" onclick={() => (showAll = true)}>
+			Show {hidden} more
+		</button>
+	{/if}
+{/if}
+
+{#if onEventsPage}
+	<p>
+		See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
+	</p>
+{:else}
+	<p>
+		See <Link href="/events">all our upcoming events</Link> and
+		<Link href="/events/past">past events</Link>, or RSVP on
+		<Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
+	</p>
+{/if}
+
+<p>
+	If you want to organize an event, please create an event on Luma and press the "submit event"
+	button on <Link href={LUMA_CALENDAR_URL}>our calendar page</Link>.
+</p>
+
+<style>
+	.events {
+		list-style: none;
+		padding: 0;
+	}
+
+	.events li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 0;
+		border-bottom: 1px solid color-mix(in srgb, var(--text-subtle) 20%, transparent);
+	}
+
+	.events :global(a) {
+		font-weight: bold;
+	}
+
+	.meta {
+		display: block;
+		color: var(--text-subtle);
+		font-size: 0.9em;
+	}
+
+	img {
+		flex-shrink: 0;
+		border-radius: 8px;
+		object-fit: cover;
+	}
+
+	.show-more {
+		font: inherit;
+		font-weight: bold;
+		margin: 0.5rem 0 1rem;
+		padding: 0.4rem 1rem;
+		border-radius: 6px;
+		border: 1px solid var(--brand-dark);
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.status.listed {
+		display: none;
+	}
+</style>

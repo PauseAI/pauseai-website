@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { NewsItem } from '$lib/types'
 	import type { NewsApiResponse } from '$api/news/+server'
+	import Link from '$lib/components/Link.svelte'
 	import NewsCard from '$lib/components/NewsCard.svelte'
 	import { onMount } from 'svelte'
 
@@ -80,6 +81,8 @@
 			</nav>
 		{/if}
 	{/if}
+
+	<p class="all-news"><Link href="/news">All news →</Link></p>
 </section>
 
 <style>
@@ -100,6 +103,12 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 1.5rem;
+	}
+
+	.all-news {
+		text-align: center;
+		margin-top: 1.5rem;
+		font-weight: bold;
 	}
 
 	.pagination {

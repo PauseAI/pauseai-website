@@ -123,8 +123,14 @@ export async function publicListFromCrm(): Promise<PublicList | undefined> {
 		return undefined
 	}
 	const list = asPublicList(answer.row)
-	if (!list) await report('publicList', 'error', { cause: 'shape' }, 'error')
-	return list
+	if (!list) {
+		await report('publicList', 'error', { cause: 'shape' }, 'error')
+		return undefined
+	}
+	const signatories = withoutRepeatedRows(list.signatories)
+	const dropped = list.totalCount - signatories.length
+	if (dropped > 0) await report('publicList', 'repeated-rows', { dropped }, 'warning')
+	return { totalCount: signatories.length, signatories }
 }
 
 const publicFields = ({ private: isPrivate, name, country, bio, date }: Signatory): Signatory => ({
@@ -169,6 +175,23 @@ function asPublicList(body: unknown): PublicList | undefined {
 		return undefined
 	}
 	return { totalCount, signatories: signatories.map(publicFields) }
+}
+
+/**
+ * Drops a row identical in every public field, date and time included, to one listed earlier.
+ * CiviCRM's publicList should list an address once, but lists some repeated signatures twice;
+ * the fix belongs in pauseai-civicrm, and each drop is reported until it lands. Two people
+ * seldom sign in the same second (or minute, for older rows) with the same name, country and
+ * bio, so at worst an anonymous signer is counted once too few.
+ */
+function withoutRepeatedRows(rows: Signatory[]): Signatory[] {
+	const seen = new Set<string>()
+	return rows.filter(({ private: isPrivate, name, country, bio, date }) => {
+		const key = JSON.stringify([isPrivate, name, country, bio ?? '', date])
+		if (seen.has(key)) return false
+		seen.add(key)
+		return true
+	})
 }
 
 /**

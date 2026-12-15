@@ -42,6 +42,19 @@ type StrictFrontmatterMeta = {
 	showTitle?: boolean
 	/** If true, this post will appear in the Latest News section on the homepage */
 	news?: boolean
+	/** Event pages (src/posts/events/): first day of the event, YYYY-MM-DD, for sorting */
+	eventStart?: string
+	/** Event pages: when it happened, as readers see it, e.g. "19–22 May 2023" */
+	eventDates?: string
+	/** Event pages: where it happened, e.g. "Brussels" */
+	eventLocation?: string
+	/**
+	 * Event pages: the countries it took place in, as ISO codes, for the /events/past country filter. US events are
+	 * listed through People for a Pause, so international pages leave out their US cities.
+	 */
+	eventCountries?: string[]
+	/** Event pages: the Luma events (their slug or URL) this page covers, so /events lists them once */
+	lumaEvents?: string[]
 	/**
 	 * List of all image URLs referenced in the markdown body, injected by the
 	 * `remark-collect-images` plugin. Not authored in frontmatter.

@@ -35,6 +35,50 @@ describe('handleRedirects', () => {
 		expect(redirectOf('/stipends')).toEqual({ status: 302, location: '/microgrants' })
 	})
 
+	it('sends past event pages to their new home under /events, for now', () => {
+		expect(redirectOf('/2024-may')).toEqual({ status: 302, location: '/events/2024-may' })
+		expect(redirectOf('/brussels-ep-protest-2026/')).toEqual({
+			status: 302,
+			location: '/events/brussels-ep-protest-2026'
+		})
+		expect(redirectOf('/pauseconlondon26')).toEqual({
+			status: 302,
+			location: '/events/pausecon-london-2026'
+		})
+		expect(redirectOf('/2025-feb')).toEqual({ status: 301, location: '/2025-february' })
+		expect(redirectOf('/events')).toBeNull()
+		expect(redirectOf('/events/2024-may')).toBeNull()
+	})
+
+	it('sends press releases and statements to their new home under /news, for now', () => {
+		for (const name of [
+			'ai-is-not-just-coming-for-your-job',
+			'protest-london-feb-2026',
+			'statement-sam-altman-attack-2026',
+			'uk-technology-secretary'
+		]) {
+			expect(redirectOf(`/${name}`), name).toEqual({ status: 302, location: `/news/${name}` })
+			expect(redirectOf(`/news/${name}`), `/news/${name}`).toBeNull()
+		}
+		expect(redirectOf('/news')).toBeNull()
+		// The campaign page with a similar name stays where it is
+		expect(redirectOf('/ai-not-just-coming-for-your-job')).toBeNull()
+	})
+
+	it('sends the retired US event pages to US take action for now', () => {
+		for (const from of [
+			'/openai-protest',
+			'/nyc-un-vigil',
+			'/2023-july-nyc',
+			'/2024-february',
+			'/stop-the-ai-race-march',
+			'/nyc-action',
+			'/unprotest',
+			'/pghflyer'
+		])
+			expect(redirectOf(from), from).toEqual({ status: 302, location: '/us-take-action' })
+	})
+
 	it('redirects single pages with a trailing slash too', () => {
 		expect(redirectOf('/australia/')).toEqual({ status: 301, location: 'https://pauseai.org.au/' })
 		expect(redirectOf('/selfie/')).toEqual({ status: 301, location: '/sayno' })

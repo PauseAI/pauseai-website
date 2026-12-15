@@ -1,8 +1,14 @@
 <script lang="ts">
 	import Link from '$lib/components/Link.svelte'
 	import { getMessages } from './i18n.svelte'
+	import { emailRepsCard, volunteerCard } from './countryCards'
+
+	// The country of residence given on the form, or '' when it is not known.
+	let { country = '' }: { country?: string } = $props()
 
 	const msgs = $derived(getMessages())
+	const volunteer = $derived(volunteerCard(country))
+	const emailReps = $derived(emailRepsCard(country))
 </script>
 
 <ul class="action-cards">
@@ -11,8 +17,8 @@
 		<p>{msgs.onboarding_action_ai_concerns_sub}</p>
 	</li>
 	<li>
-		<h3><Link href="/email-builder">{msgs.onboarding_action_email_reps_title}</Link></h3>
-		<p>{msgs.onboarding_action_email_reps_sub}</p>
+		<h3><Link href={emailReps.href}>{msgs[emailReps.title]}</Link></h3>
+		<p>{msgs[emailReps.sub]}</p>
 	</li>
 	<li>
 		<h3><Link href="/lobby-tips">{msgs.onboarding_action_lobby_title}</Link></h3>
@@ -25,11 +31,11 @@
 	</li>
 	<li>
 		<h3>
-			<Link href="https://catalyse.up.railway.app">
-				{msgs.onboarding_action_catalyse_title}
+			<Link href={volunteer.href}>
+				{msgs[volunteer.title]}
 			</Link>
 		</h3>
-		<p>{msgs.onboarding_action_catalyse_sub}</p>
+		<p>{msgs[volunteer.sub]}</p>
 	</li>
 	<li>
 		<h3>{msgs.onboarding_action_petitions_title}</h3>

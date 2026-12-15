@@ -3,6 +3,8 @@
 export default interface GetItems {
 	entries: Entry[]
 	has_more: boolean
+	/** Pass back as `pagination_cursor` for the next page */
+	next_cursor?: string
 }
 
 export interface Entry {
@@ -22,7 +24,7 @@ export interface Entry {
 	platform: string
 	status: string
 	submitted_by_user_api_id: string
-	tags: [] // eslint compromise
+	tags: { api_id: string; name: string; color?: string }[]
 }
 
 export interface Calendar {

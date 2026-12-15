@@ -21,4 +21,25 @@
 	let imgSrc = $derived(resolved?.assetUrl ?? src)
 </script>
 
-<Image {picture} src={imgSrc} {alt} {title} />
+<!-- A markdown image title (`![alt](src 'Title')`) shows as a caption under the image. -->
+{#if title}
+	<figure>
+		<Image {picture} src={imgSrc} {alt} />
+		<figcaption>{title}</figcaption>
+	</figure>
+{:else}
+	<Image {picture} src={imgSrc} {alt} />
+{/if}
+
+<style>
+	figure {
+		margin: 1.5rem 0;
+	}
+
+	figcaption {
+		margin-top: 0.5rem;
+		font-size: 0.9rem;
+		font-style: italic;
+		opacity: 0.8;
+	}
+</style>

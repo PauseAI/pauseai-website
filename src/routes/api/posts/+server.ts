@@ -7,6 +7,8 @@ import { meta as emailBuilderMeta } from '../../email-builder/meta'
 import { meta as statementMeta } from '../../statement/meta'
 import { meta as contactMeta } from '../../contact-us/meta'
 import { meta as linksMeta } from '../../links/meta'
+import { eventsMeta, pastEventsMeta } from '../../events/meta'
+import { newsMeta } from '../../news/meta'
 import type { RequestHandler } from './$types'
 
 export type PostsApiResponse = DescriptivePost[]
@@ -19,17 +21,27 @@ const hardCodedPages: StrictPost[] = [
 	emailBuilderMeta,
 	statementMeta,
 	contactMeta,
-	linksMeta
+	linksMeta,
+	eventsMeta,
+	pastEventsMeta,
+	newsMeta
 ]
 
 function getPosts() {
 	let posts: DescriptivePost[] = []
 
-	const paths = import.meta.glob('/src/posts/*.md', { eager: true })
+	// Pages about past events live in src/posts/events/ and are served at /events/<name>; press releases and
+	// statements live in src/posts/news/ and are served at /news/<name>
+	const paths = import.meta.glob(
+		['/src/posts/*.md', '/src/posts/events/*.md', '/src/posts/news/*.md'],
+		{
+			eager: true
+		}
+	)
 
 	for (const path in paths) {
 		const file = paths[path]
-		const slug = path.split('/').at(-1)?.replace('.md', '')
+		const slug = path.replace(/^\/src\/posts\//, '').replace(/\.md$/, '')
 
 		if (
 			file &&

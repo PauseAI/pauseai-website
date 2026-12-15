@@ -1,4 +1,6 @@
 import * as Calendar from '$lib/clients/luma/calendar'
+import { isListedLumaEvent } from '$lib/usLumaEvents'
+import { lumaEventReach, type EventReach } from '$lib/chapterCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
@@ -18,6 +20,23 @@ export type Event = {
 	geo_latitude: number | undefined
 	geo_longitude: number | undefined
 	start_at: Date
+	/** IANA zone the event is set in (Luma only); clients fall back to the viewer's zone */
+	timezone?: string
+	/** Luma: town, or "Online", or blank when the venue is for guests only. Google: the feed's free-form location */
+	place?: string
+	/** Luma cover image */
+	cover_url?: string
+	/** ISO 3166-1 alpha-2 code of the country it counts under (see lumaEventReach); absent when unknown */
+	country_code?: string
+	/** An online event anyone anywhere can join: listed under every country */
+	open_to_all?: boolean
+}
+
+function reachFields({
+	country,
+	openToAll
+}: EventReach): Pick<Event, 'country_code' | 'open_to_all'> {
+	return { country_code: country, ...(openToAll ? { open_to_all: true } : {}) }
 }
 
 export const prerender = false
@@ -38,10 +57,12 @@ const CALENDAR_IDS = [
 // locations to the calendar's own turf, so fuzzy matches can't wander
 // abroad (PauseAI CZ's "Dobrá čajovna, Brno" otherwise resolves to Dora in
 // Borno, Nigeria).
-const GOOGLE_CALENDARS: { id: string; countries?: string }[] = [
+// `country` is the country its events are in, for the /events country filter.
+const GOOGLE_CALENDARS: { id: string; countries?: string; country?: string }[] = [
 	{
 		id: '24db6e4f75a3f41c70a5001e1ec9eb278705a03491db2b4c436e21bb95e578ed@group.calendar.google.com',
-		countries: 'cz'
+		countries: 'cz',
+		country: 'CZ'
 	}
 ]
 
@@ -50,28 +71,33 @@ const GOOGLE_CALENDARS: { id: string; countries?: string }[] = [
 // what is actually served; this only bounds how far expansion is meaningful.
 const GOOGLE_HORIZON_DAYS = 365
 
+/** Pages of 50 upcoming events read per Luma calendar */
+const FUTURE_PAGES = 4
+
 export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	const daysStr = url.searchParams.get('days')
 	const days = daysStr ? parseInt(daysStr) : null
 
+	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50)
 	const allItems = await Promise.all(
-		CALENDAR_IDS.map((id) =>
-			Calendar.getItems({
-				calendarApiId: id,
-				period: 'future',
-				paginationLimit: 20
-			})
-		)
+		CALENDAR_IDS.map((id) => Calendar.getAllItems(id, 'future', FUTURE_PAGES))
 	)
 
-	const mergedEntries = allItems.flatMap((items) =>
-		items.entries.map((entry) => ({
+	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((entries, index) =>
+		// US events are listed through our US affiliate (see usLumaEvents)
+		entries.filter(isListedLumaEvent).map((entry) => ({
 			event: {
 				name: entry.event.name,
 				url: entry.event.url,
 				geo_latitude: entry.event.coordinate?.latitude,
 				geo_longitude: entry.event.coordinate?.longitude,
-				start_at: new Date(entry.event.start_at)
+				start_at: new Date(entry.event.start_at),
+				timezone: entry.event.timezone || undefined,
+				place:
+					entry.event.geo_address_info?.city ||
+					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
+				cover_url: entry.event.cover_url || undefined,
+				...reachFields(lumaEventReach(entry, CALENDAR_IDS[index]))
 			}
 		}))
 	)
@@ -107,7 +133,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 			}
 		}
 		const coordinates = await geocodeAll([...locations], { countries: calendar.countries })
-		for (const { instances } of instanceRuns) {
+		for (const { vevent, instances } of instanceRuns) {
 			for (const instance of instances) {
 				const location = GoogleCalendar.text(instance.event.location)
 				const coords = location ? coordinates.get(location) : undefined
@@ -123,7 +149,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 							: GoogleCalendar.calendarUrl(calendarId),
 						geo_latitude: coords?.latitude,
 						geo_longitude: coords?.longitude,
-						start_at: new Date(instance.start)
+						start_at: new Date(instance.start),
+						timezone: GoogleCalendar.eventTimeZone(vevent, data),
+						place: location ?? '',
+						// A chapter's feed is in its own country
+						country_code: calendar.country
 					}
 				})
 			}
@@ -162,6 +192,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 		entries: filteredEntries
 	}
 
-	setHeaders(generateCacheControlRecord({ public: true, maxAge: 60 * 60 }))
+	setHeaders({
+		...generateCacheControlRecord({ public: true, maxAge: 60 * 60 }),
+		// Netlify's CDN leaves query strings out of its cache key unless told: without this, /api/calendar (every
+		// upcoming event, for /events) and /api/calendar?days=30 (the map, banner and lists) share one cached answer
+		'Netlify-Vary': 'query=days'
+	})
 	return json(response)
 }

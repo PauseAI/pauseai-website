@@ -8,7 +8,7 @@ Every export of those machines already needs a license, and since 2024 so does s
 Today, in practice, those licenses answer one question: would the machine help China's advanced chipmaking?
 It could ask a different question, and become the enforcement mechanism for a [global pause on the development of superintelligence](/proposal).
 
-This page builds on our [Building the Pause Button](/building-the-pause-button) research, the [arXiv report](https://arxiv.org/abs/2506.20530) that came out of it, and the demand we made at our [Amsterdam protest in December 2025](/amsterdam-protest-2025-december).
+This page builds on our [Building the Pause Button](/building-the-pause-button) research, the [arXiv report](https://arxiv.org/abs/2506.20530) that came out of it, and the demand we made at our [Amsterdam protest in December 2025](/events/amsterdam-protest-2025-december).
 For why this matters for the two countries that hold most of the world's compute, read [The US-China Pause Button](/us-china-pause-button).
 
 _This page is a work in progress. Last updated September 2026._

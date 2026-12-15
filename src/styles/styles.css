@@ -59,10 +59,9 @@ html {
 
 	/* --- Light-grey / border cluster — four components each invented their own
 	   "light grey divider" shade, all within ~20-30pt of each other. --- */
-	--grey-100: #ccc; /* also written #cccccc; close to --border-luma-embed (19pt) and --lookup-neutral-border (22pt) */
+	--grey-100: #ccc; /* also written #cccccc; close to --lookup-neutral-border (22pt) */
 	--grey-150: #ddd; /* close to --border-subtle (19pt) and --lookup-neutral-border (20pt) */
 	--border-subtle: #e5e7eb; /* close to --grey-150 (19pt) */
-	--border-luma-embed: #bfcbda88; /* communities page Luma calendar iframe; close to --grey-100 (19pt) */
 
 	/* Other greys — each a distinct mid-tone shade actually in use */
 	--grey-300: #999; /* also written #999999 */
