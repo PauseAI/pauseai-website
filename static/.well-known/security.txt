@@ -1,0 +1,5 @@
+Contact: mailto:privacy@pauseai.info
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: en
+# PauseAI is a volunteer-run nonprofit. We have no bug bounty and do not pay
+# for reports. We welcome responsible disclosure of specific, reproducible issues.
