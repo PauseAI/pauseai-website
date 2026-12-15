@@ -282,6 +282,27 @@ describe('publicListFromCrm', () => {
 		expect((await publicListFromCrm())?.signatories).toEqual([LIST.signatories[0]])
 	})
 
+	it('lists and counts a repeated row once', async () => {
+		const [ada, anonymous] = LIST.signatories
+		answerRow({ totalCount: 4, signatories: [ada, anonymous, { ...ada }, { ...anonymous }] })
+
+		expect(await publicListFromCrm()).toEqual(LIST)
+	})
+
+	it('keeps rows that differ in any public field, or only by the second they were signed', async () => {
+		const [ada] = LIST.signatories
+		const rows = [
+			ada,
+			{ ...ada, private: true },
+			{ ...ada, country: 'Ireland' },
+			{ ...ada, bio: '' },
+			{ ...ada, date: '2025-01-02T10:00:01.000Z' }
+		]
+		answerRow({ totalCount: rows.length, signatories: rows })
+
+		expect(await publicListFromCrm()).toEqual({ totalCount: rows.length, signatories: rows })
+	})
+
 	it('answers undefined, and reports, when the list cannot be read', async () => {
 		fetchMock.mockImplementation(networkError)
 		expect(await publicListFromCrm()).toBeUndefined()

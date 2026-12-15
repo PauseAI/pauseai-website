@@ -153,8 +153,8 @@ const isSignatory = (row: unknown): row is Signatory => {
 }
 
 /**
- * A list fit to publish, keeping only the public fields: a non-empty list whose count matches
- * its rows, as both backends answer it. Anything else is undefined, so the caller falls back
+ * A list fit to publish, keeping only the public fields of each row and each row once: a
+ * non-empty list whose count matches its rows, as both backends answer it. Anything else is undefined, so the caller falls back
  * to the next source instead of publishing an empty or truncated list.
  */
 function asPublicList(body: unknown): PublicList | undefined {
@@ -168,7 +168,24 @@ function asPublicList(body: unknown): PublicList | undefined {
 	) {
 		return undefined
 	}
-	return { totalCount, signatories: signatories.map(publicFields) }
+	const rows = withoutRepeatedRows(signatories.map(publicFields))
+	return { totalCount: rows.length, signatories: rows }
+}
+
+/**
+ * Drops a row identical in every public field, to the second, to one listed earlier.
+ * CiviCRM's publicList should list an address once, but it lists some addresses' repeated
+ * signatures twice (pauseai-civicrm needs the fix), and two people almost never sign at the
+ * same second with the same name, country and bio.
+ */
+function withoutRepeatedRows(rows: Signatory[]): Signatory[] {
+	const seen = new Set<string>()
+	return rows.filter(({ private: isPrivate, name, country, bio, date }) => {
+		const key = JSON.stringify([isPrivate, name, country, bio ?? '', date])
+		if (seen.has(key)) return false
+		seen.add(key)
+		return true
+	})
 }
 
 /**
