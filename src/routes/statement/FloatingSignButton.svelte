@@ -40,10 +40,10 @@
 
 	.floating-sign {
 		position: fixed;
-		/* Bottom left, clear of the contents button at the bottom right. */
+		/* Bottom left. */
 		left: 1rem;
 		bottom: calc(var(--cookie-banner-height, 0px) + 1rem + env(safe-area-inset-bottom, 0px));
-		z-index: 8; /* under the contents popup and its backdrop */
+		z-index: 8; /* under modals and their backdrops */
 		padding: 0.75rem 1.75rem;
 		background-color: var(--brand);
 		color: white;

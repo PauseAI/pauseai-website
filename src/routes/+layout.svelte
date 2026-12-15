@@ -12,6 +12,7 @@
 	import PreloadFonts from '$lib/components/PreloadFonts.svelte'
 	import SearchModal from '$lib/components/SearchModal.svelte'
 	import Toc from '$lib/components/Toc.svelte'
+	import { showsContentsList } from '$lib/contentsList'
 	import UsVisitorModal from '$lib/components/UsVisitorModal.svelte'
 	import { url as rootUrl } from '$lib/config'
 	import { isReloadPending } from '$lib/cookieConsent'
@@ -299,10 +300,8 @@
 		}}
 	/>
 
-	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list. -->
-	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
-		<!-- /statement's sign form sidebar takes the room the wide-screen contents sidebar would use. -->
-		<Toc noDesktopSidebar={deLocalizeHref(page.url.pathname) === '/statement'} />
+	{#if showsContentsList(deLocalizeHref(page.url.pathname))}
+		<Toc />
 	{/if}
 
 	<ProgressBar color="var(--brand)" />
