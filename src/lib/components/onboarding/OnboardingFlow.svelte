@@ -509,7 +509,12 @@
 	// unknown while the list can't be read, and PauseAI Global otherwise; never a
 	// chapter in the US, which has none (Harry, 14 Dec).
 	const contact = $derived(
-		followUp(basics.country, chapter, chapterCountries !== null && !chapterLookupFailed)
+		followUp(
+			basics.country,
+			chapter,
+			chapterCountries !== null && !chapterLookupFailed,
+			chapterIsOwnEntity(basics.country, chapterLookup)
+		)
 	)
 	// Lead path: if the country already has a chapter, offer regional/city
 	// leadership instead of founding a national group, and say the chapter follows

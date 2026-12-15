@@ -548,10 +548,14 @@ the organisation that will send it, and no consent is inferred from another
 answer (the legal approver's decision of 4 Dec 2026: an email needs a clear yes
 naming the sender; legal-pack #43 and #28). Every email box reads "Email me
 news, events and campaigns from <sender>", one pattern that also meets Canada's
-CASL (Harry, 14 Dec, legal-pack #28; `join-2026-12-14.1`). The boxes:
+CASL (Harry, 14 Dec, legal-pack #28). The boxes:
 
 - **The chapter's email:** "Email me news, events and campaigns from PauseAI UK", with "We'll share
-  your name, email and location with PauseAI UK so they can email you." under it where the chapter is its own legal entity, and
+  your name, email and location with PauseAI UK, a separate organisation, so they
+  can email you." under it where the chapter is its own legal entity (Harry, 15 Dec;
+  `join-2026-12-15.1`: its Volunteer and Lead lines say "PauseAI UK, a separate
+  organisation, …" too), then the fixed contact line "Questions, or to stop:
+  privacy@pauseai.info · Privacy policy", and
   "PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share
   your name, email and location with its organisers so they can email you."
   where it is not. One box, one answer, covering both
@@ -590,7 +594,7 @@ What is stored, per organisation:
 | `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                                                                                                                                      |
 | `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it and the fixed contact line ("Questions, or to stop: privacy@pauseai.info · Privacy policy", in the language shown); where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
 | `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                                                                                                                                             |
-| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-14.1/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                                                                                                                                             |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-15.1/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                                                                                                                                             |
 | `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                                                                                                                                            |
 | `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                                                                                                                                   |
 

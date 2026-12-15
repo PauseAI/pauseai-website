@@ -56,6 +56,10 @@ export function chapterBoxContact(msgs: OnboardingMessages): BoxContact {
 	}
 }
 
+// A retired box text's contact line, stored whole: as a BoxContact whose text is
+// all `before`, so contactText gives it back unchanged.
+const retiredContact = (text: string): BoxContact => ({ before: text, policy: '' })
+
 // The contact line as shown and stored.
 export const contactText = (contact: BoxContact | undefined): string =>
 	contact ? `${contact.before}${contact.policy}` : ''
@@ -272,8 +276,15 @@ export function possibleWordings(
 					: form === 'box'
 						? (retiredBoxes ? (retiredBoxWordings[locale] ?? []) : []).flatMap((wording) =>
 								(isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => {
-									const { yes, body } = wording(name, country, separate)
-									return { kind: 'box' as const, heading: '', body, yes, no: yes }
+									const { yes, body, contact } = wording(name, country, separate)
+									return {
+										kind: 'box' as const,
+										heading: '',
+										body,
+										yes,
+										no: yes,
+										...(contact ? { contact: retiredContact(contact) } : {})
+									}
 								})
 							)
 						: (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({
@@ -306,27 +317,40 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // `unknown`: the chapter list is not (yet) known, so whether there is a chapter is
 // unknown, but the CRM still passes the person to their country's chapter, so the
 // line says so.
-export type FollowUp = { chapter: string | null; unknown: boolean }
+// `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
+// say it is a separate organisation.
+export type FollowUp = { chapter: string | null; unknown: boolean; separate?: boolean }
 
 // Who follows up for `country` (see inTouch): the chapter to name, or none, and
 // whether that is unknown because the chapter list could not be read (or is still
 // loading).
-export function followUp(country: string, chapter: string | null, listKnown: boolean): FollowUp {
+export function followUp(
+	country: string,
+	chapter: string | null,
+	listKnown: boolean,
+	separate = false
+): FollowUp {
 	if (!asksChapterQuestion(country)) return { chapter: null, unknown: false }
-	return { chapter, unknown: !chapter && !listKnown && country.trim() !== '' }
+	return {
+		chapter,
+		unknown: !chapter && !listKnown && country.trim() !== '',
+		separate: !!chapter && separate
+	}
 }
 
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
-	{ chapter, unknown }: FollowUp
+	{ chapter, unknown, separate = false }: FollowUp
 ): string {
 	if (key === 'lead') {
-		return unknown ? msgs.onboarding_in_touch_lead_unknown : msgs.onboarding_in_touch_lead(chapter)
+		return unknown
+			? msgs.onboarding_in_touch_lead_unknown
+			: msgs.onboarding_in_touch_lead(chapter, separate)
 	}
 	return unknown
 		? msgs.onboarding_in_touch_volunteer_unknown
-		: msgs.onboarding_in_touch_volunteer(chapter)
+		: msgs.onboarding_in_touch_volunteer(chapter, separate)
 }
 
 // The national groups list, fetched once per page load while it succeeds. A request

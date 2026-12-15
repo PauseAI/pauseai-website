@@ -22,7 +22,7 @@ describe('the chapter email box', () => {
 		expect(chapterQuestion(en, 'box', 'United Kingdom', 'PauseAI UK')).toEqual({
 			kind: 'box',
 			heading: '',
-			body: "We'll share your name, email and location with PauseAI UK so they can email you.",
+			body: "We'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.",
 			yes: label,
 			no: label,
 			contact: {
@@ -109,7 +109,7 @@ describe('the chapter email box', () => {
 		const box = chapterQuestion(en, 'box', 'France', name)
 		expect(box?.yes).toBe('Email me news, events and campaigns from Pause IA')
 		expect(box?.body).toBe(
-			"We'll share your name, email and location with Pause IA so they can email you."
+			"We'll share your name, email and location with Pause IA, a separate organisation, so they can email you."
 		)
 	})
 
@@ -258,13 +258,26 @@ describe('the chapter email box', () => {
 	it('knows who follows up only once the chapter list is known', () => {
 		expect(followUp('Netherlands', 'PauseAI Netherlands', true)).toEqual({
 			chapter: 'PauseAI Netherlands',
-			unknown: false
+			unknown: false,
+			separate: false
 		})
-		expect(followUp('Portugal', null, true)).toEqual({ chapter: null, unknown: false })
+		expect(followUp('Portugal', null, true)).toEqual({
+			chapter: null,
+			unknown: false,
+			separate: false
+		})
 		// Loading or failed: unknown, so the line doesn't promise PauseAI Global alone.
-		expect(followUp('Netherlands', null, false)).toEqual({ chapter: null, unknown: true })
+		expect(followUp('Netherlands', null, false)).toEqual({
+			chapter: null,
+			unknown: true,
+			separate: false
+		})
 		// A chapter the form knows without the list is named even then.
-		expect(followUp('France', 'Pause IA', false)).toEqual({ chapter: 'Pause IA', unknown: false })
+		expect(followUp('France', 'Pause IA', false)).toEqual({
+			chapter: 'Pause IA',
+			unknown: false,
+			separate: false
+		})
 	})
 
 	it('tells a would-be lead on step 3 that their chapter follows up, where there is one', () => {
@@ -276,24 +289,48 @@ describe('the chapter email box', () => {
 		}
 	})
 
-	it('names an own-entity chapter as the sender and no more, in every locale', () => {
-		// Harry, 14 Dec: not "a separate organisation".
-		const phrases = [
-			'separate organisation',
-			'eigenständige Organisation',
-			'organisation distincte',
-			'organización independiente',
-			'organizzazione indipendente'
-		]
-		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			const box = chapterQuestion(msgs, 'box', 'France', 'Pause IA')!
-			for (const key of ['volunteer', 'lead'] as const) {
-				const line = inTouch(msgs, key, { chapter: 'Pause IA', unknown: false })
-				for (const phrase of phrases) expect(line, locale).not.toContain(phrase)
-			}
-			for (const phrase of phrases) expect(box.body, locale).not.toContain(phrase)
-			expect(box.body, locale).toContain('Pause IA')
+	it('says a chapter is a separate organisation only where it is its own legal entity', () => {
+		// Harry, 15 Dec: in the line under the box and in the Volunteer and Lead lines.
+		const phrases: Record<string, string> = {
+			en: 'a separate organisation',
+			de: 'eine eigenständige Organisation',
+			fr: 'une organisation distincte',
+			es: 'una organización independiente',
+			it: "un'organizzazione indipendente"
 		}
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const phrase = phrases[locale]
+			const own = { chapter: 'Pause IA', unknown: false, separate: true }
+			const local = { chapter: 'PauseAI Netherlands', unknown: false, separate: false }
+			expect(chapterQuestion(msgs, 'box', 'France', 'Pause IA')!.body, locale).toContain(phrase)
+			expect(
+				chapterQuestion(msgs, 'box', 'Netherlands', 'PauseAI Netherlands', false, false)!.body,
+				locale
+			).not.toContain(phrase)
+			for (const key of ['volunteer', 'lead'] as const) {
+				expect(inTouch(msgs, key, own), locale).toContain(`Pause IA, ${phrase},`)
+				expect(inTouch(msgs, key, local), locale).not.toContain(phrase)
+			}
+			// The label and the contact line don't change.
+			expect(chapterQuestion(msgs, 'box', 'France', 'Pause IA')!.yes, locale).toBe(
+				msgs.onboarding_chapter_box_label('Pause IA')
+			)
+		}
+		expect(
+			inTouch(en, 'volunteer', { chapter: 'PauseAI UK', unknown: false, separate: true })
+		).toBe(
+			"PauseAI UK, a separate organisation, coordinates volunteering in your country, so we'll pass your name, contact details and what you tell us about volunteering to its organisers, who will contact you."
+		)
+		// followUp says so for a chapter it names.
+		expect(followUp('France', 'Pause IA', true, true).separate).toBe(true)
+		expect(followUp('Portugal', null, true, true).separate).toBe(false)
+	})
+
+	it('still accepts the 14 Dec box text, but only with its own id', () => {
+		const v14 =
+			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-14.1')).toContain(v14)
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes', CONSENT_VERSION)).not.toContain(v14)
 	})
 
 	it("confirms each email by its sender, in the label's words", () => {
