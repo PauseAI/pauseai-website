@@ -12,7 +12,7 @@ describe('NotableSignatories', () => {
 		expect(body).toMatch(/Notable signatories/)
 		expect(notableSignatories.length).toBeGreaterThan(0)
 		for (const { name, country, distinction, affiliation } of notableSignatories) {
-			expect(body).toContain(`<h3 class="name svelte-`)
+			expect(body).toContain(`<h3 class="name toc-exclude svelte-`)
 			expect(body).toContain(escape(name))
 			expect(body).toContain(escape(country))
 			expect(body).toContain(escape(distinction))

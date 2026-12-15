@@ -11,7 +11,7 @@
 		<ul>
 			{#each signatories as { name, country, distinction, affiliation }}
 				<li>
-					<h3 class="name">{name}</h3>
+					<h3 class="name toc-exclude">{name}</h3>
 					<p class="distinction">{distinction}</p>
 					{#if affiliation}
 						<p class="affiliation">{affiliation}</p>
