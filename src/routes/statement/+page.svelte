@@ -196,6 +196,17 @@
 			box-shadow: none;
 		}
 
+		/* The sidebar spans both rows and can stretch the first; the statement panel
+		   fills it so it meets the signatories with no gap. */
+		.lead {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.panel-top {
+			flex: 1;
+		}
+
 		/* One panel: the statement and the signatories under it. (Doubled classes to
 		   outrank the base .panel rule, which comes later.) */
 		.panel.panel-top {
