@@ -354,7 +354,7 @@ describe('the chapter email box', () => {
 			expect(msgs.onboarding_urgent_alerts_label, locale).toContain('PauseAI Global')
 			// Counsel, 15 Dec: no message says critical alerts come whatever is ticked.
 			expect(JSON.stringify(msgs), locale).not.toMatch(
-				/even if you don't tick|nichts davon ankreuzt|critical alert/i
+				/even if you don't tick|keine dieser Optionen ankreuzt|nichts davon ankreuzt|critical alert|alerte critique|aviso importante|avviso importante|dringende Mitteilung/i
 			)
 		}
 	})

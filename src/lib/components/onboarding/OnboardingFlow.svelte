@@ -601,6 +601,7 @@
 		if (!recordId || pickedUpFor === null || sameEmail(pickedUpFor, email)) return false
 		dropRecord()
 		keepInformed = initialKeepInformed
+		urgentAlerts = false
 		return true
 	}
 
@@ -678,7 +679,11 @@
 			// The browse form collects its own email, so it can only resume here. It
 			// always posts Act now, which must not lower a Volunteer or Lead row.
 			// The browse card picks a saved signup up again only when it submits.
-			if (posted(formData, 'mode') === 'browse' && !recordId) resume(email)
+			if (posted(formData, 'mode') === 'browse' && !recordId) {
+				resume(email)
+				// The card's own tick, which picking the signup up would otherwise clear.
+				urgentAlerts = posted(formData, 'urgent_alerts') === 'on'
+			}
 			// A browse post on a signup that exists leaves its request as it was (the server
 			// doesn't write Intent), so the saved copy keeps it too.
 			const browseHeldPost =

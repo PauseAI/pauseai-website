@@ -349,6 +349,9 @@
 {:else if phase === 'thanks'}
 	<div class="subscribe-card thanks">
 		<CheckInbox {msgs} leadIn="Thanks for signing up!" />
+		{#if fields.wantsUrgentAlerts}
+			<p>{msgs.onboarding_confirm_urgent_alerts}</p>
+		{/if}
 		<p>
 			Are you interested in doing more? Whether you have five minutes or five hours a week, there's
 			a place for you.

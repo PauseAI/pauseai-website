@@ -55,7 +55,8 @@ const COUNTRIES = [
 	'Germany',
 	'Austria'
 ]
-// The promise of an occasional message whatever they opted in to, in each language it is made in.
+// The old promise of an occasional message whatever they opted in to, in each language it was
+// made in: gone since urgent alerts became their own opt-in (Harry, 15 Dec, after counsel).
 const ALERT_PROMISE =
 	/critical alert|alerta crítica|viktigt och brådskande meddelande|viktiga meddelanden|In dringenden Fällen/
 
@@ -76,14 +77,14 @@ function renderSubscribed(country: string, intent: string, subscribed: boolean |
 describe('renderOnboardingEmail', () => {
 	// The live script falls back to a template when the link is missing, so a regression here
 	// would not strand anyone, but it would silently stop the composed path.
-	it('always carries the verification link and the critical alert promise', async () => {
+	it('always carries the verification link, and never promises alerts without an opt-in', async () => {
 		for (const country of COUNTRIES) {
 			for (const intent of INTENTS) {
 				const email = await render(country, intent)
 				const where = `${country || '(none)'} / ${intent || '(empty)'}`
 				expect(email.html, where).toContain(`verificationKey=${RECORD_ID}`)
 				expect(email.text, where).toContain(`verificationKey=${RECORD_ID}`)
-				expect(email.text, where).toMatch(ALERT_PROMISE)
+				expect(email.text, where).not.toMatch(ALERT_PROMISE)
 			}
 		}
 	})
@@ -118,7 +119,8 @@ describe('renderOnboardingEmail', () => {
 
 		const spanish = await render('Mexico', 'Volunteer')
 		expect(spanish.text).toContain('haz clic en')
-		expect(spanish.text).toContain('alerta crítica')
+		expect(spanish.text).toContain('lista de correo')
+		expect(spanish.text).not.toContain('alerta crítica')
 		expect(spanish.text).not.toContain('critical alert')
 	})
 
@@ -269,7 +271,10 @@ describe('renderOnboardingEmail', () => {
 		const email = await render('Sweden', 'None')
 		expect(email.subject).toBe('Tack för att du har registrerat dig hos PauseAI')
 		expect(email.text).toContain('Bekräfta din e-postadress')
-		expect(email.text).toContain('Oavsett kommer vi ibland skicka viktiga meddelanden till dig.')
+		expect(email.text).toContain(
+			'inklusive lokala möjligheter där det finns ett aktivt kapitel nära dig.'
+		)
+		expect(email.text).not.toContain('viktiga meddelanden')
 		expect(email.text).not.toContain('Om du har valt att prenumerera')
 		expect(email.html).toContain('href="https://chat.whatsapp.com/example/**x**"')
 	})
@@ -324,7 +329,8 @@ describe('renderOnboardingEmail', () => {
 		for (const email of [none, actNow, ...volunteers]) {
 			expect(email.subject).toBe('Willkommen bei PauseAI Deutschland, Alex!')
 			expect(email.html).toContain('<html lang="de">')
-			expect(email.text).toContain('In dringenden Fällen schreiben wir Dir auch ohne Newsletter.')
+			expect(email.text).toContain('etwa einmal im Monat')
+			expect(email.text).not.toContain('In dringenden Fällen')
 			expect(email.text).toContain('kannst Du diese Mail ignorieren.')
 			expect(email.text).not.toMatch(/critical alert|If you opted in/)
 		}

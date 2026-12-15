@@ -607,7 +607,8 @@ export const actions: Actions = {
 			namedConsents &&
 			isSignup &&
 			!keepInformed &&
-			!urgentAlerts &&
+			// Counted only where it is stored: from a form that shows its box.
+			!(urgentAlerts && consentShown) &&
 			!newsletter &&
 			chapterAnswer !== 'yes' &&
 			fields['Chapter launch notice'] !== true &&

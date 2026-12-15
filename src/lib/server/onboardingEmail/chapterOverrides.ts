@@ -453,7 +453,7 @@ const swedenNoIntent: ChapterContent = (firstName, chapter) => {
 		greeting: [{ type: 'heading', level: 1, text: `Hej ${firstName}!` }],
 		body,
 		newsletter:
-			'Om du har valt att få information, kommer vi att hålla dig uppdaterad om viktiga nyheter, kampanjuppdateringar och möjligheter att ta en mer aktiv roll i denna rörelse, inklusive lokala möjligheter där det finns ett aktivt kapitel nära dig. Oavsett kommer vi ibland skicka viktiga meddelanden till dig.',
+			'Om du har valt att få information, kommer vi att hålla dig uppdaterad om viktiga nyheter, kampanjuppdateringar och möjligheter att ta en mer aktiv roll i denna rörelse, inklusive lokala möjligheter där det finns ett aktivt kapitel nära dig.',
 		signoff: [
 			{ type: 'paragraph', text: 'Vi är glada att du är med oss och ser fram emot att höras.' },
 			SWEDEN_SIGNATURE
@@ -605,7 +605,7 @@ const AUSTRIA_SITE = 'https://pauseai.at'
 const AUSTRIA_CALL_URL = 'https://luma.com/pauseAI_austria'
 // The newsletter an Austrian signup opts in to is PauseAI Global's monthly update, in English.
 const AUSTRIA_NEWSLETTER =
-	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter abonniert hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch). In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
+	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter abonniert hast, bekommst Du etwa einmal im Monat Neuigkeiten von PauseAI (auf Englisch).'
 
 function austriaWelcome(firstName: string): EmailContent {
 	const welcome = `Willkommen bei PauseAI Österreich, ${firstName}!`

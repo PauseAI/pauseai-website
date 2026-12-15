@@ -3,8 +3,9 @@ import type { IntentBucket, OnboardingEmailLanguage } from './types.js'
 
 // The lines every onboarding email carries, whoever wrote the rest of it. composeBlocks()
 // places them, so neither the shared copy nor a chapter override can drop one: the
-// confirm link is the reason the email exists, and the newsletter and critical alert
-// line repeats a promise the signup form already made.
+// confirm link is the reason the email exists, and the newsletter line repeats what the
+// signup form said. No line promises alerts without an opt-in: urgent alerts are their own
+// box on the form (Harry, 15 Dec, after counsel).
 //
 // A language only a chapter override is written in still needs an entry here.
 
@@ -30,13 +31,12 @@ export type FixedCopy = {
 export const ADDRESS_LINE = 'PauseAI, Box C5957, Zeist, 3704 GS, Netherlands'
 
 const NONE_SUBSCRIBED =
-	"We'll keep you informed about important news, campaign updates, and opportunities to take a more active role in this movement, including local opportunities where there's an active chapter near you. We may also occasionally send you a critical alert."
-const NONE_NOT_SUBSCRIBED =
-	"You didn't opt in to our newsletter, so we won't add you to it. We may still occasionally send you a critical alert."
+	"We'll keep you informed about important news, campaign updates, and opportunities to take a more active role in this movement, including local opportunities where there's an active chapter near you."
+const NONE_NOT_SUBSCRIBED = "You didn't opt in to our newsletter, so we won't add you to it."
 const ACT_NOW_SUBSCRIBED =
-	"We'll keep you in the loop about future actions, campaign updates, and other opportunities to support the PauseAI movement, including local opportunities where there's an active chapter near you. We may also occasionally send you a critical alert."
+	"We'll keep you in the loop about future actions, campaign updates, and other opportunities to support the PauseAI movement, including local opportunities where there's an active chapter near you."
 const VOLUNTEER_SUBSCRIBED =
-	"You'll receive the PauseAI monthly update on upcoming actions and events. We may also occasionally send you a critical alert."
+	"You'll receive the PauseAI monthly update on upcoming actions and events."
 
 function line(text: string): EmailBlock[] {
 	return [{ type: 'paragraph', text }]
@@ -51,11 +51,11 @@ const en: FixedCopy = {
 		if (subscribed === undefined) {
 			switch (bucket) {
 				case 'none':
-					return "If you opted in, we'll keep you informed about important news, campaign updates, and opportunities to take a more active role in this movement, including local opportunities where there's an active chapter near you. Either way, we may occasionally send you a critical alert."
+					return "If you opted in, we'll keep you informed about important news, campaign updates, and opportunities to take a more active role in this movement, including local opportunities where there's an active chapter near you."
 				case 'act-now':
-					return "If you opted in, we'll keep you in the loop about future actions, campaign updates, and other opportunities to support the PauseAI movement, including local opportunities where there's an active chapter near you. Either way, we may occasionally send you a critical alert."
+					return "If you opted in, we'll keep you in the loop about future actions, campaign updates, and other opportunities to support the PauseAI movement, including local opportunities where there's an active chapter near you."
 				case 'volunteer':
-					return "If you opted in to our newsletter, you'll receive the PauseAI monthly update on upcoming actions and events. Either way, we may occasionally send you a critical alert."
+					return "If you opted in to our newsletter, you'll receive the PauseAI monthly update on upcoming actions and events."
 			}
 		}
 		if (!subscribed) return NONE_NOT_SUBSCRIBED
@@ -68,16 +68,14 @@ const en: FixedCopy = {
 				return VOLUNTEER_SUBSCRIBED
 		}
 	},
-	newsletterInOwnWords:
-		"If you opted in, we'll keep you posted. Either way, we may occasionally send you a critical alert.",
+	newsletterInOwnWords: "If you opted in, we'll keep you posted.",
 	unsubscribe: {
 		question: "Don't want emails from us?",
 		linkText: 'Unsubscribe from all PauseAI emails'
 	}
 }
 
-// From the live Spanish template, which serves volunteers and no-intent signups. The critical alert
-// sentence is new and needs a fluent reader.
+// From the live Spanish template, which serves volunteers and no-intent signups.
 const es: FixedCopy = {
 	confirm: (link) =>
 		line(
@@ -85,13 +83,12 @@ const es: FixedCopy = {
 		),
 	newsletter: (_bucket, subscribed) => {
 		if (subscribed === undefined)
-			return 'Si te suscribiste a nuestra lista de correo, recibirás el boletín mensual de PauseAI que te mantendrá al día sobre las próximas acciones y eventos. En cualquier caso, es posible que ocasionalmente te enviemos una alerta crítica.'
+			return 'Si te suscribiste a nuestra lista de correo, recibirás el boletín mensual de PauseAI que te mantendrá al día sobre las próximas acciones y eventos.'
 		return subscribed
-			? 'Te suscribiste a nuestra lista de correo, así que recibirás el boletín mensual de PauseAI con las próximas acciones y eventos. También es posible que ocasionalmente te enviemos una alerta crítica.'
-			: 'No te suscribiste a nuestra lista de correo, así que no la recibirás — pero es posible que ocasionalmente te enviemos una alerta crítica.'
+			? 'Te suscribiste a nuestra lista de correo, así que recibirás el boletín mensual de PauseAI con las próximas acciones y eventos.'
+			: 'No te suscribiste a nuestra lista de correo, así que no la recibirás.'
 	},
-	newsletterInOwnWords:
-		'Si te suscribiste, te mantendremos al día. En cualquier caso, es posible que ocasionalmente te enviemos una alerta crítica.',
+	newsletterInOwnWords: 'Si te suscribiste, te mantendremos al día.',
 	unsubscribe: {
 		question: '¿No quieres recibir nuestros correos?',
 		linkText: 'Date de baja de todos los correos de PauseAI'
@@ -108,13 +105,12 @@ const sv: FixedCopy = {
 		),
 	newsletter: (_bucket, subscribed) => {
 		if (subscribed === undefined)
-			return 'Om du har valt att prenumerera håller vi dig uppdaterad om nyheter, kampanjer och sätt att engagera dig. Även om du inte prenumererar kan vi ibland skicka ett viktigt och brådskande meddelande.'
+			return 'Om du har valt att prenumerera håller vi dig uppdaterad om nyheter, kampanjer och sätt att engagera dig.'
 		return subscribed
-			? 'Du har valt att prenumerera, så vi håller dig uppdaterad om nyheter, kampanjer och sätt att engagera dig. Vi kan också ibland skicka ett viktigt och brådskande meddelande.'
-			: 'Du har inte valt att prenumerera, så vi håller dig inte uppdaterad — men vi kan ibland skicka ett viktigt och brådskande meddelande.'
+			? 'Du har valt att prenumerera, så vi håller dig uppdaterad om nyheter, kampanjer och sätt att engagera dig.'
+			: 'Du har inte valt att prenumerera, så vi håller dig inte uppdaterad.'
 	},
-	newsletterInOwnWords:
-		'Om du har valt att prenumerera håller vi dig uppdaterad. Även om du inte prenumererar kan vi ibland skicka ett viktigt och brådskande meddelande.',
+	newsletterInOwnWords: 'Om du har valt att prenumerera håller vi dig uppdaterad.',
 	unsubscribe: {
 		question: 'Vill du inte få mejl från oss?',
 		linkText: 'Avregistrera dig från alla mejl från PauseAI'
@@ -127,7 +123,7 @@ const sv: FixedCopy = {
 // "ignore this" sentence, so it is in their sign-off in chapterOverrides.ts rather than here:
 // another German-language chapter would have to carry it too.
 const DE_NEWSLETTER =
-	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter gewählt hast, bekommst Du etwa einmal im Monat Neuigkeiten zu KI-Risiken und unseren Aktionen. In dringenden Fällen schreiben wir Dir auch ohne Newsletter.'
+	'**Newsletter**\nWenn Du bei der Anmeldung den Newsletter gewählt hast, bekommst Du etwa einmal im Monat Neuigkeiten zu KI-Risiken und unseren Aktionen.'
 const de: FixedCopy = {
 	confirm: (link) => [
 		...line('Bitte bestätige zuerst Deine E-Mail-Adresse:'),

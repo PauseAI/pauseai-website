@@ -1188,6 +1188,11 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		// Not ticked on a form that shows it: false, never inferred from another box.
 		await submit({ ...signupNothingTicked, consent_shown: '1', keep_informed: 'on' })
 		expect(created()).toMatchObject({ 'Urgent alerts': false, 'Email subscription': true })
+		// It counts toward 'at least one box' only from a post that shows it (and stores it).
+		createRecord.mockClear()
+		const unmarked = await submit({ ...signupNothingTicked, urgent_alerts: 'on' })
+		expect(unmarked.status).toBe(400)
+		expect(createRecord).not.toHaveBeenCalled()
 		// A post that doesn't show the box (the /subscribe continuation) leaves it alone.
 		getRecord.mockResolvedValue({
 			...row('United Kingdom', false, BOX_UK),
