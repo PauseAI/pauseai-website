@@ -196,15 +196,16 @@
 			box-shadow: none;
 		}
 
-		/* One panel: the statement and the signatories under it. */
-		.panel-top {
+		/* One panel: the statement and the signatories under it. (Doubled classes to
+		   outrank the base .panel rule, which comes later.) */
+		.panel.panel-top {
 			border-bottom: none;
 			border-bottom-left-radius: 0;
 			border-bottom-right-radius: 0;
 			padding-bottom: 0;
 		}
 
-		.panel-bottom {
+		.panel.panel-bottom {
 			border-top: none;
 			border-top-left-radius: 0;
 			border-top-right-radius: 0;
