@@ -34,7 +34,13 @@
 	$effect(() => {
 		const shown = undecided || $cookieSettingsOpen
 		document.body.style.paddingBottom = shown ? `${bannerHeight}px` : ''
-		return () => (document.body.style.paddingBottom = '')
+		// For other fixed-to-the-bottom things to sit above it (e.g. /statement's Sign button).
+		const root = document.documentElement.style
+		root.setProperty('--cookie-banner-height', shown ? `${bannerHeight}px` : '0px')
+		return () => {
+			document.body.style.paddingBottom = ''
+			root.removeProperty('--cookie-banner-height')
+		}
 	})
 
 	onMount(() => {

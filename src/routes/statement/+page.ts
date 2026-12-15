@@ -1,6 +1,7 @@
 import type { SignatoriesApiResponse } from '$api/signatories/+server.js'
 import { generateCacheControlRecord } from '$lib/utils'
 import type { PageLoad } from './$types'
+import { newestFirst } from './order'
 
 export const prerender = true // workaround for 500 responses
 
@@ -11,7 +12,7 @@ export const load: PageLoad = async ({ fetch, setHeaders }) => {
 	setHeaders(generateCacheControlRecord({ public: true, maxAge: 60 * 60 }))
 
 	return {
-		signatories: signatories,
+		signatories: newestFirst(signatories),
 		totalCount: totalCount
 	}
 }
