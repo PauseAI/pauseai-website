@@ -1387,6 +1387,18 @@ describe('onboarding submit: CRM intake', () => {
 	})
 	afterEach(() => vi.unstubAllGlobals())
 
+	it("sends an urgent-alerts No to the CRM as false, though Airtable's answer leaves it out", async () => {
+		// Airtable leaves unticked checkboxes out of the record it answers with.
+		createRecord.mockImplementationOnce((_base, _table, fields) => {
+			const rest = { ...(fields as Written['fields']) }
+			delete rest['Urgent alerts']
+			return Promise.resolve(written('recAda', rest))
+		})
+		await submit({ ...signupNothingTicked, consent_shown: '1', keep_informed: 'on' }, platform)
+		const [call] = (await crmCalls()) as { record: Written }[]
+		expect(call.record.fields['Urgent alerts']).toBe(false)
+	})
+
 	it('sends the written record on a create without a token, and the posted token on each update', async () => {
 		// Global's email rather than the Substack, whose subscription runs after the response too.
 		const created = await submit({ ...signupNothingTicked, keep_informed: 'on' }, platform)
