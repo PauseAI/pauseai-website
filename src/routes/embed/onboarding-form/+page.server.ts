@@ -241,6 +241,8 @@ export const actions: Actions = {
 			mode === 'browse' && !!getString(data, 'record_id') && data.get('create_retry') !== '1'
 		const newsletter = data.get('newsletter') === 'on'
 		const keepInformed = data.get('keep_informed') === 'on'
+		// PauseAI Global's urgent alerts, its own opt-in (Harry, 15 Dec, after counsel).
+		const urgentAlerts = data.get('urgent_alerts') === 'on'
 		// GDPR consent gates every record-creating submission. Updates carry no
 		// checkbox, so the check below exempts them.
 		const gdprAgreed = data.get('agree_gdpr') === 'on'
@@ -579,6 +581,9 @@ export const actions: Actions = {
 			// whose purpose is that email (consentVersionFor).
 			fields['Consent version'] = consentVersionFor(postedConsentVersion, consentForm)
 			fields['Consent recorded at'] = new Date().toISOString()
+			// From a form that shows its box (step 2, the browse card, /subscribe): ticked or
+			// not. A post that doesn't show it (the /subscribe continuation) leaves it alone.
+			if (consentShown) fields['Urgent alerts'] = urgentAlerts
 			// Never a version 3 stamp beside an older Form version: CiviCRM moves a version 2
 			// contact to version 3 only on a post carrying both (pauseai-civicrm #1559), and
 			// an Airtable row stamped here follows version 3 already or is moved above. Not
@@ -602,6 +607,7 @@ export const actions: Actions = {
 			namedConsents &&
 			isSignup &&
 			!keepInformed &&
+			!urgentAlerts &&
 			!newsletter &&
 			chapterAnswer !== 'yes' &&
 			fields['Chapter launch notice'] !== true &&

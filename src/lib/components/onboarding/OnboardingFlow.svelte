@@ -233,6 +233,9 @@
 	// Volunteers/Leads too (operational volunteer comms ride legitimate interest).
 	// It is the only chapter mail permission: the chapter answer below is not one.
 	let keepInformed = $state(initialKeepInformed)
+	// PauseAI Global's urgent alerts: its own unticked box (Harry, 15 Dec, after counsel),
+	// on step 2 and the browse card, never pre-ticked or carried over.
+	let urgentAlerts = $state(false)
 	// The chapter-sharing answer given on this form, with the country it was given
 	// for: another country is another question, so it is asked again.
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
@@ -497,6 +500,7 @@
 	// and that Yes counts.
 	const anyTicked = $derived(
 		keepInformed ||
+			urgentAlerts ||
 			answerForCountry === 'yes' ||
 			(!askChapter && rowAnswer === 'yes') ||
 			(chapterQ?.kind === 'none' && !!chapterQ.yes && launchNotice) ||
@@ -586,6 +590,7 @@
 		// person ticks on it, and the post is stamped as their consent. A row's earlier
 		// tick may be version 2's Keep me informed, which also carried chapter mail.
 		keepInformed = false
+		urgentAlerts = false
 		rowChapterAnswer = saved.chapterAnswer
 		return saved
 	}
@@ -897,12 +902,18 @@
 {#snippet checkboxConfirmations()}
 	<!-- Not on the /subscribe continuation: those opt-ins were made and confirmed
 	     on the subscribe form. -->
-	{#if !isContinuation && (keepInformed || chapterEmailAgreed || basics.newsletter)}
+	{#if !isContinuation && (keepInformed || urgentAlerts || chapterEmailAgreed || basics.newsletter)}
 		<ul class="signup-confirmations">
 			{#if keepInformed}
 				<li>
 					<span class="confirm-tick" aria-hidden="true">✓</span>
 					{msgs.onboarding_confirm_keep_informed}
+				</li>
+			{/if}
+			{#if urgentAlerts}
+				<li>
+					<span class="confirm-tick" aria-hidden="true">✓</span>
+					{msgs.onboarding_confirm_urgent_alerts}
 				</li>
 			{/if}
 			{#if chapterEmailAgreed && chapter}
@@ -1125,6 +1136,9 @@
 				{#if keepInformed}
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
+				{#if urgentAlerts && !isContinuation}
+					<input type="hidden" name="urgent_alerts" value="on" />
+				{/if}
 				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
 				{#if !isContinuation}
 					<!-- This post shows the consent boxes: the server stamps its answers. -->
@@ -1181,6 +1195,14 @@
 							keepInformed,
 							() => (keepInformed = !keepInformed)
 						)}
+						{@render choiceBox(
+							'ob-choice-urgent',
+							'🚨',
+							msgs.onboarding_urgent_alerts_label,
+							msgs.onboarding_urgent_alerts_sub,
+							urgentAlerts,
+							() => (urgentAlerts = !urgentAlerts)
+						)}
 					{/if}
 					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
@@ -1230,7 +1252,6 @@
 						<input type="hidden" name="chapter_launch_notice" value="on" />
 					{/if}
 					<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
-					<p class="helper">{msgs.onboarding_email_critical_notice}</p>
 					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html msgs.onboarding_privacy_notice}
@@ -1292,6 +1313,9 @@
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
+						{#if urgentAlerts}
+							<p>{msgs.onboarding_confirm_urgent_alerts}</p>
+						{/if}
 						{#if chapterEmailAgreed && chapter}
 							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
 						{/if}
@@ -1392,6 +1416,14 @@
 									{/if}
 									{@render chapterQuestionField(true, 4)}
 								{/if}
+								<label class="agreement">
+									<input type="checkbox" name="urgent_alerts" bind:checked={urgentAlerts} />
+									<span class="checkbox-box" aria-hidden="true"></span>
+									<span>
+										{msgs.onboarding_urgent_alerts_label}<br />
+										<small>{msgs.onboarding_urgent_alerts_sub}</small>
+									</span>
+								</label>
 								{@render gdprConsentField()}
 								{#if onboardingLive && onboardingModeKnown}
 									{#key turnstileNonce}

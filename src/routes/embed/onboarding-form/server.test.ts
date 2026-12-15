@@ -1181,6 +1181,24 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		})
 	})
 
+	it("records PauseAI Global's urgent alerts as their own opt-in, from the forms that show the box", async () => {
+		// Ticked: its own field, true; and it counts as a box ticked.
+		await submit({ ...signupNothingTicked, consent_shown: '1', urgent_alerts: 'on' })
+		expect(created()).toMatchObject({ 'Urgent alerts': true, 'Email subscription': false })
+		// Not ticked on a form that shows it: false, never inferred from another box.
+		await submit({ ...signupNothingTicked, consent_shown: '1', keep_informed: 'on' })
+		expect(created()).toMatchObject({ 'Urgent alerts': false, 'Email subscription': true })
+		// A post that doesn't show the box (the /subscribe continuation) leaves it alone.
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
+		const first = await submit({ ...signupNothingTicked, consent_shown: '1', urgent_alerts: 'on' })
+		updateRecord.mockClear()
+		await submit({ ...update(String(first.recordToken)), intent: 'Volunteer' })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Urgent alerts')
+	})
+
 	it('refuses a step 2 signup with no box ticked', async () => {
 		const refused = await submit({ ...signupNothingTicked, consent_shown: '1' })
 		expect(refused.status).toBe(400)
@@ -1192,6 +1210,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(createRecord).not.toHaveBeenCalled()
 		for (const ticked of <Record<string, string>[]>[
 			{ keep_informed: 'on' },
+			{ urgent_alerts: 'on' },
 			{ newsletter: 'on' },
 			{ intent: 'Volunteer' },
 			{ chapter_share: 'yes', chapter_share_wording: BOX_UK_YES }

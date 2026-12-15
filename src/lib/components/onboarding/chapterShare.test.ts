@@ -342,6 +342,23 @@ describe('the chapter email box', () => {
 		).toBe(false)
 	})
 
+	it("offers PauseAI Global's urgent alerts as their own box, and no longer says they come anyway", () => {
+		expect(en.onboarding_urgent_alerts_label).toBe('Email me urgent alerts from PauseAI Global')
+		expect(en.onboarding_urgent_alerts_sub).toBe(
+			'Rare, time-critical calls to action, for example after a major AI incident.'
+		)
+		expect(en.onboarding_confirm_urgent_alerts).toBe(
+			"You'll get urgent alerts from PauseAI Global."
+		)
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(msgs.onboarding_urgent_alerts_label, locale).toContain('PauseAI Global')
+			// Counsel, 15 Dec: no message says critical alerts come whatever is ticked.
+			expect(JSON.stringify(msgs), locale).not.toMatch(
+				/even if you don't tick|nichts davon ankreuzt|critical alert/i
+			)
+		}
+	})
+
 	it("confirms each email by its sender, in the label's words", () => {
 		expect(en.onboarding_confirm_keep_informed).toBe(
 			"You'll get news, events and campaigns from PauseAI Global."

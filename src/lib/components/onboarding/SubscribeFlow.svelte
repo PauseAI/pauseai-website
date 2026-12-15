@@ -77,7 +77,8 @@
 		email: '',
 		country: '',
 		city: '',
-		wantsSubstack: false
+		wantsSubstack: false,
+		wantsUrgentAlerts: false
 	})
 	let fields = $state({ ...blankFields(), email: initialEmail, country: initialCountry })
 	// The chapter email box's answer with the country it was given for, as on /join:
@@ -310,6 +311,14 @@
 					}
 				/>
 			{/if}
+
+			<label class="opt-in">
+				<input type="checkbox" name="urgent_alerts" bind:checked={fields.wantsUrgentAlerts} />
+				<span>
+					<span class="opt-in-label">{msgs.onboarding_urgent_alerts_label}</span>
+					<span class="opt-in-sub">{msgs.onboarding_urgent_alerts_sub}</span>
+				</span>
+			</label>
 
 			<label class="opt-in">
 				<input type="checkbox" name="newsletter" bind:checked={fields.wantsSubstack} />

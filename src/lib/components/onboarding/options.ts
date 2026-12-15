@@ -42,10 +42,10 @@ export const LEGACY_FORM_VERSION = 2
 // every stored id can still be turned into the text the person saw.
 // The Volunteer and Lead lines' notices that the person's details go to their chapter
 // are part of the set, so a record shows which notice they saw.
-// join-2026-12-15.1: "a separate organisation" back for a chapter that is its own
-// legal entity, in the line under its email box and in the Volunteer and Lead lines
-// (Harry, 15 Dec).
-export const CONSENT_VERSION = 'join-2026-12-15.1'
+// join-2026-12-15.2: PauseAI Global's urgent alerts get their own unticked box, and
+// the line saying critical alerts come whatever is ticked is gone (Harry, 15 Dec,
+// after counsel: PECR marketing needs an opt-in).
+export const CONSENT_VERSION = 'join-2026-12-15.2'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.
@@ -55,7 +55,14 @@ export const CONSENT_VERSION = 'join-2026-12-15.1'
 // box was that same label with "PauseAI Global" as the sender, in every locale.
 // join-2026-12-14.1: today's labels and contact line, but no "a separate
 // organisation" anywhere (its box text is in retiredBoxWordings too).
-const PAST_CONSENT_VERSIONS: readonly string[] = ['join-2026-12-13.1', 'join-2026-12-14.1']
+// join-2026-12-15.1: today's boxes without the urgent alerts box, and the line saying
+// PauseAI Global may send a critical alert even if nothing is ticked. Its chapter box
+// text is today's.
+const PAST_CONSENT_VERSIONS: readonly string[] = [
+	'join-2026-12-13.1',
+	'join-2026-12-14.1',
+	'join-2026-12-15.1'
+]
 
 export function isConsentVersion(value: unknown): value is string {
 	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)

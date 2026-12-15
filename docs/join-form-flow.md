@@ -577,6 +577,14 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   always posts it, as signing up there is that request; `/subscribe` exists to
   sign up to PauseAI Global's newsletter, names it in its intro and microcopy,
   and posts it too.
+- **PauseAI Global's urgent alerts:** "Email me urgent alerts from PauseAI Global",
+  with "Rare, time-critical calls to action, for example after a major AI
+  incident." under it, right after PauseAI Global's news box on step 2, and as its
+  own checkbox on the browse card and `/subscribe` (`urgent_alerts`, stored as
+  `Urgent alerts`). Its own opt-in (Harry, 15 Dec, after counsel: PECR marketing):
+  the line that said critical alerts come whatever is ticked is gone. It counts
+  toward "at least one box", and is written, ticked or not, by every post that shows
+  it; a post that doesn't (the `/subscribe` continuation) leaves it alone.
 - **The Substack:** "Subscribe to PauseAI Global's Substack" (`newsletter`).
 
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
@@ -594,6 +602,7 @@ What is stored, per organisation:
 | field                           | what it holds                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                                                                                                                                                                                         |
+| `Urgent alerts`                 | PauseAI Global's urgent alerts: the box, ticked or not (needs the Members field)                                                                                                                                                                                                                                                                                                                       |
 | `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                                                                                                                                      |
 | `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it and the fixed contact line ("Questions, or to stop: privacy@pauseai.info · Privacy policy", in the language shown); where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
 | `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                                                                                                                                             |

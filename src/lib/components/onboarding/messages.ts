@@ -630,7 +630,12 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_at_least_one: string
 	// Under step 2's boxes, before Submit.
 	onboarding_unsubscribe_any: string
-	onboarding_email_critical_notice: string
+	// PauseAI Global's urgent alerts box (Harry, 15 Dec, after counsel: its own opt-in,
+	// replacing the line that said critical alerts come whatever is ticked), right after
+	// its news box; and its confirmation.
+	onboarding_urgent_alerts_label: string
+	onboarding_urgent_alerts_sub: string
+	onboarding_confirm_urgent_alerts: string
 	onboarding_intent_keep_informed_label: string
 	onboarding_confirm_keep_informed: string
 	onboarding_intent_newsletter_label: string
@@ -834,8 +839,10 @@ const en: OnboardingMessages = {
 		'By submitting you agree to our <a target="_blank" rel="noopener noreferrer" href="/privacy">Privacy Policy</a>.',
 	onboarding_at_least_one: 'Tick at least one box to continue.',
 	onboarding_unsubscribe_any: 'You can unsubscribe from any of these at any time.',
-	onboarding_email_critical_notice:
-		"We may occasionally send you a critical alert, even if you don't tick any of these.",
+	onboarding_urgent_alerts_label: 'Email me urgent alerts from PauseAI Global',
+	onboarding_urgent_alerts_sub:
+		'Rare, time-critical calls to action, for example after a major AI incident.',
+	onboarding_confirm_urgent_alerts: "You'll get urgent alerts from PauseAI Global.",
 	onboarding_intent_keep_informed_label: 'Email me news, events and campaigns from PauseAI Global',
 	onboarding_confirm_keep_informed: "You'll get news, events and campaigns from PauseAI Global.",
 	onboarding_intent_newsletter_label: "Subscribe to PauseAI Global's Substack",
@@ -1063,8 +1070,11 @@ const de: OnboardingMessages = {
 		'Mit dem Absenden stimmst du unserer <a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzrichtlinie</a> zu.',
 	onboarding_at_least_one: 'Kreuze mindestens ein Kästchen an, um fortzufahren.',
 	onboarding_unsubscribe_any: 'Du kannst dich jederzeit von jeder dieser Optionen abmelden.',
-	onboarding_email_critical_notice:
-		'Wir können dir gelegentlich eine kritische Warnung schicken, auch wenn du keine dieser Optionen ankreuzt.',
+	onboarding_urgent_alerts_label:
+		'Schick mir dringende Benachrichtigungen von PauseAI Global per E-Mail',
+	onboarding_urgent_alerts_sub:
+		'Seltene, zeitkritische Aufrufe zum Handeln, zum Beispiel nach einem schweren KI-Vorfall.',
+	onboarding_confirm_urgent_alerts: 'Du bekommst dringende Benachrichtigungen von PauseAI Global.',
 	onboarding_intent_keep_informed_label:
 		'Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von PauseAI Global per E-Mail',
 	onboarding_confirm_keep_informed:
@@ -1305,8 +1315,10 @@ const fr: OnboardingMessages = {
 		'En envoyant ce formulaire, tu acceptes notre <a target="_blank" rel="noopener noreferrer" href="/privacy">politique de confidentialité</a>.',
 	onboarding_at_least_one: 'Coche au moins une case pour continuer.',
 	onboarding_unsubscribe_any: 'Tu peux te désinscrire de chacune de ces options à tout moment.',
-	onboarding_email_critical_notice:
-		"Nous pouvons occasionnellement t'envoyer une alerte critique, même si tu ne coches aucune de ces options.",
+	onboarding_urgent_alerts_label: 'Recevoir par e-mail les alertes urgentes de PauseAI Global',
+	onboarding_urgent_alerts_sub:
+		"Des appels à l'action rares et urgents, par exemple après un incident majeur lié à l'IA.",
+	onboarding_confirm_urgent_alerts: 'Tu recevras les alertes urgentes de PauseAI Global.',
 	onboarding_intent_keep_informed_label:
 		'Recevoir par e-mail les actualités, événements et campagnes de PauseAI Global',
 	onboarding_confirm_keep_informed:
@@ -1548,8 +1560,10 @@ const es: OnboardingMessages = {
 	onboarding_at_least_one: 'Marca al menos una casilla para continuar.',
 	onboarding_unsubscribe_any:
 		'Puedes darte de baja de cualquiera de estas opciones en cualquier momento.',
-	onboarding_email_critical_notice:
-		'Puede que en ocasiones te enviemos un aviso importante, aunque no marques ninguna de estas opciones.',
+	onboarding_urgent_alerts_label: 'Enviarme por correo alertas urgentes de PauseAI Global',
+	onboarding_urgent_alerts_sub:
+		'Llamadas a la acción poco frecuentes y urgentes, por ejemplo tras un incidente grave de IA.',
+	onboarding_confirm_urgent_alerts: 'Recibirás alertas urgentes de PauseAI Global.',
 	onboarding_intent_keep_informed_label:
 		'Enviarme por correo noticias, eventos y campañas de PauseAI Global',
 	onboarding_confirm_keep_informed: 'Recibirás noticias, eventos y campañas de PauseAI Global.',
@@ -1786,8 +1800,10 @@ const it: OnboardingMessages = {
 	onboarding_at_least_one: 'Seleziona almeno una casella per continuare.',
 	onboarding_unsubscribe_any:
 		"Puoi annullare l'iscrizione a ciascuna di queste opzioni in qualsiasi momento.",
-	onboarding_email_critical_notice:
-		'Occasionalmente potremmo inviarti un avviso importante, anche se non selezioni nessuna di queste opzioni.',
+	onboarding_urgent_alerts_label: 'Inviami via e-mail avvisi urgenti di PauseAI Global',
+	onboarding_urgent_alerts_sub:
+		"Rari inviti all'azione urgenti, per esempio dopo un grave incidente legato all'IA.",
+	onboarding_confirm_urgent_alerts: 'Riceverai avvisi urgenti di PauseAI Global.',
 	onboarding_intent_keep_informed_label:
 		'Inviami via e-mail notizie, eventi e campagne di PauseAI Global',
 	onboarding_confirm_keep_informed: 'Riceverai notizie, eventi e campagne di PauseAI Global.',
