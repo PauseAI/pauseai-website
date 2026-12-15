@@ -48,10 +48,10 @@ Whether your donation is tax-deductible depends on your country: see [tax-deduct
 
 This is **probably the cheapest way** to transfer money to us.
 
-- IBAN: NL08INGB0120125161
-- BIC/SWIFT: INGBNL2A
+- IBAN: NL31 BUNQ 2109 9031 55
+- BIC/SWIFT: BUNQNL2A
 - Name: Stichting PauseAI
-- Bank Address: ING Bank N.V., Foreign Operations, PO Box 1800, 1000 BV Amsterdam, Amsterdam, the Netherlands
+- Bank Address: bunq B.V., Naritaweg 131, 1043 BS Amsterdam, the Netherlands
 
 ## [Bunq / SoFort](https://bunq.me/pauseai)
 
