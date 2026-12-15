@@ -6,6 +6,9 @@
 	import Backdrop from '$lib/components/Backdrop.svelte'
 	import { onMount } from 'svelte'
 
+	/** No fixed sidebar on wide screens, for pages that use that space; the floating button stays below the breakpoint. */
+	let { noDesktopSidebar = false }: { noDesktopSidebar?: boolean } = $props()
+
 	let desktop = $state(false)
 	let open = $state(false)
 	let headings = $state<HTMLHeadingElement[]>([])
@@ -63,7 +66,7 @@
 <Backdrop {open} />
 
 <!-- Desktop: Fixed sidebar on the left -->
-{#if desktop}
+{#if desktop && !noDesktopSidebar}
 	<div
 		class="desktop-toc-wrapper"
 		class:hidden={(headings?.length ?? 0) <= 2}

@@ -22,6 +22,16 @@
 	// Which groups of signatories the filter checkboxes show
 	let showNotable = $state(true)
 	let showEveryone = $state(true)
+
+	// The sidebar sticks at the top when it fits the window. When it's taller, it sticks
+	// once its bottom reaches the window's bottom, so the whole form can still be reached
+	// by scrolling the page (an inner scroll box would clip the country dropdown).
+	let windowHeight = $state(0)
+	let sidebarHeight = $state(0)
+	const stickyGap = 16
+	let sidebarTop = $derived(
+		windowHeight ? Math.min(stickyGap, windowHeight - sidebarHeight - stickyGap) : stickyGap
+	)
 	// Reactive variable to determine the list of signatories to display
 	let visibleSignatories = $derived(showAll ? signatories : signatories.slice(0, shortListN))
 	// Function to toggle between limited and full list and bios
@@ -36,6 +46,8 @@
 	const nextGoal = milestones.find((goal) => totalCount < goal) ?? milestones[milestones.length - 1]
 </script>
 
+<svelte:window bind:innerHeight={windowHeight} />
+
 <PostMeta {title} {description} {date} />
 
 <div class="page">
@@ -45,7 +57,8 @@
 		<div class="lead">
 			<p class="intro">
 				This statement summarizes what PauseAI volunteers and supporters are seeking via the PauseAI
-				Campaign. Sign below to add your voice to our number and build our collective strength.
+				Campaign. Sign the statement to add your voice to our number and build our collective
+				strength.
 			</p>
 
 			<div class="panel panel-top">
@@ -58,7 +71,7 @@
 			</div>
 		</div>
 
-		<aside class="sign">
+		<aside class="sign" bind:clientHeight={sidebarHeight} style:--sidebar-top="{sidebarTop}px">
 			<StatementForm>
 				{#snippet counter()}
 					<p class="counter">
@@ -88,6 +101,10 @@
 				<NotableSignatories />
 			{/if}
 
+			{#if !showNotable && !showEveryone}
+				<p class="empty">Tick a box to show signatories.</p>
+			{/if}
+
 			{#if showEveryone}
 				<section
 					class="everyone"
@@ -102,7 +119,9 @@
 						<button
 							class="expand-all"
 							onclick={toggleShowAll}
-							aria-label="Expand all signatories and bios"
+							aria-label={showAll
+								? 'Collapse all signatories and bios'
+								: 'Expand all signatories and bios'}
 						>
 							{showAll ? 'Collapse All' : 'Expand All'}
 						</button>
@@ -168,12 +187,7 @@
 		.sign {
 			align-self: start;
 			position: sticky;
-			top: 1rem;
-			/* Short screens scroll inside the box rather than cut the form off. */
-			max-height: calc(100dvh - 2rem);
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			border-radius: 32px;
+			top: var(--sidebar-top, 1rem);
 		}
 
 		.sign :global(.card) {
@@ -248,6 +262,10 @@
 		align-items: center;
 		gap: 0.5rem;
 		cursor: pointer;
+	}
+
+	.empty {
+		color: var(--text-subtle);
 	}
 
 	.visually-hidden {

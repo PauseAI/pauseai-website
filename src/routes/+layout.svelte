@@ -299,10 +299,10 @@
 		}}
 	/>
 
-	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list.
-	     /statement has its sign form in a right-hand sidebar, which leaves no room for one. -->
-	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes', '/statement'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
-		<Toc />
+	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list. -->
+	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
+		<!-- /statement's sign form sidebar takes the room the wide-screen contents sidebar would use. -->
+		<Toc noDesktopSidebar={deLocalizeHref(page.url.pathname) === '/statement'} />
 	{/if}
 
 	<ProgressBar color="var(--brand)" />
