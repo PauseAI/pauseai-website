@@ -7,7 +7,7 @@ export interface NotableSignatory {
 	affiliation?: string
 }
 
-/** Prominent signatories, shown above the form on /statement. Add new names here. */
+/** Prominent signatories, shown with the signatories on /statement. Add new names here. */
 export const notableSignatories: NotableSignatory[] = [
 	{
 		name: 'Prof. Peter Scholze',

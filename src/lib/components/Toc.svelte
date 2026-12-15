@@ -6,7 +6,7 @@
 	import Backdrop from '$lib/components/Backdrop.svelte'
 	import { onMount } from 'svelte'
 
-	/** No fixed sidebar on wide screens, for pages that use that space; the floating button stays below the breakpoint. */
+	/** No fixed sidebar on wide screens, for pages that use that space; the floating button shows instead. */
 	let { noDesktopSidebar = false }: { noDesktopSidebar?: boolean } = $props()
 
 	let desktop = $state(false)
@@ -91,7 +91,7 @@
 <!-- Mobile: Floating button with popup (hidden on desktop) -->
 <div
 	class="toc-wrapper"
-	class:hidden-on-desktop={desktop}
+	class:hidden-on-desktop={desktop && !noDesktopSidebar}
 	class:hidden={(headings?.length ?? 0) <= 1}
 >
 	<Card>

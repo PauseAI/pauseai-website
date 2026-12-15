@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formIsAbove } from './floatingSign'
+	import { formIsAbove, isFillable } from './floatingSign'
 
 	/** The sign form's container; the button shows once it has scrolled up out of view. */
 	let { target }: { target: HTMLElement | undefined } = $props()
@@ -8,7 +8,12 @@
 
 	$effect(() => {
 		if (!target) return
-		const observer = new IntersectionObserver(([entry]) => (above = formIsAbove(entry)))
+		const observer = new IntersectionObserver((entries) => {
+			// Entries come oldest first; a fast scroll can deliver several at once.
+			const latest = entries[entries.length - 1]
+			// After signing, the form is replaced by a thank-you, so there's nothing to jump to.
+			above = formIsAbove(latest) && !!target?.querySelector('form')
+		})
 		observer.observe(target)
 		return () => observer.disconnect()
 	})
@@ -17,9 +22,8 @@
 		if (!target) return
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-		target
-			.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea')
-			?.focus({ preventScroll: true })
+		const fields = target.querySelectorAll<HTMLInputElement>('input, select, textarea')
+		Array.from(fields).find(isFillable)?.focus({ preventScroll: true })
 	}
 </script>
 
@@ -36,10 +40,10 @@
 
 	.floating-sign {
 		position: fixed;
-		left: 50%;
-		transform: translateX(-50%);
+		/* Bottom left, clear of the contents button at the bottom right. */
+		left: 1rem;
 		bottom: calc(var(--cookie-banner-height, 0px) + 1rem + env(safe-area-inset-bottom, 0px));
-		z-index: 50;
+		z-index: 8; /* under the contents popup and its backdrop */
 		padding: 0.75rem 1.75rem;
 		background-color: var(--brand);
 		color: white;
