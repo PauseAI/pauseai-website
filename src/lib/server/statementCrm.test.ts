@@ -287,6 +287,8 @@ describe('publicListFromCrm', () => {
 		answerRow({ totalCount: 4, signatories: [ada, anonymous, { ...ada }, { ...anonymous }] })
 
 		expect(await publicListFromCrm()).toEqual(LIST)
+		expect(reportError).toHaveBeenCalledTimes(1)
+		expect(reportError.mock.calls[0][1]).toMatchObject({ outcome: 'repeated-rows', dropped: 2 })
 	})
 
 	it('keeps rows that differ in any public field, or only by the second they were signed', async () => {
@@ -301,6 +303,7 @@ describe('publicListFromCrm', () => {
 		answerRow({ totalCount: rows.length, signatories: rows })
 
 		expect(await publicListFromCrm()).toEqual({ totalCount: rows.length, signatories: rows })
+		expect(reportError).not.toHaveBeenCalled()
 	})
 
 	it('answers undefined, and reports, when the list cannot be read', async () => {
