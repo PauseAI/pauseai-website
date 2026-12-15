@@ -39,7 +39,7 @@ export type ChapterQuestion = {
 	yes: string
 	no: string
 	// A box's fixed contact line under it (chapterBoxContact), stored as its last line
-	// (contactText); absent for the others and for retired box texts, which had none.
+	// (contactText); absent for the others and for retired box texts that had none.
 	contact?: BoxContact
 }
 
@@ -115,8 +115,8 @@ export function chapterName(country: string, chapterCountries: readonly string[]
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
 // `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
-// the box names it as the sender and no more (Harry, 14 Dec: not "a separate
-// organisation"). Otherwise the box calls it PauseAI's local chapter.
+// the box names it as the sender and says it is a separate organisation (Harry, 15
+// Dec). Otherwise the box calls it PauseAI's local chapter.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,
@@ -238,9 +238,9 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 // server holding different copies of it cannot disagree. The server stores a posted
 // wording only if it is one of these.
 // `consentVersion`: the id the post carried. The chapter box's retired texts
-// (retiredBoxWordings) are offered only to a post from a form loaded before the
-// change (an id other than CONSENT_VERSION), so the text stored always matches the
-// id stored with it. Left out, they are offered whatever the id.
+// (retiredBoxWordings) are offered only for that id, never for CONSENT_VERSION, so
+// the text stored always matches the id stored with it. Left out, every retired text
+// is offered.
 export function possibleWordings(
 	forms: readonly ChapterForm[],
 	country: string,
@@ -274,17 +274,24 @@ export function possibleWordings(
 				const retired = !name
 					? []
 					: form === 'box'
-						? (retiredBoxes ? (retiredBoxWordings[locale] ?? []) : []).flatMap((wording) =>
-								(isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => {
-									const { yes, body, contact } = wording(name, country, separate)
-									return {
-										kind: 'box' as const,
-										heading: '',
-										body,
-										yes,
-										no: yes,
-										...(contact ? { contact: retiredContact(contact) } : {})
+						? (retiredBoxWordings[locale] ?? []).flatMap((wording) =>
+								(isBuiltInOwnEntity(country) ? [true] : [true, false]).flatMap((separate) => {
+									const { id, yes, body, contact } = wording(name, country, separate)
+									// Only the text of the id the post carries (all of them where it's
+									// not given), never today's id.
+									if (!retiredBoxes || (consentVersion !== undefined && id !== consentVersion)) {
+										return []
 									}
+									return [
+										{
+											kind: 'box' as const,
+											heading: '',
+											body,
+											yes,
+											no: yes,
+											...(contact ? { contact: retiredContact(contact) } : {})
+										}
+									]
 								})
 							)
 						: (retiredChapterWordings[locale]?.[form] ?? []).map((wording) => ({

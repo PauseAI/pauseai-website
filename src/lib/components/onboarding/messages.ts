@@ -88,16 +88,18 @@ export type RetiredChapterWording = (chapter: string) => {
 // for a form loaded before a change: its `consent_version` stays in
 // PAST_CONSENT_VERSIONS (options.ts) and its box text is listed here, as
 // retiredChapterWordings does for version 2. `separate` picks the line under the box
-// for a chapter that is its own legal entity.
+// for a chapter that is its own legal entity. `id` is the consent version that showed
+// it: a post is offered only the text of the id it carries.
 export type RetiredBoxWording = (
 	chapter: string,
 	country: string,
 	separate: boolean
-) => { yes: string; body: string; contact?: string }
+) => { id: string; yes: string; body: string; contact?: string }
 export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 	en: [
 		// join-2026-12-14.1: no "separate organisation" in the line under the box
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-14.1',
 			yes: `Email me news, events and campaigns from ${chapter}`,
 			body: separate
 				? `We'll share your name, email and location with ${chapter} so they can email you.`
@@ -106,6 +108,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 		}),
 		// join-2026-12-13.1
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-13.1',
 			yes: `Email me updates from ${chapter}`,
 			body: separate
 				? `We'll share your name, email and location with ${chapter}, a separate organisation, so they can email you.`
@@ -115,6 +118,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 	de: [
 		// join-2026-12-14.1: no "separate organisation" in the line under the box
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-14.1',
 			yes: `Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter} per E-Mail`,
 			body: separate
 				? `Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, damit sie dir E-Mails schicken kann.`
@@ -123,6 +127,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 		}),
 		// join-2026-12-13.1
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-13.1',
 			yes: `Schick mir Neuigkeiten von ${chapter} per E-Mail`,
 			body: separate
 				? `Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, eine eigenständige Organisation, damit sie dir E-Mails schicken kann.`
@@ -132,6 +137,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 	fr: [
 		// join-2026-12-14.1: no "separate organisation" in the line under the box
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-14.1',
 			yes: `Recevoir par e-mail les actualités, événements et campagnes de ${chapter}`,
 			body: separate
 				? `Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à ${chapter} pour qu'elle puisse t'envoyer des e-mails.`
@@ -140,6 +146,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 		}),
 		// join-2026-12-13.1
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-13.1',
 			yes: `Recevoir par e-mail les nouvelles de ${chapter}`,
 			body: separate
 				? `Nous transmettrons ton nom, ton adresse e-mail et ton lieu de résidence à ${chapter}, une organisation distincte, pour qu'elle puisse t'envoyer des e-mails.`
@@ -149,6 +156,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 	es: [
 		// join-2026-12-14.1: no "separate organisation" in the line under the box
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-14.1',
 			yes: `Enviarme por correo noticias, eventos y campañas de ${chapter}`,
 			body: separate
 				? `Compartiremos tu nombre, correo electrónico y ubicación con ${chapter} para que pueda enviarte correos.`
@@ -157,6 +165,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 		}),
 		// join-2026-12-13.1
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-13.1',
 			yes: `Enviarme por correo novedades de ${chapter}`,
 			body: separate
 				? `Compartiremos tu nombre, correo electrónico y ubicación con ${chapter}, una organización independiente, para que pueda enviarte correos.`
@@ -166,6 +175,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 	it: [
 		// join-2026-12-14.1: no "separate organisation" in the line under the box
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-14.1',
 			yes: `Inviami via e-mail notizie, eventi e campagne di ${chapter}`,
 			body: separate
 				? `Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con ${chapter}, così potrà inviarti e-mail.`
@@ -174,6 +184,7 @@ export const retiredBoxWordings: Record<string, RetiredBoxWording[]> = {
 		}),
 		// join-2026-12-13.1
 		(chapter, country, separate) => ({
+			id: 'join-2026-12-13.1',
 			yes: `Inviami via e-mail aggiornamenti da ${chapter}`,
 			body: separate
 				? `Condivideremo il tuo nome, la tua e-mail e il tuo luogo di residenza con ${chapter}, un'organizzazione indipendente, così potrà inviarti e-mail.`
@@ -390,7 +401,7 @@ const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) =>
 		`Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter} per E-Mail`,
 	onboarding_chapter_box_body: (chapter) =>
-		`Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter} weiter, eine eigenständige Organisation, damit sie dir E-Mails schicken kann.`,
+		`Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ${chapter}, eine eigenständige Organisation, weiter, damit sie dir E-Mails schicken kann.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} ist die lokale Gruppe von PauseAI in ${country}. Wir geben deinen Namen, deine E-Mail-Adresse und deinen Wohnort an ihr Orga-Team weiter, damit es dir E-Mails schicken kann.`,
 	onboarding_chapter_box_contact_lead: 'Fragen oder abmelden:',

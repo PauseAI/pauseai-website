@@ -554,11 +554,14 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   your name, email and location with PauseAI UK, a separate organisation, so they
   can email you." under it where the chapter is its own legal entity (Harry, 15 Dec;
   `join-2026-12-15.1`: its Volunteer and Lead lines say "PauseAI UK, a separate
-  organisation, …" too), then the fixed contact line "Questions, or to stop:
-  privacy@pauseai.info · Privacy policy", and
+  organisation, …" too), and
   "PauseAI Netherlands is PauseAI's local chapter in Netherlands. We'll share
   your name, email and location with its organisers so they can email you."
-  where it is not. One box, one answer, covering both
+  where it is not; in both cases followed by the fixed contact line "Questions, or
+  to stop: privacy@pauseai.info · Privacy policy". Whether the Volunteer and Lead
+  lines said "a separate organisation" for a chapter the CRM marks (not the UK or
+  France, which always do) isn't stored: the consent version alone doesn't tell.
+  One box, one answer, covering both
   passing the details to the chapter and the chapter's email: there is no
   separate sharing question any more. It is on step 2 of `/join` and the embed,
   on the browse signup card and on `/subscribe`. It shows only where the country

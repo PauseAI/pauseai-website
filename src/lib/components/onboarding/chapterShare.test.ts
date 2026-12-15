@@ -331,6 +331,15 @@ describe('the chapter email box', () => {
 			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-14.1')).toContain(v14)
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes', CONSENT_VERSION)).not.toContain(v14)
+		// Nor with another past id: each id only with its own text.
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-13.1')).not.toContain(
+			v14
+		)
+		expect(
+			possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-14.1').some((w) =>
+				w.includes('Email me updates from')
+			)
+		).toBe(false)
 	})
 
 	it("confirms each email by its sender, in the label's words", () => {
