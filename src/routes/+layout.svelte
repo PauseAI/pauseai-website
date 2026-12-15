@@ -301,7 +301,8 @@
 
 	<!-- The volunteer tools (/tools) are apps, not articles, so they have no contents list. -->
 	{#if !['/', '/communities', '/outcomes', '/pdoom', '/quotes'].includes(deLocalizeHref(page.url.pathname)) && !/^\/tools(\/|$)/.test(deLocalizeHref(page.url.pathname))}
-		<Toc />
+		<!-- /statement's sign form sidebar takes the room the wide-screen contents sidebar would use. -->
+		<Toc noDesktopSidebar={deLocalizeHref(page.url.pathname) === '/statement'} />
 	{/if}
 
 	<ProgressBar color="var(--brand)" />
