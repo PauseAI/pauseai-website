@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Link from '$lib/components/Link.svelte'
+	import Skeleton from '$lib/components/Skeleton.svelte'
 	import type { CalendarResponse, Event } from '$api/calendar/+server'
 	import {
 		coverThumbnail,
@@ -15,6 +16,8 @@
 
 	/** How many upcoming events to list; the rest are on Luma */
 	const MAX_EVENTS = 20
+	/** Placeholder rows shown while the events load */
+	const SKELETON_EVENTS = 5
 
 	interface Props {
 		/** On /events itself: point to Luma (where RSVPs live) instead of back to /events */
@@ -45,6 +48,7 @@
 	let events = $derived(chosen && (showAll ? chosen : chosen.slice(0, MAX_EVENTS)))
 	let hidden = $derived(chosen && events ? chosen.length - events.length : 0)
 	let failed = $state(false)
+	let loading = $derived(events === null && !failed)
 
 	onMount(async () => {
 		try {
@@ -61,7 +65,12 @@
 	})
 </script>
 
-<p class="status" class:listed={events && events.length > 0} aria-live="polite">
+<p
+	class="status"
+	class:listed={events && events.length > 0}
+	class:sr-only={loading}
+	aria-live="polite"
+>
 	{#if failed}
 		We couldn't load the list of events just now.
 	{:else if events === null}
@@ -73,19 +82,35 @@
 	{/if}
 </p>
 
-{#if events && events.length > 0}
-	<ul class="events">
-		{#each events as event (`${event.url}|${String(event.start_at)}|${event.name}`)}
+{#if loading || (events && events.length > 0)}
+	<ul class="events" class:loading aria-hidden={loading ? 'true' : undefined}>
+		{#each events ?? Array.from({ length: SKELETON_EVENTS }, () => null) as event, i (event ? `${event.url}|${String(event.start_at)}|${event.name}` : i)}
 			<li>
 				<div class="text">
-					<Link href={eventUrl(event)}>{event.name}</Link>
+					<Skeleton {loading} variant="text" width="60%" random seed={i}>
+						{#if event}
+							<Link href={eventUrl(event)}>{event.name}</Link>
+						{/if}
+					</Skeleton>
 					<span class="meta">
-						{[formatEventStart(event), eventPlaceLabel(event)].filter(Boolean).join(' · ')}
+						<Skeleton {loading} variant="text" width="40%" random seed={i + SKELETON_EVENTS}>
+							{#if event}
+								{[formatEventStart(event), eventPlaceLabel(event)].filter(Boolean).join(' · ')}
+							{/if}
+						</Skeleton>
 					</span>
 				</div>
-				{#if event.cover_url}
-					<img src={coverThumbnail(event.cover_url)} alt="" width="64" height="64" loading="lazy" />
-				{/if}
+				<Skeleton {loading} variant="rect" width="64px" height="64px">
+					{#if event?.cover_url}
+						<img
+							src={coverThumbnail(event.cover_url)}
+							alt=""
+							width="64"
+							height="64"
+							loading="lazy"
+						/>
+					{/if}
+				</Skeleton>
 			</li>
 		{/each}
 	</ul>
@@ -128,6 +153,10 @@
 		border-bottom: 1px solid color-mix(in srgb, var(--text-subtle) 20%, transparent);
 	}
 
+	.events.loading .text {
+		flex: 1;
+	}
+
 	.events :global(a) {
 		font-weight: bold;
 	}
@@ -158,5 +187,17 @@
 
 	.status.listed {
 		display: none;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 </style>
