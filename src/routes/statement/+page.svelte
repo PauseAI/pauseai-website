@@ -288,10 +288,14 @@
 		color: var(--text);
 	}
 
+	/* A bio with one long unbroken word (a URL) would otherwise widen the column for
+	   every row, past the panel and under the sidebar. */
 	.signatories {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		padding: 0;
+		overflow-wrap: anywhere;
 	}
 
 	/* Matches the onboarding form's secondary button. */
