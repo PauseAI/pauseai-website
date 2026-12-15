@@ -2,15 +2,16 @@
 	import { notableSignatories, type NotableSignatory } from './notable'
 
 	let { signatories = notableSignatories }: { signatories?: NotableSignatory[] } = $props()
+	const headingId = $props.id()
 </script>
 
 {#if signatories.length > 0}
-	<section class="notable" aria-labelledby="notable-heading" data-pagefind-ignore>
-		<h2 id="notable-heading">Notable signatories</h2>
+	<section class="notable" aria-labelledby={headingId} data-pagefind-ignore>
+		<h2 id={headingId}>Notable signatories</h2>
 		<ul>
-			{#each signatories as { name, country, distinction, affiliation } (name)}
+			{#each signatories as { name, country, distinction, affiliation }}
 				<li>
-					<p class="name">{name}</p>
+					<h3 class="name">{name}</h3>
 					<p class="distinction">{distinction}</p>
 					{#if affiliation}
 						<p class="affiliation">{affiliation}</p>
@@ -50,11 +51,13 @@
 		background-color: var(--bg-subtle);
 	}
 
-	p {
+	p,
+	h3 {
 		margin: 0;
 	}
 
 	.name {
+		font-weight: normal;
 		font-family: var(--font-heading);
 		font-size: 1.25rem;
 		color: var(--text);

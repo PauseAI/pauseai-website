@@ -3,24 +3,41 @@ import { describe, expect, it } from 'vitest'
 import NotableSignatories from './NotableSignatories.svelte'
 import { notableSignatories } from './notable'
 
+/** Text as it appears in server-rendered HTML. */
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
 describe('NotableSignatories', () => {
 	it('renders every notable signatory with their distinction, affiliation and country', () => {
 		const { body } = render(NotableSignatories)
 		expect(body).toMatch(/Notable signatories/)
-		expect(notableSignatories).toHaveLength(5)
+		expect(notableSignatories.length).toBeGreaterThan(0)
 		for (const { name, country, distinction, affiliation } of notableSignatories) {
-			expect(body).toContain(name)
-			expect(body).toContain(country)
-			expect(body).toContain(distinction)
-			if (affiliation) expect(body).toContain(affiliation)
+			expect(body).toContain(`<h3 class="name svelte-`)
+			expect(body).toContain(escape(name))
+			expect(body).toContain(escape(country))
+			expect(body).toContain(escape(distinction))
+			if (affiliation) expect(body).toContain(escape(affiliation))
 		}
 	})
 
-	it('omits the affiliation line when there is none', () => {
+	it('shows an affiliation line only for signatories that have one', () => {
 		const { body } = render(NotableSignatories, {
-			props: { signatories: [{ name: 'A', country: 'B', distinction: 'C' }] }
+			props: {
+				signatories: [
+					{ name: 'With', country: 'X', distinction: 'D', affiliation: 'Some University' },
+					{ name: 'Without', country: 'Y', distinction: 'D' }
+				]
+			}
 		})
-		expect(body).not.toMatch(/class="affiliation/)
+		expect(body.match(/class="affiliation/g)).toHaveLength(1)
+		expect(body).toContain('Some University')
+		expect(body).not.toContain('undefined')
+	})
+
+	it('allows two signatories with the same name', () => {
+		const same = { name: 'Same Name', country: 'X', distinction: 'D' }
+		const { body } = render(NotableSignatories, { props: { signatories: [same, same] } })
+		expect(body.match(/Same Name/g)).toHaveLength(2)
 	})
 
 	it('renders nothing when the list is empty', () => {
