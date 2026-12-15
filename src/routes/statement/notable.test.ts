@@ -9,8 +9,8 @@ const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;
 describe('NotableSignatories', () => {
 	it('renders every notable signatory with their distinction, affiliation and country', () => {
 		const { body } = render(NotableSignatories)
-		expect(body).toMatch(/Notable signatories/)
 		expect(notableSignatories.length).toBeGreaterThan(0)
+		expect(body).toContain(`Notable signatories (${notableSignatories.length})`)
 		for (const { name, country, distinction, affiliation } of notableSignatories) {
 			expect(body).toContain(`<h3 class="name toc-exclude svelte-`)
 			expect(body).toContain(escape(name))
@@ -38,6 +38,23 @@ describe('NotableSignatories', () => {
 		const same = { name: 'Same Name', country: 'X', distinction: 'D' }
 		const { body } = render(NotableSignatories, { props: { signatories: [same, same] } })
 		expect(body.match(/Same Name/g)).toHaveLength(2)
+	})
+
+	it('counts the signatories it is given in the heading', () => {
+		const one = { name: 'A', country: 'B', distinction: 'C' }
+		const { body } = render(NotableSignatories, { props: { signatories: [one, one, one] } })
+		expect(body).toContain('Notable signatories (3)')
+	})
+
+	it('is a labelled, keyboard-scrollable carousel with labelled arrow buttons', () => {
+		const { body } = render(NotableSignatories)
+		const headingId = body.match(/<h2 id="([^"]+)"/)?.[1]
+		expect(headingId).toBeTruthy()
+		expect(body).toContain(`<section class="notable svelte-`)
+		expect(body).toMatch(new RegExp(`<section[^>]*aria-labelledby="${headingId}"`))
+		expect(body).toMatch(new RegExp(`<ul id="${headingId}-track"[^>]*tabindex="0"`))
+		expect(body).toMatch(/<button[^>]*aria-label="Previous notable signatories"/)
+		expect(body).toMatch(/<button[^>]*aria-label="Next notable signatories"/)
 	})
 
 	it('renders nothing when the list is empty', () => {
