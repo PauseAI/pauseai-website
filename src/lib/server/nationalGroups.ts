@@ -24,8 +24,6 @@ const RETRY_AFTER_FAILURE_MS = RETRY_AFTER_FAILURE_SECONDS * 1000
 // The first failed read of an outage is reported at once, then at most this often.
 const REPORT_FAILING_EVERY_MS = 60 * 60 * 1000
 const TIMEOUT_MS = 5000
-// The welcome render waits CHAPTER_READ_TIMEOUT_MS (onboardingEmail/chapter.ts) for the
-// whole read, so after a fast CRM failure the stored copy must still arrive inside that.
 const STORED_COPY_TIMEOUT_MS = 1000
 const STORED_COPY = 'chapters'
 
