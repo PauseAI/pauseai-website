@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
 import { upcomingEventCountries } from '$lib/upcomingEvents'
-import { countryInTitle, lumaEventReach } from './chapterCountries'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
+import * as lookups from './chapterCountries'
+
+const countries = lookups.chapterCountries(NATIONAL_GROUPS)
+const lumaEventReach = (entry: Parameters<typeof lookups.lumaEventReach>[0], calendar?: string) =>
+	lookups.lumaEventReach(entry, countries, calendar)
+const countryInTitle = (title: string) => lookups.countryInTitle(title, countries)
 
 const BELGIUM_CALENDAR = 'cal-UGDktH7dp8kRqiv'
 
@@ -108,5 +114,16 @@ describe('review fixes', () => {
 		expect(countryInTitle('PauseAI Wales meetup')).toBe('GB')
 		expect(countryInTitle('PauseAI Northern Ireland launch')).toBe('GB')
 		expect(countryInTitle('PauseAI Ireland call')).toBe('IE')
+	})
+})
+
+describe('chapterCountries', () => {
+	it('leaves out the chapters the site does not list', () => {
+		expect(countries.byCalendar.has('cal-UsChapterCalendar')).toBe(false)
+		expect(lookups.countryInTitle('PauseAI US meetup', countries)).toBeUndefined()
+	})
+
+	it("reads a chapter's local name in a title", () => {
+		expect(countryInTitle('PauseAI Česko: setkání')).toBe('CZ')
 	})
 })

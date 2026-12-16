@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { MAX_EMBEDDED_PHOTO_CHARS, parseProject, serializeProject, type Project } from './project'
+import { setChapters, toChapters } from '$lib/materials/chapters'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
+
+setChapters(toChapters(NATIONAL_GROUPS))
 
 const project: Project = {
 	chapterId: 'United Kingdom',

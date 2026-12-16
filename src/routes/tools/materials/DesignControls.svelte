@@ -4,7 +4,7 @@
 	import ToolButton from '$lib/components/tools/ToolButton.svelte'
 	import type { ToolsEventsResponse } from '$api/tools/events/+server'
 	import {
-		CHAPTER_CHOICES,
+		chapterChoices,
 		chapterName,
 		eventsLink,
 		getChapter,
@@ -222,7 +222,7 @@
 			update((d) => withChapter(d, id))
 		}}
 	>
-		{#each CHAPTER_CHOICES as c (c.id)}
+		{#each chapterChoices() as c (c.id)}
 			<option value={c.id}>{c.label}</option>
 		{/each}
 	</select>

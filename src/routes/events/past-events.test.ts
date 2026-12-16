@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
 import { lumaKey } from '$lib/upcomingEvents'
+import { chapterCountries } from '$lib/chapterCountries'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
 import { byYear, isLumaProtest, lumaRow, mergePastEvents } from './past-events'
 
 type LumaEntry = Pick<Entry, 'event' | 'tags'>
@@ -243,6 +245,10 @@ describe('past Luma rows without a country in their address', () => {
 		;(be.event as { calendar_api_id?: string }).calendar_api_id = 'cal-UGDktH7dp8kRqiv'
 		const global = luma('gl', 'Protest somewhere', '2026-04-01T12:00:00Z', { city: 'Somewhere' })
 		;(global.event as { calendar_api_id?: string }).calendar_api_id = 'cal-E1qhLPs5IvlQr8S'
-		expect(mergePastEvents([], [be, global]).map((row) => row.countries)).toEqual([['BE'], []])
+		const countries = chapterCountries(NATIONAL_GROUPS)
+		expect(mergePastEvents([], [be, global], [], countries).map((row) => row.countries)).toEqual([
+			['BE'],
+			[]
+		])
 	})
 })

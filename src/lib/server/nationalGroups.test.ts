@@ -19,8 +19,12 @@ const readLastGood = vi.fn<(name: string, timeoutMs: number) => Promise<unknown>
 const saveLastGood = vi.fn<(name: string, value: unknown) => Promise<void>>()
 vi.mock('$lib/server/lastGood', () => ({ readLastGood, saveLastGood }))
 
-const { getNationalGroups, nationalGroupsBackgroundWork, resetNationalGroupsCacheForTests } =
-	await import('./nationalGroups')
+const {
+	getNationalGroups,
+	getNationalGroupsForBuild,
+	nationalGroupsBackgroundWork,
+	resetNationalGroupsCacheForTests
+} = await import('./nationalGroups')
 const crm = await vi.importActual<typeof import('$lib/server/crmIntake')>('$lib/server/crmIntake')
 
 const rows = (...countries: string[]) =>
@@ -92,6 +96,64 @@ describe('getNationalGroups', () => {
 		expect(sweden).not.toHaveProperty('leader')
 		expect(JSON.stringify([uk, sweden])).not.toContain('Ada Lovelace')
 		expect(sweden.image).toBeUndefined()
+	})
+
+	it("maps the chapter's countries, map point, local name and Luma calendar", async () => {
+		callCrmRows.mockResolvedValue({
+			ok: true,
+			rows: [
+				{
+					country: 'Belgium',
+					country_codes: ['BE'],
+					lat: 50.6402809,
+					lon: 4.6667145,
+					country_local: null,
+					luma_calendar_id: 'cal-UGDktH7dp8kRqiv'
+				},
+				{
+					country: 'Germany',
+					country_codes: ['DE'],
+					lat: 51.1,
+					lon: 10,
+					country_local: 'Deutschland',
+					luma_calendar_id: null
+				}
+			]
+		})
+		const [belgium, germany] = (await getNationalGroups())!
+		expect(belgium).toMatchObject({
+			countryCodes: ['BE'],
+			lat: 50.6402809,
+			lon: 4.6667145,
+			countryLocal: undefined,
+			lumaCalendarId: 'cal-UGDktH7dp8kRqiv'
+		})
+		expect(germany).toMatchObject({ countryLocal: 'Deutschland', lumaCalendarId: undefined })
+	})
+
+	it.each([
+		['not looked up yet', { lat: null, lon: null }],
+		['missing a coordinate', { lat: 50, lon: null }],
+		['out of range', { lat: 91, lon: 10 }],
+		['not numbers', { lat: '50', lon: '10' }]
+	])('gives a chapter whose map point is %s none', async (_, point) => {
+		callCrmRows.mockResolvedValue({ ok: true, rows: [{ country: 'Belgium', ...point }] })
+		const [belgium] = (await getNationalGroups())!
+		expect(belgium).not.toHaveProperty('lat')
+		expect(belgium).not.toHaveProperty('lon')
+	})
+
+	it("keeps only country codes and calendar ids that look like them, as rows from before the fields don't have them", async () => {
+		callCrmRows.mockResolvedValue({
+			ok: true,
+			rows: [
+				{ country: 'Belgium', country_codes: ['BE', 'be', 3], luma_calendar_id: 'cal-x/../y' },
+				{ country: 'France' }
+			]
+		})
+		const [belgium, france] = (await getNationalGroups())!
+		expect(belgium).toMatchObject({ countryCodes: ['BE'], lumaCalendarId: undefined })
+		expect(france).toMatchObject({ countryCodes: [], lumaCalendarId: undefined })
 	})
 
 	it('reads the CRM once per ten minutes, sharing a read in flight', async () => {
@@ -363,10 +425,10 @@ describe('getNationalGroups', () => {
 	it('serves example groups in development when the CRM is not configured', async () => {
 		appEnvironment.dev = true
 		callCrmRows.mockImplementation(crm.callCrmRows)
-		expect(names(await getNationalGroups())).toEqual([
-			'[FALLBACK DATA] Example Group 1',
-			'[FALLBACK DATA] Example Group 2'
-		])
+		const groups = await getNationalGroups()
+		expect(names(groups)?.every((name) => name.startsWith('[FALLBACK DATA]'))).toBe(true)
+		expect(groups?.some((group) => group.lat === undefined)).toBe(true)
+		expect(groups?.some((group) => group.countryCodes.includes('US'))).toBe(true)
 		expect(reportError).not.toHaveBeenCalled()
 	})
 
@@ -375,5 +437,50 @@ describe('getNationalGroups', () => {
 		callCrmRows.mockResolvedValue(down)
 		expect(await getNationalGroups()).toBeNull()
 		expect(reportError).toHaveBeenCalledOnce()
+	})
+})
+
+describe('getNationalGroupsForBuild', () => {
+	const liveList = vi.fn<typeof fetch>()
+
+	beforeEach(() => {
+		resetNationalGroupsCacheForTests()
+		appEnvironment.dev = false
+		callCrmRows.mockReset()
+		readLastGood.mockReset().mockResolvedValue(undefined)
+		saveLastGood.mockReset().mockResolvedValue()
+		reportError.mockReset().mockResolvedValue()
+		liveList.mockReset()
+		vi.stubGlobal('fetch', liveList)
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+	})
+	afterEach(() => vi.unstubAllGlobals())
+
+	it("reads the CRM's list when it can", async () => {
+		callCrmRows.mockResolvedValue(rows('Germany'))
+		expect(names(await getNationalGroupsForBuild())).toEqual(['Germany'])
+		expect(liveList).not.toHaveBeenCalled()
+	})
+
+	it("publishes pauseai.info's list when the CRM can't be read", async () => {
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockResolvedValue(
+			Response.json([
+				{ name: 'Belgium', lumaCalendarId: 'cal-UGDktH7dp8kRqiv' },
+				{ name: 'France', countryCodes: ['FR'], lumaCalendarId: 'not an id' }
+			])
+		)
+		const [belgium, france] = await getNationalGroupsForBuild()
+		expect(liveList.mock.calls[0][0]).toBe('https://pauseai.info/api/national-groups')
+		expect(belgium).toMatchObject({ countryCodes: [], lumaCalendarId: 'cal-UGDktH7dp8kRqiv' })
+		expect(france).toMatchObject({ countryCodes: ['FR'], lumaCalendarId: undefined })
+	})
+
+	it('publishes no chapters when neither can be read', async () => {
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockResolvedValue(new Response('', { status: 502 }))
+		expect(await getNationalGroupsForBuild()).toEqual([])
+		liveList.mockResolvedValue(Response.json([]))
+		expect(await getNationalGroupsForBuild()).toEqual([])
 	})
 })

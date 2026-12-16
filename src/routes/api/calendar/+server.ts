@@ -1,12 +1,14 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
-import { lumaEventReach, type EventReach } from '$lib/chapterCountries'
+import { chapterCountries, lumaEventReach, type EventReach } from '$lib/chapterCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import nationalChaptersJson from '$lib/data/national-chapters.json'
+import { listedChapters } from '$lib/nationalGroups'
+import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
+import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
 
 export type CalendarResponse = {
 	entries: {
@@ -41,16 +43,6 @@ function reachFields({
 
 export const prerender = false
 
-// The global calendar stays hardcoded (in $lib/clients/luma/calendar); national chapter calendars are synced
-// from Airtable into national-chapters.json by scripts/sync-national-chapters.ts
-// (lumaCalendarId, resolved from each chapter's Luma page at sync time).
-const CALENDAR_IDS = [
-	Calendar.GLOBAL_CALENDAR_ID,
-	...nationalChaptersJson.communities
-		.map((c) => c.lumaCalendarId)
-		.filter((id): id is string => id != null)
-]
-
 // Google Calendars are pulled through their public iCal feeds (node-ical).
 // `cid` share links carry the raw calendar ID.
 // `countries` restricts the Mapbox geocoding of the feed's free-form
@@ -74,13 +66,32 @@ const GOOGLE_HORIZON_DAYS = 365
 /** Pages of 50 upcoming events read per Luma calendar */
 const FUTURE_PAGES = 4
 
-export const GET: RequestHandler = async ({ url, setHeaders }) => {
+export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 	const daysStr = url.searchParams.get('days')
 	const days = daysStr ? parseInt(daysStr) : null
 
+	// Without the chapter list (the CRM down, with no copy of it) only PauseAI's own calendar is read
+	const chapters = listedChapters((await getNationalGroups()) ?? [])
+	platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
+	const countries = chapterCountries(chapters)
+	const calendarIds = [
+		...new Set([
+			Calendar.GLOBAL_CALENDAR_ID,
+			...chapters.flatMap((chapter) => chapter.lumaCalendarId ?? [])
+		])
+	]
+
 	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50)
 	const allItems = await Promise.all(
-		CALENDAR_IDS.map((id) => Calendar.getAllItems(id, 'future', FUTURE_PAGES))
+		calendarIds.map((id) =>
+			Calendar.getAllItems(id, 'future', FUTURE_PAGES).catch((error: unknown) => {
+				// The CRM resolves chapters' calendar ids from their leads' Luma links, so one gone
+				// stale leaves out that chapter's events rather than every event
+				if (id === Calendar.GLOBAL_CALENDAR_ID) throw error
+				console.error(`Could not read upcoming events of ${id} from Luma:`, error)
+				return []
+			})
+		)
 	)
 
 	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((entries, index) =>
@@ -97,7 +108,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 					entry.event.geo_address_info?.city ||
 					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
 				cover_url: entry.event.cover_url || undefined,
-				...reachFields(lumaEventReach(entry, CALENDAR_IDS[index]))
+				...reachFields(lumaEventReach(entry, countries, calendarIds[index]))
 			}
 		}))
 	)

@@ -1,9 +1,11 @@
 /**
  * Where a design or code points people to: PauseAI as a whole, or one of its national chapters. The chapters come
- * from the site's own list ($lib/data/national-chapters.json, kept in sync with the chapter directory by
- * `pnpm sync:national-chapters`), so the tools never keep a list of their own.
+ * from the CRM's chapter list as the /tools layout was built with it (setChapters), so the tools never keep a list
+ * of their own.
  */
-import nationalChaptersJson from '$lib/data/national-chapters.json'
+import { countryCode } from '$lib/eventCountries'
+import { chapterLink, listedChapters } from '$lib/nationalGroups'
+import type { NationalGroup } from '$lib/types'
 import { inBrandFonts } from './canvasFonts'
 import { displayLink } from './qrCaption'
 import { getTemplate } from './templates'
@@ -21,6 +23,8 @@ export interface Chapter {
 	shortName: string
 	/** The chapter's Luma calendar, for filling in a design from one of its events. */
 	lumaCalendarId?: string
+	/** Its countries' codes, which find it under another spelling of its name ("Czechia"). */
+	countryCodes: string[]
 }
 
 export const GLOBAL_LINK = 'https://pauseai.info'
@@ -30,35 +34,55 @@ export const GLOBAL_CHAPTER: Chapter = {
 	label: 'Global (no country)',
 	country: '',
 	link: GLOBAL_LINK,
-	shortName: ''
+	shortName: '',
+	countryCodes: []
 }
-
-type ChapterEntry = { name: string; country_local?: string; link: string; lumaCalendarId?: string }
 
 /** Names too long for a design's header, and what volunteers there call their country. */
 const SHORT_NAMES: Record<string, string> = { 'United Kingdom': 'UK' }
 
-/** National chapters, by English name. */
-export const CHAPTERS: Chapter[] = (nationalChaptersJson.communities as ChapterEntry[])
-	.map(({ name, country_local, link, lumaCalendarId }) => ({
-		id: name,
-		label: country_local && country_local !== name ? `${name} (${country_local})` : name,
-		country: name,
-		link,
-		// The local name, unless it's in a script the brand fonts don't have (日本), which would be drawn in
-		// whatever font the device has.
-		shortName:
-			SHORT_NAMES[name] ?? (country_local && inBrandFonts(country_local) ? country_local : name),
-		lumaCalendarId
-	}))
-	.sort((a, b) => a.label.localeCompare(b.label, 'en'))
+/** The national chapters the site lists, by label. */
+export function toChapters(groups: NationalGroup[]): Chapter[] {
+	return listedChapters(groups)
+		.map((group) => {
+			const { name, countryLocal } = group
+			return {
+				id: name,
+				label: countryLocal && countryLocal !== name ? `${name} (${countryLocal})` : name,
+				country: name,
+				link: chapterLink(group) || GLOBAL_LINK,
+				// The local name, unless it's in a script the brand fonts don't have (日本), which would be drawn in
+				// whatever font the device has.
+				shortName:
+					SHORT_NAMES[name] ?? (countryLocal && inBrandFonts(countryLocal) ? countryLocal : name),
+				lumaCalendarId: group.lumaCalendarId,
+				countryCodes: group.countryCodes ?? []
+			}
+		})
+		.sort((a, b) => a.label.localeCompare(b.label, 'en'))
+}
+
+let chapters: Chapter[] = []
+
+/** The chapters the tools offer; the /tools layout sets them before any tool renders. */
+export function setChapters(list: Chapter[]): void {
+	chapters = list
+}
 
 /** PauseAI as a whole first, then the national chapters. */
-export const CHAPTER_CHOICES: Chapter[] = [GLOBAL_CHAPTER, ...CHAPTERS]
+export function chapterChoices(): Chapter[] {
+	return [GLOBAL_CHAPTER, ...chapters]
+}
 
-/** The chapter with this id, or PauseAI as a whole. */
-export function getChapter(id: string): Chapter {
-	return CHAPTERS.find((c) => c.id === id) ?? GLOBAL_CHAPTER
+/** The chapter with this id, or else covering the country it names, or PauseAI as a whole. */
+export function getChapter(id: string, list: Chapter[] = chapters): Chapter {
+	if (!id) return GLOBAL_CHAPTER
+	const code = countryCode(id)
+	return (
+		list.find((c) => c.id === id) ??
+		(code ? list.find((c) => c.countryCodes.includes(code)) : undefined) ??
+		GLOBAL_CHAPTER
+	)
 }
 
 /**

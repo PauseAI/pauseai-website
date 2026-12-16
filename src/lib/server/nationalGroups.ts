@@ -21,23 +21,70 @@ const TIMEOUT_MS = 5000
 const STORED_COPY_TIMEOUT_MS = 1000
 const STORED_COPY = 'chapters'
 
-// Served in development when the CRM is not configured.
+// Served in development when the CRM is not configured: a chapter with every field, one with
+// none, one with chat groups, one not on the map yet, and one the site leaves out (US).
 const FALLBACK_ROWS: Record<string, unknown>[] = [
 	{
 		country: '[FALLBACK DATA] Example Group 1',
 		website_email: 'fall.mcback@example.com',
-		website: 'http://example.com'
+		website: 'http://example.com',
+		country_codes: ['NL'],
+		lat: 52.24,
+		lon: 5.53,
+		country_local: 'Voorbeeldland',
+		luma_calendar_id: null
 	},
-	{ country: '[FALLBACK DATA] Example Group 2' }
+	{ country: '[FALLBACK DATA] Example Group 2', country_codes: ['DE'], lat: 51.16, lon: 10.45 },
+	{
+		country: '[FALLBACK DATA] Example Group 3',
+		website_email: 'example3@example.com',
+		kakaotalk_ko: 'https://example.com/chat-ko',
+		kakaotalk_en: 'https://example.com/chat-en',
+		country_codes: ['KR'],
+		lat: 36.64,
+		lon: 127.7,
+		country_local: '예시'
+	},
+	{
+		country: '[FALLBACK DATA] Example Group 4 (not on the map)',
+		discord: 'https://discord.gg/example',
+		country_codes: ['CA'],
+		lat: null,
+		lon: null
+	},
+	{
+		country: '[FALLBACK DATA] Example Group 5 (left out, US)',
+		website: 'https://example.com/us',
+		country_codes: ['US'],
+		lat: 39.78,
+		lon: -100.45
+	}
 ]
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+const COUNTRY_CODE = /^[A-Z]{2}$/
+// The calendar id goes into Luma API URLs.
+const LUMA_CALENDAR_ID = /^cal-[A-Za-z0-9]+$/
+
+const coordinate = (value: unknown, limit: number): number | undefined =>
+	typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit
+		? value
+		: undefined
+
+/** The row's map point, or none unless it has both coordinates */
+function mapPoint(row: Record<string, unknown>): { lat?: number; lon?: number } {
+	const lat = coordinate(row.lat, 90)
+	const lon = coordinate(row.lon, 180)
+	return lat !== undefined && lon !== undefined ? { lat, lon } : {}
+}
 
 /**
  * One publicList row. The CRM has no public chapter id, so the country stands in for one.
  * The row's `leaders` (people's names) is not served: we don't name chapter leads publicly.
  */
 function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
+	const calendarId = text(row.luma_calendar_id)
 	return {
 		id: text(row.country),
 		name: text(row.country),
@@ -59,7 +106,13 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		kakaotalkKoLink: text(row.kakaotalk_ko),
 		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
-		image: text(row.image) || undefined
+		image: text(row.image) || undefined,
+		countryCodes: Array.isArray(row.country_codes)
+			? row.country_codes.filter((code): code is string => COUNTRY_CODE.test(text(code)))
+			: [],
+		...mapPoint(row),
+		countryLocal: text(row.country_local) || undefined,
+		lumaCalendarId: LUMA_CALENDAR_ID.test(calendarId) ? calendarId : undefined
 	}
 }
 
@@ -179,6 +232,46 @@ export async function getNationalGroups(): Promise<NationalGroup[] | null> {
 	if (outage && now - outage.lastFailedAt < RETRY_AFTER_FAILURE_MS) return cached?.groups ?? null
 	pending = refresh().finally(() => (pending = null))
 	return pending
+}
+
+// What pauseai.info serves now, for a build that cannot read the CRM.
+const LIVE_LIST_URL = 'https://pauseai.info/api/national-groups'
+const LIVE_LIST_TIMEOUT_MS = 10_000
+
+async function liveNationalGroups(): Promise<NationalGroup[] | null> {
+	try {
+		const response = await fetch(LIVE_LIST_URL, {
+			signal: AbortSignal.timeout(LIVE_LIST_TIMEOUT_MS)
+		})
+		if (!response.ok) throw new Error(`HTTP ${response.status}`)
+		const groups: unknown = await response.json()
+		if (!Array.isArray(groups) || groups.length === 0 || !groups.every(isRow))
+			throw new Error('not a list of chapters')
+		return groups
+			.filter((group) => typeof group.name === 'string')
+			.map((group) => {
+				const calendarId = text(group.lumaCalendarId)
+				return {
+					...(group as NationalGroup),
+					countryCodes: Array.isArray(group.countryCodes)
+						? group.countryCodes.filter((code): code is string => COUNTRY_CODE.test(text(code)))
+						: [],
+					lumaCalendarId: LUMA_CALENDAR_ID.test(calendarId) ? calendarId : undefined
+				}
+			})
+	} catch (error) {
+		console.error(`Reading ${LIVE_LIST_URL} failed:`, error)
+		return null
+	}
+}
+
+/**
+ * The chapters for a page prerendered at deploy time. A build that cannot read the CRM (an
+ * outage, or a deploy preview without CRM_URL and CRM_KEY) publishes the list pauseai.info
+ * serves now instead, and only failing that, none.
+ */
+export async function getNationalGroupsForBuild(): Promise<NationalGroup[]> {
+	return (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
 }
 
 export function resetNationalGroupsCacheForTests(): void {

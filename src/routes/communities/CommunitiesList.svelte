@@ -13,10 +13,7 @@
 	import TikTok from '$lib/components/icons/tiktok.svelte'
 	import Substack from '$lib/components/icons/substack.svelte'
 	import Bluesky from '$lib/components/icons/bluesky.svelte'
-	import { onMount } from 'svelte'
-	import { fetchNationalGroups } from '$lib/nationalGroups'
 	import { DEFAULT_CHAPTER_IMAGE, useDefaultChapterImage } from '$lib/chapterImage'
-	import type { NationalGroup } from '$lib/types'
 	import { SvelteSet } from 'svelte/reactivity'
 
 	interface Props {
@@ -24,12 +21,6 @@
 	}
 
 	let { communities = [] }: Props = $props()
-
-	let nationalGroups: NationalGroup[] = $state([])
-
-	onMount(async () => {
-		nationalGroups = await fetchNationalGroups()
-	})
 
 	// Group communities by their country/national community
 	const groupedCommunities = $derived(
@@ -94,11 +85,8 @@
 	<div class="grid">
 		{#each sortedNationalities as nationality}
 			{@const localCommunities = groupedCommunities[nationality] || []}
-			{@const group = nationalGroups.find(
-				(g) => g.name.toLowerCase() === nationality.toLowerCase()
-			)}
-			{@const imageUrl = group?.image || DEFAULT_CHAPTER_IMAGE}
 			{@const nationalChapter = nationalChapters.find((c) => c.name === nationality)}
+			{@const imageUrl = nationalChapter?.image || DEFAULT_CHAPTER_IMAGE}
 			<div class="country-card">
 				<button
 					class="country-header"
@@ -137,7 +125,7 @@
 						/>
 						<div class="name-block">
 							<span class="country-name">
-								{nationalChapter?.country_local || nationality}
+								{nationalChapter?.countryLocal || nationality}
 							</span>
 							{#if nationalChapter?.chatLinks?.length}
 								<div class="chat-links">

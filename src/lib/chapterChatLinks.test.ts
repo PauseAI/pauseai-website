@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { NationalGroup } from '$lib/types'
-import { chatLinksOf, chatLinksWithFallback, httpsLink } from './chapterChatLinks'
+import { chatLinksOf, httpsLink } from './chapterChatLinks'
 
 const group = (links: Partial<NationalGroup>): NationalGroup =>
 	({ id: 'South Korea', name: 'South Korea', public: true, ...links }) as NationalGroup
-
-const stored = [
-	{ label: '한국어', url: 'https://open.kakao.com/o/gFH2MgRi' },
-	{ label: 'English', url: 'https://open.kakao.com/o/pnOIX4Xi' }
-]
 
 describe('chatLinksOf', () => {
 	it('labels the KakaoTalk groups by language, Korean first', () => {
@@ -56,19 +51,5 @@ describe('httpsLink', () => {
 		]) {
 			expect(httpsLink(value)).toBe('')
 		}
-	})
-})
-
-describe('chatLinksWithFallback', () => {
-	it('keeps the stored links while the API serves none', () => {
-		expect(chatLinksWithFallback(group({}), stored)).toEqual(stored)
-		expect(chatLinksWithFallback(group({ kakaotalkKoLink: '' }), stored)).toEqual(stored)
-		expect(chatLinksWithFallback(group({}))).toEqual([])
-	})
-
-	it("takes the API's links once it serves any", () => {
-		expect(
-			chatLinksWithFallback(group({ kakaotalkKoLink: 'https://open.kakao.com/o/new' }), stored)
-		).toEqual([{ label: '한국어', url: 'https://open.kakao.com/o/new' }])
 	})
 })

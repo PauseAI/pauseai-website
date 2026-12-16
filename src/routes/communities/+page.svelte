@@ -11,7 +11,8 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 	import { isMapboxURL, transformMapboxUrl } from 'maplibregl-mapbox-request-transformer'
 	import { onDestroy, onMount } from 'svelte'
-	import { communities, communitiesMeta, popupHtml } from './communities'
+	import { buildCommunities, communitiesMeta, popupHtml, type Community } from './communities'
+	import { fetchNationalGroups } from '$lib/nationalGroups'
 	import { MAPBOX_KEY } from './constants'
 	import { HERO_ORANGE } from '$lib/colors'
 	import escape from 'escape-html'
@@ -28,6 +29,10 @@
 		'https://api.mapbox.com/styles/v1/mapbox/outdoors-v11?access_token=' + MAPBOX_KEY
 
 	let { title, description, date } = communitiesMeta
+
+	// The national chapters are read in the browser, so the page shows the CRM's chapter list as it
+	// is now rather than as it was at the last deploy
+	let communities: Community[] = $state(buildCommunities([]))
 
 	let map: maplibregl.Map
 	let mapContainer: HTMLDivElement
@@ -80,12 +85,20 @@
 	}
 
 	onMount(async () => {
+		const withChapters = fetchNationalGroups().then(
+			(groups) => (communities = buildCommunities(groups))
+		)
+
 		// Required, can throw
 		const style = (await fetch(STYLE_URL).then((res) => res.json())) as StyleSpecification
 		if (!style) return
 
 		// Optional, call with error handling
-		const [{ userLng, userLat }, events] = await Promise.all([fetchUserLocation(), fetchEvents()])
+		const [{ userLng, userLat }, events, mapped] = await Promise.all([
+			fetchUserLocation(),
+			fetchEvents(),
+			withChapters
+		])
 
 		const initialState = {
 			lng: userLng ?? lng,
@@ -126,7 +139,8 @@
 		})
 
 		map.on('load', () => {
-			communities.map((community) => {
+			for (const community of mapped) {
+				if (community.lat === undefined || community.lon === undefined) continue
 				new Marker({
 					color:
 						community.type === 'adjacent'
@@ -139,7 +153,7 @@
 					.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
 					.setLngLat([community.lon, community.lat])
 					.addTo(map)
-			})
+			}
 
 			// Sort descending so earlier events' markers are added last and render on top
 			events

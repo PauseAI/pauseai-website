@@ -1,5 +1,7 @@
 import * as Calendar from '$lib/clients/luma/calendar'
-import { getChapter } from '$lib/materials/chapters'
+import { getChapter, toChapters } from '$lib/materials/chapters'
+import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
+import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
 import { toCalendarEvents, type CalendarEvent } from '$lib/materials/eventText'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
@@ -13,8 +15,10 @@ export const prerender = false
  * Upcoming events for the materials maker's "start from one of our events": the chosen chapter's Luma calendar, or
  * PauseAI's own when no chapter (or one without a calendar) is chosen. `?chapter=` takes a chapter's English name.
  */
-export const GET: RequestHandler = async ({ url, setHeaders }) => {
-	const chapter = getChapter(url.searchParams.get('chapter') ?? '')
+export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
+	const chapters = toChapters((await getNationalGroups()) ?? [])
+	platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
+	const chapter = getChapter(url.searchParams.get('chapter') ?? '', chapters)
 	const calendarApiId = chapter.lumaCalendarId ?? Calendar.GLOBAL_CALENDAR_ID
 	try {
 		const items = await Calendar.getItems({ calendarApiId, period: 'future', paginationLimit: 20 })
