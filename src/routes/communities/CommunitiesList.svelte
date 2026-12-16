@@ -72,7 +72,7 @@
 
 <div class="communities-container">
 	<div class="grid">
-		{#each sortedNationalities as nationality}
+		{#each sortedNationalities as nationality (nationality)}
 			{@const localCommunities = groupedCommunities[nationality] || []}
 			{@const nationalChapter = nationalChapters.find((c) => c.name === nationality)}
 			{@const imageUrl = nationalChapter?.image || DEFAULT_CHAPTER_IMAGE}
@@ -82,6 +82,9 @@
 					class:expanded={expandedCountries.has(nationality)}
 					class:has-communities={localCommunities.length > 0}
 					disabled={localCommunities.length === 0}
+					aria-expanded={localCommunities.length > 0
+						? expandedCountries.has(nationality)
+						: undefined}
 					onclick={() => toggleCountry(nationality)}
 				>
 					<div class="icon" class:is-open={expandedCountries.has(nationality)}>

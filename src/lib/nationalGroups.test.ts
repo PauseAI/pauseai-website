@@ -30,8 +30,11 @@ describe('fetchNationalGroups', () => {
 	})
 
 	it('gives the list the API serves', async () => {
-		vi.stubGlobal('fetch', () => Promise.resolve(Response.json(NATIONAL_GROUPS)))
+		const read = vi.fn<typeof fetch>(() => Promise.resolve(Response.json(NATIONAL_GROUPS)))
+		vi.stubGlobal('fetch', read)
 		expect(await fetchNationalGroups()).toHaveLength(NATIONAL_GROUPS.length)
+		// Revalidated, so a copy the browser kept from before a deploy can't replace a newer list
+		expect(read.mock.calls[0][1]).toMatchObject({ cache: 'no-cache' })
 	})
 
 	it('gives null, not an empty list, when the read fails', async () => {

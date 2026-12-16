@@ -13,7 +13,9 @@ const TIMEOUT_MS = 8000
 export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 	try {
 		return await withAbortAfter(TIMEOUT_MS, async (signal) => {
-			const response = await fetch('/api/national-groups', { signal })
+			// The browser's own copy (kept an hour) may be older than the list the page was built
+			// with, so it is revalidated; the CDN's copy is purged by each deploy
+			const response = await fetch('/api/national-groups', { signal, cache: 'no-cache' })
 			if (!response.ok) {
 				throw new Error('Failed to fetch national groups')
 			}
