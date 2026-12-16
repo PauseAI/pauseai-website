@@ -12,7 +12,7 @@ import {
 	nationalGroupsBackgroundWork,
 	RETRY_AFTER_FAILURE_SECONDS
 } from '$lib/server/nationalGroups'
-import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 
 export type CalendarResponse = {
 	entries: {

@@ -6,7 +6,7 @@ import {
 	RETRY_AFTER_FAILURE_SECONDS
 } from '$lib/server/nationalGroups'
 import { generateCacheControlRecord } from '$lib/utils.js'
-import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { toCalendarEvents, type CalendarEvent } from '$lib/materials/eventText'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'

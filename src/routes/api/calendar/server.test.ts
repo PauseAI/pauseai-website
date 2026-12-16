@@ -17,7 +17,7 @@ vi.mock('$lib/server/nationalGroups', () => ({
 	nationalGroupsBackgroundWork: () => Promise.resolve(),
 	RETRY_AFTER_FAILURE_SECONDS: 60
 }))
-vi.mock('$lib/server/onboardingEmail/chapter.js', () => ({ platformWaitUntil: () => undefined }))
+vi.mock('$lib/server/platformWaitUntil', () => ({ platformWaitUntil: () => undefined }))
 
 const { GET } = await import('./+server.js')
 

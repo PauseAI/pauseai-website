@@ -16,7 +16,7 @@ import type { Actions, PageServerLoad } from './$types'
 import { createRecord, getRecord, updateRecord } from '$lib/airtable'
 import { afterResponse, queueCrmIntake, reportCrmProblem } from '$lib/server/crmIntake'
 import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
-import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { isOnboardingLive } from '$lib/server/onboarding'
 import {
 	checkContinuation,

@@ -32,10 +32,3 @@ export type Social = {
 }
 
 export type SocialName = (typeof socials)[number]['name']
-
-/** The main URL for one channel */
-export function socialUrl(name: SocialName): string {
-	const social = socials.find((s) => s.name === name)
-	if (!social) throw new Error(`Unknown social channel: ${name}`)
-	return social.href
-}
