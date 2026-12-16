@@ -1,17 +1,11 @@
-import nationalChaptersJson from '$lib/data/national-chapters.json'
+import { chapterCountryCode, listedChapters } from '$lib/nationalGroups'
 import { countryCode, countryName } from '$lib/eventCountries'
-
-/** Each national chapter's Luma calendar id, mapped to its country code */
-const countryByCalendar = new Map(
-	nationalChaptersJson.communities
-		.filter((chapter) => chapter.lumaCalendarId)
-		.map((chapter) => [chapter.lumaCalendarId as string, countryCode(chapter.name)])
-)
+import type { NationalGroup } from '$lib/types'
 
 /**
- * Countries without a national chapter in national-chapters.json whose groups run calls on PauseAI's calendar, named
- * in their titles ("PauseAI Portugal Call"). Title matching is limited to these and our chapters' countries, so that
- * names like Chad, Jordan or Georgia in a title don't read as a country.
+ * Countries without a national chapter whose groups run calls on PauseAI's calendar, named in their titles
+ * ("PauseAI Portugal Call"). Title matching is limited to these and our chapters' countries, so that names like
+ * Chad, Jordan or Georgia in a title don't read as a country.
  */
 const TITLE_COUNTRIES_WITHOUT_CHAPTER = ['PT', 'NO', 'SK', 'DK', 'FI']
 
@@ -33,38 +27,54 @@ const TITLE_ALIASES: [string, string][] = [
 	['uk', 'GB']
 ]
 
-/** Country names that may appear in an event title, mapped to their codes */
-let titleNames: [RegExp, string][] | undefined
+/** What tells our chapters' countries apart in Luma events: build it with chapterCountries */
+export type ChapterCountries = {
+	/** Each chapter's Luma calendar id, mapped to its country code */
+	byCalendar: Map<string, string>
+	/** Country names that may appear in an event title, mapped to their codes */
+	titleNames: [RegExp, string][]
+}
 
-function namesInTitles(): [RegExp, string][] {
-	if (titleNames) return titleNames
-	const names = new Map<string, string>()
-	const chapterCodes = nationalChaptersJson.communities
-		.map((chapter) => countryCode(chapter.name))
-		.filter((code): code is string => Boolean(code))
-	for (const code of [...chapterCodes, ...TITLE_COUNTRIES_WITHOUT_CHAPTER])
-		names.set(countryName(code).toLowerCase(), code)
+/** The lookups for these chapters; the ones the site doesn't list are left out */
+export function chapterCountries(groups: NationalGroup[]): ChapterCountries {
+	const byCalendar = new Map<string, string>()
+	const chapterCodes = new Set<string>()
 	// Our chapters' local names (Nederland, Sverige, Österreich, …)
-	for (const chapter of nationalChaptersJson.communities) {
-		const code = countryCode(chapter.name)
-		if (code && chapter.country_local) names.set(chapter.country_local.toLowerCase(), code)
+	const localNames = new Map<string, string>()
+	for (const chapter of listedChapters(groups)) {
+		const code = chapterCountryCode(chapter)
+		if (!code) continue
+		chapterCodes.add(code)
+		if (chapter.lumaCalendarId) byCalendar.set(chapter.lumaCalendarId, code)
+		if (chapter.countryLocal) localNames.set(chapter.countryLocal.toLowerCase(), code)
 	}
-	for (const [name, code] of TITLE_ALIASES) names.set(name, code)
+	// Later entries win a shared name: local names over English ones, aliases over both
+	const names = new Map<string, string>([
+		...[...chapterCodes, ...TITLE_COUNTRIES_WITHOUT_CHAPTER].map((code): [string, string] => [
+			countryName(code).toLowerCase(),
+			code
+		]),
+		...localNames,
+		...TITLE_ALIASES
+	])
 	const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 	// Longest names first, so "Northern Ireland" wins over "Ireland" and "South Korea" over "Korea"
-	titleNames = [...names]
+	const titleNames = [...names]
 		.sort(([a], [b]) => b.length - a.length)
-		.map(([name, code]) => [new RegExp(`(^|[^\\p{L}])${escape(name)}($|[^\\p{L}])`, 'iu'), code])
+		.map(([name, code]): [RegExp, string] => [
+			new RegExp(`(^|[^\\p{L}])${escape(name)}($|[^\\p{L}])`, 'iu'),
+			code
+		])
 	// A chapter's two-letter code only right after "PauseAI" ("PauseAI CH Online Meetup"), never on its own
 	for (const code of chapterCodes)
 		// "PauseAI" in any case, the code in capitals: "PauseAI in London" is not India
 		titleNames.push([new RegExp(`[Pp][Aa][Uu][Ss][Ee] ?[Aa][Ii] ${code}($|[^\\p{L}])`, 'u'), code])
-	return titleNames
+	return { byCalendar, titleNames }
 }
 
 /** The country named in an event title, if any: "PauseAI Portugal Call" is PT, "CH Online Meetup" is CH */
-export function countryInTitle(title: string): string | undefined {
-	return namesInTitles().find(([pattern]) => pattern.test(title))?.[1]
+export function countryInTitle(title: string, countries: ChapterCountries): string | undefined {
+	return countries.titleNames.find(([pattern]) => pattern.test(title))?.[1]
 }
 
 type LumaListing = {
@@ -95,16 +105,20 @@ export type EventReach = {
  * Organisers can override with Luma tags: "International" lists it under every country; "Local" never does (rules
  * 1 to 3, else Online only).
  */
-export function lumaEventReach(entry: LumaListing, readFromCalendar?: string): EventReach {
+export function lumaEventReach(
+	entry: LumaListing,
+	countries: ChapterCountries,
+	readFromCalendar?: string
+): EventReach {
 	const { event } = entry
 	const tags = (entry.tags ?? []).map((tag) => tag.name.trim().toLowerCase())
 	const geo = event.geo_address_info
 	const fromVenue = geo?.country_code || countryCode(geo?.country ?? '')
 	const fromChapter =
-		(event.calendar_api_id && countryByCalendar.get(event.calendar_api_id)) ||
-		(readFromCalendar && countryByCalendar.get(readFromCalendar)) ||
+		(event.calendar_api_id && countries.byCalendar.get(event.calendar_api_id)) ||
+		(readFromCalendar && countries.byCalendar.get(readFromCalendar)) ||
 		undefined
-	const fromTitle = !geo && !fromChapter ? countryInTitle(event.name) : undefined
+	const fromTitle = !geo && !fromChapter ? countryInTitle(event.name, countries) : undefined
 	const country = (fromVenue || fromChapter || fromTitle)?.toUpperCase()
 	if (tags.includes('international')) return { country, openToAll: true }
 	if (tags.includes('local')) return { country, openToAll: false }
@@ -113,6 +127,10 @@ export function lumaEventReach(entry: LumaListing, readFromCalendar?: string): E
 }
 
 /** A Luma event's country by the rules above, or undefined */
-export function lumaCountryCode(entry: LumaListing, readFromCalendar?: string): string | undefined {
-	return lumaEventReach(entry, readFromCalendar).country
+export function lumaCountryCode(
+	entry: LumaListing,
+	countries: ChapterCountries,
+	readFromCalendar?: string
+): string | undefined {
+	return lumaEventReach(entry, countries, readFromCalendar).country
 }

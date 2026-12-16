@@ -1,12 +1,18 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
-import { lumaEventReach, type EventReach } from '$lib/chapterCountries'
+import { chapterCountries, lumaEventReach, type EventReach } from '$lib/chapterCountries'
 import * as GoogleCalendar from '$lib/clients/google-calendar'
 import { geocodeAll } from '$lib/geocode.js'
 import { generateCacheControlRecord } from '$lib/utils.js'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import nationalChaptersJson from '$lib/data/national-chapters.json'
+import { chapterCalendarIds } from '$lib/nationalGroups'
+import {
+	getNationalGroups,
+	nationalGroupsBackgroundWork,
+	RETRY_AFTER_FAILURE_SECONDS
+} from '$lib/server/nationalGroups'
+import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
 
 export type CalendarResponse = {
 	entries: {
@@ -41,16 +47,6 @@ function reachFields({
 
 export const prerender = false
 
-// The global calendar stays hardcoded (in $lib/clients/luma/calendar); national chapter calendars are synced
-// from Airtable into national-chapters.json by scripts/sync-national-chapters.ts
-// (lumaCalendarId, resolved from each chapter's Luma page at sync time).
-const CALENDAR_IDS = [
-	Calendar.GLOBAL_CALENDAR_ID,
-	...nationalChaptersJson.communities
-		.map((c) => c.lumaCalendarId)
-		.filter((id): id is string => id != null)
-]
-
 // Google Calendars are pulled through their public iCal feeds (node-ical).
 // `cid` share links carry the raw calendar ID.
 // `countries` restricts the Mapbox geocoding of the feed's free-form
@@ -74,14 +70,34 @@ const GOOGLE_HORIZON_DAYS = 365
 /** Pages of 50 upcoming events read per Luma calendar */
 const FUTURE_PAGES = 4
 
-export const GET: RequestHandler = async ({ url, setHeaders }) => {
+export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 	const daysStr = url.searchParams.get('days')
 	const days = daysStr ? parseInt(daysStr) : null
 
-	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50)
-	const allItems = await Promise.all(
-		CALENDAR_IDS.map((id) => Calendar.getAllItems(id, 'future', FUTURE_PAGES))
-	)
+	// A failure on PauseAI's own calendar fails the request.
+	const [groups, globalItems] = await Promise.all([
+		getNationalGroups().finally(() =>
+			platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
+		),
+		Calendar.getAllItems(Calendar.GLOBAL_CALENDAR_ID, 'future', FUTURE_PAGES)
+	])
+	// Without the chapter list (the CRM down, with no copy of it) only PauseAI's own calendar is read
+	const countries = chapterCountries(groups ?? [])
+	const chapterIds = chapterCalendarIds(groups ?? [])
+	const calendarIds = [Calendar.GLOBAL_CALENDAR_ID, ...chapterIds]
+	const allItems = [
+		globalItems,
+		...(await Promise.all(
+			chapterIds.map((id) =>
+				Calendar.getAllItems(id, 'future', FUTURE_PAGES).catch((error: unknown) => {
+					// The CRM resolves chapters' calendar ids from their leads' Luma links, so one gone
+					// stale leaves out that chapter's events rather than every event
+					console.error(`Could not read upcoming events of ${id} from Luma:`, error)
+					return []
+				})
+			)
+		))
+	]
 
 	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((entries, index) =>
 		// US events are listed through our US affiliate (see usLumaEvents)
@@ -97,7 +113,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 					entry.event.geo_address_info?.city ||
 					(entry.event.geo_address_info || entry.event.location_type === 'offline' ? '' : 'Online'),
 				cover_url: entry.event.cover_url || undefined,
-				...reachFields(lumaEventReach(entry, CALENDAR_IDS[index]))
+				...reachFields(lumaEventReach(entry, countries, calendarIds[index]))
 			}
 		}))
 	)
@@ -193,7 +209,11 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	}
 
 	setHeaders({
-		...generateCacheControlRecord({ public: true, maxAge: 60 * 60 }),
+		...generateCacheControlRecord({
+			public: true,
+			// Without the chapters' events, only until the chapter list is read again
+			maxAge: groups ? 60 * 60 : RETRY_AFTER_FAILURE_SECONDS
+		}),
 		// Netlify's CDN leaves query strings out of its cache key unless told: without this, /api/calendar (every
 		// upcoming event, for /events) and /api/calendar?days=30 (the map, banner and lists) share one cached answer
 		'Netlify-Vary': 'query=days'

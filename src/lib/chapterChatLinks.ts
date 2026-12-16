@@ -44,14 +44,3 @@ export function chatLinksOf(group: NationalGroup): ChatLink[] {
 		url: httpsLink(group[field])
 	})).filter((link) => link.url.length > 0)
 }
-
-/**
- * A chapter's chat links for national-chapters.json: the group's own, or, while the API
- * serves none, the ones already stored. South Korea's were added by hand before CiviCRM
- * had the fields; once CiviCRM serves them, this fallback can go (use chatLinksOf), so
- * that a link removed in CiviCRM leaves the site too.
- */
-export function chatLinksWithFallback(group: NationalGroup, stored: ChatLink[] = []): ChatLink[] {
-	const fromApi = chatLinksOf(group)
-	return fromApi.length > 0 ? fromApi : stored
-}

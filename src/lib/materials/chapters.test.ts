@@ -1,24 +1,37 @@
 import { describe, expect, it } from 'vitest'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
 import {
-	CHAPTER_CHOICES,
-	CHAPTERS,
+	chapterChoices,
 	chapterFieldDefaults,
 	getChapter,
 	GLOBAL_CHAPTER,
-	printableLink
+	printableLink,
+	setChapters,
+	toChapters
 } from './chapters'
 import { defaultValues, getTemplate } from './templates'
 import { isQrLink } from './qr'
 
+const CHAPTERS = toChapters(NATIONAL_GROUPS)
+setChapters(CHAPTERS)
+
 describe('chapters', () => {
 	it('starts with PauseAI as a whole', () => {
-		expect(CHAPTER_CHOICES[0]).toBe(GLOBAL_CHAPTER)
+		expect(chapterChoices()[0]).toBe(GLOBAL_CHAPTER)
 		expect(GLOBAL_CHAPTER.link).toBe('https://pauseai.info')
 	})
 
 	it('comes from the national chapters list, the UK among them', () => {
 		expect(getChapter('United Kingdom').link).toBe('https://pauseai.uk/')
 		expect(getChapter('Germany').label).toBe('Germany (Deutschland)')
+	})
+
+	it('leaves out the United States, as the rest of the site does', () => {
+		expect(getChapter('United States')).toBe(GLOBAL_CHAPTER)
+	})
+
+	it('finds a chapter under another spelling of its country, as saved designs may have it', () => {
+		expect(getChapter('Czechia').id).toBe('Czech Republic')
 	})
 
 	it('falls back to PauseAI as a whole', () => {
@@ -65,13 +78,14 @@ describe('chapter field defaults', () => {
 			label: 'Netherlands (Nederland)',
 			country: 'Netherlands',
 			link: 'https://chat.whatsapp.com/EOGvhoPCiCqDqwuf9JUxtB',
-			shortName: 'Nederland'
+			shortName: 'Nederland',
+			countryCodes: ['NL']
 		}
 		expect(printableLink(groupChat)).toBe('pauseai.info/join')
 	})
 
 	it('keeps every default within its field', () => {
-		for (const chapter of CHAPTER_CHOICES) {
+		for (const chapter of chapterChoices()) {
 			for (const id of ['announcement', 'event', 'quote']) {
 				const defaults = defaultValues(getTemplate(id), chapterFieldDefaults(chapter, id))
 				for (const field of getTemplate(id).fields) {
@@ -89,6 +103,6 @@ describe('chapter field defaults', () => {
 describe('short names', () => {
 	it("uses the English name when the local one is in a script the brand fonts don't have", () => {
 		expect(getChapter('Japan').shortName).toBe('Japan')
-		expect(getChapter('Serbia').shortName).toBe('Srbija')
+		expect(getChapter('Germany').shortName).toBe('Deutschland')
 	})
 })
