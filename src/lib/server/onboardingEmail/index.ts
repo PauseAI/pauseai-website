@@ -1,3 +1,7 @@
+// BACKUP ONLY: CiviCRM renders and sends the live welcome (pauseai-civicrm). This copy is used
+// only when the CRM's pauseai_welcome_render_local setting is off. Change the CRM first, then
+// mirror the change here; see README.md in this directory.
+
 import { url } from '$lib/config.js'
 import { mintVerificationToken, verificationLink } from '$lib/server/emailVerification'
 import { flushReports, reportError } from '$lib/server/sentry'

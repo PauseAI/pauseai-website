@@ -1,6 +1,10 @@
 import type { EmailBlock } from './blocks.js'
 import type { IntentBucket, OnboardingEmailLanguage } from './types.js'
 
+// BACKUP ONLY: CiviCRM renders and sends the live welcome (pauseai-civicrm). This copy is used
+// only when the CRM's pauseai_welcome_render_local setting is off. Change the CRM first, then
+// mirror the change here; see README.md in this directory.
+//
 // The lines every onboarding email carries, whoever wrote the rest of it. composeBlocks()
 // places them, so neither the shared copy nor a chapter override can drop one: the
 // confirm link is the reason the email exists, and the newsletter line repeats what the

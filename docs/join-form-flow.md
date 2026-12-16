@@ -203,7 +203,7 @@ The welcome email's link ticks the Members row's `Verified email`. It is `https:
 
 The token is `v1.<expiry>.<signature>`, the continuation token's shape with its own payload and secret: `<expiry>` is a Unix time in seconds, 90 days after minting, and `<signature>` is the unpadded base64url HMAC-SHA256, keyed by the UTF-8 bytes of `EMAIL_VERIFICATION_SECRET`, of `email-verification:v1:<recordId>:<emailHash>:<expiry>`. `<recordId>` is the full record id (`rec…`). `<emailHash>` is the lowercase hex SHA-256 of the UTF-8 bytes of the normalised `Email`: leading and trailing ASCII whitespace (space, tab, LF, VT, FF, CR) stripped, A to Z lowercased, nothing else changed (no Unicode case folding or normalisation); in PHP, `strtolower(trim($email, " \t\n\v\f\r"))` from PHP 8.2. If CiviCRM mints links, it must produce the same tokens, so `src/lib/server/emailVerification.vectors.json` holds test vectors (inputs, normalised address, hash, payload, token) that both implementations must reproduce; change it together with any change to the format.
 
-**Minting.** The CRM's render, `/api/onboarding-email/v2`, signs the link over the address the CRM says it is mailing (`to_email`), and refuses to render without the secret rather than give an unsigned link (`docs/onboarding-email-v2-contract.md`).
+**Minting.** CiviCRM mints the link in the welcome it renders itself. The website's backup render (see "Signup emails sent by"), `/api/onboarding-email/v2`, signs the link over the address the CRM says it is mailing (`to_email`), and refuses to render without the secret rather than give an unsigned link (`docs/onboarding-email-v2-contract.md`).
 
 **Checking.** `/verify` takes the link's query out of the address bar and posts it to `/api/verify` in the request body, keeping it out of the API's request URLs (`redactLinkCredentials` in `src/lib/sentry.ts` also strips such a query from client and server Sentry reports). For `table=join`, `/api/verify` then:
 
@@ -865,7 +865,11 @@ With `SIGNUP_BACKEND=civicrm` (Netlify's Production context; anything else is Ai
 
 ## Signup emails sent by
 
-The mail a new signup triggers (the welcome with its verification link, and the alerts to onboarders) is sent by CiviCRM, which renders the welcome through `/api/onboarding-email/v2`. CiviCRM sends only for Members rows whose `Signup emails sent by` (single select) is `CiviCRM`. This form writes it; nothing else on the website does.
+The mail a new signup triggers (the welcome with its verification link, and the alerts to onboarders) is rendered and sent by CiviCRM, in pauseai-civicrm (`CRM_PauseaiCore_SignupMail`, `CRM_PauseaiCore_WelcomeSend`). The welcome's live copy is there: chapters edit their own welcome in CiviCRM, and PauseAI Global's is in pauseai-civicrm.
+
+The website keeps a backup render, `/api/onboarding-email/v2` (`src/lib/server/onboardingEmail/`, previewed at `/onboarding-email-preview`). CiviCRM calls it only when its `pauseai_welcome_render_local` setting is off, the rollback if the CRM's own render has to be switched off. So a copy change goes to the CRM first and is then mirrored in `src/lib/server/onboardingEmail/` so the backup matches; a change made only on the website reaches nobody (that directory's README has the steps).
+
+CiviCRM sends only for Members rows whose `Signup emails sent by` (single select) is `CiviCRM`. This form writes it; nothing else on the website does.
 
 - **What is written.** Every row either form creates gets `Signup emails sent by` = `CiviCRM`, next to `Signup source` and `Form version`. In stub mode the field is only recorded in the stub submission, like the rest of the row.
 - **Fixed at creation.** The field is never written on an update: not the volunteer step, the `/subscribe` continuation, or a resumed post. Rows created any other way (staff entries in Airtable) are never marked, so CiviCRM sends them no signup emails.

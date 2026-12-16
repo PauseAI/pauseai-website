@@ -220,9 +220,20 @@
 <!-- eslint-disable svelte/no-restricted-html-elements -- standalone preview tool with its own light styling; the site's Link component adds site chrome it doesn't want -->
 <div class="qa-tool">
 	<h1>PauseAI welcome email preview</h1>
+	<div class="backup-notice" role="note">
+		<p>
+			<strong>This is the website's backup copy, not the email that is sent.</strong> CiviCRM writes and
+			sends every welcome email. The website's copy is used only if the CRM's own email is switched off,
+			so what you see here can differ from what new supporters get.
+		</p>
+		<p>
+			Chapters edit their own welcome email in CiviCRM. Change it there; a change made only on this
+			page's copy reaches nobody.
+		</p>
+	</div>
 	<p class="lead">
-		This is the email a new supporter gets when they sign up on pauseai.info. Set their name,
-		country and why they signed up (their intent) below to see what they'd get.
+		This shows the website's backup of the email a new supporter gets when they sign up on
+		pauseai.info. Set their name, country and why they signed up (their intent) below to see it.
 	</p>
 
 	<div class="intro">
@@ -239,10 +250,7 @@
 				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>.
 			</strong>
 		</p>
-		<p class="muted">
-			Nothing here is sent to anyone, and no signup is created. It shows the same wording the real
-			emails use.
-		</p>
+		<p class="muted">Nothing here is sent to anyone, and no signup is created.</p>
 	</div>
 
 	<section class="guide">
@@ -278,9 +286,8 @@
 		</p>
 		<p>
 			<strong>
-				Send your text and your chapter's links to PauseAI Global at
-				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>, and we will set it
-				up.
+				Your chapter's email is edited in CiviCRM. For help, write to PauseAI Global at
+				<a href="mailto:jakub.fidler@pauseai.info">jakub.fidler@pauseai.info</a>.
 			</strong>
 		</p>
 	</section>
@@ -502,6 +509,19 @@
 		font-size: 15px;
 		max-width: 640px;
 		margin: 0 0 12px;
+	}
+
+	.backup-notice {
+		max-width: 640px;
+		margin: 8px 0 16px;
+		padding: 8px 12px;
+		border: 2px solid var(--hero-orange);
+		border-radius: 4px;
+		background: var(--qa-panel-bg);
+	}
+
+	.backup-notice p {
+		margin: 4px 0;
 	}
 
 	.intro {

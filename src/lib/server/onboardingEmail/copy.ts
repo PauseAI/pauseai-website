@@ -9,6 +9,10 @@ import {
 } from './brand.js'
 import type { BaseLanguage, ChapterBlockData, IntentBucket } from './types.js'
 
+// BACKUP ONLY: CiviCRM renders and sends the live welcome (pauseai-civicrm). This copy is used
+// only when the CRM's pauseai_welcome_render_local setting is off. Change the CRM first, then
+// mirror the change here; see README.md in this directory.
+//
 // The shared copy:
 //  - no intent / Act now: Irina's confirmation copy, English only; except no intent in
 //    Spanish, which gets esNone below

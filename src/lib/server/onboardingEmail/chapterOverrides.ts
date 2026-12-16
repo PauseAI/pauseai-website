@@ -7,11 +7,15 @@ import type {
 	OnboardingEmailLanguage
 } from './types.js'
 
+// BACKUP ONLY. Chapters now edit their own welcome in CiviCRM, and that is what is sent. These
+// overrides are used only when the CRM's pauseai_welcome_render_local setting is off (its
+// rollback), so a change here alone reaches nobody: change the chapter's email in the CRM,
+// then mirror it here so the backup matches. See README.md in this directory.
+//
 // Chapters that send their own email instead of the shared copy. An override supplies the
 // subject, greeting, body and sign-off; composeBlocks() still adds the fixed lines, in the
 // override's language, so the override cannot leave out the confirm link or what we promise
-// to send. Written by us from the chapter's own text and reviewed by the chapter. Changes
-// are expected to be rare: chapters editing their own text is planned for the CRM.
+// to send.
 
 type ChapterOverride = {
 	/** For the preview page. */

@@ -12,6 +12,10 @@ import type { RequestHandler } from './$types'
 // The v2 render for the CRM: docs/onboarding-email-v2-contract.md is the contract, including
 // every error code below. Render-only: it sends nothing and chooses no recipient, sender or
 // reply-to.
+//
+// BACKUP ONLY: CiviCRM renders the live welcome itself and calls this route only when its
+// pauseai_welcome_render_local setting is off (its rollback). Keep it working, but copy changes
+// go to the CRM first; see src/lib/server/onboardingEmail/README.md.
 
 type ErrorCode =
 	| 'unauthorized'

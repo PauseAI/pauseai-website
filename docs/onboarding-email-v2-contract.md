@@ -1,5 +1,7 @@
 # Onboarding email render: v2 contract
 
+**Backup only.** CiviCRM renders and sends the live welcome itself (pauseai-civicrm), and calls this endpoint only when its `pauseai_welcome_render_local` setting is off: the rollback if the CRM's own render has to be switched off. Welcome copy changes go to the CRM first (chapters edit theirs in CiviCRM; PauseAI Global's is in pauseai-civicrm), then are mirrored in `src/lib/server/onboardingEmail/` so this backup matches. See that directory's README.
+
 The website renders the onboarding welcome email for a caller that sends it. This document is the contract for version 2, which the CRM calls. Version 1 has no endpoint: in this document "v1" is its render, `renderOnboardingEmail` in `src/lib/server/onboardingEmail/index.ts`, which the preview page at `/onboarding-email-preview` uses.
 
 The renderer only renders. It never sends mail, and it never chooses a recipient, a sender or a reply-to: the caller decides all of those. Everything the email depends on is in the request, except two things the website supplies itself: the verification link, which it builds and signs (see "Verification link"), and the routed chapter's links, which it reads from the chapter list (CiviCRM's chapter directory, cached by the website) as v1 does (see "Chapter links"). It reads no Members record.
