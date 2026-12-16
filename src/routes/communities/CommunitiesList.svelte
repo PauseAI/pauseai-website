@@ -56,17 +56,6 @@
 		})
 	)
 
-	// Find the link for each nationality
-	const nationalLinks = $derived(
-		nationalChapters.reduce(
-			(acc, community) => {
-				acc[community.name] = community.link
-				return acc
-			},
-			{} as Record<string, string>
-		)
-	)
-
 	// Start with all countries collapsed by default
 	let expandedCountries: Set<string> = $state(new Set())
 
@@ -150,8 +139,8 @@
 								</div>
 							{/if}
 						</div>
-						{#if nationalLinks[nationality]}
-							{@const link = nationalLinks[nationality]}
+						{#if nationalChapter?.link}
+							{@const link = nationalChapter.link}
 							<LinkWithoutIcon
 								href={link}
 								class="social-link"

@@ -5,7 +5,10 @@
 // mount (the CDN absorbs most of those), and the onboarding emails read it on every render.
 import type { NationalGroup } from '$lib/types.js'
 import { callCrmRows, failureDetails, isRow } from '$lib/server/crmIntake'
-import { dev } from '$app/environment'
+import { building, dev } from '$app/environment'
+import { error } from '@sveltejs/kit'
+import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
+import { SENTRY_ENVIRONMENT } from '$lib/sentry'
 import { flushReports, reportError, reportMessage } from '$lib/server/sentry'
 import { readLastGood, saveLastGood } from '$lib/server/lastGood'
 
@@ -21,8 +24,7 @@ const TIMEOUT_MS = 5000
 const STORED_COPY_TIMEOUT_MS = 1000
 const STORED_COPY = 'chapters'
 
-// Served in development when the CRM is not configured: a chapter with every field, one with
-// none, one with chat groups, one not on the map yet, and one the site leaves out (US).
+// Served in development when the CRM is not configured.
 const FALLBACK_ROWS: Record<string, unknown>[] = [
 	{
 		country: '[FALLBACK DATA] Example Group 1',
@@ -67,15 +69,27 @@ const COUNTRY_CODE = /^[A-Z]{2}$/
 // The calendar id goes into Luma API URLs.
 const LUMA_CALENDAR_ID = /^cal-[A-Za-z0-9]+$/
 
+const countryCodesOf = (value: unknown): string[] =>
+	Array.isArray(value) ? value.filter((code): code is string => COUNTRY_CODE.test(text(code))) : []
+
+/**
+ * A chapter's own Luma calendar. PauseAI's calendar is never one: its events would count under
+ * that chapter's country.
+ */
+function calendarIdOf(value: unknown): string | undefined {
+	const id = text(value)
+	return LUMA_CALENDAR_ID.test(id) && id !== GLOBAL_CALENDAR_ID ? id : undefined
+}
+
 const coordinate = (value: unknown, limit: number): number | undefined =>
 	typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit
 		? value
 		: undefined
 
-/** The row's map point, or none unless it has both coordinates */
-function mapPoint(row: Record<string, unknown>): { lat?: number; lon?: number } {
-	const lat = coordinate(row.lat, 90)
-	const lon = coordinate(row.lon, 180)
+/** A map point, or none without both coordinates */
+function mapPoint(point: { lat?: unknown; lon?: unknown }): { lat?: number; lon?: number } {
+	const lat = coordinate(point.lat, 90)
+	const lon = coordinate(point.lon, 180)
 	return lat !== undefined && lon !== undefined ? { lat, lon } : {}
 }
 
@@ -84,7 +98,6 @@ function mapPoint(row: Record<string, unknown>): { lat?: number; lon?: number } 
  * The row's `leaders` (people's names) is not served: we don't name chapter leads publicly.
  */
 function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
-	const calendarId = text(row.luma_calendar_id)
 	return {
 		id: text(row.country),
 		name: text(row.country),
@@ -107,12 +120,10 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
 		image: text(row.image) || undefined,
-		countryCodes: Array.isArray(row.country_codes)
-			? row.country_codes.filter((code): code is string => COUNTRY_CODE.test(text(code)))
-			: [],
+		countryCodes: countryCodesOf(row.country_codes),
 		...mapPoint(row),
 		countryLocal: text(row.country_local) || undefined,
-		lumaCalendarId: LUMA_CALENDAR_ID.test(calendarId) ? calendarId : undefined
+		lumaCalendarId: calendarIdOf(row.luma_calendar_id)
 	}
 }
 
@@ -234,7 +245,6 @@ export async function getNationalGroups(): Promise<NationalGroup[] | null> {
 	return pending
 }
 
-// What pauseai.info serves now, for a build that cannot read the CRM.
 const LIVE_LIST_URL = 'https://pauseai.info/api/national-groups'
 const LIVE_LIST_TIMEOUT_MS = 10_000
 
@@ -249,34 +259,45 @@ async function liveNationalGroups(): Promise<NationalGroup[] | null> {
 			throw new Error('not a list of chapters')
 		return groups
 			.filter((group) => typeof group.name === 'string')
-			.map((group) => {
-				const calendarId = text(group.lumaCalendarId)
-				return {
-					...(group as NationalGroup),
-					countryCodes: Array.isArray(group.countryCodes)
-						? group.countryCodes.filter((code): code is string => COUNTRY_CODE.test(text(code)))
-						: [],
-					lumaCalendarId: LUMA_CALENDAR_ID.test(calendarId) ? calendarId : undefined
-				}
-			})
+			.map(({ lat, lon, ...group }) => ({
+				...(group as NationalGroup),
+				countryCodes: countryCodesOf(group.countryCodes),
+				...mapPoint({ lat, lon }),
+				lumaCalendarId: calendarIdOf(group.lumaCalendarId)
+			}))
 	} catch (error) {
 		console.error(`Reading ${LIVE_LIST_URL} failed:`, error)
 		return null
 	}
 }
 
+async function readForBuild(): Promise<NationalGroup[]> {
+	const groups = (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
+	// 503 is the status svelte.config.js fails the build on (handleHttpError), which keeps the
+	// previous deploy live.
+	if (groups.length === 0 && building && SENTRY_ENVIRONMENT === 'production')
+		error(503, 'No national chapters to build with: neither the CRM nor pauseai.info gave any')
+	return groups
+}
+
+let forBuild: Promise<NationalGroup[]> | null = null
+
 /**
- * The chapters for a page prerendered at deploy time. A build that cannot read the CRM (an
- * outage, or a deploy preview without CRM_URL and CRM_KEY) publishes the list pauseai.info
- * serves now instead, and only failing that, none.
+ * The chapters for a page prerendered at deploy time, read once per build. A build that cannot
+ * read the CRM (an outage, or a deploy preview without CRM_URL and CRM_KEY) publishes the list
+ * pauseai.info serves now instead. Failing that too, a production build fails and any other
+ * publishes none.
  */
-export async function getNationalGroupsForBuild(): Promise<NationalGroup[]> {
-	return (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
+export function getNationalGroupsForBuild(): Promise<NationalGroup[]> {
+	// The dev server reads each time, so a changed chapter list shows without a restart.
+	if (!building) return readForBuild()
+	return (forBuild ??= readForBuild())
 }
 
 export function resetNationalGroupsCacheForTests(): void {
 	cached = null
 	outage = null
 	pending = null
+	forBuild = null
 	backgroundWork = Promise.resolve()
 }

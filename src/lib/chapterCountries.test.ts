@@ -123,6 +123,19 @@ describe('chapterCountries', () => {
 		expect(lookups.countryInTitle('PauseAI US meetup', countries)).toBeUndefined()
 	})
 
+	it('counts a chapter covering several countries under the one it is named after', () => {
+		const benelux = lookups.chapterCountries([
+			{
+				...NATIONAL_GROUPS[0],
+				name: 'Netherlands',
+				countryCodes: ['BE', 'NL'],
+				lumaCalendarId: 'cal-benelux'
+			}
+		])
+		expect(benelux.byCalendar.get('cal-benelux')).toBe('NL')
+		expect(lookups.countryInTitle('PauseAI NL borrel', benelux)).toBe('NL')
+	})
+
 	it("reads a chapter's local name in a title", () => {
 		expect(countryInTitle('PauseAI Česko: setkání')).toBe('CZ')
 	})

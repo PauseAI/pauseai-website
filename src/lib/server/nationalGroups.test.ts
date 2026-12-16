@@ -5,12 +5,14 @@ const callCrmRows =
 	vi.fn<(action: string, params: unknown, timeoutMs?: number) => Promise<CrmRows>>()
 const reportError = vi.fn<(error: unknown, context?: Record<string, unknown>) => Promise<void>>()
 const reportMessage = vi.fn<(message: string, context?: Record<string, unknown>) => Promise<void>>()
-const appEnvironment = vi.hoisted(() => ({ dev: false }))
+const appEnvironment = vi.hoisted(() => ({ dev: false, building: false }))
+const buildContext = vi.hoisted(() => ({ SENTRY_ENVIRONMENT: 'deploy-preview' }))
 vi.mock('$lib/server/crmIntake', async (importOriginal) => ({
 	...(await importOriginal<Record<string, unknown>>()),
 	callCrmRows
 }))
 vi.mock('$app/environment', () => appEnvironment)
+vi.mock('$lib/sentry', () => buildContext)
 const flushReports = vi.fn<() => Promise<void>>()
 vi.mock('$lib/server/sentry', () => ({ reportError, reportMessage, flushReports }))
 // No CRM settings, and no CI: what a deployed runtime missing its settings may look like.
@@ -154,6 +156,15 @@ describe('getNationalGroups', () => {
 		const [belgium, france] = (await getNationalGroups())!
 		expect(belgium).toMatchObject({ countryCodes: ['BE'], lumaCalendarId: undefined })
 		expect(france).toMatchObject({ countryCodes: [], lumaCalendarId: undefined })
+	})
+
+	it("gives no chapter PauseAI's own calendar", async () => {
+		callCrmRows.mockResolvedValue({
+			ok: true,
+			rows: [{ country: 'Belgium', luma_calendar_id: 'cal-E1qhLPs5IvlQr8S' }]
+		})
+		const [belgium] = (await getNationalGroups())!
+		expect(belgium.lumaCalendarId).toBeUndefined()
 	})
 
 	it('reads the CRM once per ten minutes, sharing a read in flight', async () => {
@@ -446,6 +457,8 @@ describe('getNationalGroupsForBuild', () => {
 	beforeEach(() => {
 		resetNationalGroupsCacheForTests()
 		appEnvironment.dev = false
+		appEnvironment.building = true
+		buildContext.SENTRY_ENVIRONMENT = 'deploy-preview'
 		callCrmRows.mockReset()
 		readLastGood.mockReset().mockResolvedValue(undefined)
 		saveLastGood.mockReset().mockResolvedValue()
@@ -466,21 +479,66 @@ describe('getNationalGroupsForBuild', () => {
 		callCrmRows.mockResolvedValue(down)
 		liveList.mockResolvedValue(
 			Response.json([
-				{ name: 'Belgium', lumaCalendarId: 'cal-UGDktH7dp8kRqiv' },
-				{ name: 'France', countryCodes: ['FR'], lumaCalendarId: 'not an id' }
+				{ name: 'Belgium', lumaCalendarId: 'cal-UGDktH7dp8kRqiv', lat: 50.6, lon: 4.7 },
+				{ name: 'France', countryCodes: ['FR'], lumaCalendarId: 'not an id', lat: 91, lon: 2 },
+				{ name: 'Germany', lumaCalendarId: 'cal-E1qhLPs5IvlQr8S', lat: '51', lon: 10 }
 			])
 		)
-		const [belgium, france] = await getNationalGroupsForBuild()
+		const [belgium, france, germany] = await getNationalGroupsForBuild()
 		expect(liveList.mock.calls[0][0]).toBe('https://pauseai.info/api/national-groups')
-		expect(belgium).toMatchObject({ countryCodes: [], lumaCalendarId: 'cal-UGDktH7dp8kRqiv' })
+		expect(belgium).toMatchObject({
+			countryCodes: [],
+			lumaCalendarId: 'cal-UGDktH7dp8kRqiv',
+			lat: 50.6,
+			lon: 4.7
+		})
 		expect(france).toMatchObject({ countryCodes: ['FR'], lumaCalendarId: undefined })
+		expect(germany.lumaCalendarId).toBeUndefined()
+		for (const unplaced of [france, germany]) {
+			expect(unplaced).not.toHaveProperty('lat')
+			expect(unplaced).not.toHaveProperty('lon')
+		}
 	})
 
-	it('publishes no chapters when neither can be read', async () => {
+	it.each([
+		['answers 502', () => new Response('', { status: 502 })],
+		['serves none', () => Response.json([])]
+	])('publishes no chapters when the CRM is down and pauseai.info %s', async (_, answer) => {
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockResolvedValue(answer())
+		expect(await getNationalGroupsForBuild()).toEqual([])
+	})
+
+	it('fails a production build that would publish no chapters', async () => {
+		buildContext.SENTRY_ENVIRONMENT = 'production'
 		callCrmRows.mockResolvedValue(down)
 		liveList.mockResolvedValue(new Response('', { status: 502 }))
-		expect(await getNationalGroupsForBuild()).toEqual([])
-		liveList.mockResolvedValue(Response.json([]))
-		expect(await getNationalGroupsForBuild()).toEqual([])
+		await expect(getNationalGroupsForBuild()).rejects.toMatchObject({ status: 503 })
+	})
+
+	it("builds production with pauseai.info's list when the CRM can't be read", async () => {
+		buildContext.SENTRY_ENVIRONMENT = 'production'
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockResolvedValue(Response.json([{ name: 'Belgium' }]))
+		expect(names(await getNationalGroupsForBuild())).toEqual(['Belgium'])
+	})
+
+	it('reads once per build, however many pages ask', async () => {
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockImplementation(() => Promise.resolve(Response.json([{ name: 'Belgium' }])))
+		const lists = await Promise.all([getNationalGroupsForBuild(), getNationalGroupsForBuild()])
+		expect(await getNationalGroupsForBuild()).toBe(lists[0])
+		expect(lists[1]).toBe(lists[0])
+		expect(callCrmRows).toHaveBeenCalledTimes(1)
+		expect(liveList).toHaveBeenCalledTimes(1)
+	})
+
+	it('reads each time on the dev server', async () => {
+		appEnvironment.building = false
+		callCrmRows.mockResolvedValue(down)
+		liveList.mockImplementation(() => Promise.resolve(Response.json([{ name: 'Belgium' }])))
+		await getNationalGroupsForBuild()
+		await getNationalGroupsForBuild()
+		expect(liveList).toHaveBeenCalledTimes(2)
 	})
 })

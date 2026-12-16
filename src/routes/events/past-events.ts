@@ -70,7 +70,7 @@ function lumaCountries(event: Entry['event'], countries: ChapterCountries): stri
 	return event.geo_address_info ? [] : [ONLINE]
 }
 
-const NO_CHAPTERS = chapterCountries([])
+export const NO_CHAPTERS = chapterCountries([])
 
 export function lumaRow(
 	entry: Pick<Entry, 'event'>,
@@ -110,10 +110,10 @@ function pageRow(post: DescriptivePost): PastEventRow {
 export function mergePastEvents(
 	pages: DescriptivePost[],
 	lumaEntries: (Pick<Entry, 'event' | 'tags'> & Partial<Pick<Entry, 'calendar' | 'hosts'>>)[],
-	/** Every event page, past or not, so a Luma event an upcoming page covers isn't listed either */
-	allPages: DescriptivePost[] = pages,
 	/** Our chapters, whose calendars give their events a country */
-	countries: ChapterCountries = NO_CHAPTERS
+	countries: ChapterCountries,
+	/** Every event page, past or not, so a Luma event an upcoming page covers isn't listed either */
+	allPages: DescriptivePost[] = pages
 ): PastEventRow[] {
 	const pageRows = pages.map(pageRow)
 	const covered = new Set(allPages.flatMap((page) => (page.lumaEvents ?? []).map(lumaKey)))

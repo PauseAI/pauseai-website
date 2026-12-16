@@ -66,33 +66,40 @@ const GOOGLE_HORIZON_DAYS = 365
 /** Pages of 50 upcoming events read per Luma calendar */
 const FUTURE_PAGES = 4
 
+/** How long an answer without the chapters' events is cached: as long as getNationalGroups waits before it reads again */
+const WITHOUT_CHAPTERS_MAX_AGE = 60
+
 export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 	const daysStr = url.searchParams.get('days')
 	const days = daysStr ? parseInt(daysStr) : null
 
+	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50).
+	// A failure on PauseAI's own calendar fails the request.
+	const [groups, globalItems] = await Promise.all([
+		getNationalGroups().finally(() =>
+			platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
+		),
+		Calendar.getAllItems(Calendar.GLOBAL_CALENDAR_ID, 'future', FUTURE_PAGES)
+	])
 	// Without the chapter list (the CRM down, with no copy of it) only PauseAI's own calendar is read
-	const chapters = listedChapters((await getNationalGroups()) ?? [])
-	platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
-	const countries = chapterCountries(chapters)
-	const calendarIds = [
-		...new Set([
-			Calendar.GLOBAL_CALENDAR_ID,
-			...chapters.flatMap((chapter) => chapter.lumaCalendarId ?? [])
-		])
+	const countries = chapterCountries(groups ?? [])
+	const chapterCalendarIds = [
+		...new Set(listedChapters(groups ?? []).flatMap((chapter) => chapter.lumaCalendarId ?? []))
 	]
-
-	// Every upcoming event of each calendar, following Luma's pagination: up to 200 per calendar (4 pages of 50)
-	const allItems = await Promise.all(
-		calendarIds.map((id) =>
-			Calendar.getAllItems(id, 'future', FUTURE_PAGES).catch((error: unknown) => {
-				// The CRM resolves chapters' calendar ids from their leads' Luma links, so one gone
-				// stale leaves out that chapter's events rather than every event
-				if (id === Calendar.GLOBAL_CALENDAR_ID) throw error
-				console.error(`Could not read upcoming events of ${id} from Luma:`, error)
-				return []
-			})
-		)
-	)
+	const calendarIds = [Calendar.GLOBAL_CALENDAR_ID, ...chapterCalendarIds]
+	const allItems = [
+		globalItems,
+		...(await Promise.all(
+			chapterCalendarIds.map((id) =>
+				Calendar.getAllItems(id, 'future', FUTURE_PAGES).catch((error: unknown) => {
+					// The CRM resolves chapters' calendar ids from their leads' Luma links, so one gone
+					// stale leaves out that chapter's events rather than every event
+					console.error(`Could not read upcoming events of ${id} from Luma:`, error)
+					return []
+				})
+			)
+		))
+	]
 
 	const mergedEntries: CalendarResponse['entries'] = allItems.flatMap((entries, index) =>
 		// US events are listed through our US affiliate (see usLumaEvents)
@@ -204,7 +211,10 @@ export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 	}
 
 	setHeaders({
-		...generateCacheControlRecord({ public: true, maxAge: 60 * 60 }),
+		...generateCacheControlRecord({
+			public: true,
+			maxAge: groups ? 60 * 60 : WITHOUT_CHAPTERS_MAX_AGE
+		}),
 		// Netlify's CDN leaves query strings out of its cache key unless told: without this, /api/calendar (every
 		// upcoming event, for /events) and /api/calendar?days=30 (the map, banner and lists) share one cached answer
 		'Netlify-Vary': 'query=days'

@@ -16,13 +16,15 @@ export const prerender = false
  * PauseAI's own when no chapter (or one without a calendar) is chosen. `?chapter=` takes a chapter's English name.
  */
 export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
-	const chapters = toChapters((await getNationalGroups()) ?? [])
+	const groups = await getNationalGroups()
 	platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
-	const chapter = getChapter(url.searchParams.get('chapter') ?? '', chapters)
+	const chapter = getChapter(url.searchParams.get('chapter') ?? '', toChapters(groups ?? []))
 	const calendarApiId = chapter.lumaCalendarId ?? Calendar.GLOBAL_CALENDAR_ID
 	try {
 		const items = await Calendar.getItems({ calendarApiId, period: 'future', paginationLimit: 20 })
-		setHeaders({ 'cache-control': 'public, max-age=900' })
+		// Without the chapter list a chapter's URL answers with PauseAI's own events, so that answer
+		// is kept only as long as getNationalGroups waits before it reads again
+		setHeaders({ 'cache-control': `public, max-age=${groups ? 900 : 60}` })
 		return json(
 			toCalendarEvents(
 				items.entries.filter(isListedLumaEvent).map((e) => e.event)

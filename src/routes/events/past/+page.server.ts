@@ -17,8 +17,10 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		(post) => post.slug.startsWith(EVENTS_PREFIX) && post.eventStart !== undefined
 	)
 	const pages = eventPages.filter((post) => isPastEvent(post.eventStart))
-	const chapters = listedChapters(await getNationalGroupsForBuild())
-	const chapterCalendarIds = chapters.flatMap((chapter) => chapter.lumaCalendarId ?? [])
+	const groups = await getNationalGroupsForBuild()
+	const chapterCalendarIds = [
+		...new Set(listedChapters(groups).flatMap((chapter) => chapter.lumaCalendarId ?? []))
+	]
 
 	// PauseAI's own calendar and every chapter's; isLumaProtest keeps the protests from their many meetings and calls.
 	// One calendar at a time, to stay well inside Luma's rate limit.
@@ -41,6 +43,6 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		)
 
 	return {
-		pastEvents: byYear(mergePastEvents(pages, lumaEntries, eventPages, chapterCountries(chapters)))
+		pastEvents: byYear(mergePastEvents(pages, lumaEntries, chapterCountries(groups), eventPages))
 	}
 }

@@ -32,7 +32,7 @@
 
 	// The national chapters are read in the browser, so the page shows the CRM's chapter list as it
 	// is now rather than as it was at the last deploy
-	let communities: Community[] = $state(buildCommunities([]))
+	let communities: Community[] = $state.raw(buildCommunities([]))
 
 	let map: maplibregl.Map
 	let mapContainer: HTMLDivElement
@@ -94,7 +94,7 @@
 		if (!style) return
 
 		// Optional, call with error handling
-		const [{ userLng, userLat }, events, mapped] = await Promise.all([
+		const [{ userLng, userLat }, events] = await Promise.all([
 			fetchUserLocation(),
 			fetchEvents(),
 			withChapters
@@ -139,7 +139,7 @@
 		})
 
 		map.on('load', () => {
-			for (const community of mapped) {
+			for (const community of communities) {
 				if (community.lat === undefined || community.lon === undefined) continue
 				new Marker({
 					color:

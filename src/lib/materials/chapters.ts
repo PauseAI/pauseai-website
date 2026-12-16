@@ -4,7 +4,7 @@
  * of their own.
  */
 import { countryCode } from '$lib/eventCountries'
-import { chapterLink, listedChapters } from '$lib/nationalGroups'
+import { chapterCountryCodes, chapterLink, listedChapters } from '$lib/nationalGroups'
 import type { NationalGroup } from '$lib/types'
 import { inBrandFonts } from './canvasFonts'
 import { displayLink } from './qrCaption'
@@ -56,7 +56,7 @@ export function toChapters(groups: NationalGroup[]): Chapter[] {
 				shortName:
 					SHORT_NAMES[name] ?? (countryLocal && inBrandFonts(countryLocal) ? countryLocal : name),
 				lumaCalendarId: group.lumaCalendarId,
-				countryCodes: group.countryCodes ?? []
+				countryCodes: chapterCountryCodes(group)
 			}
 		})
 		.sort((a, b) => a.label.localeCompare(b.label, 'en'))

@@ -37,24 +37,26 @@ export type ChapterCountries = {
 
 /** The lookups for these chapters; the ones the site doesn't list are left out */
 export function chapterCountries(groups: NationalGroup[]): ChapterCountries {
-	const chapters = listedChapters(groups)
 	const byCalendar = new Map<string, string>()
-	for (const chapter of chapters) {
-		const code = chapterCountryCode(chapter)
-		if (chapter.lumaCalendarId && code) byCalendar.set(chapter.lumaCalendarId, code)
-	}
-	const names = new Map<string, string>()
-	const chapterCodes = [
-		...new Set(chapters.flatMap((chapter) => chapterCountryCode(chapter) ?? []))
-	]
-	for (const code of [...chapterCodes, ...TITLE_COUNTRIES_WITHOUT_CHAPTER])
-		names.set(countryName(code).toLowerCase(), code)
+	const chapterCodes = new Set<string>()
 	// Our chapters' local names (Nederland, Sverige, Österreich, …)
-	for (const chapter of chapters) {
+	const localNames = new Map<string, string>()
+	for (const chapter of listedChapters(groups)) {
 		const code = chapterCountryCode(chapter)
-		if (code && chapter.countryLocal) names.set(chapter.countryLocal.toLowerCase(), code)
+		if (!code) continue
+		chapterCodes.add(code)
+		if (chapter.lumaCalendarId) byCalendar.set(chapter.lumaCalendarId, code)
+		if (chapter.countryLocal) localNames.set(chapter.countryLocal.toLowerCase(), code)
 	}
-	for (const [name, code] of TITLE_ALIASES) names.set(name, code)
+	// Later entries win a shared name: local names over English ones, aliases over both
+	const names = new Map<string, string>([
+		...[...chapterCodes, ...TITLE_COUNTRIES_WITHOUT_CHAPTER].map((code): [string, string] => [
+			countryName(code).toLowerCase(),
+			code
+		]),
+		...localNames,
+		...TITLE_ALIASES
+	])
 	const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 	// Longest names first, so "Northern Ireland" wins over "Ireland" and "South Korea" over "Korea"
 	const titleNames = [...names]

@@ -3,13 +3,18 @@ import { chatLinksOf, httpsLink } from '$lib/chapterChatLinks'
 import { countryCode } from '$lib/eventCountries'
 import type { NationalGroup, NationalGroupLink } from '$lib/types'
 
+// The /communities map is built only once this read settles.
+const TIMEOUT_MS = 8000
+
 /**
  * Fetches national groups data from the API
- * @returns {Promise<NationalGroupsApiResponse>} The list of national groups
+ * @returns {Promise<NationalGroupsApiResponse>} The list of national groups, or none when the read fails or times out
  */
 export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse> {
 	try {
-		const response = await fetch('/api/national-groups')
+		const response = await fetch('/api/national-groups', {
+			signal: AbortSignal.timeout(TIMEOUT_MS)
+		})
 		if (!response.ok) {
 			throw new Error('Failed to fetch national groups')
 		}
@@ -28,16 +33,20 @@ export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse> 
 const UNLISTED_COUNTRIES = new Set(['US'])
 
 /** A chapter's countries: its codes, else the country its name is, if it is one */
-function chapterCountryCodes(group: NationalGroup): string[] {
-	if (group.countryCodes?.length) return group.countryCodes
+export function chapterCountryCodes(group: NationalGroup): string[] {
+	if (group.countryCodes.length) return group.countryCodes
 	const code = countryCode(group.name)
 	return code ? [code] : []
 }
 
-/** The chapter's one country, or undefined when it covers several or none */
+/**
+ * The country a chapter's events count under: the one it is named after when it covers several,
+ * else the first by code. Undefined when it covers none.
+ */
 export function chapterCountryCode(group: NationalGroup): string | undefined {
 	const codes = chapterCountryCodes(group)
-	return codes.length === 1 ? codes[0] : undefined
+	const named = countryCode(group.name)
+	return named && codes.includes(named) ? named : [...codes].sort()[0]
 }
 
 /** The chapters the site lists */
