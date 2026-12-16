@@ -471,21 +471,22 @@ const sweden: ChapterOverride = {
 	}
 }
 
-// PauseAI Deutschland's own emails, one per intent, wording kept as the chapter wrote it. The
-// confirm line and the newsletter line are theirs too, and are the `de` entry in fixed.ts.
-// Every link is fixed here rather than drawn from the chapter list, so keeping the
-// Discord and WhatsApp invites current is an edit to this file.
+// PauseAI Deutschland's own emails, one per intent. The wording and the order of the items
+// follow the welcome email pause-ai.de sends after its own signup flow, so a signup gets the
+// same offers whichever form they used. The confirm line and the newsletter line are the
+// chapter's too, and are the `de` entry in fixed.ts. Every link is fixed here rather than drawn
+// from the chapter list, so keeping the WhatsApp invite current is an edit to this file.
 const GERMANY_SITE = 'https://www.pause-ai.de'
 
-const GERMANY_ENGAGED =
-	'Wir freuen uns, dass Du Dich für eine menschliche Zukunft engagieren willst.'
-const GERMANY_ACTIONS_TEXT =
-	'Das effektivste Mittel, um für mehr Aufklärung zu sorgen, ist eine Mail an Deinen Abgeordneten. Auf unserer Webseite gibt es dafür ein spezielles Tool und es gibt noch viele andere Möglichkeiten, direkt aktiv zu werden.'
-const GERMANY_ONBOARDING_CALL_TEXT =
-	'Buch Dir am besten hier einen Termin. Dort können wir gemeinsam besprechen, was wir als PauseAI gerade alles machen, wie Du am besten mithelfen kannst und Du kannst Fragen stellen.'
+const GERMANY_ACTIONS_URL = `${GERMANY_SITE}/aktionen`
+// A redirect on pause-ai.de to whoever does the intro calls, so sent emails survive a change.
+const GERMANY_CALL_URL = `${GERMANY_SITE}/kennenlernen`
+const GERMANY_WHATSAPP_URL = 'https://chat.whatsapp.com/C7p9cdH41IE1MQwPHQLWCX'
 
-const GERMANY_ACTIONS_URL = `${GERMANY_SITE}/#was-du-tun-kannst`
-const GERMANY_ONBOARDING_CALL_URL = `${GERMANY_SITE}/mitmachen`
+const GERMANY_ACTIONS_TEXT =
+	'Schon kleine Schritte helfen: unsere Petition unterschreiben, Deine Abgeordneten anschreiben, auf Social Media aufklären oder Flyer verteilen. Alles mit Anleitung auf einer Seite.'
+const GERMANY_CALL_TEXT =
+	'Buch Dir einen Termin, und wir besprechen gemeinsam, wie Du Dich am besten einbringen kannst. Kein Vorwissen nötig, und Du verpflichtest Dich zu nichts.'
 
 /** One of the "Außerdem" items: a bold title, the text, and its link on a line of its own. Only
  *  each email's main step is a button, so the confirm button is not lost among a row of them. */
@@ -493,44 +494,33 @@ function germanItem(title: string, text: string, label: string, url: string): Em
 	return { type: 'paragraph', text: `**${title}**\n${text}\n[${label}](${url})` }
 }
 
-/** The community items every PauseAI Deutschland email lists, in the chapter's order. */
-const GERMANY_COMMUNITY: EmailBlock[] = [
-	germanItem(
-		'Unsere Discord-Community',
-		'Wir kommunizieren und arbeiten hauptsächlich über Discord. Komm rein und sag Hallo.',
-		'Discord beitreten',
-		'https://discord.gg/VuVVyJQ37M'
-	),
-	germanItem(
-		'Lokalgruppen',
-		'Werde Teil einer Lokalgruppe in Deiner Nähe. Gemeinsam organisieren wir Infoabende, Stammtische und Aktionen vor Ort.',
-		'Lokalgruppen finden',
-		`${GERMANY_SITE}/lokalgruppen`
-	),
-	germanItem(
-		'Unsere WhatsApp-Community',
-		'Tritt unserer Gruppe bei, um Dich mit anderen auszutauschen und Neuigkeiten mitzubekommen.',
-		'Zur WhatsApp-Gruppe',
-		'https://chat.whatsapp.com/C7p9cdH41IE1MQwPHQLWCX?mode=ems_share_t'
-	),
-	germanItem(
-		'Wöchentliches virtuelles Treffen',
-		'Jeden Donnerstag ein Thema rund um KI. Jeder ist willkommen.',
-		'Zu den Veranstaltungen',
-		'https://lu.ma/pauseai_de'
-	)
-]
+const GERMANY_ACTIONS_ITEM = germanItem(
+	'Bring die Bewegung voran',
+	GERMANY_ACTIONS_TEXT,
+	'Zu den Aktionen',
+	GERMANY_ACTIONS_URL
+)
+const GERMANY_GROUPS_ITEM = germanItem(
+	'Lokalgruppen',
+	'Finde eine Lokalgruppe in Deiner Nähe. Gemeinsam organisieren wir Infoabende, Stammtische und Aktionen vor Ort.',
+	'Alle Lokalgruppen',
+	`${GERMANY_SITE}/lokalgruppen`
+)
+const GERMANY_WHATSAPP_ITEM = germanItem(
+	'WhatsApp-Community',
+	'Bleib deutschlandweit auf dem Laufenden: neue Aktionen, Veranstaltungen und Neuigkeiten aus der ganzen Bewegung.',
+	'Zur WhatsApp-Community',
+	GERMANY_WHATSAPP_URL
+)
 
+/** The emails for people who did not offer to volunteer: the actions first, then the rest. */
 const GERMANY_NON_VOLUNTEER_REST: EmailBlock[] = [
-	{ type: 'button', text: 'WAS DU TUN KANNST', url: GERMANY_ACTIONS_URL },
+	{ type: 'heading', text: 'Bring die Bewegung voran' },
+	{ type: 'paragraph', text: GERMANY_ACTIONS_TEXT },
+	{ type: 'button', text: 'ZU DEN AKTIONEN', url: GERMANY_ACTIONS_URL },
 	{ type: 'heading', text: 'Außerdem' },
-	germanItem(
-		'Onboarding-Call',
-		GERMANY_ONBOARDING_CALL_TEXT,
-		'Termin aussuchen',
-		GERMANY_ONBOARDING_CALL_URL
-	),
-	...GERMANY_COMMUNITY
+	GERMANY_GROUPS_ITEM,
+	GERMANY_WHATSAPP_ITEM
 ]
 
 function germanyContent(firstName: string, body: EmailBlock[]): EmailContent {
@@ -566,34 +556,33 @@ const germany: ChapterOverride = {
 	content: {
 		none: (firstName) =>
 			germanyContent(firstName, [
-				{ type: 'heading', text: 'Danke' },
 				{
 					type: 'paragraph',
-					text: 'Wir freuen uns, dass Du Interesse an PauseAI hast und auf dem Laufenden bleiben willst.\nWenn Du bei der Anmeldung den Newsletter gewählt hast, werden wir Dich in Zukunft auf große Aktionen und Events hinweisen.'
+					text: 'Schön, dass Du dabei bist! Wenn Du selbst aktiv werden willst, such Dir aus, was zu Dir passt.'
 				},
-				{ type: 'heading', text: 'Wenn Du aktiv werden willst' },
-				{ type: 'paragraph', text: GERMANY_ACTIONS_TEXT },
 				...GERMANY_NON_VOLUNTEER_REST
 			]),
 		'act-now': (firstName) =>
 			germanyContent(firstName, [
-				{ type: 'heading', text: 'Sofort loslegen' },
-				{ type: 'paragraph', text: `${GERMANY_ENGAGED}\n${GERMANY_ACTIONS_TEXT}` },
+				{
+					type: 'paragraph',
+					text: 'Schön, dass Du gleich loslegen willst! Such Dir aus, was zu Dir passt.'
+				},
 				...GERMANY_NON_VOLUNTEER_REST
 			]),
 		volunteer: (firstName) =>
 			germanyContent(firstName, [
-				{ type: 'heading', text: 'Nächster Schritt: Call zum Kennenlernen' },
-				{ type: 'paragraph', text: `${GERMANY_ENGAGED} ${GERMANY_ONBOARDING_CALL_TEXT}` },
-				{ type: 'button', text: 'TERMIN AUSSUCHEN', url: GERMANY_ONBOARDING_CALL_URL },
+				{
+					type: 'paragraph',
+					text: 'Du kannst Dir vorstellen, Dich intensiver zu engagieren? Das freut uns sehr!'
+				},
+				{ type: 'heading', text: 'Persönliches Gespräch' },
+				{ type: 'paragraph', text: GERMANY_CALL_TEXT },
+				{ type: 'button', text: 'TERMIN AUSSUCHEN', url: GERMANY_CALL_URL },
 				{ type: 'heading', text: 'Außerdem' },
-				...GERMANY_COMMUNITY,
-				germanItem(
-					'Auf eigene Faust',
-					'Du willst lieber selbst loslegen? Es gibt viele Möglichkeiten, direkt aktiv zu werden.',
-					'Was Du tun kannst',
-					GERMANY_ACTIONS_URL
-				)
+				GERMANY_GROUPS_ITEM,
+				GERMANY_ACTIONS_ITEM,
+				GERMANY_WHATSAPP_ITEM
 			])
 	}
 }

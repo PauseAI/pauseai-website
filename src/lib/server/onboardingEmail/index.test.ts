@@ -318,13 +318,16 @@ describe('renderOnboardingEmail', () => {
 
 	it('sends PauseAI Deutschland their own email, in German, one per intent', async () => {
 		const none = await render('Germany', 'None')
-		expect(none.text).toContain('Wenn Du aktiv werden willst')
+		expect(none.text).toContain('Schön, dass Du dabei bist!')
 		const actNow = await render('Germany', 'Act now')
-		expect(actNow.text).toContain('Sofort loslegen')
+		expect(actNow.text).toContain('gleich loslegen')
+		for (const email of [none, actNow]) {
+			expect(email.html).toMatch(/pause-ai\.de\/aktionen"[^>]*>ZU DEN AKTIONEN<\/a>/)
+		}
 		const volunteers = [await render('Germany', 'Volunteer'), await render('Germany', 'Lead')]
 		for (const volunteer of volunteers) {
-			expect(volunteer.text).toContain('Nächster Schritt: Call zum Kennenlernen')
-			expect(volunteer.text).toContain('Auf eigene Faust')
+			expect(volunteer.html).toMatch(/pause-ai\.de\/kennenlernen"[^>]*>TERMIN AUSSUCHEN<\/a>/)
+			expect(volunteer.text).toContain('Bring die Bewegung voran')
 		}
 		for (const email of [none, actNow, ...volunteers]) {
 			expect(email.subject).toBe('Willkommen bei PauseAI Deutschland, Alex!')
@@ -332,7 +335,7 @@ describe('renderOnboardingEmail', () => {
 			expect(email.text).toContain('etwa einmal im Monat')
 			expect(email.text).not.toContain('In dringenden Fällen')
 			expect(email.text).toContain('kannst Du diese Mail ignorieren.')
-			expect(email.text).not.toMatch(/critical alert|If you opted in/)
+			expect(email.text).not.toMatch(/critical alert|If you opted in|discord/i)
 		}
 	})
 
