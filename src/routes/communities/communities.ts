@@ -111,17 +111,16 @@ export function buildCommunities(groups: NationalGroup[]): Community[] {
 }
 
 /**
- * The communities after the browser read the chapter list again: built from that list, or the ones
- * the page already has when the read failed. `changed` tells whether the map's markers and popups
- * need redrawing.
+ * The communities after the browser read the chapter list again, or null when the page should keep
+ * the ones it has: the read failed, or nothing changed.
  */
 export function refreshCommunities(
 	current: Community[],
 	groups: NationalGroup[] | null
-): { communities: Community[]; changed: boolean } {
-	if (!groups) return { communities: current, changed: false }
+): Community[] | null {
+	if (!groups) return null
 	const communities = buildCommunities(groups)
-	return { communities, changed: JSON.stringify(communities) !== JSON.stringify(current) }
+	return JSON.stringify(communities) === JSON.stringify(current) ? null : communities
 }
 
 /** The chat platform a chat link is on, from its URL, or undefined if it isn't a known one */

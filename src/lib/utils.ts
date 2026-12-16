@@ -12,7 +12,7 @@ export function formatDate(date: string, dateStyle: DateStyle = 'medium', locale
  * Runs a read with a signal that aborts after `ms`. AbortSignal.timeout is missing in browsers the
  * site still gets (Safari before 16).
  */
-export async function withTimeout<T>(
+export async function withAbortAfter<T>(
 	ms: number,
 	run: (signal: AbortSignal) => Promise<T>
 ): Promise<T> {

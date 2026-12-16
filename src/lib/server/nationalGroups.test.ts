@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CrmRows } from '$lib/server/crmIntake'
+import { BUILD_FAILURE } from '$lib/buildFailure.js'
 
 const callCrmRows =
 	vi.fn<(action: string, params: unknown, timeoutMs?: number) => Promise<CrmRows>>()
@@ -459,7 +460,7 @@ describe('getNationalGroupsForBuild', () => {
 		appEnvironment.dev = false
 		appEnvironment.building = true
 		buildContext.SENTRY_ENVIRONMENT = 'deploy-preview'
-		Reflect.deleteProperty(globalThis, Symbol.for('pauseai.buildFailure'))
+		Reflect.deleteProperty(globalThis, BUILD_FAILURE)
 		callCrmRows.mockReset()
 		readLastGood.mockReset().mockResolvedValue(undefined)
 		saveLastGood.mockReset().mockResolvedValue()
@@ -508,7 +509,7 @@ describe('getNationalGroupsForBuild', () => {
 		callCrmRows.mockResolvedValue(down)
 		liveList.mockResolvedValue(answer())
 		expect(await getNationalGroupsForBuild()).toEqual([])
-		expect(Reflect.get(globalThis, Symbol.for('pauseai.buildFailure'))).toBeUndefined()
+		expect(Reflect.get(globalThis, BUILD_FAILURE)).toBeUndefined()
 	})
 
 	it('fails a production build that would publish no chapters', async () => {
@@ -525,9 +526,7 @@ describe('getNationalGroupsForBuild', () => {
 			rows: [{ country: 'United States', country_codes: ['US'] }]
 		})
 		await expect(getNationalGroupsForBuild()).rejects.toMatchObject({ status: 503 })
-		expect(Reflect.get(globalThis, Symbol.for('pauseai.buildFailure'))).toMatch(
-			/No national chapters/
-		)
+		expect(Reflect.get(globalThis, BUILD_FAILURE)).toMatch(/No national chapters/)
 	})
 
 	it("builds production with pauseai.info's list when the CRM can't be read", async () => {

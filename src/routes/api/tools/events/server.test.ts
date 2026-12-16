@@ -34,15 +34,21 @@ describe('GET /api/tools/events', () => {
 	it("reads the chapter's calendar, cached for 15 minutes", async () => {
 		getNationalGroups.mockResolvedValue(NATIONAL_GROUPS)
 		expect(await eventsFor('Belgium')).toEqual({
-			headers: { 'cache-control': 'public, max-age=900' },
+			headers: { 'cache-control': 'public, max-age=900', 'Netlify-Vary': 'query=chapter' },
 			calendar: 'cal-UGDktH7dp8kRqiv'
 		})
+	})
+
+	it("tells the CDN to keep each chapter's answer apart", async () => {
+		getNationalGroups.mockResolvedValue(NATIONAL_GROUPS)
+		const { headers } = await eventsFor('Belgium')
+		expect(Object.entries(headers)).toContainEqual(['Netlify-Vary', 'query=chapter'])
 	})
 
 	it("caches PauseAI's events for a minute only when the chapter list can't be read", async () => {
 		getNationalGroups.mockResolvedValue(null)
 		expect(await eventsFor('Belgium')).toEqual({
-			headers: { 'cache-control': 'public, max-age=60' },
+			headers: { 'cache-control': 'public, max-age=60', 'Netlify-Vary': 'query=chapter' },
 			calendar: GLOBAL_CALENDAR_ID
 		})
 	})
@@ -50,7 +56,7 @@ describe('GET /api/tools/events', () => {
 	it("caches PauseAI's events for 15 minutes when no chapter was asked for, with or without the list", async () => {
 		getNationalGroups.mockResolvedValue(null)
 		expect(await eventsFor('')).toEqual({
-			headers: { 'cache-control': 'public, max-age=900' },
+			headers: { 'cache-control': 'public, max-age=900', 'Netlify-Vary': 'query=chapter' },
 			calendar: GLOBAL_CALENDAR_ID
 		})
 	})

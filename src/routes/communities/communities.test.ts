@@ -70,15 +70,13 @@ describe('the chapter list read again in the browser', () => {
 	const seed = buildCommunities(NATIONAL_GROUPS)
 
 	it('keeps the seeded communities when the read failed', () => {
-		expect(refreshCommunities(seed, null)).toEqual({ communities: seed, changed: false })
+		expect(refreshCommunities(seed, null)).toBeNull()
 	})
 
-	it('leaves the markers alone when the list is as it was at the build', () => {
+	it('keeps them when the list is as it was at the build', () => {
 		// As the API serves it: JSON, without the keys that have no value
 		const served = JSON.parse(JSON.stringify(NATIONAL_GROUPS)) as typeof NATIONAL_GROUPS
-		const { communities, changed } = refreshCommunities(seed, served)
-		expect(changed).toBe(false)
-		expect(communities).toEqual(seed)
+		expect(refreshCommunities(seed, served)).toBeNull()
 	})
 
 	it.each([
@@ -95,10 +93,8 @@ describe('the chapter list read again in the browser', () => {
 				group.name === 'Czech Republic' ? { ...group, website: 'https://pauseai.cz/new' } : group
 			)
 		]
-	])('replaces the list and redraws the markers for %s', (_, atBuild, now) => {
-		const { communities, changed } = refreshCommunities(buildCommunities(atBuild), now)
-		expect(changed).toBe(true)
-		expect(communities).toEqual(buildCommunities(now))
+	])('replaces them for %s', (_, atBuild, now) => {
+		expect(refreshCommunities(buildCommunities(atBuild), now)).toEqual(buildCommunities(now))
 	})
 })
 

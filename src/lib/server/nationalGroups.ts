@@ -7,6 +7,7 @@ import type { NationalGroup } from '$lib/types.js'
 import { callCrmRows, failureDetails, isRow } from '$lib/server/crmIntake'
 import { building, dev } from '$app/environment'
 import { error } from '@sveltejs/kit'
+import { BUILD_FAILURE } from '$lib/buildFailure.js'
 import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
 import { listedChapters } from '$lib/nationalGroups'
 import { SENTRY_ENVIRONMENT } from '$lib/sentry'
@@ -275,15 +276,12 @@ async function liveNationalGroups(): Promise<NationalGroup[] | null> {
 	}
 }
 
-// The same key as in svelte.config.js
-const BUILD_FAILURE = Symbol.for('pauseai.buildFailure')
-
 async function readForBuild(): Promise<NationalGroup[]> {
 	const groups = (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
 	if (listedChapters(groups).length === 0 && building && SENTRY_ENVIRONMENT === 'production') {
 		const failure = 'No national chapters to build with: neither the CRM nor pauseai.info gave any'
 		// handleHttpError in svelte.config.js fails the build once this is set, which keeps the
-		// previous deploy live. It runs in this process and is told only the status and the path.
+		// previous deploy live.
 		Reflect.set(globalThis, BUILD_FAILURE, failure)
 		error(503, failure)
 	}

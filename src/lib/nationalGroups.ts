@@ -2,7 +2,7 @@ import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
 import { chatLinksOf, httpsLink } from '$lib/chapterChatLinks'
 import { countryCode } from '$lib/eventCountries'
 import type { NationalGroup, NationalGroupLink } from '$lib/types'
-import { withTimeout } from '$lib/utils'
+import { withAbortAfter } from '$lib/utils'
 
 const TIMEOUT_MS = 8000
 
@@ -12,17 +12,17 @@ const TIMEOUT_MS = 8000
  */
 export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 	try {
-		return await withTimeout(TIMEOUT_MS, async (signal) => {
+		return await withAbortAfter(TIMEOUT_MS, async (signal) => {
 			const response = await fetch('/api/national-groups', { signal })
 			if (!response.ok) {
 				throw new Error('Failed to fetch national groups')
 			}
 			const data = (await response.json()) as NationalGroupsApiResponse
-			// A browser or the CDN may hold an answer from a deploy before the list had country codes
-			return data.map((group) => ({
-				...group,
-				countryCodes: Array.isArray(group.countryCodes) ? group.countryCodes : []
-			}))
+			// A browser or the CDN may hold an answer from the deploy before the list had country codes
+			// and map points, for the hour it is cached. Removable once that hour has passed.
+			if (data.some((group) => !Array.isArray(group.countryCodes)))
+				throw new Error('National groups in the shape of an earlier deploy')
+			return data
 		})
 	} catch (error) {
 		console.error('Error loading national groups:', error)
@@ -38,7 +38,7 @@ const UNLISTED_COUNTRIES = new Set(['US'])
 
 /** A chapter's countries: its codes, else the country its name is, if it is one */
 export function chapterCountryCodes(group: NationalGroup): string[] {
-	if (group.countryCodes?.length) return group.countryCodes
+	if (group.countryCodes.length) return group.countryCodes
 	const code = countryCode(group.name)
 	return code ? [code] : []
 }

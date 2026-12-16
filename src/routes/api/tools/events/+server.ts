@@ -30,12 +30,15 @@ export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 		const items = await Calendar.getItems({ calendarApiId, period: 'future', paginationLimit: 20 })
 		// Without the chapter list a chapter's URL answers with PauseAI's own events, so that answer
 		// is kept only until the list is read again
-		setHeaders(
-			generateCacheControlRecord({
+		setHeaders({
+			...generateCacheControlRecord({
 				public: true,
 				maxAge: asked && !groups ? RETRY_AFTER_FAILURE_SECONDS : 900
-			})
-		)
+			}),
+			// Netlify's CDN leaves query strings out of its cache key unless told: without this, every
+			// chapter shares one cached answer
+			'Netlify-Vary': 'query=chapter'
+		})
 		return json(
 			toCalendarEvents(
 				items.entries.filter(isListedLumaEvent).map((e) => e.event)

@@ -4,7 +4,7 @@
 	import CommunitiesList from './CommunitiesList.svelte'
 	import EventsCalendar from '$lib/components/EventsCalendar.svelte'
 	import type { GeoApiResponse } from '$api/geo/+server'
-	import type { CalendarResponse } from '$api/calendar/+server'
+	import type { Event as CalendarEvent } from '$api/calendar/+server'
 	import type { StyleSpecification } from 'maplibre-gl'
 	import * as maplibregl from 'maplibre-gl'
 	import 'maplibre-gl/dist/maplibre-gl.css'
@@ -20,7 +20,8 @@
 	} from './communities'
 	import type { PageData } from './$types'
 	import { fetchNationalGroups } from '$lib/nationalGroups'
-	import { withTimeout } from '$lib/utils'
+	import { withAbortAfter } from '$lib/utils'
+	import { eventUrl } from '$lib/upcomingEvents'
 	import { MAPBOX_KEY } from './constants'
 	import { HERO_ORANGE } from '$lib/colors'
 	import escape from 'escape-html'
@@ -46,11 +47,11 @@
 	let refreshed: Community[] | null = $state.raw(null)
 	const communities = $derived(refreshed ?? buildCommunities(data.chapters))
 
-	type CalendarEvent = CalendarResponse['entries'][number]['event']
-
 	let map: maplibregl.Map
 	let mapLoaded = false
-	let markers: maplibregl.Marker[] = []
+	let destroyed = false
+	let communityMarkers: maplibregl.Marker[] = []
+	let eventMarkers: maplibregl.Marker[] = []
 	let events: CalendarEvent[] = []
 	let mapContainer: HTMLDivElement
 	let lng: number = $state(-71.224518)
@@ -63,107 +64,87 @@
 		lat = map.getCenter().lat
 	}
 
-	async function fetchEvents() {
+	async function fetchUserLocation(): Promise<{ userLng?: number; userLat?: number }> {
 		try {
-			const response = await fetch('/api/calendar?days=30')
-			if (response.ok) {
-				const data = (await response.json()) as CalendarResponse
-				return data.entries.map((entry) => entry.event)
-			}
-			console.error('Failed to fetch events:', response.statusText)
-		} catch (error) {
-			console.error('Error fetching events:', error)
-		}
-		return []
-	}
-
-	// Luma events carry a slug (`/api/calendar` builds `https://lu.ma/<slug>`);
-	// events from other calendars (currently Google) carry an absolute URL.
-	function eventLink(event: CalendarEvent): string {
-		return event.url.startsWith('https://') ? event.url : `https://lu.ma/${event.url}`
-	}
-
-	async function fetchUserLocation() {
-		try {
-			return await withTimeout(LOCATION_TIMEOUT_MS, async (signal) => {
+			return await withAbortAfter(LOCATION_TIMEOUT_MS, async (signal) => {
 				const response = await fetch('/api/geo', { signal })
-				if (response.ok) {
-					const geoData = (await response.json()) as GeoApiResponse
-					return {
-						userLng: geoData.longitude,
-						userLat: geoData.latitude
-					}
-				}
-				console.error('Failed to fetch user location:', response.statusText)
-				return {}
+				if (!response.ok) throw new Error(response.statusText)
+				const geoData = (await response.json()) as GeoApiResponse
+				return { userLng: geoData.longitude, userLat: geoData.latitude }
 			})
 		} catch (error) {
-			console.error('Error fetching user location:', error)
+			console.error('Failed to fetch user location:', error)
+			return {}
 		}
-		return {}
 	}
 
-	/** Every marker anew: the communities, then the events, which are added last to render on top */
-	function drawMarkers() {
-		if (!mapLoaded) return
-		for (const marker of markers) marker.remove()
-		markers = []
-		for (const community of communities) {
-			if (community.lat === undefined || community.lon === undefined) continue
-			markers.push(
-				new Marker({
-					color:
-						community.type === 'adjacent'
-							? 'rgba(0,0,0,.5)'
-							: community.type === 'national'
-								? 'rgb(0, 150, 255)'
-								: HERO_ORANGE,
-					opacityWhenCovered: '0'
-				})
-					.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
-					.setLngLat([community.lon, community.lat])
-					.addTo(map)
-			)
-		}
-
-		// Sort descending so earlier events' markers are added last and render on top
-		events
-			.filter((event) => event.geo_latitude != null && event.geo_longitude != null)
-			.sort((a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime())
-			.forEach((event) => {
-				markers.push(
-					new Marker({
-						color: 'var(--event-marker)',
+	function drawCommunityMarkers() {
+		for (const marker of communityMarkers) marker.remove()
+		communityMarkers = communities.flatMap((community) =>
+			community.lat === undefined || community.lon === undefined
+				? []
+				: new Marker({
+						color:
+							community.type === 'adjacent'
+								? 'rgba(0,0,0,.5)'
+								: community.type === 'national'
+									? 'rgb(0, 150, 255)'
+									: HERO_ORANGE,
 						opacityWhenCovered: '0'
 					})
-						.setLngLat([event.geo_longitude!, event.geo_latitude!])
-						.setPopup(
-							new Popup({ offset: [0, -15] }).setHTML(
-								`<h3><a href="${escape(eventLink(event))}">${escape(event.name)}</a></h3>` +
-									`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
-							)
-						)
+						.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
+						.setLngLat([community.lon, community.lat])
 						.addTo(map)
-				)
-			})
+		)
+	}
+
+	function drawEventMarkers() {
+		for (const marker of eventMarkers) marker.remove()
+		eventMarkers = events
+			.filter((event) => event.geo_latitude != null && event.geo_longitude != null)
+			// Sort descending so earlier events' markers are added last and render on top
+			.sort((a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime())
+			.map((event) =>
+				new Marker({
+					color: 'var(--event-marker)',
+					opacityWhenCovered: '0'
+				})
+					.setLngLat([event.geo_longitude!, event.geo_latitude!])
+					.setPopup(
+						new Popup({ offset: [0, -15] }).setHTML(
+							`<h3><a href="${escape(eventUrl(event))}">${escape(event.name)}</a></h3>` +
+								`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
+						)
+					)
+					.addTo(map)
+			)
+	}
+
+	/** Events last, to render on top of the communities */
+	function drawMarkers() {
+		drawCommunityMarkers()
+		drawEventMarkers()
+	}
+
+	function showEvents(loaded: CalendarEvent[]) {
+		if (destroyed) return
+		events = loaded
+		if (mapLoaded) drawEventMarkers()
 	}
 
 	onMount(async () => {
 		// The map waits for none of these: each adds to it when it lands
 		void fetchNationalGroups().then((groups) => {
-			const { communities: now, changed } = refreshCommunities(communities, groups)
-			refreshed = now
-			if (changed) drawMarkers()
-		})
-		void fetchEvents().then((upcoming) => {
-			events = upcoming
-			drawMarkers()
+			const changed = refreshCommunities(communities, groups)
+			if (destroyed || !changed) return
+			refreshed = changed
+			if (mapLoaded) drawMarkers()
 		})
 		const userLocation = fetchUserLocation()
 
 		// Required, can throw
 		const style = (await fetch(STYLE_URL).then((res) => res.json())) as StyleSpecification
-		if (!style) return
+		if (!style || destroyed) return
 
 		map = new Map({
 			container: mapContainer,
@@ -197,13 +178,14 @@
 			updateData()
 		})
 
-		// Only a visitor's own move has an originalEvent
+		// A visitor's drag or zoom has an originalEvent; the locate-me control's move carries
+		// geolocateSource instead
 		let movedByVisitor = false
 		map.on('movestart', (event) => {
-			if (event.originalEvent) movedByVisitor = true
+			if (event.originalEvent || 'geolocateSource' in event) movedByVisitor = true
 		})
 		void userLocation.then(({ userLng, userLat }) => {
-			if (userLat == null || userLng == null || movedByVisitor) return
+			if (userLat == null || userLng == null || movedByVisitor || destroyed) return
 			map.jumpTo({ center: [userLng, userLat], zoom: LOCATED_ZOOM })
 		})
 
@@ -214,6 +196,7 @@
 	})
 
 	onDestroy(() => {
+		destroyed = true
 		map?.remove()
 	})
 </script>
@@ -253,7 +236,7 @@
 
 <p>Interested in attending a PauseAI community event? Find one below.</p>
 
-<EventsCalendar />
+<EventsCalendar onload={showEvents} />
 
 <style>
 	.map-wrap {
