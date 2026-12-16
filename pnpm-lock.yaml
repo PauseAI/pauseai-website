@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  glob@<14.0.6: ^14.0.6
+  glob@>=13 <14.0.6: ^14.0.6
   cookie@<0.7.0: ^0.7.2
   katex@<0.18.2: 0.18.10
 

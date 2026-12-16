@@ -66,13 +66,13 @@ const GTM_BLOCK = /<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manage
 // quadratic time: a 700 KB body blocks the server for ~40 s (GHSA-3r8g-jcqq-3p5j, fixed only in
 // kit 3.1.1). The site has no remote `form` functions, so nothing legitimate sends these.
 // Remove this once on kit >= 3.1.1.
-export function isRemoteFormPost(request: Request, url: URL) {
+function isRemoteFormPost(request: Request, url: URL) {
 	return request.method !== 'GET' && request.method !== 'HEAD' && url.searchParams.has('/remote')
 }
 
 const handle: Handle = ({ event, resolve }) => {
 	if (isRemoteFormPost(event.request, event.url)) {
-		return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET' } })
+		return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
 	}
 	return localizedHandle({ event, resolve })
 }
