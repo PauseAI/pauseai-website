@@ -459,6 +459,7 @@ describe('getNationalGroupsForBuild', () => {
 		appEnvironment.dev = false
 		appEnvironment.building = true
 		buildContext.SENTRY_ENVIRONMENT = 'deploy-preview'
+		Reflect.deleteProperty(globalThis, Symbol.for('pauseai.buildFailure'))
 		callCrmRows.mockReset()
 		readLastGood.mockReset().mockResolvedValue(undefined)
 		saveLastGood.mockReset().mockResolvedValue()
@@ -507,6 +508,7 @@ describe('getNationalGroupsForBuild', () => {
 		callCrmRows.mockResolvedValue(down)
 		liveList.mockResolvedValue(answer())
 		expect(await getNationalGroupsForBuild()).toEqual([])
+		expect(Reflect.get(globalThis, Symbol.for('pauseai.buildFailure'))).toBeUndefined()
 	})
 
 	it('fails a production build that would publish no chapters', async () => {
@@ -514,6 +516,18 @@ describe('getNationalGroupsForBuild', () => {
 		callCrmRows.mockResolvedValue(down)
 		liveList.mockResolvedValue(new Response('', { status: 502 }))
 		await expect(getNationalGroupsForBuild()).rejects.toMatchObject({ status: 503 })
+	})
+
+	it('fails a production build whose only chapter is one the site leaves out', async () => {
+		buildContext.SENTRY_ENVIRONMENT = 'production'
+		callCrmRows.mockResolvedValue({
+			ok: true,
+			rows: [{ country: 'United States', country_codes: ['US'] }]
+		})
+		await expect(getNationalGroupsForBuild()).rejects.toMatchObject({ status: 503 })
+		expect(Reflect.get(globalThis, Symbol.for('pauseai.buildFailure'))).toMatch(
+			/No national chapters/
+		)
 	})
 
 	it("builds production with pauseai.info's list when the CRM can't be read", async () => {

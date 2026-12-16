@@ -2,6 +2,7 @@ import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
 import { chatLinksOf, httpsLink } from '$lib/chapterChatLinks'
 import { countryCode } from '$lib/eventCountries'
 import type { NationalGroup, NationalGroupLink } from '$lib/types'
+import { withTimeout } from '$lib/utils'
 
 // The /communities map is built only once this read settles.
 const TIMEOUT_MS = 8000
@@ -12,14 +13,18 @@ const TIMEOUT_MS = 8000
  */
 export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse> {
 	try {
-		const response = await fetch('/api/national-groups', {
-			signal: AbortSignal.timeout(TIMEOUT_MS)
+		return await withTimeout(TIMEOUT_MS, async (signal) => {
+			const response = await fetch('/api/national-groups', { signal })
+			if (!response.ok) {
+				throw new Error('Failed to fetch national groups')
+			}
+			const data = (await response.json()) as NationalGroupsApiResponse
+			// A browser or the CDN may hold an answer from a deploy before the list had country codes
+			return data.map((group) => ({
+				...group,
+				countryCodes: Array.isArray(group.countryCodes) ? group.countryCodes : []
+			}))
 		})
-		if (!response.ok) {
-			throw new Error('Failed to fetch national groups')
-		}
-		const data = (await response.json()) as NationalGroupsApiResponse
-		return data
 	} catch (error) {
 		console.error('Error loading national groups:', error)
 		return []
@@ -34,7 +39,7 @@ const UNLISTED_COUNTRIES = new Set(['US'])
 
 /** A chapter's countries: its codes, else the country its name is, if it is one */
 export function chapterCountryCodes(group: NationalGroup): string[] {
-	if (group.countryCodes.length) return group.countryCodes
+	if (group.countryCodes?.length) return group.countryCodes
 	const code = countryCode(group.name)
 	return code ? [code] : []
 }
@@ -54,6 +59,11 @@ export function listedChapters(groups: NationalGroup[]): NationalGroup[] {
 	return groups.filter(
 		(group) => !chapterCountryCodes(group).some((code) => UNLISTED_COUNTRIES.has(code))
 	)
+}
+
+/** The Luma calendars of the chapters the site lists, each once */
+export function chapterCalendarIds(groups: NationalGroup[]): string[] {
+	return [...new Set(listedChapters(groups).flatMap((chapter) => chapter.lumaCalendarId ?? []))]
 }
 
 /**

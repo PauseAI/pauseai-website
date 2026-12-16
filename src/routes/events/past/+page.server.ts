@@ -2,7 +2,7 @@ import type { PostsApiResponse } from '$api/posts/+server'
 import * as Calendar from '$lib/clients/luma/calendar'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import { chapterCountries } from '$lib/chapterCountries'
-import { listedChapters } from '$lib/nationalGroups'
+import { chapterCalendarIds } from '$lib/nationalGroups'
 import { getNationalGroupsForBuild } from '$lib/server/nationalGroups'
 import { EVENTS_PREFIX } from '../../[slug]/markdown'
 import { isPastEvent } from '../past'
@@ -18,15 +18,12 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	)
 	const pages = eventPages.filter((post) => isPastEvent(post.eventStart))
 	const groups = await getNationalGroupsForBuild()
-	const chapterCalendarIds = [
-		...new Set(listedChapters(groups).flatMap((chapter) => chapter.lumaCalendarId ?? []))
-	]
 
 	// PauseAI's own calendar and every chapter's; isLumaProtest keeps the protests from their many meetings and calls.
 	// One calendar at a time, to stay well inside Luma's rate limit.
 	const lumaEntries: Entry[] = []
 	const failed: string[] = []
-	for (const calendarApiId of [Calendar.GLOBAL_CALENDAR_ID, ...chapterCalendarIds]) {
+	for (const calendarApiId of [Calendar.GLOBAL_CALENDAR_ID, ...chapterCalendarIds(groups)]) {
 		try {
 			// Chapter calendars: their newest 500 events; older pages are mostly meetings
 			const maxPages = calendarApiId === Calendar.GLOBAL_CALENDAR_ID ? 20 : 10

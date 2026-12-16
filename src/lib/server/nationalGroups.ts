@@ -8,14 +8,18 @@ import { callCrmRows, failureDetails, isRow } from '$lib/server/crmIntake'
 import { building, dev } from '$app/environment'
 import { error } from '@sveltejs/kit'
 import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
+import { listedChapters } from '$lib/nationalGroups'
 import { SENTRY_ENVIRONMENT } from '$lib/sentry'
 import { flushReports, reportError, reportMessage } from '$lib/server/sentry'
 import { readLastGood, saveLastGood } from '$lib/server/lastGood'
 
 const TTL_MS = 10 * 60 * 1000
-// After a failed read, the last good list (or none) is served this long before
-// trying again, so an outage costs one read a minute.
-const RETRY_AFTER_FAILURE_MS = 60 * 1000
+/**
+ * After a failed read, the last good list (or none) is served this long before trying again, so
+ * an outage costs one read a minute. Answers made without the list are cached this long.
+ */
+export const RETRY_AFTER_FAILURE_SECONDS = 60
+const RETRY_AFTER_FAILURE_MS = RETRY_AFTER_FAILURE_SECONDS * 1000
 // The first failed read of an outage is reported at once, then at most this often.
 const REPORT_FAILING_EVERY_MS = 60 * 60 * 1000
 const TIMEOUT_MS = 5000
@@ -271,12 +275,18 @@ async function liveNationalGroups(): Promise<NationalGroup[] | null> {
 	}
 }
 
+// The same key as in svelte.config.js
+const BUILD_FAILURE = Symbol.for('pauseai.buildFailure')
+
 async function readForBuild(): Promise<NationalGroup[]> {
 	const groups = (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
-	// 503 is the status svelte.config.js fails the build on (handleHttpError), which keeps the
-	// previous deploy live.
-	if (groups.length === 0 && building && SENTRY_ENVIRONMENT === 'production')
-		error(503, 'No national chapters to build with: neither the CRM nor pauseai.info gave any')
+	if (listedChapters(groups).length === 0 && building && SENTRY_ENVIRONMENT === 'production') {
+		const failure = 'No national chapters to build with: neither the CRM nor pauseai.info gave any'
+		// handleHttpError in svelte.config.js fails the build once this is set, which keeps the
+		// previous deploy live. It runs in this process and is told only the status and the path.
+		Reflect.set(globalThis, BUILD_FAILURE, failure)
+		error(503, failure)
+	}
 	return groups
 }
 

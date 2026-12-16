@@ -57,10 +57,13 @@ const config = {
 			$api: 'src/routes/api'
 		},
 		prerender: {
-			// Allows dead links to be rendered. A 503 fails the build: getNationalGroupsForBuild
-			// answers it when a production build has no chapter list to bake in.
-			handleHttpError: ({ status, message }) => {
-				if (status === 503) throw new Error(message)
+			// Allows dead links to be rendered. The build fails only once getNationalGroupsForBuild
+			// (src/lib/server/nationalGroups.ts) has set the reason under the same key: a production
+			// build with no chapter list to bake in.
+			handleHttpError: ({ message }) => {
+				const failure = Symbol.for('pauseai.buildFailure')
+				if (Reflect.has(globalThis, failure))
+					throw new Error(`${String(Reflect.get(globalThis, failure))} (${message})`)
 				console.error(message)
 			},
 			// Handle missing anchor IDs by warning instead of failing

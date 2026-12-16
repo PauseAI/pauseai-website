@@ -1,6 +1,11 @@
 import * as Calendar from '$lib/clients/luma/calendar'
 import { getChapter, toChapters } from '$lib/materials/chapters'
-import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
+import {
+	getNationalGroups,
+	nationalGroupsBackgroundWork,
+	RETRY_AFTER_FAILURE_SECONDS
+} from '$lib/server/nationalGroups'
+import { generateCacheControlRecord } from '$lib/utils.js'
 import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
 import { toCalendarEvents, type CalendarEvent } from '$lib/materials/eventText'
 import { json } from '@sveltejs/kit'
@@ -18,13 +23,19 @@ export const prerender = false
 export const GET: RequestHandler = async ({ url, setHeaders, platform }) => {
 	const groups = await getNationalGroups()
 	platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
-	const chapter = getChapter(url.searchParams.get('chapter') ?? '', toChapters(groups ?? []))
+	const asked = url.searchParams.get('chapter') ?? ''
+	const chapter = getChapter(asked, toChapters(groups ?? []))
 	const calendarApiId = chapter.lumaCalendarId ?? Calendar.GLOBAL_CALENDAR_ID
 	try {
 		const items = await Calendar.getItems({ calendarApiId, period: 'future', paginationLimit: 20 })
 		// Without the chapter list a chapter's URL answers with PauseAI's own events, so that answer
-		// is kept only as long as getNationalGroups waits before it reads again
-		setHeaders({ 'cache-control': `public, max-age=${groups ? 900 : 60}` })
+		// is kept only until the list is read again
+		setHeaders(
+			generateCacheControlRecord({
+				public: true,
+				maxAge: asked && !groups ? RETRY_AFTER_FAILURE_SECONDS : 900
+			})
+		)
 		return json(
 			toCalendarEvents(
 				items.entries.filter(isListedLumaEvent).map((e) => e.event)

@@ -14,7 +14,8 @@ vi.mock('$lib/clients/google-calendar', () => ({
 vi.mock('$lib/geocode.js', () => ({ geocodeAll: () => Promise.resolve(new Map()) }))
 vi.mock('$lib/server/nationalGroups', () => ({
 	getNationalGroups,
-	nationalGroupsBackgroundWork: () => Promise.resolve()
+	nationalGroupsBackgroundWork: () => Promise.resolve(),
+	RETRY_AFTER_FAILURE_SECONDS: 60
 }))
 vi.mock('$lib/server/onboardingEmail/chapter.js', () => ({ platformWaitUntil: () => undefined }))
 
@@ -62,9 +63,13 @@ describe('GET /api/calendar', () => {
 	it("leaves out a chapter calendar Luma fails on, and fails on PauseAI's own", async () => {
 		getNationalGroups.mockResolvedValue(NATIONAL_GROUPS)
 		getAllItems.mockImplementation((id) =>
-			id === BELGIUM_CALENDAR ? Promise.reject(new Error('gone')) : Promise.resolve([event(id)])
+			id === BELGIUM_CALENDAR
+				? Promise.reject(new Error('gone'))
+				: Promise.resolve([event(`on-${id}`)])
 		)
-		expect((await calendar()).urls).not.toContain(BELGIUM_CALENDAR)
+		const { urls } = await calendar()
+		expect(urls).not.toContain(`on-${BELGIUM_CALENDAR}`)
+		expect(urls).toContain(`on-${GLOBAL_CALENDAR_ID}`)
 
 		getAllItems.mockImplementation((id) =>
 			id === GLOBAL_CALENDAR_ID ? Promise.reject(new Error('down')) : Promise.resolve([])

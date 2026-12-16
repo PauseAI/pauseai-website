@@ -13,6 +13,7 @@
 	import { onDestroy, onMount } from 'svelte'
 	import { buildCommunities, communitiesMeta, popupHtml, type Community } from './communities'
 	import { fetchNationalGroups } from '$lib/nationalGroups'
+	import { withTimeout } from '$lib/utils'
 	import { MAPBOX_KEY } from './constants'
 	import { HERO_ORANGE } from '$lib/colors'
 	import escape from 'escape-html'
@@ -25,6 +26,8 @@
 	const { GeolocateControl, Map, Marker, Popup } = maplibregl
 
 	const LOCATED_ZOOM = 4
+	// The map is built only once its data reads settle
+	const DATA_TIMEOUT_MS = 8000
 	const STYLE_URL =
 		'https://api.mapbox.com/styles/v1/mapbox/outdoors-v11?access_token=' + MAPBOX_KEY
 
@@ -48,12 +51,15 @@
 
 	async function fetchEvents() {
 		try {
-			const response = await fetch('/api/calendar?days=30')
-			if (response.ok) {
-				const data = (await response.json()) as CalendarResponse
-				return data.entries.map((entry) => entry.event)
-			}
-			console.error('Failed to fetch events:', response.statusText)
+			return await withTimeout(DATA_TIMEOUT_MS, async (signal) => {
+				const response = await fetch('/api/calendar?days=30', { signal })
+				if (response.ok) {
+					const data = (await response.json()) as CalendarResponse
+					return data.entries.map((entry) => entry.event)
+				}
+				console.error('Failed to fetch events:', response.statusText)
+				return []
+			})
 		} catch (error) {
 			console.error('Error fetching events:', error)
 		}
@@ -68,16 +74,18 @@
 
 	async function fetchUserLocation() {
 		try {
-			const response = await fetch('/api/geo')
-			if (response.ok) {
-				const geoData = (await response.json()) as GeoApiResponse
-				return {
-					userLng: geoData.longitude,
-					userLat: geoData.latitude
+			return await withTimeout(DATA_TIMEOUT_MS, async (signal) => {
+				const response = await fetch('/api/geo', { signal })
+				if (response.ok) {
+					const geoData = (await response.json()) as GeoApiResponse
+					return {
+						userLng: geoData.longitude,
+						userLat: geoData.latitude
+					}
 				}
-			} else {
 				console.error('Failed to fetch user location:', response.statusText)
-			}
+				return {}
+			})
 		} catch (error) {
 			console.error('Error fetching user location:', error)
 		}
@@ -85,9 +93,11 @@
 	}
 
 	onMount(async () => {
-		const withChapters = fetchNationalGroups().then(
-			(groups) => (communities = buildCommunities(groups))
-		)
+		const withChapters = fetchNationalGroups()
+			.then((groups) => {
+				communities = buildCommunities(groups)
+			})
+			.catch((error: unknown) => console.error('Error adding national chapters:', error))
 
 		// Required, can throw
 		const style = (await fetch(STYLE_URL).then((res) => res.json())) as StyleSpecification

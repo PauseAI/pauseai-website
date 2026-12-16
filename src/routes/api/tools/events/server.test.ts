@@ -9,7 +9,8 @@ const getNationalGroups = vi.fn<() => Promise<NationalGroup[] | null>>()
 vi.mock('$lib/clients/luma/calendar', () => ({ GLOBAL_CALENDAR_ID, getItems }))
 vi.mock('$lib/server/nationalGroups', () => ({
 	getNationalGroups,
-	nationalGroupsBackgroundWork: () => Promise.resolve()
+	nationalGroupsBackgroundWork: () => Promise.resolve(),
+	RETRY_AFTER_FAILURE_SECONDS: 60
 }))
 vi.mock('$lib/server/onboardingEmail/chapter.js', () => ({ platformWaitUntil: () => undefined }))
 
@@ -42,6 +43,14 @@ describe('GET /api/tools/events', () => {
 		getNationalGroups.mockResolvedValue(null)
 		expect(await eventsFor('Belgium')).toEqual({
 			headers: { 'cache-control': 'public, max-age=60' },
+			calendar: GLOBAL_CALENDAR_ID
+		})
+	})
+
+	it("caches PauseAI's events for 15 minutes when no chapter was asked for, with or without the list", async () => {
+		getNationalGroups.mockResolvedValue(null)
+		expect(await eventsFor('')).toEqual({
+			headers: { 'cache-control': 'public, max-age=900' },
 			calendar: GLOBAL_CALENDAR_ID
 		})
 	})
