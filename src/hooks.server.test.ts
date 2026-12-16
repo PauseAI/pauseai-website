@@ -71,3 +71,27 @@ describe('Google Tag Manager', () => {
 		}
 	})
 })
+
+describe('remote form POSTs (GHSA-3r8g-jcqq-3p5j)', () => {
+	async function post(path: string, method = 'POST') {
+		const url = new URL(path, 'https://pauseai.info')
+		const resolve = vi.fn(() => Promise.resolve(new Response('page')))
+		const response = await handle({
+			event: { request: new Request(url, { method }), url, route: { id: '/contact-us' } } as never,
+			resolve
+		})
+		return { response, resolved: resolve.mock.calls.length > 0 }
+	}
+
+	it('rejects a POST naming a remote function, before SvelteKit parses the body', async () => {
+		const { response, resolved } = await post('/contact-us?/remote=5rg0o7/getPressCoverage')
+		expect(response.status).toBe(405)
+		expect(resolved).toBe(false)
+	})
+
+	it('leaves ordinary form actions and GETs alone', async () => {
+		expect((await post('/contact-us?/feedback')).resolved).toBe(true)
+		expect((await post('/embed/onboarding-form?/submit')).resolved).toBe(true)
+		expect((await post('/contact-us?/remote=x/y', 'GET')).resolved).toBe(true)
+	})
+})
