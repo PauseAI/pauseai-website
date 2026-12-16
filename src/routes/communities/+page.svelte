@@ -78,45 +78,65 @@
 		}
 	}
 
+	/**
+	 * Adds a marker and records it at once, so one that fails later in a redraw leaves none behind
+	 * unrecorded. maplibre throws on a point it can't place, so those are left out.
+	 */
+	function addMarker(
+		markers: maplibregl.Marker[],
+		name: string,
+		lon: number | undefined | null,
+		lat: number | undefined | null,
+		color: string,
+		popup: string
+	) {
+		if (lon == null || lat == null) return
+		if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90) {
+			console.warn(`Left off the map, its point is not valid: ${name} (${lon}, ${lat})`)
+			return
+		}
+		markers.push(
+			new Marker({ color, opacityWhenCovered: '0' })
+				.setPopup(new Popup({ offset: [0, -15] }).setHTML(popup))
+				.setLngLat([lon, lat])
+				.addTo(map)
+		)
+	}
+
 	function drawCommunityMarkers() {
 		for (const marker of communityMarkers) marker.remove()
-		communityMarkers = communities.flatMap((community) =>
-			community.lat === undefined || community.lon === undefined
-				? []
-				: new Marker({
-						color:
-							community.type === 'adjacent'
-								? 'rgba(0,0,0,.5)'
-								: community.type === 'national'
-									? 'rgb(0, 150, 255)'
-									: HERO_ORANGE,
-						opacityWhenCovered: '0'
-					})
-						.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
-						.setLngLat([community.lon, community.lat])
-						.addTo(map)
-		)
+		communityMarkers = []
+		for (const community of communities)
+			addMarker(
+				communityMarkers,
+				community.name,
+				community.lon,
+				community.lat,
+				community.type === 'adjacent'
+					? 'rgba(0,0,0,.5)'
+					: community.type === 'national'
+						? 'rgb(0, 150, 255)'
+						: HERO_ORANGE,
+				popupHtml(community)
+			)
 	}
 
 	function drawEventMarkers() {
 		for (const marker of eventMarkers) marker.remove()
-		eventMarkers = events
-			.filter((event) => event.geo_latitude != null && event.geo_longitude != null)
-			// Sort descending so earlier events' markers are added last and render on top
-			.sort((a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime())
-			.map((event) =>
-				new Marker({
-					color: 'var(--event-marker)',
-					opacityWhenCovered: '0'
-				})
-					.setLngLat([event.geo_longitude!, event.geo_latitude!])
-					.setPopup(
-						new Popup({ offset: [0, -15] }).setHTML(
-							`<h3><a href="${escape(eventUrl(event))}">${escape(event.name)}</a></h3>` +
-								`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
-						)
-					)
-					.addTo(map)
+		eventMarkers = []
+		// Sort descending so earlier events' markers are added last and render on top
+		const latestFirst = [...events].sort(
+			(a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime()
+		)
+		for (const event of latestFirst)
+			addMarker(
+				eventMarkers,
+				event.name,
+				event.geo_longitude,
+				event.geo_latitude,
+				'var(--event-marker)',
+				`<h3><a href="${escape(eventUrl(event))}">${escape(event.name)}</a></h3>` +
+					`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
 			)
 	}
 
@@ -129,7 +149,13 @@
 	function showEvents(loaded: CalendarEvent[]) {
 		if (destroyed) return
 		events = loaded
-		if (mapLoaded) drawEventMarkers()
+		// EventsCalendar calls this inside the try around its fetch: a throw here would show its
+		// list as failed to load
+		try {
+			if (mapLoaded) drawEventMarkers()
+		} catch (error) {
+			console.error('Could not draw the events on the map:', error)
+		}
 	}
 
 	onMount(async () => {
