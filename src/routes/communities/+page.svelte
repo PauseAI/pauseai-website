@@ -11,7 +11,14 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 	import { isMapboxURL, transformMapboxUrl } from 'maplibregl-mapbox-request-transformer'
 	import { onDestroy, onMount } from 'svelte'
-	import { buildCommunities, communitiesMeta, popupHtml, type Community } from './communities'
+	import {
+		buildCommunities,
+		communitiesMeta,
+		popupHtml,
+		refreshCommunities,
+		type Community
+	} from './communities'
+	import type { PageData } from './$types'
 	import { fetchNationalGroups } from '$lib/nationalGroups'
 	import { withTimeout } from '$lib/utils'
 	import { MAPBOX_KEY } from './constants'
@@ -26,18 +33,25 @@
 	const { GeolocateControl, Map, Marker, Popup } = maplibregl
 
 	const LOCATED_ZOOM = 4
-	// The map is built only once its data reads settle
-	const DATA_TIMEOUT_MS = 8000
+	// A location that lands later would move a map the visitor is already reading
+	const LOCATION_TIMEOUT_MS = 8000
 	const STYLE_URL =
 		'https://api.mapbox.com/styles/v1/mapbox/outdoors-v11?access_token=' + MAPBOX_KEY
 
 	let { title, description, date } = communitiesMeta
 
-	// The national chapters are read in the browser, so the page shows the CRM's chapter list as it
-	// is now rather than as it was at the last deploy
-	let communities: Community[] = $state.raw(buildCommunities([]))
+	let { data }: { data: PageData } = $props()
+
+	// The chapters as they were at the last deploy, until the browser has read the list as it is now
+	let refreshed: Community[] | null = $state.raw(null)
+	const communities = $derived(refreshed ?? buildCommunities(data.chapters))
+
+	type CalendarEvent = CalendarResponse['entries'][number]['event']
 
 	let map: maplibregl.Map
+	let mapLoaded = false
+	let markers: maplibregl.Marker[] = []
+	let events: CalendarEvent[] = []
 	let mapContainer: HTMLDivElement
 	let lng: number = $state(-71.224518)
 	let lat: number = $state(42.213995)
@@ -51,15 +65,12 @@
 
 	async function fetchEvents() {
 		try {
-			return await withTimeout(DATA_TIMEOUT_MS, async (signal) => {
-				const response = await fetch('/api/calendar?days=30', { signal })
-				if (response.ok) {
-					const data = (await response.json()) as CalendarResponse
-					return data.entries.map((entry) => entry.event)
-				}
-				console.error('Failed to fetch events:', response.statusText)
-				return []
-			})
+			const response = await fetch('/api/calendar?days=30')
+			if (response.ok) {
+				const data = (await response.json()) as CalendarResponse
+				return data.entries.map((entry) => entry.event)
+			}
+			console.error('Failed to fetch events:', response.statusText)
 		} catch (error) {
 			console.error('Error fetching events:', error)
 		}
@@ -68,13 +79,13 @@
 
 	// Luma events carry a slug (`/api/calendar` builds `https://lu.ma/<slug>`);
 	// events from other calendars (currently Google) carry an absolute URL.
-	function eventLink(event: CalendarResponse['entries'][number]['event']): string {
+	function eventLink(event: CalendarEvent): string {
 		return event.url.startsWith('https://') ? event.url : `https://lu.ma/${event.url}`
 	}
 
 	async function fetchUserLocation() {
 		try {
-			return await withTimeout(DATA_TIMEOUT_MS, async (signal) => {
+			return await withTimeout(LOCATION_TIMEOUT_MS, async (signal) => {
 				const response = await fetch('/api/geo', { signal })
 				if (response.ok) {
 					const geoData = (await response.json()) as GeoApiResponse
@@ -92,29 +103,67 @@
 		return {}
 	}
 
-	onMount(async () => {
-		const withChapters = fetchNationalGroups()
-			.then((groups) => {
-				communities = buildCommunities(groups)
+	/** Every marker anew: the communities, then the events, which are added last to render on top */
+	function drawMarkers() {
+		if (!mapLoaded) return
+		for (const marker of markers) marker.remove()
+		markers = []
+		for (const community of communities) {
+			if (community.lat === undefined || community.lon === undefined) continue
+			markers.push(
+				new Marker({
+					color:
+						community.type === 'adjacent'
+							? 'rgba(0,0,0,.5)'
+							: community.type === 'national'
+								? 'rgb(0, 150, 255)'
+								: HERO_ORANGE,
+					opacityWhenCovered: '0'
+				})
+					.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
+					.setLngLat([community.lon, community.lat])
+					.addTo(map)
+			)
+		}
+
+		// Sort descending so earlier events' markers are added last and render on top
+		events
+			.filter((event) => event.geo_latitude != null && event.geo_longitude != null)
+			.sort((a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime())
+			.forEach((event) => {
+				markers.push(
+					new Marker({
+						color: 'var(--event-marker)',
+						opacityWhenCovered: '0'
+					})
+						.setLngLat([event.geo_longitude!, event.geo_latitude!])
+						.setPopup(
+							new Popup({ offset: [0, -15] }).setHTML(
+								`<h3><a href="${escape(eventLink(event))}">${escape(event.name)}</a></h3>` +
+									`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
+							)
+						)
+						.addTo(map)
+				)
 			})
-			.catch((error: unknown) => console.error('Error adding national chapters:', error))
+	}
+
+	onMount(async () => {
+		// The map waits for none of these: each adds to it when it lands
+		void fetchNationalGroups().then((groups) => {
+			const { communities: now, changed } = refreshCommunities(communities, groups)
+			refreshed = now
+			if (changed) drawMarkers()
+		})
+		void fetchEvents().then((upcoming) => {
+			events = upcoming
+			drawMarkers()
+		})
+		const userLocation = fetchUserLocation()
 
 		// Required, can throw
 		const style = (await fetch(STYLE_URL).then((res) => res.json())) as StyleSpecification
 		if (!style) return
-
-		// Optional, call with error handling
-		const [{ userLng, userLat }, events] = await Promise.all([
-			fetchUserLocation(),
-			fetchEvents(),
-			withChapters
-		])
-
-		const initialState = {
-			lng: userLng ?? lng,
-			lat: userLat ?? lat,
-			zoom: userLat != null && userLng != null ? LOCATED_ZOOM : zoom
-		}
 
 		map = new Map({
 			container: mapContainer,
@@ -124,8 +173,8 @@
 					type: 'globe'
 				}
 			},
-			center: [initialState.lng, initialState.lat],
-			zoom: initialState.zoom,
+			center: [lng, lat],
+			zoom,
 			transformRequest: (url, resourceType) => {
 				if (isMapboxURL(url)) return transformMapboxUrl(url, resourceType, MAPBOX_KEY)
 			}
@@ -148,41 +197,19 @@
 			updateData()
 		})
 
-		map.on('load', () => {
-			for (const community of communities) {
-				if (community.lat === undefined || community.lon === undefined) continue
-				new Marker({
-					color:
-						community.type === 'adjacent'
-							? 'rgba(0,0,0,.5)'
-							: community.type === 'national'
-								? 'rgb(0, 150, 255)'
-								: HERO_ORANGE,
-					opacityWhenCovered: '0'
-				})
-					.setPopup(new Popup({ offset: [0, -15] }).setHTML(popupHtml(community)))
-					.setLngLat([community.lon, community.lat])
-					.addTo(map)
-			}
+		// Only a visitor's own move has an originalEvent
+		let movedByVisitor = false
+		map.on('movestart', (event) => {
+			if (event.originalEvent) movedByVisitor = true
+		})
+		void userLocation.then(({ userLng, userLat }) => {
+			if (userLat == null || userLng == null || movedByVisitor) return
+			map.jumpTo({ center: [userLng, userLat], zoom: LOCATED_ZOOM })
+		})
 
-			// Sort descending so earlier events' markers are added last and render on top
-			events
-				.filter((event) => event.geo_latitude != null && event.geo_longitude != null)
-				.sort((a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime())
-				.forEach((event) => {
-					new Marker({
-						color: 'var(--event-marker)',
-						opacityWhenCovered: '0'
-					})
-						.setLngLat([event.geo_longitude!, event.geo_latitude!])
-						.setPopup(
-							new Popup({ offset: [0, -15] }).setHTML(
-								`<h3><a href="${escape(eventLink(event))}">${escape(event.name)}</a></h3>` +
-									`<p>${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' }).format(new Date(event.start_at))}</p>`
-							)
-						)
-						.addTo(map)
-				})
+		map.on('load', () => {
+			mapLoaded = true
+			drawMarkers()
 		})
 	})
 

@@ -39,11 +39,17 @@ describe('fetchNationalGroups', () => {
 		expect(await fetchNationalGroups()).toHaveLength(NATIONAL_GROUPS.length)
 	})
 
+	it('gives null, not an empty list, when the read fails', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		vi.stubGlobal('fetch', () => Promise.resolve(new Response('', { status: 502 })))
+		expect(await fetchNationalGroups()).toBeNull()
+	})
+
 	it('gives rows from a deploy before the list had country codes none, and they still match by name', async () => {
 		const belgium: Partial<NationalGroup> = chapter('Belgium', ['BE'])
 		delete belgium.countryCodes
 		vi.stubGlobal('fetch', () => Promise.resolve(Response.json([belgium])))
-		const groups = await fetchNationalGroups()
+		const groups = (await fetchNationalGroups())!
 		expect(groups[0].countryCodes).toEqual([])
 		expect(listedChapters(groups)).toHaveLength(1)
 		expect(chapterForCountry(groups, 'Belgium')?.name).toBe('Belgium')
@@ -67,7 +73,7 @@ describe('fetchNationalGroups', () => {
 		await vi.advanceTimersByTimeAsync(7999)
 		expect(settled).toBe(false)
 		await vi.advanceTimersByTimeAsync(1)
-		expect(await groups).toEqual([])
+		expect(await groups).toBeNull()
 		vi.useRealTimers()
 	})
 })

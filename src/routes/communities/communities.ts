@@ -82,7 +82,7 @@ const byLatitude = (communities: Community[]) =>
 /**
  * Every community, PauseAI communities last to render them on top. A local community whose link is
  * empty points to its national chapter's link, else to PauseAI Global's Discord. With no chapters
- * (the list didn't load), the local and adjacent communities are all there is.
+ * (a build without the list), the local and adjacent communities are all there is.
  */
 export function buildCommunities(groups: NationalGroup[]): Community[] {
 	const listed = listedChapters(groups)
@@ -108,6 +108,20 @@ export function buildCommunities(groups: NationalGroup[]): Community[] {
 		...byLatitude(locals),
 		...byLatitude(listed.map(nationalCommunity))
 	]
+}
+
+/**
+ * The communities after the browser read the chapter list again: built from that list, or the ones
+ * the page already has when the read failed. `changed` tells whether the map's markers and popups
+ * need redrawing.
+ */
+export function refreshCommunities(
+	current: Community[],
+	groups: NationalGroup[] | null
+): { communities: Community[]; changed: boolean } {
+	if (!groups) return { communities: current, changed: false }
+	const communities = buildCommunities(groups)
+	return { communities, changed: JSON.stringify(communities) !== JSON.stringify(current) }
 }
 
 /** The chat platform a chat link is on, from its URL, or undefined if it isn't a known one */

@@ -5,6 +5,7 @@ import {
 	chatLinkTitle,
 	chatPlatform,
 	popupHtml,
+	refreshCommunities,
 	type Community
 } from './communities'
 import pauseAICommunitiesJson from './pauseai-communities.json'
@@ -62,6 +63,42 @@ describe('local communities', () => {
 			pauseAICommunitiesJson.communities.length
 		)
 		expect(withoutChapters.some((c) => c.type === 'adjacent')).toBe(true)
+	})
+})
+
+describe('the chapter list read again in the browser', () => {
+	const seed = buildCommunities(NATIONAL_GROUPS)
+
+	it('keeps the seeded communities when the read failed', () => {
+		expect(refreshCommunities(seed, null)).toEqual({ communities: seed, changed: false })
+	})
+
+	it('leaves the markers alone when the list is as it was at the build', () => {
+		// As the API serves it: JSON, without the keys that have no value
+		const served = JSON.parse(JSON.stringify(NATIONAL_GROUPS)) as typeof NATIONAL_GROUPS
+		const { communities, changed } = refreshCommunities(seed, served)
+		expect(changed).toBe(false)
+		expect(communities).toEqual(seed)
+	})
+
+	it.each([
+		['a new chapter', NATIONAL_GROUPS.slice(1), NATIONAL_GROUPS],
+		[
+			'a moved map point',
+			NATIONAL_GROUPS,
+			[{ ...NATIONAL_GROUPS[0], lat: 1 }, ...NATIONAL_GROUPS.slice(1)]
+		],
+		[
+			'a new link, which local communities without one point to',
+			NATIONAL_GROUPS,
+			NATIONAL_GROUPS.map((group) =>
+				group.name === 'Czech Republic' ? { ...group, website: 'https://pauseai.cz/new' } : group
+			)
+		]
+	])('replaces the list and redraws the markers for %s', (_, atBuild, now) => {
+		const { communities, changed } = refreshCommunities(buildCommunities(atBuild), now)
+		expect(changed).toBe(true)
+		expect(communities).toEqual(buildCommunities(now))
 	})
 })
 

@@ -12,7 +12,7 @@
 
 	onMount(async () => {
 		if (nationalGroups.length === 0) {
-			nationalGroups = await fetchNationalGroups()
+			nationalGroups = (await fetchNationalGroups()) ?? []
 		}
 	})
 </script>

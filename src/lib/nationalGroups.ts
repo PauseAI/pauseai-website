@@ -4,14 +4,13 @@ import { countryCode } from '$lib/eventCountries'
 import type { NationalGroup, NationalGroupLink } from '$lib/types'
 import { withTimeout } from '$lib/utils'
 
-// The /communities map is built only once this read settles.
 const TIMEOUT_MS = 8000
 
 /**
  * Fetches national groups data from the API
- * @returns {Promise<NationalGroupsApiResponse>} The list of national groups, or none when the read fails or times out
+ * @returns {Promise<NationalGroupsApiResponse | null>} The list of national groups, or null when the read fails or times out
  */
-export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse> {
+export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 	try {
 		return await withTimeout(TIMEOUT_MS, async (signal) => {
 			const response = await fetch('/api/national-groups', { signal })
@@ -27,7 +26,7 @@ export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse> 
 		})
 	} catch (error) {
 		console.error('Error loading national groups:', error)
-		return []
+		return null
 	}
 }
 
