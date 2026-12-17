@@ -38,6 +38,10 @@ interface ChapterShareMessages {
 	// The line under the box for a chapter that is not its own legal entity: no
 	// claim of a separate organisation.
 	onboarding_chapter_box_body_local: (chapter: string, country: string) => string
+	// The line under the box for a chapter that is its own legal entity, on a chapter's
+	// own site (the /embed form): no "a separate organisation", as the reader is on its
+	// site already (Harry, 17 Dec).
+	onboarding_chapter_box_body_embed: (chapter: string) => string
 	// The fixed line under the chapter box that makes the sender reachable: "<lead>
 	// privacy@pauseai.info · <policy>", the policy linking to /privacy. Stored with the
 	// box's wording (chapterBoxContact). Harry, 14 Dec: this becomes a link to
@@ -407,6 +411,8 @@ const chapterShareEn: ChapterShareMessages = {
 	onboarding_chapter_box_label: (chapter) => `Email me news, events and campaigns from ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`We'll share the details you give on this form with ${chapter}, a separate organisation, so they can email you.`,
+	onboarding_chapter_box_body_embed: (chapter) =>
+		`We'll share the details you give on this form with ${chapter} so they can email you.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} is PauseAI's local chapter in ${country}. We'll share the details you give on this form with its organisers so they can email you.`,
 	onboarding_chapter_box_contact_lead: 'Questions, or to unsubscribe:',
@@ -467,6 +473,8 @@ const chapterShareDe: ChapterShareMessages = {
 		`Schick mir Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter} per E-Mail`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Wir geben die Angaben, die du in diesem Formular machst, an ${chapter}, eine eigenständige Organisation, weiter, damit sie dir E-Mails schicken kann.`,
+	onboarding_chapter_box_body_embed: (chapter) =>
+		`Wir geben die Angaben, die du in diesem Formular machst, an ${chapter} weiter, damit sie dir E-Mails schicken kann.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} ist die lokale Gruppe von PauseAI in ${country}. Wir geben die Angaben, die du in diesem Formular machst, an ihr Orga-Team weiter, damit es dir E-Mails schicken kann.`,
 	onboarding_chapter_box_contact_lead: 'Fragen oder abmelden:',
@@ -525,6 +533,8 @@ const chapterShareFr: ChapterShareMessages = {
 		`Recevoir par e-mail les actualités, événements et campagnes de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Nous transmettrons les informations que tu donnes dans ce formulaire à ${chapter}, une organisation distincte, pour qu'elle puisse t'envoyer des e-mails.`,
+	onboarding_chapter_box_body_embed: (chapter) =>
+		`Nous transmettrons les informations que tu donnes dans ce formulaire à ${chapter} pour qu'elle puisse t'envoyer des e-mails.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} est le groupe local de PauseAI dans le pays sélectionné (${country}). Nous transmettrons les informations que tu donnes dans ce formulaire à son équipe organisatrice pour qu'elle puisse t'envoyer des e-mails.`,
 	onboarding_chapter_box_contact_lead: 'Des questions, ou pour te désinscrire :',
@@ -583,6 +593,8 @@ const chapterShareEs: ChapterShareMessages = {
 		`Enviarme por correo noticias, eventos y campañas de ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Compartiremos los datos que indiques en este formulario con ${chapter}, una organización independiente, para que pueda enviarte correos.`,
+	onboarding_chapter_box_body_embed: (chapter) =>
+		`Compartiremos los datos que indiques en este formulario con ${chapter} para que pueda enviarte correos.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} es el grupo local de PauseAI en ${country}. Compartiremos los datos que indiques en este formulario con su equipo organizador para que pueda enviarte correos.`,
 	onboarding_chapter_box_contact_lead: 'Preguntas, o para darte de baja:',
@@ -641,6 +653,8 @@ const chapterShareIt: ChapterShareMessages = {
 		`Inviami via e-mail notizie, eventi e campagne di ${chapter}`,
 	onboarding_chapter_box_body: (chapter) =>
 		`Condivideremo i dati che fornisci in questo modulo con ${chapter}, un'organizzazione indipendente, così potrà inviarti e-mail.`,
+	onboarding_chapter_box_body_embed: (chapter) =>
+		`Condivideremo i dati che fornisci in questo modulo con ${chapter}, così potrà inviarti e-mail.`,
 	onboarding_chapter_box_body_local: (chapter, country) =>
 		`${chapter} è il gruppo locale di PauseAI in ${country}. Condivideremo i dati che fornisci in questo modulo con il suo team organizzativo, così potrà inviarti e-mail.`,
 	onboarding_chapter_box_contact_lead: 'Domande, o per disiscriverti:',

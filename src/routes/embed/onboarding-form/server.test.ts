@@ -1226,6 +1226,32 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()).not.toHaveProperty('Intent wording')
 	})
 
+	it("stores the chapter's own-site wording, without 'a separate organisation'", async () => {
+		const msgs = onboardingMessages.en
+		const box = chapterQuestion(msgs, 'box', 'United Kingdom', 'PauseAI UK', false, true, true)!
+		const boxYes = chapterShareWording(box, 'yes')
+		const plain = intentWording(
+			msgs,
+			{ volunteer: true, lead: false },
+			{ chapter: 'PauseAI UK', unknown: false, separate: false }
+		)
+		expect(boxYes).not.toContain('separate organisation')
+		expect(plain).not.toContain('separate organisation')
+		await submit({
+			...signupNothingTicked,
+			consent_shown: '1',
+			intent: 'Volunteer',
+			chapter_share: 'yes',
+			chapter_share_wording: boxYes,
+			intent_wording: plain
+		})
+		expect(created()).toMatchObject({
+			'GDPR chapter share permission': true,
+			'GDPR chapter share wording': boxYes,
+			'Intent wording': plain
+		})
+	})
+
 	it('clears Intent wording when the options are shown unticked, and stamps it on the continuation', async () => {
 		getRecord.mockResolvedValue({
 			...row('United Kingdom', false, BOX_UK),

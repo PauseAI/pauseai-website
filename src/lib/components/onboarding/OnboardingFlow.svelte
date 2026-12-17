@@ -96,6 +96,7 @@
 		initialChapterAnswer = null,
 		initialSource = '',
 		offerBrowse = true,
+		embedded = false,
 		onSignup,
 		onRecordGone
 	}: {
@@ -125,6 +126,10 @@
 		// Whether step 1 offers to skip signing up and browse actions instead. The
 		// embed turns it off: a visitor on the host's page came there to join.
 		offerBrowse?: boolean
+		// On a chapter's own site (the /embed form): a chapter that is its own legal
+		// entity isn't called "a separate organisation", as the reader is on its site
+		// already (Harry, 17 Dec).
+		embedded?: boolean
 		// Called once per new signup, when the server confirms it created a record.
 		// Not called for updates to an existing record (the volunteer step, or a
 		// /subscribe continuation) nor for silently dropped spam submissions.
@@ -474,7 +479,8 @@
 					basics.country,
 					chapter,
 					chapterLookupFailed,
-					chapterIsOwnEntity(basics.country, chapterLookup)
+					chapterIsOwnEntity(basics.country, chapterLookup),
+					embedded
 				)
 			: null
 	)
@@ -518,7 +524,7 @@
 			basics.country,
 			chapter,
 			chapterCountries !== null && !chapterLookupFailed,
-			chapterIsOwnEntity(basics.country, chapterLookup)
+			chapterIsOwnEntity(basics.country, chapterLookup) && !embedded
 		)
 	)
 	// Lead path: if the country already has a chapter, offer regional/city

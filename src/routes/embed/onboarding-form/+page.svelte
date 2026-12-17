@@ -108,5 +108,6 @@
 	{initialLanguages}
 	{initialSource}
 	offerBrowse={false}
+	embedded
 	onSignup={reportSignup}
 />

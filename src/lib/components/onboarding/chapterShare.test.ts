@@ -388,6 +388,43 @@ describe('the chapter email box', () => {
 		)
 	})
 
+	it("drops 'a separate organisation' on a chapter's own site, and the server takes either", () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const onSite = chapterQuestion(
+				msgs,
+				'box',
+				'United Kingdom',
+				'PauseAI UK',
+				false,
+				true,
+				true
+			)!
+			const onInfo = chapterQuestion(msgs, 'box', 'United Kingdom', 'PauseAI UK', false, true)!
+			expect(onSite.body, locale).toBe(msgs.onboarding_chapter_box_body_embed('PauseAI UK'))
+			expect(onSite.body, locale).toContain('PauseAI UK')
+			expect(onSite.body, locale).not.toBe(onInfo.body)
+			for (const answer of ['yes', 'no'] as const) {
+				const offered = possibleWordings(['box'], 'United Kingdom', answer, CONSENT_VERSION)
+				expect(offered, locale).toContain(chapterShareWording(onSite, answer))
+				expect(offered, locale).toContain(chapterShareWording(onInfo, answer))
+			}
+			// Volunteer and Lead: the line without it is accepted for the UK too.
+			const plain = { chapter: 'PauseAI UK', unknown: false, separate: false }
+			const intents = possibleIntentWordings('United Kingdom', 'Lead')
+			expect(intents, locale).toContain(intentWording(msgs, { volunteer: true, lead: true }, plain))
+			expect(intents, locale).toContain(
+				intentWording(msgs, { volunteer: true, lead: true }, { ...plain, separate: true })
+			)
+		}
+		expect(en.onboarding_chapter_box_body_embed('PauseAI UK')).toBe(
+			"We'll share the details you give on this form with PauseAI UK so they can email you."
+		)
+		// followUp drops it on a chapter's own site (OnboardingFlow passes separate && !embedded).
+		expect(inTouch(en, 'volunteer', { chapter: 'PauseAI UK', unknown: false })).toBe(
+			"PauseAI UK will email you about volunteering. We'll pass the details you give on this form to its organisers."
+		)
+	})
+
 	it('says unsubscribe, names the group in the launch box, and one phrase for what a chapter gets', () => {
 		expect(en.onboarding_chapter_box_contact_lead).toBe('Questions, or to unsubscribe:')
 		expect(onboardingMessages.fr.onboarding_chapter_launch_body).toContain('du groupe')

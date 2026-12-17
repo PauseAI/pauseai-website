@@ -123,7 +123,10 @@ export function chapterQuestion(
 	country: string,
 	chapter: string | null,
 	lookupFailed = false,
-	separate = true
+	separate = true,
+	// On a chapter's own site (the /embed form): a separate organisation isn't called
+	// one, as the reader is on its site already (Harry, 17 Dec).
+	embedded = false
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
 	if (form === 'box') {
@@ -132,7 +135,9 @@ export function chapterQuestion(
 					kind: 'box',
 					heading: '',
 					body: separate
-						? msgs.onboarding_chapter_box_body(chapter)
+						? embedded
+							? msgs.onboarding_chapter_box_body_embed(chapter)
+							: msgs.onboarding_chapter_box_body(chapter)
 						: msgs.onboarding_chapter_box_body_local(chapter, country),
 					yes: msgs.onboarding_chapter_box_label(chapter),
 					no: msgs.onboarding_chapter_box_label(chapter),
@@ -266,6 +271,12 @@ export function possibleWordings(
 					form === 'box' && name && !isBuiltInOwnEntity(country)
 						? [chapterQuestion(msgs, form, country, name, false, false)!]
 						: []
+				// Nor whether the form was on a chapter's own site, which drops "a separate
+				// organisation".
+				const embedded =
+					form === 'box' && name
+						? [chapterQuestion(msgs, form, country, name, false, true, true)!]
+						: []
 				// Where the chapter list could not be read, the note says so instead.
 				const unavailable =
 					form === 'box' && !name ? [chapterQuestion(msgs, form, country, null, true)!] : []
@@ -304,7 +315,7 @@ export function possibleWordings(
 				const current =
 					form === 'box' && name && retiredBoxes && consentVersion !== undefined
 						? []
-						: [question, ...local]
+						: [question, ...local, ...embedded]
 				return [...current, ...unavailable, ...retired].map((shown) =>
 					chapterShareWording(shown, answer)
 				)
@@ -474,8 +485,10 @@ export function possibleIntentWordings(country: string, intent?: string): string
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
 		{ chapter: null, unknown: true },
+		// Both for every chapter: on a chapter's own site (the /embed form) even one that
+		// is its own legal entity isn't called a separate organisation.
 		...(named
-			? (isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => ({
+			? [true, false].map((separate) => ({
 					chapter: named,
 					unknown: false,
 					separate
