@@ -27,6 +27,7 @@
 		chapterQuestion,
 		watchChapterLookup,
 		waitsForChapterList,
+		forgetChapterLookup,
 		shownAnswer,
 		chapterIsOwnEntity,
 		type ChapterLookup
@@ -53,8 +54,9 @@
 	let onboardingModeKnown = $state(false)
 	// Retried while it fails, as on /join.
 	let stopChapterLookup: (() => void) | undefined
-	function lookUpChapters() {
+	function lookUpChapters(fresh = false) {
 		stopChapterLookup?.()
+		if (fresh) forgetChapterLookup()
 		chapterCountries = null
 		chapterLookupFailed = false
 		stopChapterLookup = watchChapterLookup((lookup) => {
@@ -317,7 +319,7 @@
 			</div>
 
 			{#if chapterUnavailable}
-				<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
+				<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
 			{:else if chapterQ}
 				<ChapterShareQuestion
 					question={chapterQ}

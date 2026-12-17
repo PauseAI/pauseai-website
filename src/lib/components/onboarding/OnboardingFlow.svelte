@@ -32,6 +32,7 @@
 		intentWording,
 		onHostSite,
 		waitsForChapterList,
+		forgetChapterLookup,
 		privacyFooter,
 		watchChapterLookup,
 		followUp,
@@ -157,8 +158,9 @@
 	// Retried while it fails, so a passing outage or a slow answer doesn't leave the
 	// form without the chapter list for the whole visit.
 	let stopChapterLookup: (() => void) | undefined
-	function lookUpChapters() {
+	function lookUpChapters(fresh = false) {
 		stopChapterLookup?.()
+		if (fresh) forgetChapterLookup()
 		// Loading again: no box and no answer until the list arrives.
 		chapterCountries = null
 		chapterLookupFailed = false
@@ -545,6 +547,17 @@
 			chapterCountries !== null && !chapterLookupFailed,
 			chapterIsOwnEntity(basics.country, chapterLookup)
 		)
+	)
+	// Volunteer or Lead ticked while who follows up isn't known (the list loading or
+	// unreadable, as on the /subscribe continuation, which asks no chapter box): the
+	// submit waits, as their line can't say who will contact the person yet.
+	const intentWaitsForList = $derived(
+		asksChapterQuestion(basics.country) && contact.unknown && (volunteerTicked || leadTicked)
+	)
+	const listUnreadable = $derived(
+		chapterUnavailable ||
+			(intentWaitsForList &&
+				waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries))
 	)
 	// Lead path: if the country already has a chapter, offer regional/city
 	// leadership instead of founding a national group, and say the chapter follows
@@ -965,7 +978,7 @@
 
 {#snippet chapterQuestionField(postAnswer: boolean, level: 3 | 4, label = '')}
 	{#if chapterUnavailable}
-		<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
+		<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
 	{:else if chapterQ}
 		<ChapterShareQuestion
 			question={chapterQ}
@@ -1174,7 +1187,7 @@
 				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
 				<!-- What a Volunteer or Lead tick agreed to, as shown: the sender named in its
 				     line may email the person about it (Intent wording). -->
-				{#if !isUS && (volunteerTicked || leadTicked)}
+				{#if !isUS && !contact.unknown && (volunteerTicked || leadTicked)}
 					<input
 						type="hidden"
 						name="intent_wording"
@@ -1304,9 +1317,10 @@
 					<!-- Only after the server found no answer for the row's country. -->
 					{@render chapterQuestionField(true, 3, msgs.onboarding_chapter_section_label)}
 				{/if}
-				{#if chapterUnavailable}
-					<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
-				{:else if chapterAnswerMissing}
+				<!-- The continuation's re-asked box (chapterQuestionField) shows its own. -->
+				{#if listUnreadable && !(isContinuation && chapterUnavailable)}
+					<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
+				{:else if chapterAnswerMissing || intentWaitsForList}
 					<p class="helper centered">{msgs.onboarding_chapter_loading}</p>
 				{:else if !isContinuation && !anyTicked}
 					<p class="helper centered" id="ob-tick-one">{msgs.onboarding_at_least_one}</p>
@@ -1322,7 +1336,10 @@
 					<button
 						type="submit"
 						class="primary"
-						disabled={(isContinuation ? !intent : !anyTicked) || chapterAnswerMissing || !canSubmit}
+						disabled={(isContinuation ? !intent : !anyTicked) ||
+							chapterAnswerMissing ||
+							intentWaitsForList ||
+							!canSubmit}
 						aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
 							? 'ob-tick-one'
 							: undefined}

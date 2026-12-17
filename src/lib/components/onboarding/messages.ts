@@ -60,8 +60,8 @@ interface ChapterShareMessages {
 	// chapter list can't be read, as the form holds the signup then. The tick is
 	// that sender's consent for those emails (Intent wording, pauseai-civicrm #1559).
 	// The lead path still opens PauseAI Global's application form
-	// (OnboardingFlow's LEAD_APPLICATION_URL). `_unknown` is the line where the
-	// chapter list could not be read, as the CRM still routes by country then.
+	// (OnboardingFlow's LEAD_APPLICATION_URL). No line while the chapter list can't be
+	// read: the form holds the signup then (ChapterListUnavailable).
 	onboarding_in_touch_volunteer: (
 		chapter: string | null,
 		country: string,
@@ -792,8 +792,8 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	// In place of onboarding_lead_next_steps where the country has a chapter, which
 	// usually follows up about a local group (see onboarding_in_touch_lead).
 	onboarding_lead_next_steps_chapter: (chapter: string) => string
-	// In its place where the chapter list could not be read, as the Lead line's
-	// onboarding_in_touch_lead_unknown.
+	// In its place where the chapter list is not known when the lead step opens (the
+	// form holds a Lead submit until it is, so only if the list was lost after).
 	onboarding_lead_next_steps_unknown: string
 	// On the lead path when Volunteer was ticked too: the row holds Lead alone.
 	onboarding_lead_also_volunteer: string

@@ -51,8 +51,11 @@ export const LEGACY_FORM_VERSION = 2
 // sender's consent for those emails, stored as `Intent wording`. The chapter box has
 // a line under it only for an incorporated chapter, off its own site; no contact line
 // under it; the footer is a privacy policy link, or on an incorporated chapter's own
-// site, both organisations' (privacyFooter). (join-2026-12-17.1, an earlier draft of
-// this, never shipped, so it is not accepted.)
+// site, both organisations' (privacyFooter). With it (Harry's addenda, 17 Dec): the
+// launch box line without "once", and no hedged Volunteer or Lead line or "list could
+// not be loaded" note, as the form holds the signup until the list loads. Final from
+// b8318098's follow-up; join-2026-12-17.1 and earlier drafts of 17.2 never shipped
+// to production, so only the final text is accepted under it.
 export const CONSENT_VERSION = 'join-2026-12-17.2'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it

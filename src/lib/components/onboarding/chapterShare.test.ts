@@ -791,4 +791,28 @@ describe('the chapter list lookup', () => {
 		expect(seen).toEqual([true, true, true, false])
 		stop()
 	})
+
+	it("fetches afresh on 'Try again', not reusing a request that hangs", async () => {
+		vi.useFakeTimers()
+		const fetchMock = vi
+			.fn()
+			.mockReturnValueOnce(new Promise<Response>(() => {}))
+			.mockResolvedValue(Response.json([{ name: 'Sweden' }]))
+		vi.stubGlobal('fetch', fetchMock)
+		const { watchChapterLookup, forgetChapterLookup } = await fresh()
+		const seen: boolean[] = []
+		let stop = watchChapterLookup((lookup) => seen.push(lookup.failed))
+		await vi.runAllTimersAsync()
+		// The hung request is reused by every retry: one fetch, all failed.
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		expect(seen.every(Boolean)).toBe(true)
+		stop()
+		forgetChapterLookup()
+		seen.length = 0
+		stop = watchChapterLookup((lookup) => seen.push(lookup.failed))
+		await vi.runAllTimersAsync()
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+		expect(seen).toEqual([false])
+		stop()
+	})
 })

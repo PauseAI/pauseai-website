@@ -17,8 +17,10 @@ const NOT_TICKED_PREFIX = '[not ticked] '
 // 'box' is what every form shows (Form version 3, docs/join-form-flow.md "Email
 // consents"): one unticked checkbox naming the chapter, whose tick both passes the
 // person's details to that chapter and lets it email them. Unticked is a No. Where
-// the country has no named chapter (none yet, or the lookup failed) nothing is
-// shown, and the stored wording says so.
+// the country has no named chapter yet nothing is shown, and the stored wording says
+// so. Where the lookup failed, the form holds the signup until the list loads
+// (waitsForChapterList); only a page loaded before join-2026-12-17.2 posted a note
+// saying the list could not be loaded.
 //
 // The others are the forms version 2 showed, a yes/no question about sharing alone,
 // kept so a form loaded before version 3 shipped can still post what it showed
@@ -328,9 +330,8 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // chapter for a country not asked the chapter question (the US: Harry, 14 Dec, no US
 // chapter, and no US data goes to People for a Pause; the form sends US volunteers
 // there instead, onboarding_us_note), whatever the chapter list holds for it.
-// `unknown`: the chapter list is not (yet) known, so whether there is a chapter is
-// unknown, but the CRM still passes the person to their country's chapter, so the
-// line says so.
+// `unknown`: the chapter list is not (yet) known, so who follows up is unknown: no
+// line, and the form holds a Volunteer or Lead submit until it is (Harry, 17 Dec).
 // `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
 // name it; a chapter that is part of Stichting PauseAI is "PauseAI Global's members
 // in <country>" (Harry, 17 Dec evening). `country` is the country as posted (Country).
@@ -393,6 +394,13 @@ function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 		request,
 		new Promise<null>((resolve) => setTimeout(() => resolve(null), CHAPTER_LOOKUP_TIMEOUT_MS))
 	])
+}
+
+// Forgets a request still running, so the next lookup fetches afresh: what "Try
+// again" does (ChapterListUnavailable), as a request that hangs would otherwise be
+// reused for every later lookup.
+export function forgetChapterLookup(): void {
+	nationalGroupsRequest = null
 }
 
 // `failed`: the list could not be read (yet). `countries` is then the chapters the
@@ -473,7 +481,7 @@ export function intentWording(
 
 // Every Intent wording a current form can post for `country`, in each locale, as
 // possibleWordings does for the chapter box: the chapter named as the form names it,
-// as its own legal entity or not, the line for a list that could not be read, and
+// as its own legal entity or not, and
 // PauseAI Global's, for `intent` where given. The server stores a posted Intent
 // wording only if it is one of these.
 export function possibleIntentWordings(country: string, intent?: string): string[] {
