@@ -99,7 +99,7 @@
 					<div class="list-row">
 						{#each linkEntries as [key, Icon]}
 							{@const chat = chatFields[key]}
-							<!-- Chat links get the same https check the chapter sync gives them -->
+							<!-- Chat links get the same https check /communities gives them -->
 							{@const href = chat ? httpsLink(nationalGroup[key]) : nationalGroup[key]}
 							{#if href}
 								<LinkWithoutIcon

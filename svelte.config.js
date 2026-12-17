@@ -12,6 +12,7 @@ import remarkToc from 'remark-toc'
 import rehypeUnwrapImages from 'rehype-unwrap-images'
 import remarkCollectImages from './plugins/remark-collect-images.js'
 
+import { BUILD_FAILURE } from './src/lib/buildFailure.js'
 import settings from './project.inlang/settings.json' with { type: 'json' }
 
 // Export configuration flags for use in build scripts
@@ -57,8 +58,14 @@ const config = {
 			$api: 'src/routes/api'
 		},
 		prerender: {
-			// Allows dead links to be rendered
-			handleHttpError: 'warn',
+			// Allows dead links to be rendered. The build fails only once getNationalGroupsForBuild
+			// (src/lib/server/nationalGroups.ts) has set its reason: a production build with no
+			// chapter list to bake in.
+			handleHttpError: ({ message }) => {
+				if (Reflect.has(globalThis, BUILD_FAILURE))
+					throw new Error(`${String(Reflect.get(globalThis, BUILD_FAILURE))} (${message})`)
+				console.error(message)
+			},
 			// Handle missing anchor IDs by warning instead of failing
 			handleMissingId: 'warn',
 			entries: ['*'].concat(settings.locales.map((locale) => '/' + locale))

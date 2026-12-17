@@ -8,6 +8,23 @@ export function formatDate(date: string, dateStyle: DateStyle = 'medium', locale
 	return formatter.format(new Date(date))
 }
 
+/**
+ * Runs a read with a signal that aborts after `ms`. AbortSignal.timeout is missing in browsers the
+ * site still gets (Safari before 16).
+ */
+export async function withAbortAfter<T>(
+	ms: number,
+	run: (signal: AbortSignal) => Promise<T>
+): Promise<T> {
+	const controller = new AbortController()
+	const timer = setTimeout(() => controller.abort(), ms)
+	try {
+		return await run(controller.signal)
+	} finally {
+		clearTimeout(timer)
+	}
+}
+
 export function typedEntries<T extends Parameters<typeof Object.entries>[0]>(obj: T) {
 	return Object.entries(obj) as [Extract<keyof T, string>, T[keyof T]][]
 }

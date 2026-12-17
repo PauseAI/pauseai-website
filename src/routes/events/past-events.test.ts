@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
 import { lumaKey } from '$lib/upcomingEvents'
-import { byYear, isLumaProtest, lumaRow, mergePastEvents } from './past-events'
+import { chapterCountries } from '$lib/chapterCountries'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
+import { byYear, isLumaProtest, lumaRow, mergePastEvents, NO_CHAPTERS } from './past-events'
 
 type LumaEntry = Pick<Entry, 'event' | 'tags'>
 
@@ -99,15 +101,19 @@ describe('mergePastEvents', () => {
 	]
 
 	it("lists a Luma event once, as our page, when the page names it or it's the same day and town", () => {
-		const rows = mergePastEvents(pages, [
-			luma('0h69asxw', 'International Paris AI Summit Protest', '2025-02-09T12:00:00Z', {
-				city: 'London'
-			}),
-			luma('71lzlz7e', 'PauseAI Protest Amsterdam', '2025-12-13T13:00:00Z', {
-				city: 'Amsterdam',
-				timezone: 'Europe/Amsterdam'
-			})
-		])
+		const rows = mergePastEvents(
+			pages,
+			[
+				luma('0h69asxw', 'International Paris AI Summit Protest', '2025-02-09T12:00:00Z', {
+					city: 'London'
+				}),
+				luma('71lzlz7e', 'PauseAI Protest Amsterdam', '2025-12-13T13:00:00Z', {
+					city: 'Amsterdam',
+					timezone: 'Europe/Amsterdam'
+				})
+			],
+			NO_CHAPTERS
+		)
 		expect(rows.map((row) => row.href)).toEqual([
 			'/events/amsterdam-protest-2025-december',
 			'/events/2025-february'
@@ -115,10 +121,14 @@ describe('mergePastEvents', () => {
 	})
 
 	it('interleaves Luma-only protests newest first, and groups by year', () => {
-		const rows = mergePastEvents(pages, [
-			luma('xyz', 'Emergency Westminster Protest', '2026-09-16T12:00:00Z', { city: 'London' }),
-			luma('old', 'PauseAI London Protest', '2024-11-21T12:00:00Z', { city: 'London' })
-		])
+		const rows = mergePastEvents(
+			pages,
+			[
+				luma('xyz', 'Emergency Westminster Protest', '2026-09-16T12:00:00Z', { city: 'London' }),
+				luma('old', 'PauseAI London Protest', '2024-11-21T12:00:00Z', { city: 'London' })
+			],
+			NO_CHAPTERS
+		)
 		expect(rows.map((row) => row.start)).toEqual([
 			'2026-09-16',
 			'2025-12-13',
@@ -151,6 +161,7 @@ describe('mergePastEvents edge cases', () => {
 				luma('york', 'York protest', '2025-03-01T12:00:00Z', { city: 'York' }),
 				luma('soon', 'Big protest', '2026-12-12T12:00:00Z', { city: 'London' })
 			],
+			NO_CHAPTERS,
 			[...pages, page('big', '2026-12-20', 'London', ['https://lu.ma/soon'])]
 		)
 		expect(rows.map((row) => row.href)).toEqual(['/events/nyc', 'https://lu.ma/york'])
@@ -172,7 +183,9 @@ describe('mergePastEvents across calendars', () => {
 		const c = luma('other', 'Oslo protest (chapter copy)', '2026-05-01T15:00:00Z', { city: 'Oslo' })
 		;(a.event as { calendar_api_id?: string }).calendar_api_id = 'cal-global'
 		;(c.event as { calendar_api_id?: string }).calendar_api_id = 'cal-norway'
-		expect(mergePastEvents([], [a, b, c]).map((row) => row.href)).toEqual(['https://lu.ma/same'])
+		expect(mergePastEvents([], [a, b, c], NO_CHAPTERS).map((row) => row.href)).toEqual([
+			'https://lu.ma/same'
+		])
 	})
 
 	it('leaves out socials, meetups and calls even when tagged as protests', () => {
@@ -215,7 +228,7 @@ describe('mergePastEvents on one calendar', () => {
 		})
 		const b = luma('openai', 'Protest at OpenAI', '2026-05-01T15:00:00Z', { city: 'London' })
 		for (const e of [a, b]) (e.event as { calendar_api_id?: string }).calendar_api_id = 'cal-uk'
-		expect(mergePastEvents([], [a, b]).map((row) => row.href)).toEqual([
+		expect(mergePastEvents([], [a, b], NO_CHAPTERS).map((row) => row.href)).toEqual([
 			'https://lu.ma/deepmind',
 			'https://lu.ma/openai'
 		])
@@ -227,12 +240,16 @@ describe('past rows carry their countries', () => {
 		const pages = [
 			{ ...page('2024-may', '2024-05-13', 'cities around the world'), eventCountries: ['gb', 'DE'] }
 		]
-		const rows = mergePastEvents(pages, [
-			luma('nl', 'PauseAI Protest Amsterdam', '2025-12-13T13:00:00Z', {
-				city: 'Amsterdam',
-				country_code: 'NL'
-			})
-		])
+		const rows = mergePastEvents(
+			pages,
+			[
+				luma('nl', 'PauseAI Protest Amsterdam', '2025-12-13T13:00:00Z', {
+					city: 'Amsterdam',
+					country_code: 'NL'
+				})
+			],
+			NO_CHAPTERS
+		)
 		expect(rows.map((row) => row.countries)).toEqual([['NL'], ['GB', 'DE']])
 	})
 })
@@ -243,6 +260,10 @@ describe('past Luma rows without a country in their address', () => {
 		;(be.event as { calendar_api_id?: string }).calendar_api_id = 'cal-UGDktH7dp8kRqiv'
 		const global = luma('gl', 'Protest somewhere', '2026-04-01T12:00:00Z', { city: 'Somewhere' })
 		;(global.event as { calendar_api_id?: string }).calendar_api_id = 'cal-E1qhLPs5IvlQr8S'
-		expect(mergePastEvents([], [be, global]).map((row) => row.countries)).toEqual([['BE'], []])
+		const countries = chapterCountries(NATIONAL_GROUPS)
+		expect(mergePastEvents([], [be, global], countries).map((row) => row.countries)).toEqual([
+			['BE'],
+			[]
+		])
 	})
 })

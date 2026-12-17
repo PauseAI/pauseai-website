@@ -7,7 +7,7 @@ date: 2024-05-15
 <script>
 	import PressCoveragePanelLoader from '$lib/components/PressCoveragePanelLoader.svelte'
 	import Link from '$lib/components/Link.svelte'
-	import nationalChapters from '$lib/data/national-chapters.json'
+	import { page } from '$app/state'
 </script>
 
 ## Our position
@@ -22,7 +22,7 @@ Our press team handles all media enquiries: [press@pauseai.info](mailto:press@pa
 
 ## Boilerplate
 
-PauseAI is a global grassroots movement calling for an international pause on the development of the most powerful AI systems until they can be built safely and kept under democratic control. Founded in May 2023 in Utrecht by Joep Meindertsma, it has national chapters in {nationalChapters.communities.length} countries. Legal entity: Stichting PauseAI, a Dutch non-profit foundation, KvK 92951031.
+PauseAI is a global grassroots movement calling for an international pause on the development of the most powerful AI systems until they can be built safely and kept under democratic control. Founded in May 2023 in Utrecht by Joep Meindertsma, it has national chapters in {page.data.nationalChapterCount} countries. Legal entity: Stichting PauseAI, a Dutch non-profit foundation, KvK 92951031.
 
 ## Recent statements
 

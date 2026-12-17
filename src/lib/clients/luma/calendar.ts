@@ -1,7 +1,7 @@
 import client from './client.js'
 import type GetItems from './types/calendar/get-items.js'
 
-/** PauseAI's own (global) Luma calendar. National chapters' calendars are in national-chapters.json. */
+/** PauseAI's own (global) Luma calendar. National chapters' calendars come with the chapter list (getNationalGroups). */
 export const GLOBAL_CALENDAR_ID = 'cal-E1qhLPs5IvlQr8S'
 
 export async function getItems(params: {

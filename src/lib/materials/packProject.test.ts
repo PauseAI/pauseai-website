@@ -5,6 +5,10 @@ import {
 	serializePackProject,
 	type PackProject
 } from './packProject'
+import { setChapters, toChapters } from '$lib/materials/chapters'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
+
+setChapters(toChapters(NATIONAL_GROUPS))
 
 const pack: PackProject = {
 	chapterId: 'Germany',

@@ -29,8 +29,7 @@
 		"_lint:prettier": "tsx scripts/generate-prettier-ignore.ts && prettier --check .",
 		"format": "tsx scripts/generate-prettier-ignore.ts && prettier --write --ignore-unknown",
 		"prepare": "lefthook install",
-		"sync": "svelte-kit sync",
-		"sync:national-chapters": "tsx scripts/sync-national-chapters.ts"
+		"sync": "svelte-kit sync"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -58,7 +57,7 @@
 		"fontaine": "^0.8.2",
 		"globals": "^17.15.0",
 		"globby": "^16.2.4",
-		"knip": "^6.56.0",
+		"knip": "^6.56.2",
 		"lefthook": "^2.3.3",
 		"mdsvex": "^0.12.8",
 		"minimatch": "^11.0.13",

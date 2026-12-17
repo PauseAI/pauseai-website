@@ -5,7 +5,7 @@
 	import Studio from '$lib/components/tools/Studio.svelte'
 	import ToolButton from '$lib/components/tools/ToolButton.svelte'
 	import { declareCanvasFonts } from '$lib/materials/canvasFonts'
-	import { CHAPTER_CHOICES, getChapter, GLOBAL_LINK } from '$lib/materials/chapters'
+	import { chapterChoices, getChapter, GLOBAL_LINK } from '$lib/materials/chapters'
 	import { canvasToPngBlob, downloadCanvasPng, downloadText } from '$lib/materials/export'
 	import { isQrLink, qrFilenameStem, qrMinPrintMm, qrTarget, qrTooLong } from '$lib/materials/qr'
 	import {
@@ -305,7 +305,7 @@
 			<div class="tool-field">
 				<label class="tool-label" for="qr-chapter">Start from</label>
 				<select id="qr-chapter" class="tool-select" bind:value={chapterId} onchange={onChapter}>
-					{#each CHAPTER_CHOICES as chapter (chapter.id)}
+					{#each chapterChoices() as chapter (chapter.id)}
 						<option value={chapter.id}>{chapter.label}</option>
 					{/each}
 				</select>

@@ -1,8 +1,14 @@
 <script lang="ts">
 	import '$lib/components/tools/tools.css'
-	import type { Snippet } from 'svelte'
+	import { setChapters } from '$lib/materials/chapters'
+	import { untrack, type Snippet } from 'svelte'
+	import type { LayoutData } from './$types'
 
-	let { children }: { children: Snippet } = $props()
+	let { children, data }: { children: Snippet; data: LayoutData } = $props()
+
+	// Before the tools render, which read the chapters synchronously. Prerendered, so the data is
+	// the same for every page under /tools.
+	setChapters(untrack(() => data.chapters))
 </script>
 
 <!-- Volunteer tools: unlisted, so kept out of search results (and not in the sitemap, which lists posts only). -->

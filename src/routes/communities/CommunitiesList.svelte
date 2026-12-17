@@ -13,10 +13,7 @@
 	import TikTok from '$lib/components/icons/tiktok.svelte'
 	import Substack from '$lib/components/icons/substack.svelte'
 	import Bluesky from '$lib/components/icons/bluesky.svelte'
-	import { onMount } from 'svelte'
-	import { fetchNationalGroups } from '$lib/nationalGroups'
 	import { DEFAULT_CHAPTER_IMAGE, useDefaultChapterImage } from '$lib/chapterImage'
-	import type { NationalGroup } from '$lib/types'
 	import { SvelteSet } from 'svelte/reactivity'
 
 	interface Props {
@@ -24,12 +21,6 @@
 	}
 
 	let { communities = [] }: Props = $props()
-
-	let nationalGroups: NationalGroup[] = $state([])
-
-	onMount(async () => {
-		nationalGroups = await fetchNationalGroups()
-	})
 
 	// Group communities by their country/national community
 	const groupedCommunities = $derived(
@@ -65,17 +56,6 @@
 		})
 	)
 
-	// Find the link for each nationality
-	const nationalLinks = $derived(
-		nationalChapters.reduce(
-			(acc, community) => {
-				acc[community.name] = community.link
-				return acc
-			},
-			{} as Record<string, string>
-		)
-	)
-
 	// Start with all countries collapsed by default
 	let expandedCountries: Set<string> = $state(new Set())
 
@@ -92,19 +72,19 @@
 
 <div class="communities-container">
 	<div class="grid">
-		{#each sortedNationalities as nationality}
+		{#each sortedNationalities as nationality (nationality)}
 			{@const localCommunities = groupedCommunities[nationality] || []}
-			{@const group = nationalGroups.find(
-				(g) => g.name.toLowerCase() === nationality.toLowerCase()
-			)}
-			{@const imageUrl = group?.image || DEFAULT_CHAPTER_IMAGE}
 			{@const nationalChapter = nationalChapters.find((c) => c.name === nationality)}
+			{@const imageUrl = nationalChapter?.image || DEFAULT_CHAPTER_IMAGE}
 			<div class="country-card">
 				<button
 					class="country-header"
 					class:expanded={expandedCountries.has(nationality)}
 					class:has-communities={localCommunities.length > 0}
 					disabled={localCommunities.length === 0}
+					aria-expanded={localCommunities.length > 0
+						? expandedCountries.has(nationality)
+						: undefined}
 					onclick={() => toggleCountry(nationality)}
 				>
 					<div class="icon" class:is-open={expandedCountries.has(nationality)}>
@@ -137,7 +117,7 @@
 						/>
 						<div class="name-block">
 							<span class="country-name">
-								{nationalChapter?.country_local || nationality}
+								{nationalChapter?.countryLocal || nationality}
 							</span>
 							{#if nationalChapter?.chatLinks?.length}
 								<div class="chat-links">
@@ -162,8 +142,8 @@
 								</div>
 							{/if}
 						</div>
-						{#if nationalLinks[nationality]}
-							{@const link = nationalLinks[nationality]}
+						{#if nationalChapter?.link}
+							{@const link = nationalChapter.link}
 							<LinkWithoutIcon
 								href={link}
 								class="social-link"

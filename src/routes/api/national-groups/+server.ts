@@ -1,7 +1,7 @@
 import type { NationalGroup } from '$lib/types.js'
 import { error, json } from '@sveltejs/kit'
 import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
-import { platformWaitUntil } from '$lib/server/onboardingEmail/chapter.js'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { generateCacheControlRecord } from '$lib/utils'
 import type { RequestHandler } from './$types'
 
