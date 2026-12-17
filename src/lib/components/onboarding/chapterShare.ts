@@ -299,7 +299,13 @@ export function possibleWordings(
 								kind: 'choice' as const,
 								no: question.no
 							}))
-				return [question, ...local, ...unavailable, ...retired].map((shown) =>
+				// A post carrying a past id is offered that id's box text only, not today's,
+				// where a chapter is named (the none-yet and unavailable notes are unchanged).
+				const current =
+					form === 'box' && name && retiredBoxes && consentVersion !== undefined
+						? []
+						: [question, ...local]
+				return [...current, ...unavailable, ...retired].map((shown) =>
 					chapterShareWording(shown, answer)
 				)
 			})
@@ -461,8 +467,9 @@ export function intentWording(
 // Every Intent wording a current form can post for `country`, in each locale, as
 // possibleWordings does for the chapter box: the chapter named as the form names it,
 // as its own legal entity or not, the line for a list that could not be read, and
-// PauseAI Global's. The server stores a posted Intent wording only if it is one of these.
-export function possibleIntentWordings(country: string): string[] {
+// PauseAI Global's, for `intent` where given. The server stores a posted Intent
+// wording only if it is one of these.
+export function possibleIntentWordings(country: string, intent?: string): string[] {
 	const named = chapterName(country, [country])
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
@@ -475,11 +482,13 @@ export function possibleIntentWordings(country: string): string[] {
 				}))
 			: [])
 	]
+	// Volunteer is the volunteer line alone; Lead the lead line, with the volunteer
+	// line too where both were ticked. Without an intent, any of them.
 	const ticks = [
 		{ volunteer: true, lead: false },
 		{ volunteer: false, lead: true },
 		{ volunteer: true, lead: true }
-	]
+	].filter(({ lead }) => intent === undefined || lead === (intent === 'Lead'))
 	return Object.values(onboardingMessages).flatMap((msgs) =>
 		contacts.flatMap((contact) => ticks.map((ticked) => intentWording(msgs, ticked, contact)))
 	)

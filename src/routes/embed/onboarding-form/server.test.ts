@@ -93,6 +93,9 @@ const WORDING_YES_PT = wording('join', 'Portugal', null, 'yes')
 const WORDING_UK = wording('join', 'United Kingdom', 'PauseAI UK', 'no')
 // What every form posts now (Form version 3): the chapter's email box, unticked.
 const BOX_UK = wording('box', 'United Kingdom', 'PauseAI UK', 'no')
+// The 15 Dec text of the box, unticked, which a form under join-2026-12-15.x posted.
+const BOX_UK_15 =
+	"[not ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
 
 // A stored Members row's chapter fields, as getRecord returns them.
 const row = (Country: string, permission: boolean, chapterWording: string) => ({
@@ -1195,22 +1198,71 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		const fr = intentWording(onboardingMessages.fr, { volunteer: true, lead: true }, uk)
 		await submit({ ...signupNothingTicked, intent: 'Lead', intent_wording: fr })
 		expect(created()['Intent wording']).toBe(fr)
-		// A line no form shows, or one from an older form's id, is refused as outdated.
+		// A line no form shows, one for an option not chosen, or one from an older form's
+		// id is refused as outdated.
 		createRecord.mockClear()
 		for (const bad of [
-			{ intent_wording: '[chosen] I want to volunteer\nAnything at all.' },
-			{ intent_wording: shown, consent_version: 'join-2026-12-15.2' }
+			{ intent: 'Volunteer', intent_wording: '[chosen] I want to volunteer\nAnything at all.' },
+			{ intent: 'Lead', intent_wording: shown },
+			{ intent: 'Volunteer', intent_wording: fr }
 		]) {
-			const refused = await submit({ ...signupNothingTicked, intent: 'Volunteer', ...bad })
+			const refused = await submit({ ...signupNothingTicked, ...bad })
 			expect(refused.status).toBe(409)
 			expect(refused.data?.formOutdated).toBe(true)
 		}
+		const old = await submit({
+			...signupNothingTicked,
+			intent: 'Volunteer',
+			intent_wording: shown,
+			consent_version: 'join-2026-12-15.2',
+			chapter_share_wording: BOX_UK_15
+		})
+		expect(old.data?.formOutdated).toBe(true)
 		expect(createRecord).not.toHaveBeenCalled()
 		// Without Volunteer or Lead, or without a posted line, nothing is stored.
 		await submit({ ...signup, intent_wording: shown })
 		expect(created()).not.toHaveProperty('Intent wording')
 		await submit({ ...signupNothingTicked, intent: 'Volunteer' })
 		expect(created()).not.toHaveProperty('Intent wording')
+	})
+
+	it('clears Intent wording when the options are shown unticked, and stamps it on the continuation', async () => {
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', false, BOX_UK),
+			'Form version': FORM_VERSION
+		})
+		const uk = { chapter: 'PauseAI UK', unknown: false, separate: true }
+		const shown = intentWording(onboardingMessages.en, { volunteer: true, lead: false }, uk)
+		const first = await submit(signup)
+		const token = String(first.recordToken)
+		// Back to step 2, Volunteer unticked: the earlier consent goes.
+		await submit({
+			...update(token),
+			intent: 'None',
+			consent_shown: '1',
+			newsletter: 'on',
+			country: 'United Kingdom',
+			chapter_share: 'no',
+			chapter_share_wording: BOX_UK
+		})
+		expect(writtenFields(updateRecord)['Intent wording']).toBe('')
+		// The /subscribe continuation ticking Volunteer: its wording, stamped with today's
+		// version and time.
+		await submit({
+			...update(token),
+			intent: 'Volunteer',
+			country: 'United Kingdom',
+			intent_wording: shown
+		})
+		expect(writtenFields(updateRecord)).toMatchObject({
+			'Intent wording': shown,
+			'Consent version': `${CONSENT_VERSION}/continuation`
+		})
+		expect(writtenFields(updateRecord)).toHaveProperty('Consent recorded at')
+		// The volunteer step's repost leaves both alone.
+		await submit({ ...update(token), intent: 'Volunteer' })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Intent wording')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
 	})
 
 	it("records PauseAI Global's urgent alerts as their own opt-in, from the forms that show the box", async () => {

@@ -193,8 +193,8 @@ describe('the chapter email box', () => {
 	})
 
 	it('says who follows up on a Volunteer or Lead request, whatever the box says', () => {
-		// Where there is a chapter it coordinates volunteering, so it gets the volunteer's
-		// details even with its email box unticked, and the line says it will email them
+		// Where there is a chapter it gets the volunteer's details even with its email
+		// box unticked, and the line says it will email them
 		// about volunteering: the tick is that consent (Harry, 17 Dec).
 		const uk = { chapter: 'PauseAI UK', unknown: false }
 		const none = { chapter: null, unknown: false }
@@ -333,6 +333,12 @@ describe('the chapter email box', () => {
 			expect(possibleWordings(['box'], 'United Kingdom', 'yes', id), id).toContain(v15)
 		}
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes', CONSENT_VERSION)).not.toContain(v15)
+		// Nor today's text under a past id: the text stored always matches its id.
+		const today = possibleWordings(['box'], 'United Kingdom', 'yes', CONSENT_VERSION)[0]
+		expect(today).toContain('the details you give on this form')
+		expect(possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-15.2')).not.toContain(
+			today
+		)
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes', 'join-2026-12-14.1')).not.toContain(
 			v15
 		)

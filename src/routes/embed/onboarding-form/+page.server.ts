@@ -583,7 +583,37 @@ export const actions: Actions = {
 		// given. Never on a version 2 row the post does not move to version 3.
 		const rowFollowsNamedConsents =
 			!existingRecordId || toCrm || upgradesRow || storedFormVersion >= FORM_VERSION
-		if (namedConsents && rowFollowsNamedConsents && (consentShown || chapterAnswer !== null)) {
+		// What a Volunteer or Lead tick agreed to (Intent wording): the sender its line
+		// names may email the person about it. Only a form under today's consent version
+		// posts it, with Volunteer or Lead; it must be the line that form shows for the
+		// country and the options ticked (possibleIntentWordings), or the page is out of
+		// date. A post without it (an older form, the volunteer step's repost) leaves the
+		// stored one; a post that showed the options with neither ticked clears it.
+		const postedIntentWording = getString(data, 'intent_wording').replace(/\r\n?/g, '\n')
+		const choosesIntent = intent === 'Volunteer' || intent === 'Lead'
+		let intentWording: string | null = null
+		if (namedConsents && rowFollowsNamedConsents && !browseHeld) {
+			if (choosesIntent && postedIntentWording !== '') {
+				if (
+					postedConsentVersion !== CONSENT_VERSION ||
+					postedIntentWording.length > MAX_WORDING_LENGTH ||
+					!possibleIntentWordings(chapterCountry, intent).includes(postedIntentWording)
+				) {
+					return formOutdated()
+				}
+				intentWording = postedIntentWording
+			} else if (!choosesIntent && consentShown) {
+				intentWording = ''
+			}
+			if (intentWording !== null) fields['Intent wording'] = intentWording
+		}
+		// Stamped also with a fresh Intent wording (the /subscribe continuation), so the
+		// stored version and time are those of the wording it holds.
+		if (
+			namedConsents &&
+			rowFollowsNamedConsents &&
+			(consentShown || chapterAnswer !== null || !!intentWording)
+		) {
 			// Tagged with the form that showed the boxes, so the record tells PauseAI
 			// Global's email ticked on /join apart from the browse card's and /subscribe's,
 			// whose purpose is that email (consentVersionFor).
@@ -599,27 +629,6 @@ export const actions: Actions = {
 			// these fields only for a contact already on version 3, and on Airtable it is
 			// stamped only then (rowFollowsNamedConsents).
 			if (!browseHeld) fields['Form version'] = FORM_VERSION
-		}
-		// What a Volunteer or Lead tick agreed to (Intent wording): the sender its line
-		// names may email the person about it. Only a form under today's consent version
-		// posts it, and only with Volunteer or Lead; it must be a line that form shows
-		// for the country (possibleIntentWordings), or the page is out of date. A post
-		// without it (an older form, the volunteer step's repost) leaves the stored one.
-		const postedIntentWording = getString(data, 'intent_wording').replace(/\r\n?/g, '\n')
-		if (
-			namedConsents &&
-			rowFollowsNamedConsents &&
-			postedIntentWording !== '' &&
-			(intent === 'Volunteer' || intent === 'Lead')
-		) {
-			if (
-				postedConsentVersion !== CONSENT_VERSION ||
-				postedIntentWording.length > MAX_WORDING_LENGTH ||
-				!possibleIntentWordings(chapterCountry).includes(postedIntentWording)
-			) {
-				return formOutdated()
-			}
-			fields['Intent wording'] = postedIntentWording
 		}
 		// The box in the chapter's place where the country has no chapter yet: one
 		// email from PauseAI Global when a chapter starts there. Only from a post that

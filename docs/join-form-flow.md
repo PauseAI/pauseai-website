@@ -598,8 +598,11 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   ticked, `[chosen] <label>` and its line on the next. The server stores it as
   `Intent wording` only with Volunteer or Lead, from a form under today's consent
   version, and only if it is a line a form shows for the country
-  (`possibleIntentWordings`); anything else is the 409 of an outdated form. A post
-  without it (an older form, the volunteer step) leaves the stored one.
+  (`possibleIntentWordings`); anything else is the 409 of an outdated form. The line must match
+  the options ticked. A post that showed the options with neither ticked clears
+  it; one without it (an older form, the volunteer step) leaves the stored one. A
+  continuation storing it is stamped with today's `Consent version`
+  (`/continuation`) and time.
 
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated
