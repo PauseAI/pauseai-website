@@ -14,7 +14,6 @@
 	import type { OnboardingModeApiResponse } from '$api/onboarding-mode/+server.js'
 	import { toast } from 'svelte-french-toast'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
-	import ChapterBoxContact from './ChapterBoxContact.svelte'
 	import Socials from '$lib/components/Socials.svelte'
 	import Combobox from '$lib/components/Combobox.svelte'
 	import Turnstile from '$lib/components/Turnstile.svelte'
@@ -31,6 +30,7 @@
 		inTouch,
 		intentWording,
 		onHostSite,
+		privacyFooter,
 		watchChapterLookup,
 		followUp,
 		KNOWN_CHAPTERS,
@@ -526,7 +526,7 @@
 			basics.country,
 			chapter,
 			chapterCountries !== null && !chapterLookupFailed,
-			chapterIsOwnEntity(basics.country, chapterLookup) && !onHostSite(hostCountry, basics.country)
+			chapterIsOwnEntity(basics.country, chapterLookup)
 		)
 	)
 	// Lead path: if the country already has a chapter, offer regional/city
@@ -1191,10 +1191,8 @@
 									(chapterChoice = {
 										country: basics.country,
 										answer: answerForCountry === 'yes' ? 'no' : 'yes'
-									}),
-								chapterQ.contact ? 'ob-choice-chapter-contact' : ''
+									})
 							)}
-							<ChapterBoxContact contact={chapterQ.contact} id="ob-choice-chapter-contact" />
 						{/if}
 						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
@@ -1276,7 +1274,13 @@
 					{/if}
 					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html msgs.onboarding_privacy_notice}
+						{@html privacyFooter(
+							msgs,
+							basics.country,
+							chapter,
+							chapterIsOwnEntity(basics.country, chapterLookup),
+							onHostSite(hostCountry, basics.country)
+						)}
 					</p>
 				{:else}
 					<!-- Only after the server found no answer for the row's country. -->

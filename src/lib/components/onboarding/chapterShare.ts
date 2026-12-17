@@ -3,7 +3,6 @@
 // sharing".
 import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
 import {
-	PRIVACY_EMAIL,
 	onboardingMessages,
 	retiredBoxWordings,
 	retiredChapterWordings,
@@ -43,18 +42,9 @@ export type ChapterQuestion = {
 	contact?: BoxContact
 }
 
-// The line under the chapter box that makes the sender reachable, in its parts: the
-// text before the policy, and the policy's name, which the form links to /privacy.
-// Fixed text, no live data, so the server can check it against its own copy. See
-// onboarding_chapter_box_contact_lead.
+// A retired box text's contact line (retiredBoxWordings): the text before the policy
+// and the policy's name. Forms no longer show one (Harry, 17 Dec evening).
 export type BoxContact = { before: string; policy: string }
-
-export function chapterBoxContact(msgs: OnboardingMessages): BoxContact {
-	return {
-		before: `${msgs.onboarding_chapter_box_contact_lead} ${PRIVACY_EMAIL} · `,
-		policy: msgs.onboarding_chapter_box_contact_policy
-	}
-}
 
 // A retired box text's contact line, stored whole: as a BoxContact whose text is
 // all `before`, so contactText gives it back unchanged.
@@ -114,10 +104,10 @@ export function chapterName(country: string, chapterCountries: readonly string[]
 // `lookupFailed`: the chapter list could not be read, so whether the country has a
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
-// `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
-// the box names it as the sender and, unless `embedded` (onHostSite), says it is a separate
-// organisation (Harry, 15
-// Dec). Otherwise the box calls it PauseAI's local chapter.
+// `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity). Only
+// then is there a line under the box, saying the details go to it, a separate
+// organisation, and not on its own site (`embedded`). A chapter that is part of
+// Stichting PauseAI has no line under its box (Harry, 17 Dec evening).
 export function chapterQuestion(
 	msgs: OnboardingMessages,
 	form: ChapterForm,
@@ -126,7 +116,7 @@ export function chapterQuestion(
 	lookupFailed = false,
 	separate = true,
 	// onHostSite(hostCountry, country): the visitor picked the host chapter's country on
-	// its own embed, so that chapter isn't called a separate organisation (Harry, 17 Dec).
+	// its own embed, so the box has no line under it (Harry, 17 Dec).
 	embedded = false
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
@@ -135,14 +125,9 @@ export function chapterQuestion(
 			? {
 					kind: 'box',
 					heading: '',
-					body: separate
-						? embedded
-							? msgs.onboarding_chapter_box_body_embed(chapter)
-							: msgs.onboarding_chapter_box_body(chapter)
-						: msgs.onboarding_chapter_box_body_local(chapter, country),
+					body: separate && !embedded ? msgs.onboarding_chapter_box_body(chapter) : '',
 					yes: msgs.onboarding_chapter_box_label(chapter),
-					no: msgs.onboarding_chapter_box_label(chapter),
-					contact: chapterBoxContact(msgs)
+					no: msgs.onboarding_chapter_box_label(chapter)
 				}
 			: {
 					kind: 'none',
@@ -343,8 +328,14 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // unknown, but the CRM still passes the person to their country's chapter, so the
 // line says so.
 // `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
-// say it is a separate organisation.
-export type FollowUp = { chapter: string | null; unknown: boolean; separate?: boolean }
+// name it; a chapter that is part of Stichting PauseAI is "PauseAI Global's members
+// in <country>" (Harry, 17 Dec evening). `country` is the country as posted (Country).
+export type FollowUp = {
+	chapter: string | null
+	unknown: boolean
+	separate?: boolean
+	country?: string
+}
 
 // Who follows up for `country` (see inTouch): the chapter to name, or none, and
 // whether that is unknown because the chapter list could not be read (or is still
@@ -358,6 +349,7 @@ export function followUp(
 	if (!asksChapterQuestion(country)) return { chapter: null, unknown: false }
 	return {
 		chapter,
+		country: country.trim(),
 		unknown: !chapter && !listKnown && country.trim() !== '',
 		separate: !!chapter && separate
 	}
@@ -366,16 +358,16 @@ export function followUp(
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
-	{ chapter, unknown, separate = false }: FollowUp
+	{ chapter, unknown, separate = false, country = '' }: FollowUp
 ): string {
 	if (key === 'lead') {
 		return unknown
 			? msgs.onboarding_in_touch_lead_unknown
-			: msgs.onboarding_in_touch_lead(chapter, separate)
+			: msgs.onboarding_in_touch_lead(chapter, country, separate)
 	}
 	return unknown
 		? msgs.onboarding_in_touch_volunteer_unknown
-		: msgs.onboarding_in_touch_volunteer(chapter, separate)
+		: msgs.onboarding_in_touch_volunteer(chapter, country, separate)
 }
 
 // The national groups list, fetched once per page load while it succeeds. A request
@@ -486,13 +478,15 @@ export function possibleIntentWordings(country: string, intent?: string): string
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
 		{ chapter: null, unknown: true },
-		// Both for every chapter: on a chapter's own site (the /embed form) even one that
-		// is its own legal entity isn't called a separate organisation.
+		// Whether the chapter is its own legal entity comes from the chapter list, which
+		// the server does not consult: either line, except for the chapters always
+		// their own.
 		...(named
-			? [true, false].map((separate) => ({
+			? (isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => ({
 					chapter: named,
 					unknown: false,
-					separate
+					separate,
+					country: country.trim()
 				}))
 			: [])
 	]
@@ -514,4 +508,30 @@ export function possibleIntentWordings(country: string, intent?: string): string
 // organisation" (Harry, 17 Dec). Off the embed, or for another country, it is.
 export function onHostSite(hostCountry: string, country: string): boolean {
 	return hostCountry.trim() !== '' && sameCountry(hostCountry, country)
+}
+
+// Each incorporated chapter's privacy policy, for the footer on its own site
+// (onboarding_joint_privacy). A chapter missing here is named without a link.
+export const CHAPTER_PRIVACY_URLS: Readonly<Record<string, string>> = {
+	'United Kingdom': 'https://pauseai.uk/privacy',
+	France: 'https://pauseia.fr/politique-de-confidentialite'
+}
+
+// The footer's privacy line (HTML): on the host chapter's own site, for a chapter
+// that is its own legal entity, that it and PauseAI Global hold the details together,
+// with each one's privacy policy; elsewhere a link to PauseAI Global's (Harry, 17 Dec
+// evening).
+export function privacyFooter(
+	msgs: OnboardingMessages,
+	country: string,
+	chapter: string | null,
+	separate: boolean,
+	embedded: boolean
+): string {
+	if (!chapter || !separate || !embedded) return msgs.onboarding_privacy_notice
+	const url = Object.entries(CHAPTER_PRIVACY_URLS).find(([name]) => sameCountry(name, country))?.[1]
+	const link = url
+		? `<a target="_blank" rel="noopener noreferrer" href="${url}">${chapter}</a>`
+		: chapter
+	return msgs.onboarding_joint_privacy(chapter, link)
 }

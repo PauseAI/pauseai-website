@@ -10,7 +10,6 @@
 <script lang="ts">
 	import { chapterShareWording, shownAnswer, type ChapterQuestion } from './chapterShare'
 	import type { ChapterAnswer } from './options'
-	import ChapterBoxContact from './ChapterBoxContact.svelte'
 
 	let {
 		question,
@@ -72,7 +71,7 @@
 				role="checkbox"
 				aria-checked={answer === 'yes'}
 				aria-labelledby="{id}-label"
-				aria-describedby={question.contact ? `${id}-body ${id}-contact` : `${id}-body`}
+				aria-describedby={question.body ? `${id}-body` : undefined}
 				onclick={() => (answer = answer === 'yes' ? 'no' : 'yes')}
 			>
 				<span class="checkbox-box" aria-hidden="true">{answer === 'yes' ? '✓' : ''}</span>
@@ -81,7 +80,6 @@
 					<span class="box-body" id="{id}-body">{question.body}</span>
 				</span>
 			</button>
-			<ChapterBoxContact contact={question.contact} id="{id}-contact" />
 		</div>
 	{/key}
 {:else if question.kind === 'none' && question.yes}

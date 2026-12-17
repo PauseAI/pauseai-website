@@ -45,12 +45,15 @@ export const LEGACY_FORM_VERSION = 2
 // join-2026-12-15.2: PauseAI Global's urgent alerts get their own unticked box, and
 // the line saying critical alerts come whatever is ticked is gone (Harry, 15 Dec,
 // after counsel: PECR marketing needs an opt-in).
-// join-2026-12-17.1: Volunteer and Lead say the chapter (or PauseAI Global) will email
-// the person about it, so the tick is that sender's consent for those emails, stored
-// as `Intent wording` (Harry, 17 Dec, on pauseai-civicrm #1559). Every line naming what
-// a chapter receives says "the details you give on this form"; the contact line says
-// "unsubscribe" rather than "stop".
-export const CONSENT_VERSION = 'join-2026-12-17.1'
+// join-2026-12-17.2 (Harry, 17 Dec evening, on pauseai-civicrm #1559): Volunteer and
+// Lead say who will contact the person about it, the chapter by name where it is its
+// own legal entity, else "PauseAI Global's members in <country>", and the tick is that
+// sender's consent for those emails, stored as `Intent wording`. The chapter box has
+// a line under it only for an incorporated chapter, off its own site; no contact line
+// under it; the footer is a privacy policy link, or on an incorporated chapter's own
+// site, both organisations' (privacyFooter). (join-2026-12-17.1, an earlier draft of
+// this, never shipped, so it is not accepted.)
+export const CONSENT_VERSION = 'join-2026-12-17.2'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.

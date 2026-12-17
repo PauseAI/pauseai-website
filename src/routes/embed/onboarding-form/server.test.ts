@@ -769,7 +769,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(BOX_UK_YES).toBe(
-			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share the details you give on this form with PauseAI UK, a separate organisation, so they can email you.\nQuestions, or to unsubscribe: privacy@pauseai.info · Privacy policy"
+			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share the details you give on this form with PauseAI UK, a separate organisation, so they can email you."
 		)
 		const at = Date.parse(String(created()['Consent recorded at']))
 		expect(at).toBeGreaterThanOrEqual(before)
@@ -1226,30 +1226,50 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()).not.toHaveProperty('Intent wording')
 	})
 
-	it("stores the chapter's own-site wording, without 'a separate organisation'", async () => {
+	it("stores the chapter's own-site box with no line, and a Stichting chapter's Volunteer line", async () => {
 		const msgs = onboardingMessages.en
+		// pauseai.uk's own embed: no line under the box; Volunteer names PauseAI UK.
 		const box = chapterQuestion(msgs, 'box', 'United Kingdom', 'PauseAI UK', false, true, true)!
 		const boxYes = chapterShareWording(box, 'yes')
-		const plain = intentWording(
+		expect(boxYes).toBe('[ticked] Email me news, events and campaigns from PauseAI UK')
+		const ukLine = intentWording(
 			msgs,
 			{ volunteer: true, lead: false },
-			{ chapter: 'PauseAI UK', unknown: false, separate: false }
+			{ chapter: 'PauseAI UK', unknown: false, separate: true, country: 'United Kingdom' }
 		)
-		expect(boxYes).not.toContain('separate organisation')
-		expect(plain).not.toContain('separate organisation')
 		await submit({
 			...signupNothingTicked,
 			consent_shown: '1',
 			intent: 'Volunteer',
 			chapter_share: 'yes',
 			chapter_share_wording: boxYes,
-			intent_wording: plain
+			intent_wording: ukLine
 		})
 		expect(created()).toMatchObject({
 			'GDPR chapter share permission': true,
 			'GDPR chapter share wording': boxYes,
-			'Intent wording': plain
+			'Intent wording':
+				'[chosen] I want to volunteer\nPauseAI UK will contact you about volunteering.'
 		})
+		// A chapter part of Stichting PauseAI: PauseAI Global's members in the country.
+		const nlBox = chapterQuestion(msgs, 'box', 'Netherlands', 'PauseAI Netherlands', false, false)!
+		const nlLine = intentWording(
+			msgs,
+			{ volunteer: true, lead: false },
+			{ chapter: 'PauseAI Netherlands', unknown: false, separate: false, country: 'Netherlands' }
+		)
+		await submit({
+			...signupNothingTicked,
+			country: 'Netherlands',
+			consent_shown: '1',
+			intent: 'Volunteer',
+			chapter_share: 'no',
+			chapter_share_wording: chapterShareWording(nlBox, 'no'),
+			intent_wording: nlLine
+		})
+		expect(created()['Intent wording']).toBe(
+			"[chosen] I want to volunteer\nPauseAI Global's members in Netherlands will contact you about volunteering."
+		)
 	})
 
 	it('clears Intent wording when the options are shown unticked, and stamps it on the continuation', async () => {
