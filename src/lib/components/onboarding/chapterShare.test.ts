@@ -4,6 +4,7 @@ import {
 	chapterBoxContact,
 	contactText,
 	chapterName,
+	onHostSite,
 	chapterQuestion,
 	chapterShareWording,
 	inTouch,
@@ -423,6 +424,29 @@ describe('the chapter email box', () => {
 		expect(inTouch(en, 'volunteer', { chapter: 'PauseAI UK', unknown: false })).toBe(
 			"PauseAI UK will email you about volunteering. We'll pass the details you give on this form to its organisers."
 		)
+	})
+
+	it("drops it only on the host chapter's own site: the embed's ?country= picked", () => {
+		const box = (host: string, country: string) =>
+			chapterQuestion(
+				en,
+				'box',
+				country,
+				chapterName(country, [country]),
+				false,
+				true,
+				onHostSite(host, country)
+			)!.body
+		// Embed on pauseai.uk (?country=United Kingdom), UK picked: no notice.
+		expect(onHostSite('United Kingdom', 'United Kingdom')).toBe(true)
+		expect(onHostSite(' united kingdom ', 'United Kingdom')).toBe(true)
+		expect(box('United Kingdom', 'United Kingdom')).not.toContain('separate organisation')
+		// The same embed, France picked: the notice stays.
+		expect(onHostSite('United Kingdom', 'France')).toBe(false)
+		expect(box('United Kingdom', 'France')).toContain('Pause IA, a separate organisation')
+		// An embed without ?country=, and pauseai.info (no host): the notice stays.
+		expect(onHostSite('', 'United Kingdom')).toBe(false)
+		expect(box('', 'United Kingdom')).toContain('PauseAI UK, a separate organisation')
 	})
 
 	it('says unsubscribe, names the group in the launch box, and one phrase for what a chapter gets', () => {

@@ -560,10 +560,13 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   where it is not; in both cases followed by the fixed contact line "Questions, or
   to unsubscribe: privacy@pauseai.info · Privacy policy". Whether the Volunteer and Lead
   lines said "a separate organisation" isn't stored, for any chapter: the consent
-  version alone doesn't tell, and the embed drops it.
-  On a chapter's own site (the `/embed` form, `embedded`), no line says "a
-  separate organisation", as the reader is on that chapter's site already (Harry,
-  17 Dec): the box reads "We'll share the details you give on this form with
+  version alone doesn't tell, and a chapter's own site drops it.
+  On a chapter's own site, no line says "a separate organisation" for that
+  chapter, as the reader is on its site already (Harry, 17 Dec): the `/embed` form
+  whose `?country=` names the host chapter's country (pauseai.uk embeds with
+  `?country=United+Kingdom`), when the visitor picks that country (`onHostSite`).
+  An embed without `?country=`, another country picked, or pauseai.info keep it.
+  There the box reads "We'll share the details you give on this form with
   PauseAI UK so they can email you.", and Volunteer and Lead name the chapter
   alone. The server accepts either variant, as it can't tell where the form was.
   One box, one answer, covering both
@@ -704,7 +707,7 @@ to that hour after a chapter is deactivated, a form may still name it, and the
 stored wording records that faithfully.
 
 The embed shows the same form on a chapter's own site as anywhere else, except that
-no line calls a chapter "a separate organisation" there (above). Before
+the host chapter isn't called "a separate organisation" there (above). Before
 version 3 it detected the chapter's site from the iframe's referrer and required
 a "Share my details with PauseAI UK" box there; under version 3 that box would
 have recorded chapter email for everyone signing up on the chapter's site.

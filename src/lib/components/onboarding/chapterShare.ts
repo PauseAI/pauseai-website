@@ -115,7 +115,7 @@ export function chapterName(country: string, chapterCountries: readonly string[]
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
 // `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
-// the box names it as the sender and, unless `embedded`, says it is a separate
+// the box names it as the sender and, unless `embedded` (onHostSite), says it is a separate
 // organisation (Harry, 15
 // Dec). Otherwise the box calls it PauseAI's local chapter.
 export function chapterQuestion(
@@ -506,4 +506,13 @@ export function possibleIntentWordings(country: string, intent?: string): string
 	return Object.values(onboardingMessages).flatMap((msgs) =>
 		contacts.flatMap((contact) => ticks.map((ticked) => intentWording(msgs, ticked, contact)))
 	)
+}
+
+// Whether the form is on the chapter's own site for `country`: embedded by the host
+// chapter, which says its country in the embed's ?country= (`hostCountry`), and the
+// visitor picked that country. Only then is the chapter not called "a separate
+// organisation" (Harry, 17 Dec). Off the embed, or for another country, it is.
+export function onHostSite(hostCountry: string, country: string): boolean {
+	const host = hostCountry.trim().toLowerCase()
+	return host !== '' && host === country.trim().toLowerCase()
 }

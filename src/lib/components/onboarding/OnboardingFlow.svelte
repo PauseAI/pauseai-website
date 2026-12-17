@@ -30,6 +30,7 @@
 		chapterShareWording,
 		inTouch,
 		intentWording,
+		onHostSite,
 		watchChapterLookup,
 		followUp,
 		KNOWN_CHAPTERS,
@@ -96,7 +97,7 @@
 		initialChapterAnswer = null,
 		initialSource = '',
 		offerBrowse = true,
-		embedded = false,
+		hostCountry = '',
 		onSignup,
 		onRecordGone
 	}: {
@@ -126,10 +127,11 @@
 		// Whether step 1 offers to skip signing up and browse actions instead. The
 		// embed turns it off: a visitor on the host's page came there to join.
 		offerBrowse?: boolean
-		// On a chapter's own site (the /embed form): a chapter that is its own legal
-		// entity isn't called "a separate organisation", as the reader is on its site
-		// already (Harry, 17 Dec).
-		embedded?: boolean
+		// On a chapter's own site, the /embed form's ?country=: the host chapter's
+		// country. Where the visitor picks it, that chapter isn't called "a separate
+		// organisation", as they are on its site already (Harry, 17 Dec). Empty off
+		// the embed, or where the host doesn't say.
+		hostCountry?: string
 		// Called once per new signup, when the server confirms it created a record.
 		// Not called for updates to an existing record (the volunteer step, or a
 		// /subscribe continuation) nor for silently dropped spam submissions.
@@ -480,7 +482,7 @@
 					chapter,
 					chapterLookupFailed,
 					chapterIsOwnEntity(basics.country, chapterLookup),
-					embedded
+					onHostSite(hostCountry, basics.country)
 				)
 			: null
 	)
@@ -524,7 +526,7 @@
 			basics.country,
 			chapter,
 			chapterCountries !== null && !chapterLookupFailed,
-			chapterIsOwnEntity(basics.country, chapterLookup) && !embedded
+			chapterIsOwnEntity(basics.country, chapterLookup) && !onHostSite(hostCountry, basics.country)
 		)
 	)
 	// Lead path: if the country already has a chapter, offer regional/city
