@@ -336,7 +336,15 @@ export const actions: Actions = {
 		}
 		// Other updates (the volunteer step, the /subscribe continuation) already
 		// consented at the signup; require consent only there.
-		if (isSignup && !gdprAgreed && !(privacyNoticeShown && namedConsents)) {
+		// The notice alone counts only from a form under today's consent version, the
+		// one whose step 2 shows no agreement.
+		const noticeOnly = privacyNoticeShown && postedConsentVersion === CONSENT_VERSION
+		if (isSignup && !gdprAgreed && !noticeOnly) {
+			// Today's step 2 has nothing to agree to: a post missing the notice marker
+			// is from a page out of step, so ask for a reload.
+			if (postedConsentVersion === CONSENT_VERSION && !privacyNoticeShown && consentShown) {
+				return formOutdated()
+			}
 			return fail(400, { message: 'Please agree to the data processing consent to continue.' })
 		}
 
@@ -352,9 +360,7 @@ export const actions: Actions = {
 			// instead (Harry, 17 Dec; pauseai-civicrm #1559). A later step of a 17.2 form
 			// (the volunteer step, the continuation) sends neither.
 			...(gdprAgreed || !namedConsents ? { 'Data privacy policy agreed': true } : {}),
-			...(privacyNoticeShown && namedConsents && !gdprAgreed
-				? { 'Privacy notice shown': true }
-				: {})
+			...(noticeOnly && !gdprAgreed ? { 'Privacy notice shown': true } : {})
 		}
 		// Which form produced the row — provenance, so it's written once at create and
 		// never on an update, or the volunteer step (which carries no subscribe marker)

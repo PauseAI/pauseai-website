@@ -1340,12 +1340,43 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()).not.toHaveProperty('Privacy notice shown')
 		// Neither: refused. And the notice alone from an older page isn't enough.
 		createRecord.mockClear()
+		// Today's step 2 without the marker: a page out of step, asked to reload.
 		const neither = await submit({ ...noAgreement, consent_shown: '1' })
-		expect(neither.status).toBe(400)
+		expect(neither.status).toBe(409)
+		expect(neither.data?.formOutdated).toBe(true)
+		// The notice from an older consent version isn't enough either.
+		const older = await submit({
+			...noAgreement,
+			consent_version: 'join-2026-12-15.2',
+			chapter_share_wording: BOX_UK_15,
+			privacy_notice_shown: '1'
+		})
+		expect(older.status).toBe(400)
 		const legacyNoAgreement = without(noAgreement, 'consent_version')
 		const legacy = await submit({ ...legacyNoAgreement, privacy_notice_shown: '1' })
 		expect(legacy.status).toBe(400)
 		expect(createRecord).not.toHaveBeenCalled()
+		// Step 2 again after Back (an update), and a resumed signup: the notice, accepted.
+		await submit({
+			...update('tok'),
+			consent_shown: '1',
+			privacy_notice_shown: '1',
+			country: 'United Kingdom',
+			chapter_share: 'no',
+			chapter_share_wording: BOX_UK
+		})
+		expect(writtenFields(updateRecord)['Privacy notice shown']).toBe(true)
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Data privacy policy agreed')
+		const resumed = await submit({
+			...noAgreement,
+			record_id: 'recAda',
+			record_token: 'tok',
+			resumed: '1',
+			consent_shown: '1',
+			privacy_notice_shown: '1'
+		})
+		expect(resumed.status).toBeUndefined()
+		expect(writtenFields(updateRecord)['Privacy notice shown']).toBe(true)
 		// A later step of today's form (the volunteer step) sends neither.
 		await submit({ ...update('tok'), intent: 'Volunteer' })
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Data privacy policy agreed')

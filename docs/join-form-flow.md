@@ -504,8 +504,10 @@ On an update:
 
 That last guard covers those three fields and no others. `Email`, `Intent` and
 `Email subscription` are taken from the post on every call (an `Email` that changes also unticks `Verified email`; see "Email verification link"), and
-`Data privacy policy agreed` is hard-coded to `true` on every call whether or
-not the post carries `agree_gdpr`.
+`Data privacy policy agreed` is `true` on a post carrying `agree_gdpr` and on
+every post from a form before join-2026-12-17.2; step 2 of a 17.2 form writes
+`Privacy notice shown` instead, and a later step of a 17.2 form writes neither (see
+"Email consents").
 
 **The hazard that follows.** An update omitting `keep_informed` writes
 `Email subscription: false`, and nothing on the server preserves it. What
@@ -526,7 +528,8 @@ Target: base `appWPTGqZmUcs3NWu`, table `tblL1icZBhTV1gQ9o` ("Members").
 **Step 2 / browse signup / subscribe form (create):** `Full name`, `Email`,
 `Country`, `City`, `Intent`, `Signup source`, `Form version`, `Signup emails sent by`
 (`CiviCRM`), `Source page` (when resolved),
-`Email subscription` (keep_informed), `Data privacy policy agreed`,
+`Email subscription` (keep_informed), `Data privacy policy agreed` (or, from step
+2 of a join-2026-12-17.2 form, `Privacy notice shown`),
 `GDPR chapter share permission` and `GDPR chapter share wording` (cleared to
 unticked and empty in the United States), plus `Zip code` when `country` is
 `United Kingdom` and a postcode was entered (the optional step-1 UK postcode —
