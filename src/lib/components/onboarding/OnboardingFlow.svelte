@@ -29,6 +29,7 @@
 		chapterQuestion,
 		chapterShareWording,
 		inTouch,
+		intentWording,
 		watchChapterLookup,
 		followUp,
 		KNOWN_CHAPTERS,
@@ -1145,6 +1146,15 @@
 					<input type="hidden" name="urgent_alerts" value="on" />
 				{/if}
 				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+				<!-- What a Volunteer or Lead tick agreed to, as shown: the sender named in its
+				     line may email the person about it (Intent wording). -->
+				{#if !isUS && (volunteerTicked || leadTicked)}
+					<input
+						type="hidden"
+						name="intent_wording"
+						value={intentWording(msgs, { volunteer: volunteerTicked, lead: leadTicked }, contact)}
+					/>
+				{/if}
 				{#if !isContinuation}
 					<!-- This post shows the consent boxes: the server stamps its answers. -->
 					<input type="hidden" name="consent_shown" value="1" />
@@ -1208,6 +1218,16 @@
 							urgentAlerts,
 							() => (urgentAlerts = !urgentAlerts)
 						)}
+						{@render choiceBox(
+							'ob-choice-newsletter',
+							'📰',
+							msgs.onboarding_intent_newsletter_label,
+							msgs.onboarding_intent_newsletter_sub,
+							basics.newsletter,
+							() => (basics.newsletter = !basics.newsletter)
+						)}
+						<!-- Under the email boxes, not Volunteer and Lead, which aren't subscriptions. -->
+						<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
 					{/if}
 					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
@@ -1234,16 +1254,6 @@
 							}
 						)}
 					{/each}
-					{#if !isContinuation}
-						{@render choiceBox(
-							'ob-choice-newsletter',
-							'📰',
-							msgs.onboarding_intent_newsletter_label,
-							msgs.onboarding_intent_newsletter_sub,
-							basics.newsletter,
-							() => (basics.newsletter = !basics.newsletter)
-						)}
-					{/if}
 				</div>
 				{#if !isContinuation}
 					<!-- What the chapter box posts: its answer and wording. A post without
@@ -1256,7 +1266,6 @@
 					{#if chapterQ?.kind === 'none' && chapterQ.yes && launchNotice}
 						<input type="hidden" name="chapter_launch_notice" value="on" />
 					{/if}
-					<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
 					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html msgs.onboarding_privacy_notice}

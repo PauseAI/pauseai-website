@@ -45,7 +45,12 @@ export const LEGACY_FORM_VERSION = 2
 // join-2026-12-15.2: PauseAI Global's urgent alerts get their own unticked box, and
 // the line saying critical alerts come whatever is ticked is gone (Harry, 15 Dec,
 // after counsel: PECR marketing needs an opt-in).
-export const CONSENT_VERSION = 'join-2026-12-15.2'
+// join-2026-12-17.1: Volunteer and Lead say the chapter (or PauseAI Global) will email
+// the person about it, so the tick is that sender's consent for those emails, stored
+// as `Intent wording` (Harry, 17 Dec, on pauseai-civicrm #1559). Every line naming what
+// a chapter receives says "the details you give on this form"; the contact line says
+// "unsubscribe" rather than "stop".
+export const CONSENT_VERSION = 'join-2026-12-17.1'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.
@@ -56,12 +61,14 @@ export const CONSENT_VERSION = 'join-2026-12-15.2'
 // join-2026-12-14.1: today's labels and contact line, but no "a separate
 // organisation" anywhere (its box text is in retiredBoxWordings too).
 // join-2026-12-15.1: today's boxes without the urgent alerts box, and the line saying
-// PauseAI Global may send a critical alert even if nothing is ticked. Its chapter box
-// text is today's.
+// PauseAI Global may send a critical alert even if nothing is ticked.
+// join-2026-12-15.2: the urgent alerts box, before the 17 Dec rewording. Its chapter box
+// text, the same as 15.1's, is in retiredBoxWordings.
 const PAST_CONSENT_VERSIONS: readonly string[] = [
 	'join-2026-12-13.1',
 	'join-2026-12-14.1',
-	'join-2026-12-15.1'
+	'join-2026-12-15.1',
+	'join-2026-12-15.2'
 ]
 
 export function isConsentVersion(value: unknown): value is string {

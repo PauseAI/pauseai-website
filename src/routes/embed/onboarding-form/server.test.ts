@@ -34,7 +34,7 @@ vi.mock('$lib/server/nationalGroups', () => ({
 
 const { actions } = await import('./+page.server.js')
 const { TOKEN_TTL_SECONDS } = await import('$lib/server/onboardingContinuation')
-const { chapterQuestion, chapterShareWording } =
+const { chapterQuestion, chapterShareWording, intentWording } =
 	await import('$lib/components/onboarding/chapterShare')
 const { CONSENT_VERSION, FORM_VERSION, LEGACY_FORM_VERSION, signupSource } =
 	await import('$lib/components/onboarding/options')
@@ -766,7 +766,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			'Consent version': `${CONSENT_VERSION}/join`
 		})
 		expect(BOX_UK_YES).toBe(
-			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share your name, email and location with PauseAI UK, a separate organisation, so they can email you.\nQuestions, or to stop: privacy@pauseai.info · Privacy policy"
+			"[ticked] Email me news, events and campaigns from PauseAI UK\nWe'll share the details you give on this form with PauseAI UK, a separate organisation, so they can email you.\nQuestions, or to unsubscribe: privacy@pauseai.info · Privacy policy"
 		)
 		const at = Date.parse(String(created()['Consent recorded at']))
 		expect(at).toBeGreaterThanOrEqual(before)
@@ -1179,6 +1179,38 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			Intent: 'Act now',
 			Country: 'United Kingdom'
 		})
+	})
+
+	it('stores what a Volunteer or Lead tick agreed to as Intent wording, only a line the form shows', async () => {
+		const uk = { chapter: 'PauseAI UK', unknown: false, separate: true }
+		const shown = intentWording(onboardingMessages.en, { volunteer: true, lead: false }, uk)
+		const first = await submit({
+			...signupNothingTicked,
+			intent: 'Volunteer',
+			intent_wording: shown
+		})
+		expect(first.status).toBeUndefined()
+		expect(created()['Intent wording']).toBe(shown)
+		// The same in another language.
+		const fr = intentWording(onboardingMessages.fr, { volunteer: true, lead: true }, uk)
+		await submit({ ...signupNothingTicked, intent: 'Lead', intent_wording: fr })
+		expect(created()['Intent wording']).toBe(fr)
+		// A line no form shows, or one from an older form's id, is refused as outdated.
+		createRecord.mockClear()
+		for (const bad of [
+			{ intent_wording: '[chosen] I want to volunteer\nAnything at all.' },
+			{ intent_wording: shown, consent_version: 'join-2026-12-15.2' }
+		]) {
+			const refused = await submit({ ...signupNothingTicked, intent: 'Volunteer', ...bad })
+			expect(refused.status).toBe(409)
+			expect(refused.data?.formOutdated).toBe(true)
+		}
+		expect(createRecord).not.toHaveBeenCalled()
+		// Without Volunteer or Lead, or without a posted line, nothing is stored.
+		await submit({ ...signup, intent_wording: shown })
+		expect(created()).not.toHaveProperty('Intent wording')
+		await submit({ ...signupNothingTicked, intent: 'Volunteer' })
+		expect(created()).not.toHaveProperty('Intent wording')
 	})
 
 	it("records PauseAI Global's urgent alerts as their own opt-in, from the forms that show the box", async () => {

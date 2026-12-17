@@ -30,9 +30,17 @@ import { subscribeToSubstackNewsletter } from '$lib/server/substack'
 import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/server/memberCrm'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
-import { offersLaunchNotice, possibleWordings } from '$lib/components/onboarding/chapterShare'
+import {
+	offersLaunchNotice,
+	possibleIntentWordings,
+	possibleWordings
+} from '$lib/components/onboarding/chapterShare'
 import { onboardingMessages } from '$lib/components/onboarding/messages'
-import { consentVersionFor, type ConsentForm } from '$lib/components/onboarding/options'
+import {
+	CONSENT_VERSION,
+	consentVersionFor,
+	type ConsentForm
+} from '$lib/components/onboarding/options'
 import {
 	COUNTRIES,
 	DISCOVERY_OPTIONS,
@@ -591,6 +599,27 @@ export const actions: Actions = {
 			// these fields only for a contact already on version 3, and on Airtable it is
 			// stamped only then (rowFollowsNamedConsents).
 			if (!browseHeld) fields['Form version'] = FORM_VERSION
+		}
+		// What a Volunteer or Lead tick agreed to (Intent wording): the sender its line
+		// names may email the person about it. Only a form under today's consent version
+		// posts it, and only with Volunteer or Lead; it must be a line that form shows
+		// for the country (possibleIntentWordings), or the page is out of date. A post
+		// without it (an older form, the volunteer step's repost) leaves the stored one.
+		const postedIntentWording = getString(data, 'intent_wording').replace(/\r\n?/g, '\n')
+		if (
+			namedConsents &&
+			rowFollowsNamedConsents &&
+			postedIntentWording !== '' &&
+			(intent === 'Volunteer' || intent === 'Lead')
+		) {
+			if (
+				postedConsentVersion !== CONSENT_VERSION ||
+				postedIntentWording.length > MAX_WORDING_LENGTH ||
+				!possibleIntentWordings(chapterCountry).includes(postedIntentWording)
+			) {
+				return formOutdated()
+			}
+			fields['Intent wording'] = postedIntentWording
 		}
 		// The box in the chapter's place where the country has no chapter yet: one
 		// email from PauseAI Global when a chapter starts there. Only from a post that

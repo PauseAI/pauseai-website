@@ -437,3 +437,50 @@ export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): (
 		clearTimeout(timer)
 	}
 }
+
+// What a Volunteer or Lead tick agreed to, stored as `Intent wording` (CONSENT_VERSION
+// join-2026-12-17.1, pauseai-civicrm #1559): for each option ticked, in the form's
+// order, "[chosen] <label>" and its sub-line (inTouch) on the next line. The sub-line
+// names the chapter that will email the person about it, so the CRM reads the tick as
+// that chapter's consent for those emails. Empty when neither is ticked.
+export function intentWording(
+	msgs: OnboardingMessages,
+	ticked: { volunteer: boolean; lead: boolean },
+	contact: FollowUp
+): string {
+	const options = [
+		{ key: 'volunteer' as const, label: msgs.onboarding_intent_volunteer_label },
+		{ key: 'lead' as const, label: msgs.onboarding_intent_lead_label }
+	]
+	return options
+		.filter(({ key }) => ticked[key])
+		.map(({ key, label }) => `${CHOSEN_PREFIX}${label}\n${inTouch(msgs, key, contact)}`)
+		.join('\n')
+}
+
+// Every Intent wording a current form can post for `country`, in each locale, as
+// possibleWordings does for the chapter box: the chapter named as the form names it,
+// as its own legal entity or not, the line for a list that could not be read, and
+// PauseAI Global's. The server stores a posted Intent wording only if it is one of these.
+export function possibleIntentWordings(country: string): string[] {
+	const named = chapterName(country, [country])
+	const contacts: FollowUp[] = [
+		{ chapter: null, unknown: false },
+		{ chapter: null, unknown: true },
+		...(named
+			? (isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => ({
+					chapter: named,
+					unknown: false,
+					separate
+				}))
+			: [])
+	]
+	const ticks = [
+		{ volunteer: true, lead: false },
+		{ volunteer: false, lead: true },
+		{ volunteer: true, lead: true }
+	]
+	return Object.values(onboardingMessages).flatMap((msgs) =>
+		contacts.flatMap((contact) => ticks.map((ticked) => intentWording(msgs, ticked, contact)))
+	)
+}
