@@ -10,15 +10,21 @@
 
 	let { nationalGroups = $bindable([]) }: Props = $props()
 
+	let failed = $state(false)
+
 	onMount(async () => {
 		if (nationalGroups.length === 0) {
-			nationalGroups = await fetchNationalGroups()
+			const groups = await fetchNationalGroups()
+			if (groups) nationalGroups = groups
+			else failed = true
 		}
 	})
 </script>
 
 <section data-pagefind-ignore>
-	{#if nationalGroups.length === 0}
+	{#if failed}
+		<p>We couldn't load the list of national groups just now.</p>
+	{:else if nationalGroups.length === 0}
 		<p>Loading national groups...</p>
 	{:else}
 		<ul class="national-groups">

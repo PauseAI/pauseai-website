@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { designCountry, designValues, newDesign, withChapter } from './designState'
+import { setChapters, toChapters } from '$lib/materials/chapters'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
+
+setChapters(toChapters(NATIONAL_GROUPS))
 
 describe('withChapter', () => {
 	it("switches untouched defaults to the new chapter's", () => {

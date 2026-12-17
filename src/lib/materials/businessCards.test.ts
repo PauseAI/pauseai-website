@@ -19,9 +19,12 @@ import {
 } from './businessCards'
 import { CARD_FONT_FACES, cardFontCss } from './cardFonts'
 import { BODY_FAMILY, CANVAS_FONTS, HEADLINE_FAMILY } from './canvasFonts'
-import { getChapter, GLOBAL_CHAPTER, printableLink } from './chapters'
+import { getChapter, GLOBAL_CHAPTER, printableLink, setChapters, toChapters } from './chapters'
+import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
 import { CARD_FORMATS, getCardFormat, renderSize } from './formats'
 import type { Values } from './templates'
+
+setChapters(toChapters(NATIONAL_GROUPS))
 
 // Condensed bold is narrower than the slab, so the fake widths roughly follow the real faces.
 const WIDTH: Record<string, number> = { display: 0.45, displayLight: 0.42, bodyLight: 0.55 }

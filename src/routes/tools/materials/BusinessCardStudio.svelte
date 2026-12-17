@@ -16,7 +16,7 @@
 	} from '$lib/materials/businessCards'
 	import { CARD_FONT_FACES } from '$lib/materials/cardFonts'
 	import { cardPreviewCanvas, renderCardFace } from '$lib/materials/cardRender'
-	import { CHAPTER_CHOICES, chapterName, getChapter } from '$lib/materials/chapters'
+	import { chapterChoices, chapterName, getChapter } from '$lib/materials/chapters'
 	import { downloadCanvasPdf, downloadCanvasPng, exportFilename } from '$lib/materials/export'
 	import {
 		BLEED_MM,
@@ -208,7 +208,7 @@
 		<ControlsSection heading="2. Country">
 			<label class="tool-label" for="card-chapter">Which PauseAI is it for?</label>
 			<select id="card-chapter" class="tool-select" bind:value={chapterId}>
-				{#each CHAPTER_CHOICES as c (c.id)}
+				{#each chapterChoices() as c (c.id)}
 					<option value={c.id}>{c.label}</option>
 				{/each}
 			</select>

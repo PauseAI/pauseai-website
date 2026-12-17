@@ -2,7 +2,7 @@ import type { Entry } from '$lib/clients/luma/types/calendar/get-items'
 import type { DescriptivePost } from '$lib/types'
 import { eventUrl, lumaKey } from '$lib/upcomingEvents'
 import { isListedLumaEvent } from '$lib/usLumaEvents'
-import { lumaCountryCode } from '$lib/chapterCountries'
+import { chapterCountries, lumaCountryCode, type ChapterCountries } from '$lib/chapterCountries'
 import { ONLINE } from '$lib/eventCountries'
 
 /** One row in the past events list on /events: one of our event pages, or an event only on Luma */
@@ -64,13 +64,18 @@ function dateParts(
  * A past Luma protest's country: from its address, else its chapter calendar's. Without either: Online when it has
  * no address, or no country (All countries only) when its address doesn't say
  */
-function lumaCountries(event: Entry['event']): string[] {
-	const code = lumaCountryCode({ event })
+function lumaCountries(event: Entry['event'], countries: ChapterCountries): string[] {
+	const code = lumaCountryCode({ event }, countries)
 	if (code) return [code]
 	return event.geo_address_info ? [] : [ONLINE]
 }
 
-export function lumaRow(entry: Pick<Entry, 'event'>): PastEventRow {
+export const NO_CHAPTERS = chapterCountries([])
+
+export function lumaRow(
+	entry: Pick<Entry, 'event'>,
+	countries: ChapterCountries = NO_CHAPTERS
+): PastEventRow {
 	const { event } = entry
 	const start = new Date(event.start_at)
 	const numeric = dateParts(start, event.timezone, '2-digit')
@@ -81,7 +86,7 @@ export function lumaRow(entry: Pick<Entry, 'event'>): PastEventRow {
 		start: `${numeric.year}-${numeric.month}-${numeric.day}`,
 		dates: `${Number(named.day)} ${named.month} ${named.year}`,
 		place: event.geo_address_info?.city || undefined,
-		countries: lumaCountries(event),
+		countries: lumaCountries(event, countries),
 		onLuma: true
 	}
 }
@@ -105,6 +110,8 @@ function pageRow(post: DescriptivePost): PastEventRow {
 export function mergePastEvents(
 	pages: DescriptivePost[],
 	lumaEntries: (Pick<Entry, 'event' | 'tags'> & Partial<Pick<Entry, 'calendar' | 'hosts'>>)[],
+	/** Our chapters, whose calendars give their events a country */
+	countries: ChapterCountries,
 	/** Every event page, past or not, so a Luma event an upcoming page covers isn't listed either */
 	allPages: DescriptivePost[] = pages
 ): PastEventRow[] {
@@ -130,7 +137,7 @@ export function mergePastEvents(
 		.filter((entry) => !covered.has(lumaKey(entry.event.url)))
 		// One event can sit on several calendars (a chapter's and PauseAI's)
 		.filter(firstOf((entry) => entry.event.api_id || lumaKey(entry.event.url)))
-		.map((entry) => ({ calendar: entry.event.calendar_api_id, row: lumaRow(entry) }))
+		.map((entry) => ({ calendar: entry.event.calendar_api_id, row: lumaRow(entry, countries) }))
 		.filter(({ row }) => !sameDayAndPlace(row))
 		// Or be entered twice, on different calendars: same day, same town. Two protests on one calendar both stay.
 		.filter(onceAcrossCalendars())

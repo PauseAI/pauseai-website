@@ -35,7 +35,7 @@
 
 	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
 	// between deploys. /api/calendar is a function that reads PauseAI's and every chapter's Luma calendar (cached
-	// for an hour); the communities map asks for the same 30 days.
+	// for an hour); the communities map draws the events this read gives (onload).
 	let allEvents = $state<Event[] | null>(null)
 	// On /events: the next 30 days in the chosen country, or its next 5 events if that's more. Elsewhere (the
 	// communities page) the list is the next 30 days, as asked of the API.

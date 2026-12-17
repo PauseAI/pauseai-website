@@ -126,6 +126,15 @@ export type NationalGroup = {
 	public: boolean
 	// CiviCRM's "Own legal entity", once the chapter directory serves it.
 	ownLegalEntity?: boolean
+	/** ISO 3166-1 alpha-2 codes of the countries the chapter covers: usually one, at times none */
+	countryCodes: string[]
+	/** The chapter's point on the /communities map; both absent until the CRM has looked it up */
+	lat?: number
+	lon?: number
+	/** The country's own name (Deutschland), when it has a single one that differs from the English */
+	countryLocal?: string
+	/** The chapter's Luma calendar (cal-…), which the site reads its events from */
+	lumaCalendarId?: string
 } & Record<NationalGroupLink, string | undefined>
 
 export type NationalGroupLink =

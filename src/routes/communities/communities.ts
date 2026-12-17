@@ -1,13 +1,9 @@
-import type { StrictPost } from '$lib/types'
+import type { NationalGroup, StrictPost } from '$lib/types'
 import escape from 'escape-html'
-import type { ChatLink } from '$lib/chapterChatLinks'
+import { chatLinksOf, type ChatLink } from '$lib/chapterChatLinks'
+import { chapterForCountry, chapterLink, listedChapters } from '$lib/nationalGroups'
 import adjacentCommunitiesJson from './adjacent-communities.json'
 import pauseAICommunitiesJson from './pauseai-communities.json'
-import nationalChaptersJson from '$lib/data/national-chapters.json'
-
-export type CommunitiesConfiguration = {
-	communities: RawCommunity[]
-}
 
 type RawCommunity = {
 	name: string
@@ -15,15 +11,23 @@ type RawCommunity = {
 	lon: number
 	/** Empty local-community links fall back to the parent national chapter, then to PauseAI Global's Discord */
 	link: string
+	/** The country of the national chapter a local community belongs to, in any spelling countryCode knows */
 	parent_name?: string
-	country_local?: string
-	/** Chat groups shown next to the main link, e.g. one per language; filled by the chapter sync */
-	chatLinks?: ChatLink[]
 }
 
-export type Community = RawCommunity & {
+export type Community = {
+	name: string
+	/** Absent for a national chapter the CRM has no map point for yet: listed, but not on the map */
+	lat?: number
+	lon?: number
+	link: string
 	type: 'local' | 'national' | 'adjacent'
+	/** A local community's national chapter, or the country it names when there is none */
 	country?: string
+	countryLocal?: string
+	/** Chat groups shown next to the main link, e.g. one per language */
+	chatLinks?: ChatLink[]
+	image?: string
 }
 
 export const communitiesMeta: StrictPost = {
@@ -38,45 +42,16 @@ export const communitiesMeta: StrictPost = {
 // there directly. PauseAI Global's own Discord invite.
 const GLOBAL_DISCORD_URL = 'https://discord.gg/CR5u5BTBwy'
 
-const LINK_PLACEHOLDERS = {
+const LINK_PLACEHOLDERS: Record<string, string> = {
 	$$DISCORD_GERMANY$$: 'https://discord.gg/VuVVyJQ37M',
 	$$WHATSAPP_ITALY$$: 'https://chat.whatsapp.com/Cue9aeK6kpJFoDxT3xV9Zx',
 	$$WEBSITE_US$$: 'https://www.pauseai-us.org/local-groups/'
 }
 
-const pauseAICommunities: Community[] = (
-	pauseAICommunitiesJson satisfies CommunitiesConfiguration
-).communities.map((c) => ({
-	...c,
-	type: 'local',
-	country:
-		nationalChaptersJson.communities.find((n) => c.parent_name?.includes(n.name))?.name || undefined // Use undefined instead of null
-}))
+const localCommunities: RawCommunity[] = pauseAICommunitiesJson.communities
+const adjacentCommunities: RawCommunity[] = adjacentCommunitiesJson.communities
 
-const adjacentCommunities: Community[] = (
-	adjacentCommunitiesJson satisfies CommunitiesConfiguration
-).communities.map((c) => ({ ...c, type: 'adjacent' }))
-
-const nationalChapters: Community[] = (
-	nationalChaptersJson satisfies CommunitiesConfiguration
-).communities.map((c) => ({
-	...c,
-	type: 'national',
-	link: c.link // Ensure the link is passed through
-}))
-
-/**
- * Where a local community's empty link points: the parent national chapter first,
- * PauseAI Global's Discord when there is no chapter with a link of its own.
- * National and adjacent communities keep their own (possibly empty) link.
- */
-function resolveLink(community: Community): string {
-	if (community.link.length > 0 || community.type !== 'local') return community.link
-	const parent = nationalChapters.find((n) => community.parent_name?.includes(n.name))
-	return parent?.link.length ? parent.link : GLOBAL_DISCORD_URL
-}
-
-for (const community of [...adjacentCommunities, ...pauseAICommunities, ...nationalChapters]) {
+for (const community of [...adjacentCommunities, ...localCommunities]) {
 	if (!(
 		community.link.startsWith('http') ||
 		community.link.startsWith('mailto') ||
@@ -85,22 +60,68 @@ for (const community of [...adjacentCommunities, ...pauseAICommunities, ...natio
 	)) {
 		throw Error('Invalid link for community: ' + community.name)
 	}
-	for (const chatLink of community.chatLinks ?? []) {
-		if (!chatLink.url.startsWith('https://') || chatLink.label.trim().length === 0) {
-			throw Error('Invalid chat link for community: ' + community.name)
-		}
+}
+
+function nationalCommunity(group: NationalGroup): Community {
+	return {
+		name: group.name,
+		lat: group.lat,
+		lon: group.lon,
+		link: chapterLink(group),
+		type: 'national',
+		countryLocal: group.countryLocal,
+		chatLinks: chatLinksOf(group),
+		image: group.image
 	}
 }
 
-/** All communities, PauseAI communities last to render them on top */
-export const communities: Community[] = [
-	...adjacentCommunities.sort((a, b) => b.lat - a.lat),
-	...pauseAICommunities.sort((a, b) => b.lat - a.lat),
-	...nationalChapters.sort((a, b) => b.lat - a.lat)
-].map((community) => ({
-	...community,
-	link: (LINK_PLACEHOLDERS as Record<string, string>)[community.link] || resolveLink(community)
-}))
+/** Northernmost first; those without a map point last */
+const byLatitude = (communities: Community[]) =>
+	communities.sort((a, b) => (b.lat ?? -Infinity) - (a.lat ?? -Infinity))
+
+/**
+ * Every community, PauseAI communities last to render them on top. A local community whose link is
+ * empty points to its national chapter's link, else to PauseAI Global's Discord. With no chapters
+ * (a build without the list), the local and adjacent communities are all there is.
+ */
+export function buildCommunities(groups: NationalGroup[]): Community[] {
+	const listed = listedChapters(groups)
+	const locals = localCommunities.map((community): Community => {
+		const parent = community.parent_name
+			? chapterForCountry(listed, community.parent_name)
+			: undefined
+		const parentLink = parent ? chapterLink(parent) : ''
+		return {
+			...community,
+			type: 'local',
+			country: parent?.name ?? community.parent_name,
+			link: LINK_PLACEHOLDERS[community.link] || community.link || parentLink || GLOBAL_DISCORD_URL
+		}
+	})
+	const adjacent = adjacentCommunities.map((community): Community => ({
+		...community,
+		type: 'adjacent',
+		link: LINK_PLACEHOLDERS[community.link] || community.link
+	}))
+	return [
+		...byLatitude(adjacent),
+		...byLatitude(locals),
+		...byLatitude(listed.map(nationalCommunity))
+	]
+}
+
+/**
+ * The communities after the browser read the chapter list again, or null when the page should keep
+ * the ones it has: the read failed, or nothing changed.
+ */
+export function refreshCommunities(
+	current: Community[],
+	groups: NationalGroup[] | null
+): Community[] | null {
+	if (!groups) return null
+	const communities = buildCommunities(groups)
+	return JSON.stringify(communities) === JSON.stringify(current) ? null : communities
+}
 
 /** The chat platform a chat link is on, from its URL, or undefined if it isn't a known one */
 export function chatPlatform(chatLink: ChatLink): 'KakaoTalk' | undefined {

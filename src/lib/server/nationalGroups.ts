@@ -5,19 +5,25 @@
 // mount (the CDN absorbs most of those), and the onboarding emails read it on every render.
 import type { NationalGroup } from '$lib/types.js'
 import { callCrmRows, failureDetails, isRow } from '$lib/server/crmIntake'
-import { dev } from '$app/environment'
+import { building, dev } from '$app/environment'
+import { error } from '@sveltejs/kit'
+import { BUILD_FAILURE } from '$lib/buildFailure.js'
+import { GLOBAL_CALENDAR_ID } from '$lib/clients/luma/calendar'
+import { listedChapters } from '$lib/nationalGroups'
+import { SENTRY_ENVIRONMENT } from '$lib/sentry'
 import { flushReports, reportError, reportMessage } from '$lib/server/sentry'
 import { readLastGood, saveLastGood } from '$lib/server/lastGood'
 
 const TTL_MS = 10 * 60 * 1000
-// After a failed read, the last good list (or none) is served this long before
-// trying again, so an outage costs one read a minute.
-const RETRY_AFTER_FAILURE_MS = 60 * 1000
+/**
+ * After a failed read, the last good list (or none) is served this long before trying again, so
+ * an outage costs one read a minute. Answers made without the list are cached this long.
+ */
+export const RETRY_AFTER_FAILURE_SECONDS = 60
+const RETRY_AFTER_FAILURE_MS = RETRY_AFTER_FAILURE_SECONDS * 1000
 // The first failed read of an outage is reported at once, then at most this often.
 const REPORT_FAILING_EVERY_MS = 60 * 60 * 1000
 const TIMEOUT_MS = 5000
-// The welcome render waits CHAPTER_READ_TIMEOUT_MS (onboardingEmail/chapter.ts) for the
-// whole read, so after a fast CRM failure the stored copy must still arrive inside that.
 const STORED_COPY_TIMEOUT_MS = 1000
 const STORED_COPY = 'chapters'
 
@@ -26,12 +32,69 @@ const FALLBACK_ROWS: Record<string, unknown>[] = [
 	{
 		country: '[FALLBACK DATA] Example Group 1',
 		website_email: 'fall.mcback@example.com',
-		website: 'http://example.com'
+		website: 'http://example.com',
+		country_codes: ['NL'],
+		lat: 52.24,
+		lon: 5.53,
+		country_local: 'Voorbeeldland',
+		luma_calendar_id: null
 	},
-	{ country: '[FALLBACK DATA] Example Group 2' }
+	{ country: '[FALLBACK DATA] Example Group 2', country_codes: ['DE'], lat: 51.16, lon: 10.45 },
+	{
+		country: '[FALLBACK DATA] Example Group 3',
+		website_email: 'example3@example.com',
+		kakaotalk_ko: 'https://example.com/chat-ko',
+		kakaotalk_en: 'https://example.com/chat-en',
+		country_codes: ['KR'],
+		lat: 36.64,
+		lon: 127.7,
+		country_local: '예시'
+	},
+	{
+		country: '[FALLBACK DATA] Example Group 4 (not on the map)',
+		discord: 'https://discord.gg/example',
+		country_codes: ['CA'],
+		lat: null,
+		lon: null
+	},
+	{
+		country: '[FALLBACK DATA] Example Group 5 (left out, US)',
+		website: 'https://example.com/us',
+		country_codes: ['US'],
+		lat: 39.78,
+		lon: -100.45
+	}
 ]
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+const COUNTRY_CODE = /^[A-Z]{2}$/
+// The calendar id goes into Luma API URLs.
+const LUMA_CALENDAR_ID = /^cal-[A-Za-z0-9]+$/
+
+const countryCodesOf = (value: unknown): string[] =>
+	Array.isArray(value) ? value.filter((code): code is string => COUNTRY_CODE.test(text(code))) : []
+
+/**
+ * A chapter's own Luma calendar. PauseAI's calendar is never one: its events would count under
+ * that chapter's country.
+ */
+function calendarIdOf(value: unknown): string | undefined {
+	const id = text(value)
+	return LUMA_CALENDAR_ID.test(id) && id !== GLOBAL_CALENDAR_ID ? id : undefined
+}
+
+const coordinate = (value: unknown, limit: number): number | undefined =>
+	typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit
+		? value
+		: undefined
+
+/** A map point, or none without both coordinates */
+function mapPoint(point: { lat?: unknown; lon?: unknown }): { lat?: number; lon?: number } {
+	const lat = coordinate(point.lat, 90)
+	const lon = coordinate(point.lon, 180)
+	return lat !== undefined && lon !== undefined ? { lat, lon } : {}
+}
 
 /**
  * One publicList row. The CRM has no public chapter id, so the country stands in for one.
@@ -61,7 +124,11 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		public: true,
 		image: text(row.image) || undefined,
 		// Served once the directory has it (pauseai-civicrm #1503); absent until then.
-		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined
+		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined,
+		countryCodes: countryCodesOf(row.country_codes),
+		...mapPoint(row),
+		countryLocal: text(row.country_local) || undefined,
+		lumaCalendarId: calendarIdOf(row.luma_calendar_id)
 	}
 }
 
@@ -183,9 +250,62 @@ export async function getNationalGroups(): Promise<NationalGroup[] | null> {
 	return pending
 }
 
+const LIVE_LIST_URL = 'https://pauseai.info/api/national-groups'
+const LIVE_LIST_TIMEOUT_MS = 10_000
+
+async function liveNationalGroups(): Promise<NationalGroup[] | null> {
+	try {
+		const response = await fetch(LIVE_LIST_URL, {
+			signal: AbortSignal.timeout(LIVE_LIST_TIMEOUT_MS)
+		})
+		if (!response.ok) throw new Error(`HTTP ${response.status}`)
+		const groups: unknown = await response.json()
+		if (!Array.isArray(groups) || groups.length === 0 || !groups.every(isRow))
+			throw new Error('not a list of chapters')
+		return groups
+			.filter((group) => typeof group.name === 'string')
+			.map(({ lat, lon, ...group }) => ({
+				...(group as NationalGroup),
+				countryCodes: countryCodesOf(group.countryCodes),
+				...mapPoint({ lat, lon }),
+				lumaCalendarId: calendarIdOf(group.lumaCalendarId)
+			}))
+	} catch (error) {
+		console.error(`Reading ${LIVE_LIST_URL} failed:`, error)
+		return null
+	}
+}
+
+async function readForBuild(): Promise<NationalGroup[]> {
+	const groups = (await getNationalGroups()) ?? (await liveNationalGroups()) ?? []
+	if (listedChapters(groups).length === 0 && building && SENTRY_ENVIRONMENT === 'production') {
+		const failure = 'No national chapters to build with: neither the CRM nor pauseai.info gave any'
+		// handleHttpError in svelte.config.js fails the build once this is set, which keeps the
+		// previous deploy live.
+		Reflect.set(globalThis, BUILD_FAILURE, failure)
+		error(503, failure)
+	}
+	return groups
+}
+
+let forBuild: Promise<NationalGroup[]> | null = null
+
+/**
+ * The chapters for a page prerendered at deploy time, read once per build. A build that cannot
+ * read the CRM (an outage, or a deploy preview without CRM_URL and CRM_KEY) publishes the list
+ * pauseai.info serves now instead. Failing that too, a production build fails and any other
+ * publishes none.
+ */
+export function getNationalGroupsForBuild(): Promise<NationalGroup[]> {
+	// The dev server reads each time, so a changed chapter list shows without a restart.
+	if (!building) return readForBuild()
+	return (forBuild ??= readForBuild())
+}
+
 export function resetNationalGroupsCacheForTests(): void {
 	cached = null
 	outage = null
 	pending = null
+	forBuild = null
 	backgroundWork = Promise.resolve()
 }
