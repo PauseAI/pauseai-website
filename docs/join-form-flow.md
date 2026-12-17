@@ -559,8 +559,8 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   the details you give on this form with its organisers so they can email you."
   where it is not; in both cases followed by the fixed contact line "Questions, or
   to unsubscribe: privacy@pauseai.info · Privacy policy". Whether the Volunteer and Lead
-  lines said "a separate organisation" for a chapter the CRM marks (not the UK or
-  France, which always do) isn't stored: the consent version alone doesn't tell.
+  lines said "a separate organisation" isn't stored, for any chapter: the consent
+  version alone doesn't tell, and the embed drops it.
   On a chapter's own site (the `/embed` form, `embedded`), no line says "a
   separate organisation", as the reader is on that chapter's site already (Harry,
   17 Dec): the box reads "We'll share the details you give on this form with
@@ -703,7 +703,8 @@ that list through the CDN, which may serve it up to an hour old (the route's
 to that hour after a chapter is deactivated, a form may still name it, and the
 stored wording records that faithfully.
 
-The embed shows the same form on a chapter's own site as anywhere else. Before
+The embed shows the same form on a chapter's own site as anywhere else, except that
+no line calls a chapter "a separate organisation" there (above). Before
 version 3 it detected the chapter's site from the iframe's referrer and required
 a "Share my details with PauseAI UK" box there; under version 3 that box would
 have recorded chapter email for everyone signing up on the chapter's site.

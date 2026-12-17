@@ -115,7 +115,8 @@ export function chapterName(country: string, chapterCountries: readonly string[]
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
 // `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity), so
-// the box names it as the sender and says it is a separate organisation (Harry, 15
+// the box names it as the sender and, unless `embedded`, says it is a separate
+// organisation (Harry, 15
 // Dec). Otherwise the box calls it PauseAI's local chapter.
 export function chapterQuestion(
 	msgs: OnboardingMessages,
