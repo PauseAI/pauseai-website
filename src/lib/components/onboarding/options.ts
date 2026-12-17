@@ -47,14 +47,15 @@ export const LEGACY_FORM_VERSION = 2
 // after counsel: PECR marketing needs an opt-in).
 // join-2026-12-17.2 (Harry, 17 Dec evening, on pauseai-civicrm #1559): Volunteer and
 // Lead say who will contact the person about it, the chapter by name where it is its
-// own legal entity, else "PauseAI Global's members in <country>", and the tick is that
+// own legal entity, else "PauseAI Global's members in the selected country (<country>)", and the tick is that
 // sender's consent for those emails, stored as `Intent wording`. The chapter box has
 // a line under it only for an incorporated chapter, off its own site; no contact line
 // under it; the footer is a privacy policy link, or on an incorporated chapter's own
-// site, both organisations' (privacyFooter). With it (Harry's addenda, 17 Dec): the
+// site, when the details go to the chapter (its box, Volunteer or Lead ticked), both
+// organisations' (privacyFooter). With it (Harry's addenda, 17 Dec): the
 // launch box line without "once", and no hedged Volunteer or Lead line or "list could
 // not be loaded" note, as the form holds the signup until the list loads. Final from
-// b8318098's follow-up; join-2026-12-17.1 and earlier drafts of 17.2 never shipped
+// abf499f9's follow-up; join-2026-12-17.1 and earlier drafts of 17.2 never shipped
 // to production, so only the final text is accepted under it.
 export const CONSENT_VERSION = 'join-2026-12-17.2'
 // A bump also drops any Volunteer or Lead request a signup in progress made under

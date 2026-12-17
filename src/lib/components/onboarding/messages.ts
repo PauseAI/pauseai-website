@@ -682,11 +682,9 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_btn_browse: string
 	onboarding_browse_helper: string
 	onboarding_step2_heading: string
-	// HTML. Step 2's Privacy Policy line: submitting is the agreement, so no box is
-	// required.
-	// The footer: a link to the privacy policy. On a chapter's own site for that
-	// chapter, when it is its own legal entity, onboarding_joint_privacy instead (Harry,
-	// 17 Dec): `chapterLink` is the chapter's name, linked to its privacy policy where
+	// HTML. Step 2's footer: a link to the privacy policy. On a chapter's own site for
+	// that chapter, when it is its own legal entity and the details go to it (its box,
+	// Volunteer or Lead ticked), onboarding_joint_privacy instead (Harry, 17 Dec): `chapterLink` is the chapter's name, linked to its privacy policy where
 	// known (CHAPTER_PRIVACY_URLS).
 	onboarding_privacy_notice: string
 	onboarding_joint_privacy: (chapter: string, chapterLink: string) => string

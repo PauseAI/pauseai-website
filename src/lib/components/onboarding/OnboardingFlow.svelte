@@ -551,6 +551,14 @@
 	// Volunteer or Lead ticked while who follows up isn't known (the list loading or
 	// unreadable, as on the /subscribe continuation, which asks no chapter box): the
 	// submit waits, as their line can't say who will contact the person yet.
+	// Whether this post's details go to the chapter: its box ticked (or a stored Yes
+	// where the box isn't asked), or Volunteer or Lead where an incorporated chapter
+	// follows up. On its own site the footer then names both (privacyFooter).
+	const sharesWithChapter = $derived(
+		answerForCountry === 'yes' ||
+			(!askChapter && rowAnswer === 'yes') ||
+			((volunteerTicked || leadTicked) && !!contact.chapter)
+	)
 	const intentWaitsForList = $derived(
 		asksChapterQuestion(basics.country) && contact.unknown && (volunteerTicked || leadTicked)
 	)
@@ -1311,7 +1319,7 @@
 							chapter,
 							chapterIsOwnEntity(basics.country, chapterLookup),
 							onHostSite(hostCountry, basics.country),
-							answerForCountry === 'yes' || volunteerTicked || leadTicked
+							sharesWithChapter
 						)}
 					</p>
 				{:else}

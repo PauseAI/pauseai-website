@@ -592,28 +592,27 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
 - **The Substack:** "Subscribe to PauseAI Global's Substack" (`newsletter`), right
   after the urgent alerts box. "You can unsubscribe from any of these at any time."
   follows it, above Volunteer and Lead, which aren't subscriptions.
-- **Volunteer and Lead:** each option's line names who will contact the person
-  about it (Harry, 17 Dec evening): an incorporated chapter by name ("PauseAI UK
-  will contact you about volunteering." / "… about leading or starting a local
-  group."), a chapter part of Stichting PauseAI as "PauseAI Global's members in
-  the selected country (Sweden) will contact you about …" (the country as posted in `Country`), and
-  "PauseAI Global will contact you about volunteering." / "… about leading." where
-  there is no chapter. The tick is that sender's consent for those emails; the
+- **Volunteer and Lead:** each option's line names who will contact the person about
+  it (Harry, 17 Dec evening): an incorporated chapter by name ("PauseAI UK will
+  contact you about volunteering." / "… about leading or starting a local group."),
+  a chapter part of Stichting PauseAI as "PauseAI Global's members in the selected
+  country (Sweden) will contact you about …" (the country as posted in `Country`),
+  and "PauseAI Global will contact you about volunteering." / "… about leading."
+  where there is no chapter. The tick is that sender's consent for those emails; the
   chapter's own box stays for everything else. Step 2 and the `/subscribe`
   continuation post what was shown as `intent_wording`: for each option ticked,
   `[chosen] <label>` and its line on the next. The server stores it as `Intent
 wording` only with Volunteer or Lead, from a form under today's consent version,
   and only if it is a line a form shows for the country (`possibleIntentWordings`);
   anything else is the 409 of an outdated form. The line must match the options
-  ticked. A post that showed the options with neither ticked clears it; one
-  without it (an older form, the volunteer step) leaves the stored one. A
-  continuation storing it is stamped with today's `Consent version`
-  (`/continuation`) and time.
+  ticked. A post that showed the options with neither ticked clears it; one without
+  it (an older form, the volunteer step) leaves the stored one. A continuation
+  storing it is stamped with today's `Consent version` (`/continuation`) and time.
 - **The footer** (instead of "By submitting you agree to our Privacy Policy"): a
   "Privacy policy" link, or on an incorporated chapter's own site, "PauseAI UK and
   PauseAI Global hold your details together. Privacy: PauseAI UK · PauseAI Global",
-  linking each one's policy, when the details go to the chapter (its box, Volunteer or
-  Lead ticked) (`privacyFooter`, `CHAPTER_PRIVACY_URLS`).
+  linking each one's policy, when the details go to the chapter: its box, Volunteer
+  or Lead ticked (`privacyFooter`, `CHAPTER_PRIVACY_URLS`).
 
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated
