@@ -613,6 +613,11 @@ wording` only with Volunteer or Lead, from a form under today's consent version,
   PauseAI Global hold your details together. Privacy: PauseAI UK · PauseAI Global",
   linking each one's policy, when the details go to the chapter: its box, Volunteer
   or Lead ticked (`privacyFooter`, `CHAPTER_PRIVACY_URLS`).
+  Step 2 asks no agreement, so it posts `privacy_notice_shown=1` and the record
+  gets `Privacy notice shown` rather than `Data privacy policy agreed` (Harry, 17
+  Dec). The browse card's checkbox and `/subscribe` ("By signing up you agree…")
+  still record agreement; older pages' `agree_gdpr` stays accepted, and a later step
+  of a join-2026-12-17.2 form sends neither.
 
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated

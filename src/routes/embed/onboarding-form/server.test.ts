@@ -1326,6 +1326,32 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
 	})
 
+	it('records that step 2 showed the privacy notice, not that it was agreed (Harry, 17 Dec)', async () => {
+		const without = (fields: Record<string, string>, name: string) =>
+			Object.fromEntries(Object.entries(fields).filter(([key]) => key !== name))
+		const noAgreement = without(signup, 'agree_gdpr')
+		// Step 2 of today's form: the notice shown, no agreement claimed.
+		await submit({ ...noAgreement, consent_shown: '1', privacy_notice_shown: '1' })
+		expect(created()['Privacy notice shown']).toBe(true)
+		expect(created()).not.toHaveProperty('Data privacy policy agreed')
+		// The browse card's checkbox and /subscribe ask for agreement: still recorded so.
+		await submit({ ...signup, consent_shown: '1' })
+		expect(created()['Data privacy policy agreed']).toBe(true)
+		expect(created()).not.toHaveProperty('Privacy notice shown')
+		// Neither: refused. And the notice alone from an older page isn't enough.
+		createRecord.mockClear()
+		const neither = await submit({ ...noAgreement, consent_shown: '1' })
+		expect(neither.status).toBe(400)
+		const legacyNoAgreement = without(noAgreement, 'consent_version')
+		const legacy = await submit({ ...legacyNoAgreement, privacy_notice_shown: '1' })
+		expect(legacy.status).toBe(400)
+		expect(createRecord).not.toHaveBeenCalled()
+		// A later step of today's form (the volunteer step) sends neither.
+		await submit({ ...update('tok'), intent: 'Volunteer' })
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Data privacy policy agreed')
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Privacy notice shown')
+	})
+
 	it("records PauseAI Global's urgent alerts as their own opt-in, from the forms that show the box", async () => {
 		// Ticked: its own field, true; and it counts as a box ticked.
 		await submit({ ...signupNothingTicked, consent_shown: '1', urgent_alerts: 'on' })

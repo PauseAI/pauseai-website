@@ -252,8 +252,12 @@ export const actions: Actions = {
 		// PauseAI Global's urgent alerts, its own opt-in (Harry, 15 Dec, after counsel).
 		const urgentAlerts = data.get('urgent_alerts') === 'on'
 		// GDPR consent gates every record-creating submission. Updates carry no
-		// checkbox, so the check below exempts them.
+		// checkbox, so the check below exempts them. Step 2 of a join-2026-12-17.2 form
+		// asks no agreement: it shows the privacy notice and says so
+		// (privacy_notice_shown, Harry, 17 Dec), which gates a signup in its place. Older
+		// pages' agree_gdpr stays accepted.
 		const gdprAgreed = data.get('agree_gdpr') === 'on'
+		const privacyNoticeShown = data.get('privacy_notice_shown') === '1'
 		// Set when an earlier submission already created the person's record, so
 		// this one updates it instead of creating a duplicate: /join step 2 then the
 		// volunteer form, or /subscribe then its "do more" hand-off.
@@ -332,7 +336,7 @@ export const actions: Actions = {
 		}
 		// Other updates (the volunteer step, the /subscribe continuation) already
 		// consented at the signup; require consent only there.
-		if (isSignup && !gdprAgreed) {
+		if (isSignup && !gdprAgreed && !(privacyNoticeShown && namedConsents)) {
 			return fail(400, { message: 'Please agree to the data processing consent to continue.' })
 		}
 
@@ -342,10 +346,15 @@ export const actions: Actions = {
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,
-			// Signing up is itself the privacy-policy consent: the line above /join's
-			// step 2 Submit, the browse card's checkbox and the /subscribe microcopy
-			// all link it.
-			'Data privacy policy agreed': true
+			// The privacy policy: agreed where the form asked (the browse card's checkbox,
+			// the /subscribe microcopy, and every form before join-2026-12-17.2); step 2
+			// of a join-2026-12-17.2 form only shows the notice, so it records that
+			// instead (Harry, 17 Dec; pauseai-civicrm #1559). A later step of a 17.2 form
+			// (the volunteer step, the continuation) sends neither.
+			...(gdprAgreed || !namedConsents ? { 'Data privacy policy agreed': true } : {}),
+			...(privacyNoticeShown && namedConsents && !gdprAgreed
+				? { 'Privacy notice shown': true }
+				: {})
 		}
 		// Which form produced the row — provenance, so it's written once at create and
 		// never on an update, or the volunteer step (which carries no subscribe marker)

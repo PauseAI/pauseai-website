@@ -1206,10 +1206,11 @@
 					<!-- This post shows the consent boxes: the server stamps its answers. -->
 					<input type="hidden" name="consent_shown" value="1" />
 				{/if}
-				<!-- Submitting is the Privacy Policy agreement (the line above Submit), so
-				     step 2 requires no particular box, only at least one. -->
+				<!-- Step 2 shows the privacy notice (the footer's policy link) and asks no
+				     agreement: the record says the notice was shown, not agreed (Harry,
+				     17 Dec). Only at least one box is required. -->
 				{#if !isContinuation}
-					<input type="hidden" name="agree_gdpr" value="on" />
+					<input type="hidden" name="privacy_notice_shown" value="1" />
 				{/if}
 				<h2 id="choices-heading">{msgs.onboarding_step2_heading}</h2>
 				<!-- One unticked box per thing the person can ask for, each independent:
