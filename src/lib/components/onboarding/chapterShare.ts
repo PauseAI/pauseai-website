@@ -125,8 +125,8 @@ export function chapterQuestion(
 	chapter: string | null,
 	lookupFailed = false,
 	separate = true,
-	// On a chapter's own site (the /embed form): a separate organisation isn't called
-	// one, as the reader is on its site already (Harry, 17 Dec).
+	// onHostSite(hostCountry, country): the visitor picked the host chapter's country on
+	// its own embed, so that chapter isn't called a separate organisation (Harry, 17 Dec).
 	embedded = false
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
@@ -513,6 +513,5 @@ export function possibleIntentWordings(country: string, intent?: string): string
 // visitor picked that country. Only then is the chapter not called "a separate
 // organisation" (Harry, 17 Dec). Off the embed, or for another country, it is.
 export function onHostSite(hostCountry: string, country: string): boolean {
-	const host = hostCountry.trim().toLowerCase()
-	return host !== '' && host === country.trim().toLowerCase()
+	return hostCountry.trim() !== '' && sameCountry(hostCountry, country)
 }
