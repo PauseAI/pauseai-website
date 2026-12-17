@@ -19,6 +19,7 @@
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import ActionCards from './ActionCards.svelte'
 	import ChapterShareQuestion from './ChapterShareQuestion.svelte'
+	import ChapterListUnavailable from './ChapterListUnavailable.svelte'
 	import SaveError from './SaveError.svelte'
 	import Stepper from './Stepper.svelte'
 	import CheckInbox from './CheckInbox.svelte'
@@ -30,6 +31,7 @@
 		inTouch,
 		intentWording,
 		onHostSite,
+		waitsForChapterList,
 		privacyFooter,
 		watchChapterLookup,
 		followUp,
@@ -154,13 +156,22 @@
 	// env isn't available at render time, ask the server instead.
 	// Retried while it fails, so a passing outage or a slow answer doesn't leave the
 	// form without the chapter list for the whole visit.
-	onMount(() =>
-		watchChapterLookup((lookup) => {
+	let stopChapterLookup: (() => void) | undefined
+	function lookUpChapters() {
+		stopChapterLookup?.()
+		// Loading again: no box and no answer until the list arrives.
+		chapterCountries = null
+		chapterLookupFailed = false
+		stopChapterLookup = watchChapterLookup((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
 			chapterLookup = lookup
 		})
-	)
+	}
+	onMount(() => {
+		lookUpChapters()
+		return () => stopChapterLookup?.()
+	})
 	onMount(async () => {
 		try {
 			const response = await fetch('/api/onboarding-mode')
@@ -473,8 +484,14 @@
 	// The chapter's email box (docs/join-form-flow.md, "Email consents"), on step 2
 	// and the browse form. Where the country has no named chapter it shows nothing
 	// and posts a No with a note saying so.
+	// The list couldn't be read and the country's chapter isn't one the form knows
+	// without it: no box, no answer and no Volunteer or Lead line, and the signup waits
+	// for the list (ChapterListUnavailable; Harry, 17 Dec).
+	const chapterUnavailable = $derived(
+		askChapter && waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries)
+	)
 	const chapterQ = $derived(
-		askChapter && chapterCountries !== null
+		askChapter && chapterCountries !== null && !chapterUnavailable
 			? chapterQuestion(
 					msgs,
 					'box',
@@ -947,7 +964,9 @@
 {/snippet}
 
 {#snippet chapterQuestionField(postAnswer: boolean, level: 3 | 4, label = '')}
-	{#if chapterQ}
+	{#if chapterUnavailable}
+		<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
+	{:else if chapterQ}
 		<ChapterShareQuestion
 			question={chapterQ}
 			{postAnswer}
@@ -973,8 +992,7 @@
 	label: string,
 	sub: string,
 	checked: boolean,
-	toggle: () => void,
-	alsoDescribedBy: string = ''
+	toggle: () => void
 )}
 	<button
 		type="button"
@@ -983,7 +1001,7 @@
 		role="checkbox"
 		aria-checked={checked}
 		aria-labelledby="{id}-label"
-		aria-describedby={`${sub ? `${id}-sub` : ''} ${alsoDescribedBy}`.trim() || undefined}
+		aria-describedby={sub ? `${id}-sub` : undefined}
 		onclick={toggle}
 	>
 		<span class="intent-icon" aria-hidden="true">
@@ -1286,7 +1304,9 @@
 					<!-- Only after the server found no answer for the row's country. -->
 					{@render chapterQuestionField(true, 3, msgs.onboarding_chapter_section_label)}
 				{/if}
-				{#if chapterAnswerMissing}
+				{#if chapterUnavailable}
+					<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
+				{:else if chapterAnswerMissing}
 					<p class="helper centered">{msgs.onboarding_chapter_loading}</p>
 				{:else if !isContinuation && !anyTicked}
 					<p class="helper centered" id="ob-tick-one">{msgs.onboarding_at_least_one}</p>

@@ -937,16 +937,31 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			chapterQuestion(onboardingMessages.en, 'box', 'Portugal', null, true)!,
 			'no'
 		)
-		for (const posted of [BOX_UK, unavailable]) {
-			const country = posted === BOX_UK ? 'United Kingdom' : 'Portugal'
-			await submit({
-				...signup,
-				country,
-				chapter_share_wording: posted,
-				chapter_launch_notice: 'on'
-			})
-			expect(created()['Chapter launch notice'], posted).toBe(false)
+		await submit({ ...signup, chapter_share_wording: BOX_UK, chapter_launch_notice: 'on' })
+		expect(created()['Chapter launch notice']).toBe(false)
+		// The list-unavailable note, only from a page loaded before join-2026-12-17.2.
+		await submit({
+			...signup,
+			country: 'Portugal',
+			consent_version: 'join-2026-12-15.2',
+			chapter_share_wording: unavailable,
+			chapter_launch_notice: 'on'
+		})
+		expect(created()['Chapter launch notice']).toBe(false)
+	})
+
+	it("refuses the list-unavailable note from today's form, which holds the signup instead", async () => {
+		createRecord.mockClear()
+		for (const country of ['Sweden', 'Portugal']) {
+			const unavailable = chapterShareWording(
+				chapterQuestion(onboardingMessages.en, 'box', country, null, true)!,
+				'no'
+			)
+			const refused = await submit({ ...signup, country, chapter_share_wording: unavailable })
+			expect(refused.status, country).toBe(400)
+			expect(refused.data?.chapterAnswerMissing, country).toBe(true)
 		}
+		expect(createRecord).not.toHaveBeenCalled()
 	})
 
 	it('refuses a resumed version 3 signup without a chapter answer, on either backend', async () => {

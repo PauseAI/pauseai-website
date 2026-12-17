@@ -3,6 +3,8 @@ import {
 	followUp,
 	chapterName,
 	onHostSite,
+	waitsForChapterList,
+	KNOWN_CHAPTERS,
 	privacyFooter,
 	chapterQuestion,
 	chapterShareWording,
@@ -125,7 +127,7 @@ describe('the chapter email box', () => {
 		expect(question.kind).toBe('none')
 		expect(question.yes).toBe('Tell me when a PauseAI chapter starts in Portugal')
 		expect(question.body).toBe(
-			'PauseAI Global will email you once, with a link to sign up for their updates.'
+			'PauseAI Global will email you when a chapter starts, with a link to sign up for its updates.'
 		)
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			expect(chapterQuestion(msgs, 'box', 'Portugal', null)!.yes, locale).toContain('Portugal')
@@ -152,8 +154,32 @@ describe('the chapter email box', () => {
 		expect(note).toBe(
 			'The chapter list could not be loaded, so no chapter email box was shown for United Kingdom.'
 		)
-		expect(possibleWordings(['box'], 'United Kingdom', 'no')).toContain(note)
+		// Accepted only from a form loaded before join-2026-12-17.2: today's form holds the
+		// signup until the list loads rather than posting the note (Harry, 17 Dec).
+		expect(possibleWordings(['box'], 'United Kingdom', 'no', 'join-2026-12-15.2')).toContain(note)
+		expect(possibleWordings(['box'], 'United Kingdom', 'no', CONSENT_VERSION)).not.toContain(note)
 		expect(possibleWordings(['box'], 'United Kingdom', 'yes')).not.toContain(note)
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(msgs.onboarding_chapter_lookup_failed, locale).not.toBe('')
+			expect(msgs.onboarding_chapter_launch_body, locale).not.toMatch(
+				/once|einmalig|un seul|único|una sola/
+			)
+		}
+	})
+
+	it('holds the signup while the chapter list cannot be read, on /join and on a chapter site', () => {
+		// Sweden (?country=Sweden on its own site, or picked on /join): the list failed,
+		// so the form waits, whatever the host.
+		expect(waitsForChapterList('Sweden', true, [...KNOWN_CHAPTERS])).toBe(true)
+		expect(waitsForChapterList('Sweden', true, null)).toBe(true)
+		// Loaded: no wait, whether Sweden has a chapter or not.
+		expect(waitsForChapterList('Sweden', false, ['Sweden'])).toBe(false)
+		expect(waitsForChapterList('Portugal', false, ['Sweden'])).toBe(false)
+		// The UK and France are known without the list, so their box still shows.
+		expect(waitsForChapterList('United Kingdom', true, [...KNOWN_CHAPTERS])).toBe(false)
+		expect(waitsForChapterList('France', true, null)).toBe(false)
+		// The US is never asked.
+		expect(waitsForChapterList('United States', true, null)).toBe(false)
 	})
 
 	it('reads an untouched box as a No, never a Yes', () => {
@@ -222,12 +248,10 @@ describe('the chapter email box', () => {
 					)
 				}
 			}
-			// A failed lookup does not stop the CRM passing a volunteer to their country's
-			// chapter, so the line must not promise PauseAI Global alone.
-			expect(inTouch(msgs, 'volunteer', unknown), locale).toBe(
-				msgs.onboarding_in_touch_volunteer_unknown
-			)
-			expect(inTouch(msgs, 'lead', unknown), locale).toBe(msgs.onboarding_in_touch_lead_unknown)
+			// While the chapter list can't be read, who follows up isn't known: no line,
+			// and the form holds the signup (Harry, 17 Dec).
+			expect(inTouch(msgs, 'volunteer', unknown), locale).toBe('')
+			expect(inTouch(msgs, 'lead', unknown), locale).toBe('')
 		}
 		// followUp carries the country as posted.
 		expect(followUp(' Sweden ', 'PauseAI Sweden', true, false)).toEqual(se)
@@ -360,11 +384,7 @@ describe('the chapter email box', () => {
 		expect(intentWording(en, { volunteer: false, lead: false }, uk)).toBe('')
 		const offered = possibleIntentWordings('United Kingdom')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			for (const contact of [
-				uk,
-				{ chapter: null, unknown: true },
-				{ chapter: null, unknown: false }
-			]) {
+			for (const contact of [uk, { chapter: null, unknown: false }]) {
 				expect(offered, locale).toContain(
 					intentWording(msgs, { volunteer: true, lead: true }, contact)
 				)

@@ -11,6 +11,10 @@
 // changes, add the old one to retiredChapterWordings below.
 interface ChapterShareMessages {
 	onboarding_chapter_loading: string
+	// Where the chapter list couldn't be loaded and a chapter answer is needed: the
+	// form holds the signup and offers to try again (ChapterListUnavailable).
+	onboarding_chapter_lookup_failed: string
+	onboarding_chapter_retry: string
 	onboarding_chapter_section_label: string
 	onboarding_chapter_heading: (chapter: string) => string
 	onboarding_chapter_body: (chapter: string) => string
@@ -52,7 +56,8 @@ interface ChapterShareMessages {
 	// The Volunteer and Lead options' sub-lines: who will contact the person, whatever
 	// the chapter email box says: the chapter by name where it is its own legal entity
 	// (`separate`), else PauseAI Global's members in `country` (the country as posted),
-	// and PauseAI Global where there is no chapter (Harry, 17 Dec evening). The tick is
+	// and PauseAI Global where there is no chapter (Harry, 17 Dec evening); none while the
+	// chapter list can't be read, as the form holds the signup then. The tick is
 	// that sender's consent for those emails (Intent wording, pauseai-civicrm #1559).
 	// The lead path still opens PauseAI Global's application form
 	// (OnboardingFlow's LEAD_APPLICATION_URL). `_unknown` is the line where the
@@ -62,9 +67,7 @@ interface ChapterShareMessages {
 		country: string,
 		separate?: boolean
 	) => string
-	onboarding_in_touch_volunteer_unknown: string
 	onboarding_in_touch_lead: (chapter: string | null, country: string, separate?: boolean) => string
-	onboarding_in_touch_lead_unknown: string
 	onboarding_confirm_chapter_email: (chapter: string) => string
 }
 
@@ -376,6 +379,9 @@ export const retiredChapterWordings: Record<
 
 const chapterShareEn: ChapterShareMessages = {
 	onboarding_chapter_loading: 'Loading the chapter question…',
+	onboarding_chapter_lookup_failed:
+		"We couldn't load the list of PauseAI chapters, which we need to save your choices. Please try again.",
+	onboarding_chapter_retry: 'Try again',
 	onboarding_chapter_section_label: 'Your local chapter',
 	onboarding_chapter_heading: (chapter) => `Share your details with ${chapter}?`,
 	onboarding_chapter_body: (chapter) =>
@@ -410,23 +416,19 @@ const chapterShareEn: ChapterShareMessages = {
 	onboarding_chapter_launch_label: (country) =>
 		`Tell me when a PauseAI chapter starts in ${country}`,
 	onboarding_chapter_launch_body:
-		'PauseAI Global will email you once, with a link to sign up for their updates.',
+		'PauseAI Global will email you when a chapter starts, with a link to sign up for its updates.',
 	onboarding_in_touch_volunteer: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} will contact you about volunteering.`
 				: `PauseAI Global's members in ${country} will contact you about volunteering.`
 			: 'PauseAI Global will contact you about volunteering.',
-	onboarding_in_touch_volunteer_unknown:
-		'If PauseAI has a chapter in your country, it will contact you about volunteering; otherwise PauseAI Global will.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} will contact you about leading or starting a local group.`
 				: `PauseAI Global's members in ${country} will contact you about leading or starting a local group.`
 			: 'PauseAI Global will contact you about leading.',
-	onboarding_in_touch_lead_unknown:
-		'If PauseAI has a chapter in your country, it will contact you about leading or starting a local group; otherwise PauseAI Global will.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`You'll get news, events and campaigns from ${chapter}.`
 }
@@ -435,6 +437,9 @@ const chapterShareEn: ChapterShareMessages = {
 // English, as the form's country list is English.
 const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_loading: 'Die Frage zur lokalen Gruppe wird geladen …',
+	onboarding_chapter_lookup_failed:
+		'Wir konnten die Liste der PauseAI-Gruppen nicht laden, die wir zum Speichern deiner Auswahl brauchen. Bitte versuch es erneut.',
+	onboarding_chapter_retry: 'Erneut versuchen',
 	onboarding_chapter_section_label: 'Deine lokale Gruppe',
 	onboarding_chapter_heading: (chapter) => `Deine Daten mit ${chapter} teilen?`,
 	onboarding_chapter_body: (chapter) =>
@@ -470,29 +475,28 @@ const chapterShareDe: ChapterShareMessages = {
 	onboarding_chapter_launch_label: (country) =>
 		`Sag mir Bescheid, wenn in ${country} eine PauseAI-Gruppe startet`,
 	onboarding_chapter_launch_body:
-		'PauseAI Global schickt dir dann einmalig eine E-Mail mit einem Link, um dich für die Neuigkeiten der Gruppe anzumelden.',
+		'PauseAI Global schickt dir eine E-Mail, wenn eine Gruppe startet, mit einem Link, um dich für die Neuigkeiten der Gruppe anzumelden.',
 	onboarding_in_touch_volunteer: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} meldet sich bei dir wegen der Mitarbeit.`
 				: `Die Mitglieder von PauseAI Global in ${country} melden sich bei dir wegen der Mitarbeit.`
 			: 'PauseAI Global meldet sich bei dir wegen der Mitarbeit.',
-	onboarding_in_touch_volunteer_unknown:
-		'Gibt es in deinem Land eine PauseAI-Gruppe, meldet sie sich bei dir wegen der Mitarbeit; sonst PauseAI Global.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
 				: `Die Mitglieder von PauseAI Global in ${country} melden sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
 			: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
-	onboarding_in_touch_lead_unknown:
-		'Gibt es in deinem Land eine PauseAI-Gruppe, meldet sie sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe; sonst PauseAI Global.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Du bekommst Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter}.`
 }
 
 const chapterShareFr: ChapterShareMessages = {
 	onboarding_chapter_loading: 'Chargement de la question sur le groupe local…',
+	onboarding_chapter_lookup_failed:
+		"Nous n'avons pas pu charger la liste des groupes PauseAI, nécessaire pour enregistrer tes choix. Réessaie, s'il te plaît.",
+	onboarding_chapter_retry: 'Réessayer',
 	onboarding_chapter_section_label: 'Ton groupe local',
 	onboarding_chapter_heading: (chapter) => `Partager tes données avec ${chapter} ?`,
 	onboarding_chapter_body: (chapter) =>
@@ -528,29 +532,28 @@ const chapterShareFr: ChapterShareMessages = {
 	onboarding_chapter_launch_label: (country) =>
 		`Me prévenir quand un groupe PauseAI démarre dans le pays sélectionné (${country})`,
 	onboarding_chapter_launch_body:
-		"PauseAI Global t'enverra un seul e-mail, avec un lien pour t'inscrire aux nouvelles du groupe.",
+		"PauseAI Global t'enverra un e-mail quand un groupe démarre, avec un lien pour t'inscrire aux nouvelles du groupe.",
 	onboarding_in_touch_volunteer: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} te contactera au sujet du bénévolat.`
 				: `Les membres de PauseAI Global dans le pays sélectionné (${country}) te contacteront au sujet du bénévolat.`
 			: 'PauseAI Global te contactera au sujet du bénévolat.',
-	onboarding_in_touch_volunteer_unknown:
-		'Si PauseAI a un groupe dans ton pays, il te contactera au sujet du bénévolat ; sinon, PauseAI Global le fera.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} te contactera au sujet de la direction ou de la création d'un groupe local.`
 				: `Les membres de PauseAI Global dans le pays sélectionné (${country}) te contacteront au sujet de la direction ou de la création d'un groupe local.`
 			: 'PauseAI Global te contactera au sujet de ton rôle de responsable.',
-	onboarding_in_touch_lead_unknown:
-		"Si PauseAI a un groupe dans ton pays, il te contactera au sujet de la direction ou de la création d'un groupe local ; sinon, PauseAI Global le fera.",
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Tu recevras les actualités, événements et campagnes de ${chapter}.`
 }
 
 const chapterShareEs: ChapterShareMessages = {
 	onboarding_chapter_loading: 'Cargando la pregunta sobre el grupo local…',
+	onboarding_chapter_lookup_failed:
+		'No pudimos cargar la lista de grupos de PauseAI, que necesitamos para guardar tus opciones. Inténtalo de nuevo.',
+	onboarding_chapter_retry: 'Intentar de nuevo',
 	onboarding_chapter_section_label: 'Tu grupo local',
 	onboarding_chapter_heading: (chapter) => `¿Compartir tus datos con ${chapter}?`,
 	onboarding_chapter_body: (chapter) =>
@@ -586,29 +589,28 @@ const chapterShareEs: ChapterShareMessages = {
 	onboarding_chapter_launch_label: (country) =>
 		`Avisarme cuando empiece un grupo de PauseAI en ${country}`,
 	onboarding_chapter_launch_body:
-		'PauseAI Global te enviará un único correo, con un enlace para suscribirte a las novedades del grupo.',
+		'PauseAI Global te enviará un correo cuando empiece un grupo, con un enlace para suscribirte a las novedades del grupo.',
 	onboarding_in_touch_volunteer: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} se pondrá en contacto contigo sobre el voluntariado.`
 				: `Los miembros de PauseAI Global en ${country} se pondrán en contacto contigo sobre el voluntariado.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el voluntariado.',
-	onboarding_in_touch_volunteer_unknown:
-		'Si PauseAI tiene un grupo en tu país, se pondrá en contacto contigo sobre el voluntariado; si no, lo hará PauseAI Global.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local.`
 				: `Los miembros de PauseAI Global en ${country} se pondrán en contacto contigo para dirigir o crear un grupo local.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
-	onboarding_in_touch_lead_unknown:
-		'Si PauseAI tiene un grupo en tu país, se pondrá en contacto contigo para dirigir o crear un grupo local; si no, lo hará PauseAI Global.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Recibirás noticias, eventos y campañas de ${chapter}.`
 }
 
 const chapterShareIt: ChapterShareMessages = {
 	onboarding_chapter_loading: 'Caricamento della domanda sul gruppo locale…',
+	onboarding_chapter_lookup_failed:
+		"Non siamo riusciti a caricare l'elenco dei gruppi PauseAI, che ci serve per salvare le tue scelte. Riprova.",
+	onboarding_chapter_retry: 'Riprova',
 	onboarding_chapter_section_label: 'Il tuo gruppo locale',
 	onboarding_chapter_heading: (chapter) => `Condividere i tuoi dati con ${chapter}?`,
 	onboarding_chapter_body: (chapter) =>
@@ -644,23 +646,19 @@ const chapterShareIt: ChapterShareMessages = {
 	onboarding_chapter_launch_label: (country) =>
 		`Avvisami quando nasce un gruppo PauseAI in ${country}`,
 	onboarding_chapter_launch_body:
-		'PauseAI Global ti invierà una sola e-mail, con un link per iscriverti agli aggiornamenti del gruppo.',
+		"PauseAI Global ti invierà un'e-mail quando nasce un gruppo, con un link per iscriverti agli aggiornamenti del gruppo.",
 	onboarding_in_touch_volunteer: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} ti contatterà per il volontariato.`
 				: `I membri di PauseAI Global in ${country} ti contatteranno per il volontariato.`
 			: 'PauseAI Global ti contatterà per il volontariato.',
-	onboarding_in_touch_volunteer_unknown:
-		'Se PauseAI ha un gruppo nel tuo paese, ti contatterà per il volontariato; altrimenti lo farà PauseAI Global.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} ti contatterà per guidare o avviare un gruppo locale.`
 				: `I membri di PauseAI Global in ${country} ti contatteranno per guidare o avviare un gruppo locale.`
 			: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
-	onboarding_in_touch_lead_unknown:
-		'Se PauseAI ha un gruppo nel tuo paese, ti contatterà per guidare o avviare un gruppo locale; altrimenti lo farà PauseAI Global.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Riceverai notizie, eventi e campagne di ${chapter}.`
 }

@@ -18,6 +18,7 @@
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import ChapterShareQuestion from './ChapterShareQuestion.svelte'
+	import ChapterListUnavailable from './ChapterListUnavailable.svelte'
 	import CheckInbox from './CheckInbox.svelte'
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
@@ -25,6 +26,7 @@
 		chapterName,
 		chapterQuestion,
 		watchChapterLookup,
+		waitsForChapterList,
 		shownAnswer,
 		chapterIsOwnEntity,
 		type ChapterLookup
@@ -50,13 +52,21 @@
 	// "could not load" error before it's removed again.
 	let onboardingModeKnown = $state(false)
 	// Retried while it fails, as on /join.
-	onMount(() =>
-		watchChapterLookup((lookup) => {
+	let stopChapterLookup: (() => void) | undefined
+	function lookUpChapters() {
+		stopChapterLookup?.()
+		chapterCountries = null
+		chapterLookupFailed = false
+		stopChapterLookup = watchChapterLookup((lookup) => {
 			chapterCountries = lookup.countries
 			chapterLookupFailed = lookup.failed
 			chapterLookup = lookup
 		})
-	)
+	}
+	onMount(() => {
+		lookUpChapters()
+		return () => stopChapterLookup?.()
+	})
 	onMount(async () => {
 		try {
 			const response = await fetch('/api/onboarding-mode')
@@ -89,8 +99,18 @@
 	let chapterLookup = $state<ChapterLookup | null>(null)
 	let launchNoticeFor = $state<string | null>(null)
 	const msgs = $derived(getMessages())
+	// As on /join: the list couldn't be read and the chapter isn't one the form knows
+	// without it, so the signup waits for the list (ChapterListUnavailable).
+	const chapterUnavailable = $derived(
+		!!fields.country &&
+			COUNTRIES.includes(fields.country) &&
+			waitsForChapterList(fields.country, chapterLookupFailed, chapterCountries)
+	)
 	const chapterQ = $derived(
-		fields.country && COUNTRIES.includes(fields.country) && chapterCountries !== null
+		fields.country &&
+			COUNTRIES.includes(fields.country) &&
+			chapterCountries !== null &&
+			!chapterUnavailable
 			? chapterQuestion(
 					msgs,
 					'box',
@@ -296,7 +316,9 @@
 				/>
 			</div>
 
-			{#if chapterQ}
+			{#if chapterUnavailable}
+				<ChapterListUnavailable {msgs} onRetry={lookUpChapters} />
+			{:else if chapterQ}
 				<ChapterShareQuestion
 					question={chapterQ}
 					level={2}

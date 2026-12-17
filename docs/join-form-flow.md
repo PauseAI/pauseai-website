@@ -425,10 +425,10 @@ follows up: for Volunteer, the chapter where the country has one, whatever its e
 since coordinating a volunteer is not marketing, and PauseAI Global elsewhere;
 for Lead, the chapter where there is one (it usually contacts a would-be lead
 about a local group) and PauseAI Global elsewhere; the lead path still opens
-PauseAI Global's application form. Where there is a chapter, both lines also say
-that the person's name, contact details and what they tell us go to its
-organisers. Where the chapter list could not be read (or is still loading), they
-say the same for a chapter if there is one, as the CRM still routes by country.
+PauseAI Global's application form. Where the chapter list could not be read, the form holds the signup with a
+retryable error ("We couldn't load the list of PauseAI chapters…", Try again) and
+shows no Volunteer or Lead line, so it never tells a volunteer who will contact them
+without knowing (Harry, 17 Dec; `waitsForChapterList`).
 Those notices are part of the `Consent version` set. The US is not asked the
 chapter question and has no chapter (Harry, 14 Dec): its Volunteer and Lead lines
 name PauseAI Global, no US data goes to People for a Pause, and the form shows no US
@@ -567,11 +567,15 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   on the browse signup card and on `/subscribe`. It shows only where the country
   has a named chapter, as a box cannot name a sender that does not exist yet.
   In its place is a "Tell me when a PauseAI chapter starts in <country>" box
-  ("PauseAI Global will email you once, with a link to sign up for their
-  updates."), sent by PauseAI Global and stored as `Chapter launch notice`. Where the chapter list could not be read (a failed or slow
-  lookup), the UK and France still get their box (the form knows them without
-  the list); elsewhere neither box is shown, and the stored note says the list
-  could not be loaded rather than that there is no chapter.
+  ("PauseAI Global will email you when a chapter starts, with a link to sign up
+  for its updates."; at most one reminder after that email, Harry, 17 Dec), sent by
+  PauseAI Global and stored as `Chapter launch notice`. Where the chapter list could
+  not be read (a failed or slow lookup), the UK and France still get their box (the
+  form knows them without the list); elsewhere the form holds the signup with a
+  retryable error until the list loads, on `/join`, the embed, the browse card and
+  `/subscribe` alike. It never posts the "list could not be loaded" note; the server
+  refuses it from a `join-2026-12-17.2` form (`chapter_answer_missing`) and accepts it
+  only from a page loaded before.
 - **PauseAI Global's email:** "Email me news, events and campaigns from PauseAI Global" on step 2
   (`keep_informed`). The browse signup card is titled with the same words and
   always posts it, as signing up there is that request; `/subscribe` exists to
@@ -622,17 +626,17 @@ them.
 
 What is stored, per organisation:
 
-| field                           | what it holds                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                                                                                                                                                   |
-| `Urgent alerts`                 | PauseAI Global's urgent alerts: the box, ticked or not                                                                                                                                                                                                                                                                                                           |
-| `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                                                                                                |
-| `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it and the fixed contact line (a retired text's contact line, where it had one); where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or that the chapter list could not be loaded) |
-| `Intent wording`                | what a Volunteer or Lead tick agreed to: each chosen option's label and line, as shown (above)                                                                                                                                                                                                                                                                   |
-| `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                                                                                                       |
-| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-17.2/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                                                                                                       |
-| `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                                                                                                      |
-| `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                                                                                             |
+| field                           | what it holds                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Email subscription`            | PauseAI Global's email: the box, ticked or not                                                                                                                                                                                                                                                                                                                                                               |
+| `Urgent alerts`                 | PauseAI Global's urgent alerts: the box, ticked or not                                                                                                                                                                                                                                                                                                                                                       |
+| `GDPR chapter share permission` | the chapter's consent (sharing and email): the box, ticked or not                                                                                                                                                                                                                                                                                                                                            |
+| `GDPR chapter share wording`    | the chapter box's exact text in the language shown, marked `[ticked]` or `[not ticked]`, with the line under it where there is one (and a retired text's contact line, where it had one); where no box was shown, a note saying why ("No PauseAI chapter in Portugal yet, so no chapter email box was shown.", or, from a page loaded before `join-2026-12-17.2`, that the chapter list could not be loaded) |
+| `Intent wording`                | what a Volunteer or Lead tick agreed to: each chosen option's label and line, as shown (above)                                                                                                                                                                                                                                                                                                               |
+| `Chapter launch notice`         | where the country has no chapter yet: the launch notice box, ticked or not                                                                                                                                                                                                                                                                                                                                   |
+| `Consent version`               | which wording set the form showed (`CONSENT_VERSION` in `options.ts`) and which form showed it: `join-2026-12-17.2/join`, `/browse`, `/subscribe` or `/continuation` (`consentVersionFor`)                                                                                                                                                                                                                   |
+| `Consent recorded at`           | when, by the server's clock (ISO 8601, UTC)                                                                                                                                                                                                                                                                                                                                                                  |
+| `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                                                                                                                                         |
 
 Every form that shows the boxes, and the volunteer step, posts `consent_version`,
 and the forms that show the boxes (step 2 of `/join`, the browse card,

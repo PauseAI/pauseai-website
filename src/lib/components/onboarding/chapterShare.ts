@@ -37,8 +37,8 @@ export type ChapterQuestion = {
 	body: string
 	yes: string
 	no: string
-	// A box's fixed contact line under it (chapterBoxContact), stored as its last line
-	// (contactText); absent for the others and for retired box texts that had none.
+	// A retired box text's contact line under it, stored as its last line (contactText).
+	// Today's forms show none (Harry, 17 Dec evening).
 	contact?: BoxContact
 }
 
@@ -203,7 +203,7 @@ export function shownAnswer(
 
 // What `GDPR chapter share wording` stores: the text the person saw, with what they
 // picked, in the language it was shown in. For a box, its label marked ticked or not,
-// the line under it and the fixed contact line; where no box was shown, the note saying so; for version 2's
+// the line under it where there is one (and a retired text's contact line); where no box was shown, the note saying so; for version 2's
 // question, the heading, the explanation and the option picked, as in the mock-up the
 // wording was agreed on. An empty heading or body is left out rather than stored as a
 // blank line.
@@ -263,9 +263,13 @@ export function possibleWordings(
 					form === 'box' && name
 						? [chapterQuestion(msgs, form, country, name, false, true, true)!]
 						: []
-				// Where the chapter list could not be read, the note says so instead.
+				// Where the chapter list could not be read, the note says so instead: only
+				// from a form loaded before join-2026-12-17.2, which holds the signup until
+				// the list loads rather than posting it (Harry, 17 Dec).
 				const unavailable =
-					form === 'box' && !name ? [chapterQuestion(msgs, form, country, null, true)!] : []
+					form === 'box' && !name && retiredBoxes
+						? [chapterQuestion(msgs, form, country, null, true)!]
+						: []
 				// Where no box is shown there is nothing to tick.
 				if (question.kind === 'none' && answer === 'yes') return []
 				const retired = !name
@@ -360,13 +364,11 @@ export function inTouch(
 	key: 'volunteer' | 'lead',
 	{ chapter, unknown, separate = false, country = '' }: FollowUp
 ): string {
-	if (key === 'lead') {
-		return unknown
-			? msgs.onboarding_in_touch_lead_unknown
-			: msgs.onboarding_in_touch_lead(chapter, country, separate)
-	}
-	return unknown
-		? msgs.onboarding_in_touch_volunteer_unknown
+	// While the chapter list can't be read, who follows up isn't known, and the form
+	// holds the signup until it is (ChapterListUnavailable): no line.
+	if (unknown) return ''
+	return key === 'lead'
+		? msgs.onboarding_in_touch_lead(chapter, country, separate)
 		: msgs.onboarding_in_touch_volunteer(chapter, country, separate)
 }
 
@@ -449,10 +451,11 @@ export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): (
 }
 
 // What a Volunteer or Lead tick agreed to, stored as `Intent wording` (CONSENT_VERSION
-// join-2026-12-17.1, pauseai-civicrm #1559): for each option ticked, in the form's
+// join-2026-12-17.2, pauseai-civicrm #1559): for each option ticked, in the form's
 // order, "[chosen] <label>" and its sub-line (inTouch) on the next line. The sub-line
-// names the chapter that will email the person about it, so the CRM reads the tick as
-// that chapter's consent for those emails. Empty when neither is ticked.
+// says who will contact the person about it (the chapter, or PauseAI Global's members
+// in the country), so the CRM reads the tick as that sender's consent for those
+// emails. Empty when neither is ticked.
 export function intentWording(
 	msgs: OnboardingMessages,
 	ticked: { volunteer: boolean; lead: boolean },
@@ -477,7 +480,6 @@ export function possibleIntentWordings(country: string, intent?: string): string
 	const named = chapterName(country, [country])
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
-		{ chapter: null, unknown: true },
 		// Whether the chapter is its own legal entity comes from the chapter list, which
 		// the server does not consult: either line, except for the chapters always
 		// their own.
@@ -504,8 +506,9 @@ export function possibleIntentWordings(country: string, intent?: string): string
 
 // Whether the form is on the chapter's own site for `country`: embedded by the host
 // chapter, which says its country in the embed's ?country= (`hostCountry`), and the
-// visitor picked that country. Only then is the chapter not called "a separate
-// organisation" (Harry, 17 Dec). Off the embed, or for another country, it is.
+// visitor picked that country. Only then does the chapter's box have no line under
+// it, and the footer name both organisations for an incorporated chapter (Harry, 17
+// Dec). Off the embed, or for another country, neither.
 export function onHostSite(hostCountry: string, country: string): boolean {
 	return hostCountry.trim() !== '' && sameCountry(hostCountry, country)
 }
@@ -534,4 +537,22 @@ export function privacyFooter(
 		? `<a target="_blank" rel="noopener noreferrer" href="${url}">${chapter}</a>`
 		: chapter
 	return msgs.onboarding_joint_privacy(chapter, link)
+}
+
+// Whether the form must hold the signup for the chapter list (ChapterListUnavailable):
+// the country is asked the chapter question, the list couldn't be read, and its
+// chapter isn't one the form knows without it (the UK and France). Then the form shows
+// no chapter box, no Volunteer or Lead line, and a retryable error, and never posts
+// the "list could not be loaded" note as a No (Harry, 17 Dec, pauseai-civicrm #1559).
+// The same on pauseai.info and on a chapter's own site.
+export function waitsForChapterList(
+	country: string,
+	lookupFailed: boolean,
+	chapterCountries: readonly string[] | null
+): boolean {
+	return (
+		asksChapterQuestion(country) &&
+		lookupFailed &&
+		!chapterName(country, chapterCountries ?? OWN_ENTITY_CHAPTERS)
+	)
 }

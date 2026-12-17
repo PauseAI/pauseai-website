@@ -77,7 +77,9 @@
 				<span class="checkbox-box" aria-hidden="true">{answer === 'yes' ? '✓' : ''}</span>
 				<span class="box-text">
 					<span class="box-label" id="{id}-label">{question.yes}</span>
-					<span class="box-body" id="{id}-body">{question.body}</span>
+					{#if question.body}
+						<span class="box-body" id="{id}-body">{question.body}</span>
+					{/if}
 				</span>
 			</button>
 		</div>
