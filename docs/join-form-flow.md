@@ -596,7 +596,7 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   about it (Harry, 17 Dec evening): an incorporated chapter by name ("PauseAI UK
   will contact you about volunteering." / "… about leading or starting a local
   group."), a chapter part of Stichting PauseAI as "PauseAI Global's members in
-  Sweden will contact you about …" (the country as posted in `Country`), and
+  the selected country (Sweden) will contact you about …" (the country as posted in `Country`), and
   "PauseAI Global will contact you about volunteering." / "… about leading." where
   there is no chapter. The tick is that sender's consent for those emails; the
   chapter's own box stays for everything else. Step 2 and the `/subscribe`
@@ -612,7 +612,8 @@ wording` only with Volunteer or Lead, from a form under today's consent version,
 - **The footer** (instead of "By submitting you agree to our Privacy Policy"): a
   "Privacy policy" link, or on an incorporated chapter's own site, "PauseAI UK and
   PauseAI Global hold your details together. Privacy: PauseAI UK · PauseAI Global",
-  linking each one's policy (`privacyFooter`, `CHAPTER_PRIVACY_URLS`).
+  linking each one's policy, when the details go to the chapter (its box, Volunteer or
+  Lead ticked) (`privacyFooter`, `CHAPTER_PRIVACY_URLS`).
 
 The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
 `CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated

@@ -1310,7 +1310,8 @@
 							basics.country,
 							chapter,
 							chapterIsOwnEntity(basics.country, chapterLookup),
-							onHostSite(hostCountry, basics.country)
+							onHostSite(hostCountry, basics.country),
+							answerForCountry === 'yes' || volunteerTicked || leadTicked
 						)}
 					</p>
 				{:else}

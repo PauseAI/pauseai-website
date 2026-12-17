@@ -529,17 +529,20 @@ export const CHAPTER_PRIVACY_URLS: Readonly<Record<string, string>> = {
 }
 
 // The footer's privacy line (HTML): on the host chapter's own site, for a chapter
-// that is its own legal entity, that it and PauseAI Global hold the details together,
-// with each one's privacy policy; elsewhere a link to PauseAI Global's (Harry, 17 Dec
-// evening).
+// that is its own legal entity, and only when the details go to it (its box,
+// Volunteer or Lead ticked: `sharesWithChapter`), that it and PauseAI Global hold
+// the details together, with each one's privacy policy; otherwise a link to PauseAI
+// Global's (Harry, 17 Dec evening).
 export function privacyFooter(
 	msgs: OnboardingMessages,
 	country: string,
 	chapter: string | null,
 	separate: boolean,
-	embedded: boolean
+	embedded: boolean,
+	sharesWithChapter: boolean
 ): string {
-	if (!chapter || !separate || !embedded) return msgs.onboarding_privacy_notice
+	if (!chapter || !separate || !embedded || !sharesWithChapter)
+		return msgs.onboarding_privacy_notice
 	const url = Object.entries(CHAPTER_PRIVACY_URLS).find(([name]) => sameCountry(name, country))?.[1]
 	const link = url
 		? `<a target="_blank" rel="noopener noreferrer" href="${url}">${chapter}</a>`

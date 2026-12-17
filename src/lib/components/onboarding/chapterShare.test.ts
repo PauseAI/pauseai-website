@@ -223,10 +223,10 @@ describe('the chapter email box', () => {
 		)
 		// Part of Stichting PauseAI: PauseAI Global's members in the country posted.
 		expect(inTouch(en, 'volunteer', se)).toBe(
-			"PauseAI Global's members in Sweden will contact you about volunteering."
+			"PauseAI Global's members in the selected country (Sweden) will contact you about volunteering."
 		)
 		expect(inTouch(en, 'lead', se)).toBe(
-			"PauseAI Global's members in Sweden will contact you about leading or starting a local group."
+			"PauseAI Global's members in the selected country (Sweden) will contact you about leading or starting a local group."
 		)
 		expect(inTouch(en, 'volunteer', none)).toBe(
 			'PauseAI Global will contact you about volunteering.'
@@ -236,7 +236,8 @@ describe('the chapter email box', () => {
 			for (const key of ['volunteer', 'lead'] as const) {
 				expect(inTouch(msgs, key, uk), locale).toContain('PauseAI UK')
 				expect(inTouch(msgs, key, se), locale).toContain('PauseAI Global')
-				expect(inTouch(msgs, key, se), locale).toContain('Sweden')
+				// The country as a value in brackets, in every language (Harry).
+				expect(inTouch(msgs, key, se), locale).toContain('(Sweden)')
 				// No line says what is passed on, or calls a chapter a separate organisation.
 				for (const line of [
 					inTouch(msgs, key, uk),
@@ -402,7 +403,7 @@ describe('the chapter email box', () => {
 			)
 		}
 		expect(possibleIntentWordings('Netherlands')).toContain(
-			"[chosen] I want to volunteer\nPauseAI Global's members in Netherlands will contact you about volunteering."
+			"[chosen] I want to volunteer\nPauseAI Global's members in the selected country (Netherlands) will contact you about volunteering."
 		)
 		// Not another country's.
 		expect(offered).not.toContain(
@@ -413,7 +414,7 @@ describe('the chapter email box', () => {
 	it("shows the joint privacy footer only on an incorporated chapter's own site", () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			// pauseai.uk embedding with ?country=United Kingdom, UK picked.
-			const joint = privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, true)
+			const joint = privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, true, true)
 			expect(joint, locale).toBe(
 				msgs.onboarding_joint_privacy(
 					'PauseAI UK',
@@ -423,20 +424,22 @@ describe('the chapter email box', () => {
 			expect(joint, locale).toContain('href="/privacy">PauseAI Global</a>')
 			// pauseai.info, a Stichting chapter's own site, or no chapter: the policy link.
 			for (const footer of [
-				privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, false),
-				privacyFooter(msgs, 'Sweden', 'PauseAI Sweden', false, true),
-				privacyFooter(msgs, 'Portugal', null, false, true)
+				privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, false, true),
+				privacyFooter(msgs, 'Sweden', 'PauseAI Sweden', false, true, true),
+				privacyFooter(msgs, 'Portugal', null, false, true, true),
+				// The UK's own site, but nothing ticked that goes to PauseAI UK (Harry).
+				privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, true, false)
 			]) {
 				expect(footer, locale).toBe(msgs.onboarding_privacy_notice)
 				expect(footer, locale).toContain('href="/privacy"')
 				expect(footer, locale).not.toMatch(/agree|stimmst|acceptes|aceptas|accetti/)
 			}
 		}
-		expect(privacyFooter(en, 'United Kingdom', 'PauseAI UK', true, true)).toBe(
+		expect(privacyFooter(en, 'United Kingdom', 'PauseAI UK', true, true, true)).toBe(
 			'PauseAI UK and PauseAI Global hold your details together. Privacy: <a target="_blank" rel="noopener noreferrer" href="https://pauseai.uk/privacy">PauseAI UK</a> · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>'
 		)
 		// An incorporated chapter without a known policy is named without a link.
-		expect(privacyFooter(en, 'Germany', 'PauseAI Deutschland', true, true)).toContain(
+		expect(privacyFooter(en, 'Germany', 'PauseAI Deutschland', true, true, true)).toContain(
 			'Privacy: PauseAI Deutschland · '
 		)
 	})

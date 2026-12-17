@@ -1283,7 +1283,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			intent_wording: nlLine
 		})
 		expect(created()['Intent wording']).toBe(
-			"[chosen] I want to volunteer\nPauseAI Global's members in Netherlands will contact you about volunteering."
+			"[chosen] I want to volunteer\nPauseAI Global's members in the selected country (Netherlands) will contact you about volunteering."
 		)
 	})
 

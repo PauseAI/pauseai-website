@@ -421,13 +421,13 @@ const chapterShareEn: ChapterShareMessages = {
 		chapter
 			? separate
 				? `${chapter} will contact you about volunteering.`
-				: `PauseAI Global's members in ${country} will contact you about volunteering.`
+				: `PauseAI Global's members in the selected country (${country}) will contact you about volunteering.`
 			: 'PauseAI Global will contact you about volunteering.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} will contact you about leading or starting a local group.`
-				: `PauseAI Global's members in ${country} will contact you about leading or starting a local group.`
+				: `PauseAI Global's members in the selected country (${country}) will contact you about leading or starting a local group.`
 			: 'PauseAI Global will contact you about leading.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`You'll get news, events and campaigns from ${chapter}.`
@@ -480,13 +480,13 @@ const chapterShareDe: ChapterShareMessages = {
 		chapter
 			? separate
 				? `${chapter} meldet sich bei dir wegen der Mitarbeit.`
-				: `Die Mitglieder von PauseAI Global in ${country} melden sich bei dir wegen der Mitarbeit.`
+				: `Die Mitglieder von PauseAI Global im ausgewählten Land (${country}) melden sich bei dir wegen der Mitarbeit.`
 			: 'PauseAI Global meldet sich bei dir wegen der Mitarbeit.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
-				: `Die Mitglieder von PauseAI Global in ${country} melden sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
+				: `Die Mitglieder von PauseAI Global im ausgewählten Land (${country}) melden sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
 			: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Du bekommst Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter}.`
@@ -594,13 +594,13 @@ const chapterShareEs: ChapterShareMessages = {
 		chapter
 			? separate
 				? `${chapter} se pondrá en contacto contigo sobre el voluntariado.`
-				: `Los miembros de PauseAI Global en ${country} se pondrán en contacto contigo sobre el voluntariado.`
+				: `Los miembros de PauseAI Global en el país seleccionado (${country}) se pondrán en contacto contigo sobre el voluntariado.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el voluntariado.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local.`
-				: `Los miembros de PauseAI Global en ${country} se pondrán en contacto contigo para dirigir o crear un grupo local.`
+				: `Los miembros de PauseAI Global en el país seleccionado (${country}) se pondrán en contacto contigo para dirigir o crear un grupo local.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Recibirás noticias, eventos y campañas de ${chapter}.`
@@ -651,13 +651,13 @@ const chapterShareIt: ChapterShareMessages = {
 		chapter
 			? separate
 				? `${chapter} ti contatterà per il volontariato.`
-				: `I membri di PauseAI Global in ${country} ti contatteranno per il volontariato.`
+				: `I membri di PauseAI Global nel paese selezionato (${country}) ti contatteranno per il volontariato.`
 			: 'PauseAI Global ti contatterà per il volontariato.',
 	onboarding_in_touch_lead: (chapter, country, separate) =>
 		chapter
 			? separate
 				? `${chapter} ti contatterà per guidare o avviare un gruppo locale.`
-				: `I membri di PauseAI Global in ${country} ti contatteranno per guidare o avviare un gruppo locale.`
+				: `I membri di PauseAI Global nel paese selezionato (${country}) ti contatteranno per guidare o avviare un gruppo locale.`
 			: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Riceverai notizie, eventi e campagne di ${chapter}.`
