@@ -4,6 +4,12 @@ description: How organizations, researchers, media, and policymakers can partner
   with PauseAI's volunteer network
 ---
 
+## Funders and major donors
+
+PauseAI Global is a Dutch foundation (Stichting PauseAI) with ANBI status. To fund our work or discuss a major gift, email [partnerships@pauseai.info](mailto:partnerships@pauseai.info). See [what more funding does](/donate), [who funds us](/funding), our [roadmap](/roadmap) and our [legal and ANBI details](/legal).
+
+## Partner with us
+
 PauseAI is dedicated to preventing AI catastrophes through grassroots activism, policy advocacy, and public engagement.
 As a volunteer-driven organization, we bring together a diverse network of individuals and groups committed to addressing the extreme risks posed by artificial intelligence.
 We invite organizations and individuals to partner with us in this critical mission.
@@ -11,11 +17,10 @@ Our unique value propositions highlight how collaboration with PauseAI can ampli
 
 ## PauseAI’s Unique Selling Points
 
-1. **100% Volunteer-Run:** Genuine passion and commitment.
-2. **Grassroots Lobbying Expertise:** Direct line to policymakers.
-3. **Protest Experience:** Organizing public demonstrations and attracting media.
-4. **Flexibility:** Adaptable and open to new activities and partnerships.
-5. **Public Engagement:** Skilled at mobilizing public support and awareness.
+1. **Grassroots Lobbying Expertise:** Direct line to policymakers.
+2. **Protest Experience:** Organizing public demonstrations and attracting media.
+3. **Flexibility:** Adaptable and open to new activities and partnerships.
+4. **Public Engagement:** Skilled at mobilizing public support and awareness.
 
 PauseAI offers unique benefits to a variety of organizations and individuals, enhancing the collective effort to address AI risks. Here are our tailored value propositions:
 

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+
+const posts = import.meta.glob<string>(
+	'/src/posts/{donate,roadmap,theory-of-change,partnerships,tax-deductible-donations,about}.md',
+	{ query: '?raw', import: 'default', eager: true }
+)
+const post = (name: string) => posts[`/src/posts/${name}.md`]
+
+describe('donor-facing copy', () => {
+	it('keeps every payment route on /donate', () => {
+		const donate = post('donate')
+		expect(donate).toContain('https://www.paypal.com/donate/?hosted_button_id=4TWZXY62EM5VE')
+		expect(donate).toContain('https://bunq.me/pauseai')
+		expect(donate).toContain('BIC/SWIFT: BUNQNL2A')
+		expect(donate).toContain('<Donate />')
+	})
+
+	it('says who receives gifts and that PauseAI US is separate', () => {
+		const donate = post('donate')
+		expect(donate).toContain('Stichting PauseAI')
+		expect(donate).toMatch(/PauseAI US is a separate organisation/)
+		expect(donate).not.toMatch(/in their free time/)
+	})
+
+	it('states the current ask on /donate and /roadmap', () => {
+		for (const name of ['donate', 'roadmap']) {
+			expect(post(name)).toMatch(/About \$5m/)
+			expect(post(name)).toMatch(/About \$15m/)
+		}
+	})
+
+	it('tells US donors gifts are not deductible, without an unconfirmed NGOsource claim', () => {
+		expect(post('donate')).toMatch(/Giving from the US\?/)
+		for (const name of ['donate', 'tax-deductible-donations']) {
+			expect(post(name)).not.toMatch(/NGOsource|Equivalency Determination/i)
+		}
+	})
+
+	it('uses one country count for the federation', () => {
+		for (const name of ['roadmap', 'theory-of-change']) {
+			expect(post(name)).not.toMatch(/15\+ countries/)
+			expect(post(name)).toMatch(/25\+ countries/)
+		}
+	})
+
+	it('no longer calls PauseAI fully volunteer-run on /partnerships', () => {
+		expect(post('partnerships')).not.toMatch(/100% Volunteer-Run/)
+		expect(post('partnerships')).toMatch(/## Funders and major donors/)
+	})
+
+	it('links /about to donating and tax information', () => {
+		expect(post('about')).toContain('(/donate)')
+		expect(post('about')).toContain('(/tax-deductible-donations)')
+	})
+})
