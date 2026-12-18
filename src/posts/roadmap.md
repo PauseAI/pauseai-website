@@ -45,9 +45,9 @@ We depend on volunteers, often just one or two key people in many countries. Pai
 
 To discuss a gift, email [partnerships@pauseai.info](mailto:partnerships@pauseai.info), or [donate](/donate).
 
-## Earlier funding scenarios (early 2026)
+## Earlier funding scenarios (May 2026)
 
-_These scenarios are kept as a record of our early-2026 planning. They have been replaced by the plan above._
+_These scenarios are kept as a record of our May 2026 planning. They have been replaced by the plan above._
 
 The scenarios below described what PauseAI Global could do at different funding levels over a 12-month period. They came from a calibration exercise in early 2026, mapping our theory of change to the resources actually required to execute it.
 
