@@ -23,7 +23,7 @@
 	<div class="block-wrapper">
 		<Link {href}>
 			<div class="text">
-				<h2 class="title" class:underline={isIntersecting}>{@render title?.()}</h2>
+				<h2 class="title home-heading" class:underline={isIntersecting}>{@render title?.()}</h2>
 				<p>
 					{@render children?.()}
 				</p>
@@ -71,20 +71,6 @@
 
 	p {
 		font-size: 1rem;
-	}
-
-	h2 {
-		font-size: 1.5rem;
-		font-weight: 800;
-		margin: 0;
-		text-transform: uppercase;
-		line-height: 1.2;
-	}
-
-	@media (min-width: 850px) {
-		h2 {
-			font-size: 1.5rem;
-		}
 	}
 
 	.title :global(u) {

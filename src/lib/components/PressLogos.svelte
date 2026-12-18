@@ -71,7 +71,7 @@
 
 <div class="press-section">
 	<div class="container">
-		<h2 class="section-title">Media Coverage</h2>
+		<h2 class="home-heading press-heading">Media coverage</h2>
 		<LazyMotion features={domAnimation}>
 			<m.div
 				class="logos-row"
@@ -114,13 +114,8 @@
 		text-align: center;
 	}
 
-	.section-title {
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		color: var(--text); /* Changed from text-subtle to match logos */
+	.press-heading {
 		margin-bottom: 2rem;
-		letter-spacing: 0.15em;
-		opacity: 0.6; /* Changed from 0.4 to match logos */
 	}
 
 	* :global(.logos-row) {

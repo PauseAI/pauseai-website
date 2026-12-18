@@ -32,11 +32,16 @@ describe('Home', () => {
 		expect(source).toContain('<Link href="/join">')
 	})
 
-	it('lists the next four events, loaded when near, with a link to all of them', () => {
+	it('lists the next four events, loaded when near, filtered by country as on /events', () => {
 		expect(source).toMatch(
-			/\{#if eventsNear\}\s*<EventsCalendar limit=\{4\} showLinks=\{false\} \/>\s*\{\/if\}/
+			/\{#if eventsNear\}\s*<EventsCalendar\s+limit=\{4\}\s+showLinks=\{false\}/
 		)
-		expect(source).toContain('<Link href="/events">See all events</Link>')
+		expect(source).toContain('country={eventsCountry}')
+		expect(source).toContain('ready={eventsReady}')
+		expect(source).toMatch(
+			/<CountryFilter[\s\S]*?bind:selected=\{eventsCountry\}[\s\S]*?bind:ready=\{eventsReady\}/
+		)
+		expect(source).toContain('<Link href={allEventsHref}>See all events</Link>')
 	})
 
 	it('describes the page with the hero copy', () => {

@@ -33,7 +33,7 @@
 	<!-- PITCH — what PauseAI is about: the problem and our ask, as two cards. -->
 	<section class="pitch" aria-labelledby="pitch-heading">
 		<div class="pitch-inner">
-			<h2 id="pitch-heading">We understand the risks. We have solutions.</h2>
+			<h2 id="pitch-heading" class="home-heading">We understand the risks. We have solutions.</h2>
 			<div class="pitch-parts">
 				<div class="pitch-card">
 					<Image

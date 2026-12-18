@@ -7,6 +7,10 @@
 	import PressLogos from '$lib/components/PressLogos.svelte'
 	import Stats from '$lib/components/Stats.svelte'
 	import EventsCalendar from '$lib/components/EventsCalendar.svelte'
+	import CountryFilter from '$lib/components/CountryFilter.svelte'
+	import { ALL, fetchVisitorCountry } from '$lib/eventCountries'
+	import { upcomingEventCountries } from '$lib/upcomingEvents'
+	import type { Event } from '$api/calendar/+server'
 	import SvelteIntersectionObserver from '$lib/components/SvelteIntersectionObserver.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import * as m from '$lib/paraglide/messages.js'
@@ -20,6 +24,26 @@
 	// The events list calls /api/calendar (a function reading every chapter's Luma
 	// calendar) on mount, so it too waits until the reader is near it.
 	let eventsNear = $state(false)
+
+	// The country filter, wired as on /events: the same ?country= and /api/geo
+	// default, so the two pages pick the same country.
+	let eventsCountry = $state(ALL)
+	let eventCountries: string[][] | null = $state(null)
+	let visitor: string | undefined = $state()
+	let visitorKnown = $state(false)
+	let eventsReady = $state(false)
+	let visitorAsked = false
+	$effect(() => {
+		if (!eventsNear || visitorAsked) return
+		visitorAsked = true
+		void fetchVisitorCountry().then((country) => {
+			visitor = country
+			visitorKnown = true
+		})
+	})
+	let allEventsHref = $derived(
+		eventsCountry === ALL ? '/events' : `/events?country=${encodeURIComponent(eventsCountry)}`
+	)
 
 	const description =
 		"Companies are racing to build smarter-than-human AI they cannot control. We call for an international pause in the development of advanced AI until it's safe and under democratic control."
@@ -68,8 +92,8 @@
 {/snippet}
 
 <section class="join" aria-labelledby="join-heading">
-	<h2 id="join-heading">Join the movement</h2>
-	<p>
+	<h2 id="join-heading" class="home-heading">Join the movement</h2>
+	<p class="home-subline">
 		One door into one global movement. Whether you have five minutes or five hours a week, there's a
 		place for you.
 	</p>
@@ -94,18 +118,36 @@
 <div class="divider"></div>
 
 <section class="upcoming-events" aria-labelledby="upcoming-events-heading">
-	<h2 id="upcoming-events-heading">Upcoming events</h2>
-	<p>Coming to an event is the easiest way to meet like-minded people near you.</p>
+	<h2 id="upcoming-events-heading" class="home-heading">Upcoming events</h2>
+	<p class="home-subline">
+		Coming to an event is the easiest way to meet like-minded people near you.
+	</p>
 	<SvelteIntersectionObserver
 		bind:isIntersecting={eventsNear}
 		disconnectOnIntersect
 		rootMargin="800px"
 	>
+		<div class="events-bar">
+			<CountryFilter
+				{eventCountries}
+				bind:selected={eventsCountry}
+				bind:ready={eventsReady}
+				kind="upcoming"
+				{visitor}
+				{visitorKnown}
+			/>
+			<Link href={allEventsHref}>See all events</Link>
+		</div>
 		{#if eventsNear}
-			<EventsCalendar limit={4} showLinks={false} />
+			<EventsCalendar
+				limit={4}
+				showLinks={false}
+				country={eventsCountry}
+				onload={(events: Event[]) => (eventCountries = events.map(upcomingEventCountries))}
+				ready={eventsReady}
+			/>
 		{/if}
 	</SvelteIntersectionObserver>
-	<p><Link href="/events">See all events</Link></p>
 </section>
 <div class="divider"></div>
 <LatestNews />
@@ -118,5 +160,45 @@
 		margin: 5rem 0;
 		background: var(--bg-subtle);
 		width: 100%;
+	}
+	/* The country picker and the link to every event share a row, as in the redesign. */
+	.events-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 1.5rem;
+		margin-bottom: 0.5rem;
+	}
+	.events-bar :global(.missing) {
+		flex-basis: 100%;
+		order: 1;
+	}
+	/* One style for every homepage section heading below the hero, and its optional
+	   one-line subline. The hero's pitch heading (Hero.svelte) uses the same values.
+	   The components that use these (Block, PressLogos, LatestNews) are homepage-only. */
+	:global(.home-heading) {
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+		line-height: 1.04;
+		letter-spacing: normal;
+		text-transform: none;
+		text-align: left;
+		color: var(--text);
+		opacity: 1;
+		margin: 0 0 0.75rem;
+	}
+	:global(.home-subline) {
+		font-size: 1rem;
+		line-height: 1.5;
+		opacity: 0.8;
+		text-align: left;
+		margin: 0 0 1.5rem;
+	}
+	@media (max-width: 850px) {
+		:global(.home-heading) {
+			font-size: clamp(1.6rem, 7.5vw, 2.25rem);
+		}
 	}
 </style>
