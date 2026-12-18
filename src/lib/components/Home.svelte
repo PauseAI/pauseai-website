@@ -20,15 +20,21 @@
 <PostMeta {title} {description} />
 <div style="height: 4rem;"></div>
 
-<Stats />
-<div class="divider"></div>
-<PressLogos />
-<div class="divider"></div>
-<LatestNews />
-<div class="divider"></div>
-<QuotesCarousel />
-<div class="divider"></div>
 <section>
+	<Block linkText={m.home_risks_c2a()} href="/risks">
+		{#snippet title()}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- static content -->
+			<span>{@html m.home_risks_title()}</span>
+		{/snippet}
+		{m.home_risks_content()}
+	</Block>
+	<Block linkText={m.home_proposal_c2a()} href="/proposal">
+		{#snippet title()}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- static content -->
+			<span>{@html m.home_proposal_title()}</span>
+		{/snippet}
+		{m.home_proposal_content()}
+	</Block>
 	<Block linkText={m.home_action_c2a()} href="/action">
 		{#snippet title()}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- static content -->
@@ -37,6 +43,16 @@
 		{m.home_action_content()}
 	</Block>
 </section>
+<div class="divider"></div>
+
+<Stats />
+<div class="divider"></div>
+<PressLogos />
+<div class="divider"></div>
+<LatestNews />
+<div class="divider"></div>
+<QuotesCarousel />
+<div class="divider"></div>
 
 <NewsletterSignup
 	handoffHref="/subscribe"

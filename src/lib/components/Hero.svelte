@@ -25,23 +25,23 @@
 		</div>
 	</section>
 
-	<!-- PITCH — what PauseAI is about, in two parts, on a clean light band. -->
+	<!-- PITCH — what PauseAI is about: the problem and our ask, as two cards. -->
 	<section class="pitch" aria-labelledby="pitch-heading">
 		<div class="pitch-inner">
 			<h2 id="pitch-heading">We understand the risks. We have solutions.</h2>
 			<div class="pitch-parts">
-				<div class="pitch-part">
+				<div class="pitch-card">
 					<h3 class="pitch-eyebrow">The problem</h3>
-					<p class="pitch-copy">
+					<p class="pitch-statement">
 						Companies are racing to build smarter-than-human AI they cannot control.
 					</p>
 					<div class="hero-buttons">
 						<Link href="/xrisk" class="btn-outline">Why pause</Link>
 					</div>
 				</div>
-				<div class="pitch-part">
+				<div class="pitch-card">
 					<h3 class="pitch-eyebrow">Our ask</h3>
-					<p class="pitch-copy">
+					<p class="pitch-statement">
 						We call for an international pause in the development of advanced AI until it's safe and
 						under democratic control.
 					</p>
@@ -158,13 +158,23 @@
 	.pitch-parts {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.25rem 2.5rem;
+		gap: 1.5rem;
 	}
-	.pitch-part {
+	/* Grid rows stretch, so both cards share a height; the button's top margin
+	   pushes it to the bottom so the two buttons line up. */
+	.pitch-card {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.875rem;
+		gap: 1rem;
+		padding: 1.75rem;
+		background: var(--bg-subtle);
+		color: var(--text);
+		border-radius: 8px;
+	}
+	.pitch-card .hero-buttons {
+		margin-top: auto;
+		padding-top: 0.5rem;
 	}
 	.pitch-eyebrow {
 		display: inline-block;
@@ -180,15 +190,13 @@
 		border-radius: 4px;
 		margin: 0;
 	}
-	.pitch-copy {
+	.pitch-statement {
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: clamp(1.375rem, 2vw, 1.75rem);
+		line-height: 1.15;
 		color: var(--text);
-		opacity: 0.8;
-		font-size: 1rem;
-		line-height: 1.5;
-		max-width: 44rem;
 		margin: 0;
-		font-weight: 400;
-		flex: 1;
 	}
 
 	/* ---------- BUTTONS ---------- */
@@ -234,7 +242,7 @@
 		background: var(--cream);
 		border-color: var(--cream);
 	}
-	/* Secondary CTA on the light pitch band — outlined so it stays quiet. */
+	/* Secondary CTA in the pitch cards — outlined so it stays quiet. */
 	.hero-buttons :global(a.btn-outline) {
 		background: transparent;
 		border-color: var(--text);
@@ -272,7 +280,10 @@
 		}
 		.pitch-parts {
 			grid-template-columns: 1fr;
-			gap: 1.75rem;
+			gap: 1rem;
+		}
+		.pitch-card {
+			padding: 1.5rem;
 		}
 	}
 </style>
