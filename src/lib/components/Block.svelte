@@ -46,7 +46,6 @@
 
 	.c2a {
 		color: var(--brand);
-		text-transform: uppercase;
 		text-decoration: none;
 		font-size: 1.2rem;
 		font-family: var(--font-heading);

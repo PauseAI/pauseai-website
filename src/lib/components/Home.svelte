@@ -136,7 +136,9 @@
 				{visitor}
 				{visitorKnown}
 			/>
-			<Link href={allEventsHref}>See all events</Link>
+			<div class="hero-buttons">
+				<Link href={allEventsHref} class="btn-outline">See all events</Link>
+			</div>
 		</div>
 		{#if eventsNear}
 			<EventsCalendar

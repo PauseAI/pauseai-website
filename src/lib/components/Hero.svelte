@@ -92,7 +92,8 @@
 		   flexes to take whatever height is left after the (compact) pitch band.
 		   The min-height guarantees enough photo + headline room. */
 		flex: 1;
-		min-height: 240px;
+		/* Enough photo to see the crowd, now the cards below take more room. */
+		min-height: clamp(360px, 55vh, 560px);
 		overflow: hidden;
 		/* Solid orange while the photo loads, matching the menu band above. */
 		background-color: var(--hero-orange);
@@ -223,9 +224,8 @@
 		color: var(--grey-800);
 		font-family: var(--font-heading);
 		font-weight: 700;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		font-size: 0.8125rem;
+		letter-spacing: 0.02em;
+		font-size: 1rem;
 		line-height: 1.2;
 		padding: 0.4rem 0.75rem;
 		border-radius: 4px;
@@ -240,19 +240,20 @@
 		margin: 0;
 	}
 
-	/* ---------- BUTTONS ---------- */
-	.hero-buttons {
+	/* ---------- BUTTONS ----------
+	   Global so the homepage's other sections (Home.svelte) use the same buttons;
+	   .hero-buttons only appears on the homepage. Sentence case, as in the redesign. */
+	:global(.hero-buttons) {
 		display: flex;
 		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
-	.hero-buttons :global(a) {
+	:global(.hero-buttons a) {
 		font-family: var(--font-heading);
 		font-weight: 700;
-		letter-spacing: 0.06em;
-		font-size: 0.875rem;
-		text-transform: uppercase;
-		padding: 0.875rem 1.5rem;
+		font-size: 1rem;
+		line-height: 1.2;
+		padding: 0.75rem 1.375rem;
 		border: 2px solid transparent;
 		border-radius: 4px;
 		text-decoration: none;
@@ -264,47 +265,70 @@
 			scale 0.1s;
 		cursor: pointer;
 	}
-	.hero-buttons :global(a.btn-primary) {
+	:global(.hero-buttons a.btn-primary) {
 		background: var(--brand);
 		border-color: var(--brand);
 		/* Near-black, not white: white on this orange is about 2.2:1; #1a1a1a is about 7.5:1. */
 		color: var(--grey-800);
 	}
-	.hero-buttons :global(a.btn-primary:hover) {
+	:global(.hero-buttons a.btn-primary:hover) {
 		background: var(--brand-dark);
 		border-color: var(--brand-dark);
 	}
 	/* Secondary CTA over the photo — solid white reads clearly on the dark scrim. */
-	.hero-buttons :global(a.btn-on-photo) {
+	:global(.hero-buttons a.btn-on-photo) {
 		background: white;
 		border-color: white;
 		color: var(--grey-800);
 	}
-	.hero-buttons :global(a.btn-on-photo:hover) {
+	:global(.hero-buttons a.btn-on-photo:hover) {
 		background: var(--cream);
 		border-color: var(--cream);
 	}
 	/* Secondary CTA in the pitch cards — outlined so it stays quiet. */
-	.hero-buttons :global(a.btn-outline) {
+	:global(.hero-buttons a.btn-outline) {
 		background: transparent;
 		border-color: var(--text);
 		color: var(--text);
 	}
-	.hero-buttons :global(a.btn-outline:hover) {
+	:global(.hero-buttons a.btn-outline:hover) {
 		background: var(--text);
 		color: var(--bg);
 	}
-	.hero-buttons :global(a:active) {
+	:global(.hero-buttons a:active) {
 		scale: 0.97;
 	}
 
 	/* ---------- RESPONSIVE ---------- */
 	@media (max-width: 850px) {
+		/* Tall enough on phones and tablets for the crowd and the PAUSE AI banner
+		   to show between the headline (top) and the buttons (bottom). */
 		.slogan {
-			min-height: 200px;
+			min-height: 75vh;
+			min-height: 75svh;
+			display: flex;
+		}
+		.slogan :global(.slogan-photo) {
+			object-position: 62% 50%;
+		}
+		/* Darker at the top behind the headline and at the bottom behind the
+		   buttons, clear in the middle where the banner is. */
+		.slogan-scrim {
+			background: linear-gradient(
+				to bottom,
+				rgba(var(--black-rgb), 0.7) 0%,
+				rgba(var(--black-rgb), 0.25) 35%,
+				rgba(var(--black-rgb), 0.05) 60%,
+				rgba(var(--black-rgb), 0.45) 100%
+			);
 		}
 		.slogan-inner {
-			padding: 1.25rem 1.5rem 2.25rem;
+			padding: 1.25rem 1.5rem 2rem;
+			display: flex;
+			flex-direction: column;
+		}
+		.slogan-inner .hero-buttons {
+			margin-top: auto;
 		}
 		.slogan-inner h1 {
 			font-size: clamp(2.25rem, 10vw, 3rem);
@@ -317,7 +341,7 @@
 			font-size: clamp(1.6rem, 7.5vw, 2.25rem);
 		}
 		/* Keeps "Join the movement" and "Donate" on one row at phone widths. */
-		.hero-buttons :global(a) {
+		:global(.hero-buttons a) {
 			padding-inline: 1.125rem;
 		}
 		.pitch-parts {

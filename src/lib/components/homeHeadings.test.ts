@@ -25,6 +25,20 @@ describe('homepage section headings', () => {
 		}
 	})
 
+	it('keeps buttons and labels in sentence case', () => {
+		for (const file of ['./Hero.svelte', './Block.svelte']) {
+			expect(read(file), file).not.toContain('text-transform: uppercase')
+		}
+		// "See all events" uses the same buttons as the hero and the cards.
+		expect(read('./Home.svelte')).toMatch(
+			/<div class="hero-buttons">\s*<Link href=\{allEventsHref\} class="btn-outline">See all events<\/Link>/
+		)
+	})
+
+	it('gives the hero room for the photo on phones', () => {
+		expect(read('./Hero.svelte')).toMatch(/min-height: 75vh;\s*min-height: 75svh;/)
+	})
+
 	it('uses the redesign copy for media coverage and the news section', () => {
 		expect(render(PressLogos).body).toContain('>Media coverage</h2>')
 		const news = render(LatestNews).body
