@@ -9,10 +9,10 @@ export const ABOUT_PEOPLE: AboutApiResponse = {
 			title: 'Founder PauseAI Global, Board Chair',
 			image: '/images/about/joep-meindertsma.jpg'
 		},
-		{ name: 'Otto Barten', title: 'Board Member (NL)', image: '/images/about/otto-barten.jpg' },
+		{ name: 'Otto Barten', title: 'Board Member', image: '/images/about/otto-barten.jpg' },
 		{
 			name: 'Michiel van den Ingh',
-			title: 'Board Member (NL)',
+			title: 'Board Member',
 			image: '/images/about/michiel-van-den-ingh.png'
 		}
 	],
