@@ -49,8 +49,8 @@
 		},
 		{
 			"name": "Paris",
-			"lat": 48.8647,
-			"lon": 2.349,
+			"lat": 48.86,
+			"lon": 2.35,
 			"link": "https://pauseia.fr/fr/groupes-locaux",
 			"parent_name": "France"
 		},
@@ -77,7 +77,7 @@
 		},
 		{
 			"name": "Marseille",
-			"lat": 43.2963,
+			"lat": 43.3,
 			"lon": 5.37,
 			"link": "https://pauseia.fr/fr/groupes-locaux",
 			"parent_name": "France"
