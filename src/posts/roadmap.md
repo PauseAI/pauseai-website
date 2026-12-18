@@ -1,5 +1,5 @@
 ---
-title: PauseAI Roadmap and Funding Scenarios
+title: PauseAI Roadmap
 description: What are we planning to do and what could we do with more funding?
 ---
 
