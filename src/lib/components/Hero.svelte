@@ -327,24 +327,29 @@
 		}
 	}
 
-	@media (max-width: 850px) {
-		/* Tall enough on phones and tablets for the crowd and the PAUSE AI banner
-		   to show between the headline (top) and the buttons (bottom). */
+	/* Phones and tablets (below the desktop menu): the headline at the top and the
+	   buttons at the bottom, with the crowd and the PAUSE AI banner between. */
+	@media (max-width: 1023px) {
 		.slogan {
-			min-height: 75vh;
-			min-height: 75svh;
+			min-height: 60vh;
+			min-height: 60svh;
 			display: flex;
 		}
 		.slogan :global(.slogan-photo) {
-			object-position: 52% 50%;
+			object-position: 52% 72%;
 		}
 		.slogan-inner {
-			padding: 1.25rem 1.5rem 2rem;
 			display: flex;
 			flex-direction: column;
 		}
 		.slogan-inner .hero-buttons {
 			margin-top: auto;
+		}
+	}
+
+	@media (max-width: 850px) {
+		.slogan-inner {
+			padding: 1.25rem 1.5rem 2rem;
 		}
 		.slogan-inner h1 {
 			font-size: clamp(2.25rem, 10vw, 3rem);

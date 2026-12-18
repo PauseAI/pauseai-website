@@ -35,8 +35,8 @@ describe('homepage section headings', () => {
 		)
 	})
 
-	it('gives the hero room for the photo on phones', () => {
-		expect(read('./Hero.svelte')).toMatch(/min-height: 75vh;\s*min-height: 75svh;/)
+	it('gives the hero room for the photo on phones and tablets', () => {
+		expect(read('./Hero.svelte')).toMatch(/min-height: 60vh;\s*min-height: 60svh;/)
 	})
 
 	it('uses the redesign copy for media coverage and the news section', () => {
