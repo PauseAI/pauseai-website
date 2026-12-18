@@ -114,7 +114,7 @@
 
 <style>
 	nav {
-		padding: 1rem 0;
+		padding: 0.5rem 0;
 	}
 
 	.inverted-header {
@@ -130,13 +130,21 @@
 
 	.bar :global(.logo) {
 		display: inline-flex;
-		width: 9rem;
+		width: 7.5rem;
+	}
+	/* The SVG's height attribute is for its full 243px width; scale it with the width. */
+	.bar :global(.logo svg) {
+		height: auto;
 	}
 
+	/* At least a 44px tap target. */
 	.hamburger {
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
 		color: inherit;
 		padding: 0.25rem;
 	}

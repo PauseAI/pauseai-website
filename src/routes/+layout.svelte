@@ -363,7 +363,7 @@
 		width: min(var(--header-width), 100% - 2 * var(--page-gutter));
 		margin-inline: auto;
 		/* Tighter vertical padding than the component's responsive default. */
-		--vspace: 1.85rem;
+		--vspace: 1.4rem;
 	}
 
 	/* The header on non-hero pages sits inside .layout, whose max-inline-size is

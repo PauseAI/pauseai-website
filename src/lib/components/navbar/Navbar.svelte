@@ -32,7 +32,10 @@
 		display: none;
 	}
 
-	@media (max-width: 600px) {
+	/* The full menu fits on one row beside the logo from about 930px in English;
+	   1024px leaves room for longer translated labels. Below that, the menu
+	   button, so tablets get the compact bar too. */
+	@media (max-width: 1023px) {
 		.wide-navbar {
 			display: none;
 		}
