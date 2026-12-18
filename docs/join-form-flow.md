@@ -39,6 +39,12 @@ Flow on `/join`:
    `initialLanguages` here — those are left at their defaults (empty / empty /
    `['English']`). Prefilling by geography is an embed-only feature (see below).
 
+**Also on the homepage.** `src/lib/components/Home.svelte` mounts the same
+`OnboardingFlow` (no props, no `CollagenSignup`: Collagen links point at
+`/join`) at the bottom of `/`. It imports it dynamically and mounts it only once
+the reader scrolls near it, with a link to `/join` until then. Submissions post
+from `/`, so `Source page` records `pauseai.info`.
+
 ### Route 2 — `/embed/onboarding-form` (iframeable embed)
 
 | File                                                    | Role                                                                                                                                          |
@@ -115,9 +121,10 @@ previous person's details.
 **Entry points into this route.** `handoffHref` is the switch: given that prop,
 `NewsletterSignup` stops posting to Substack and instead navigates to
 `/subscribe?subscribe-email=…`, in both its hydrated `goto()` and its native
-form `action`, so the hand-off survives without JavaScript. The homepage box
-sets it; the Collagen banner on `/join` does not, which is why that one still
-posts to Substack. `?subscribe-email=` therefore has two independent consumers.
+form `action`, so the hand-off survives without JavaScript. No caller sets it
+at the moment (the homepage used to, before it switched to the join form, see
+Route 1); the Collagen banner on `/join` does not, which is why that one still
+posts to Substack.
 
 ### The shared submit endpoint
 

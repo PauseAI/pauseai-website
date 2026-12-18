@@ -3,7 +3,7 @@
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import { ALL, fetchVisitorCountry, matchesCountry } from '$lib/eventCountries'
 	import { onMount } from 'svelte'
-	import CountryFilter from '../CountryFilter.svelte'
+	import CountryFilter from '$lib/components/CountryFilter.svelte'
 	import { pastEventsMeta } from '../meta'
 	import type { PageData } from './$types'
 

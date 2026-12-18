@@ -6,7 +6,7 @@
 	import { upcomingEventCountries } from '$lib/upcomingEvents'
 	import type { Event } from '$api/calendar/+server'
 	import { onMount } from 'svelte'
-	import CountryFilter from './CountryFilter.svelte'
+	import CountryFilter from '$lib/components/CountryFilter.svelte'
 	import { eventsMeta } from './meta'
 
 	const { title, description } = eventsMeta
