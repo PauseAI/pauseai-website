@@ -7,12 +7,16 @@
 // site keeps its own copy.
 
 import {
+	CONSENT_VERSION,
 	INTENTS,
+	intentKey,
+	type IntentKey,
 	asksChapterQuestion,
 	isChapterAnswer,
 	type ChapterAnswer,
 	type Intent
 } from './options'
+import type { OnboardingMessages } from './messages'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge'
 
 const STORAGE_KEY = 'pauseai-onboarding-signup'
@@ -30,6 +34,65 @@ export type SavedSignup = {
 	// a resumed form does not ask again for that country; null when it holds none (a
 	// US signup, or a row from before the question).
 	chapterAnswer: SavedChapterAnswer | null
+	// The consent_version the post that saved it carried: the wording set its
+	// Volunteer or Lead was ticked under. '' for a version 2 form; loadSignup also
+	// reads one saved before this was recorded as '' (only version 2 forms did that).
+	consentVersion?: string
+	// The country the post that saved it was for: a Volunteer or Lead request is for
+	// that country's chapter (keptIntent). '' when unknown.
+	country?: string
+}
+
+// The Volunteer or Lead request a signup picked up again keeps when its boxes are
+// left unticked: only one ticked under the wording this form shows
+// (CONSENT_VERSION). Anything else was made without today's line saying who gets
+// the person's details: a version 2 row's, which the post that picks it up moves
+// to version 3 (where a volunteer or lead goes to the chapter whatever its box
+// says), or one ticked under an earlier wording. It is not carried over; the
+// person ticks it again on step 2 if they still want it (droppedIntent). Also only
+// for the country it was made for (its line named that country's chapter), and never
+// in the US, which has no Volunteer or Lead.
+export function keptIntent(saved: SavedSignup, country: string): Intent | null {
+	if (saved.consentVersion !== CONSENT_VERSION) return null
+	const sameCountry = saved.country?.trim().toLowerCase() === country.trim().toLowerCase()
+	if (!asksChapterQuestion(country) || !saved.country || !sameCountry) {
+		return null
+	}
+	return saved.intent
+}
+
+// The Volunteer or Lead box step 2 shows ticked for a signup picked up again: the
+// request it keeps (keptIntent), so the screen matches what the post sends, the
+// person can untick it to withdraw it, and a volunteer goes on to the volunteer step.
+// None where it is dropped, or in the US, which has neither box.
+export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey | null {
+	const kept = keptIntent(saved, country)
+	return kept ? intentKey(kept) : null
+}
+
+export type IntentBoxes = { volunteer: boolean; lead: boolean }
+
+// Step 2's Volunteer and Lead boxes after a picked-up request is applied for a country
+// (on the pick-up, and after each change of country): a box the person has touched
+// keeps their choice; any other follows the request kept for that country (`kept`,
+// resumedIntentKey), so a request made for one country is never left ticked under
+// another's line.
+export function nextIntentBoxes(
+	current: IntentBoxes,
+	touched: IntentBoxes,
+	kept: IntentKey | null
+): IntentBoxes {
+	return {
+		volunteer: touched.volunteer ? current.volunteer : kept === 'volunteer',
+		lead: touched.lead ? current.lead : kept === 'lead'
+	}
+}
+
+// The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
+// US, which offers neither (the form shows its note instead).
+export function droppedIntent(saved: SavedSignup, country: string): 'Volunteer' | 'Lead' | null {
+	if (!asksChapterQuestion(country) || keptIntent(saved, country) !== null) return null
+	return saved.intent === 'Volunteer' || saved.intent === 'Lead' ? saved.intent : null
 }
 
 export type SavedChapterAnswer = { answer: ChapterAnswer; country: string }
@@ -95,7 +158,7 @@ export function saveSignup(email: string, signup: SavedSignup, now = Date.now())
 	}
 }
 
-export function postedIntent(formData: FormData): Intent {
+function postedIntent(formData: FormData): Intent {
 	const intent = posted(formData, 'intent')
 	return isIntent(intent) ? intent : 'None'
 }
@@ -105,11 +168,15 @@ export function postedIntent(formData: FormData): Intent {
 // row held before it, stands, except in the United States, where the server clears
 // it. Returns the answer the row now holds, which the form must take as its own:
 // asking again or not for a country follows it.
+// `keepFrom`: the saved signup a browse post on an existing signup leaves its request
+// with (the server doesn't write Intent then): its intent, and the wording and country
+// that request was made under, stay as they were.
 export function saveSignupFromPost(
 	formData: FormData,
 	recordId: string,
 	recordToken: string,
-	held: SavedChapterAnswer | null
+	held: SavedChapterAnswer | null,
+	keepFrom?: SavedSignup
 ): SavedChapterAnswer | null {
 	const answer = posted(formData, 'chapter_share')
 	const country = posted(formData, 'country')
@@ -122,8 +189,12 @@ export function saveSignupFromPost(
 		recordId,
 		recordToken,
 		keepInformed: posted(formData, 'keep_informed') === 'on',
-		intent: postedIntent(formData),
-		chapterAnswer
+		intent: keepFrom ? keepFrom.intent : postedIntent(formData),
+		chapterAnswer,
+		consentVersion: keepFrom
+			? (keepFrom.consentVersion ?? '')
+			: posted(formData, 'consent_version'),
+		country: keepFrom ? (keepFrom.country ?? '') : country
 	})
 	return chapterAnswer
 }
@@ -150,14 +221,41 @@ export function afterRecordGone(
 
 // Where the form goes when the server finds no chapter answer for the row's country
 // (the row's answer is for another country, or it holds none): back to the question.
-// The browse form shows it itself; the contact flow asks it on step 1; a /subscribe
-// continuation, which has no step 1, asks it on its intent step.
-export function afterChapterAnswerMissing(
-	mode: 'contact' | 'browse',
-	isContinuation: boolean
-): 'stay' | 'step-1' | 'step-2' {
-	if (mode === 'browse') return 'stay'
-	return isContinuation ? 'step-2' : 'step-1'
+// The browse form shows it itself; the contact flow, the /subscribe continuation
+// included, shows the chapter box on its step 2.
+export function afterChapterAnswerMissing(mode: 'contact' | 'browse'): 'stay' | 'step-2' {
+	return mode === 'browse' ? 'stay' : 'step-2'
+}
+
+// What the form shows for a failed post: its own localised copy where the server
+// flags a case the person can fix (ask the boxes again; reload an outdated form),
+// otherwise the server's message.
+export function failureMessage(
+	data: Record<string, unknown> | undefined,
+	msgs: Pick<
+		OnboardingMessages,
+		| 'onboarding_check_choices'
+		| 'onboarding_form_outdated'
+		| 'onboarding_chapter_answer_held'
+		| 'onboarding_us_note_text'
+		| 'onboarding_email_choice_not_saved'
+		| 'onboarding_error_generic'
+	>,
+	browseHeld = false
+): string {
+	// The browse card on an existing signup shows no chapter box to answer: the join
+	// form is where to go then, as for an email choice it can't record.
+	if (data?.chapterAnswerMissing === true && browseHeld) {
+		return msgs.onboarding_email_choice_not_saved
+	}
+	if (data?.chapterAnswerMissing === true) return msgs.onboarding_check_choices
+	if (data?.formOutdated === true) return msgs.onboarding_form_outdated
+	if (data?.chapterAnswerHeld === true) return msgs.onboarding_chapter_answer_held
+	// The step 1 note, as plain text for the toast.
+	if (data?.usVolunteering === true) return msgs.onboarding_us_note_text
+	if (data?.emailChoiceNotSaved === true) return msgs.onboarding_email_choice_not_saved
+	const message = data?.message
+	return typeof message === 'string' && message ? message : msgs.onboarding_error_generic
 }
 
 // Drops the stored answer, keeping the row: the server says it does not hold one for
@@ -199,6 +297,22 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		recordToken: typeof stored.recordToken === 'string' ? stored.recordToken : '',
 		keepInformed: stored.keepInformed === true,
 		intent: isIntent(stored.intent) ? stored.intent : 'None',
-		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null
+		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null,
+		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : '',
+		country: typeof stored.country === 'string' ? stored.country : ''
 	}
 }
+
+// The saved signup for the row `recordId`, whatever email it was saved under: for
+// the browse card's post on a signup whose email it changes, so the copy moves to the
+// new address with the request it holds.
+export function loadSignupFor(recordId: string, now = Date.now()): SavedSignup | null {
+	const stored = readStored()
+	if (stored.recordId !== recordId || typeof stored.email !== 'string') return null
+	return loadSignup(stored.email, now)
+}
+
+// Whether a post's confirmation may say the chapter will email the person: only when
+// it sent a ticked chapter box, which the browse card on an existing signup never does.
+export const confirmsChapterEmail = (browseHeldPost: boolean, ticked: boolean): boolean =>
+	!browseHeldPost && ticked

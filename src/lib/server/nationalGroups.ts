@@ -123,6 +123,8 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
 		image: text(row.image) || undefined,
+		// Served once the directory has it (pauseai-civicrm #1503); absent until then.
+		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined,
 		countryCodes: countryCodesOf(row.country_codes),
 		...mapPoint(row),
 		countryLocal: text(row.country_local) || undefined,

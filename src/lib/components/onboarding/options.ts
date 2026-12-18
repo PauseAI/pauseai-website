@@ -2,21 +2,97 @@
 import type { OnboardingMessages } from './messages'
 
 // 'None' is what both forms submit when the person picked no intent: /join step 2
-// offers Act now / Volunteer / Lead, and /subscribe never asks. No form emits
-// 'Keep informed' any more; it stays listed because the server validates posted
-// intents against INTENTS (isIntent), so dropping it would start rejecting a post
-// that is still legitimate. Each value must exist as an Airtable Intent select
-// option and in the CRM's member_intent vocabulary.
+// offers Volunteer / Lead, and /subscribe never asks. 'Act now' comes only from
+// /join's browse signup, and from a cached copy of the older step 2 that offered it.
+// No form emits 'Keep informed' any more. Both stay listed because the server
+// validates posted intents against INTENTS (isIntent), so dropping one would start
+// rejecting a post that is still legitimate. Each value must exist as an Airtable
+// Intent select option and in the CRM's member_intent vocabulary.
 export const INTENTS = ['None', 'Keep informed', 'Act now', 'Volunteer', 'Lead'] as const
 export type Intent = (typeof INTENTS)[number]
-export type IntentKey = 'act-now' | 'volunteer' | 'lead'
+export type IntentKey = 'volunteer' | 'lead'
+
+export const INTENT_VALUES: Record<IntentKey, Intent> = { volunteer: 'Volunteer', lead: 'Lead' }
+
+// null for an intent step 2 does not offer.
+export const intentKey = (value: Intent): IntentKey | null =>
+	(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 
 // `Form version`, stamped on a create next to `Signup source`: which rules the CRM
-// applies to the row (the newsletter only on Keep me informed, the chapter answer and
-// memberships written at signup, a chapter only on a recorded Yes). Bump it together
-// with the CRM's CRM_PauseaiCore_MemberRow::CURRENT_FORM_VERSION, and only when the rules
-// a new row follows change; a new form, label or wording needs no bump.
-export const FORM_VERSION = 2
+// applies to the row. Bump it together with the CRM's
+// CRM_PauseaiCore_MemberRow::CURRENT_FORM_VERSION, and only when the rules a new row
+// follows change; a new form, label or wording needs no bump.
+//  2: the newsletter only on Keep me informed, which also carried chapter mail after
+//     a Yes to sharing; a chapter only on a recorded Yes.
+//  3: one named, unticked consent per sender (docs/join-form-flow.md, "Email
+//     consents"): `Email subscription` is PauseAI Global email alone, and `GDPR
+//     chapter share permission` is the named chapter's consent, sharing and email in
+//     one answer. A volunteer is passed to their chapter for coordination whatever
+//     that answer (pauseai-civicrm #1503).
+// A post from a form loaded before version 3 shipped (no `consent_version`) still
+// creates a version 2 row, since what it showed followed version 2's rules.
+export const FORM_VERSION = 3
+export const LEGACY_FORM_VERSION = 2
+
+// `Consent version`: which set of email consent wordings a form showed, posted by
+// every form that shows them as `consent_version` and stored with `Consent recorded
+// at`. The wordings for an id are the chapter box and the opt-in labels in
+// messages.ts as they stood under it. Change the id whenever any of them changes,
+// and keep the old one in PAST_CONSENT_VERSIONS with a pointer to its wording, so
+// every stored id can still be turned into the text the person saw.
+// The Volunteer and Lead lines' notices that the person's details go to their chapter
+// are part of the set, so a record shows which notice they saw.
+// join-2026-12-15.2: PauseAI Global's urgent alerts get their own unticked box, and
+// the line saying critical alerts come whatever is ticked is gone (Harry, 15 Dec,
+// after counsel: PECR marketing needs an opt-in).
+// join-2026-12-17.2 (Harry, 17 Dec evening, on pauseai-civicrm #1559): Volunteer and
+// Lead say who will contact the person about it, the chapter by name where it is its
+// own legal entity, else "PauseAI Global's members in the selected country (<country>)", and the tick is that
+// sender's consent for those emails, stored as `Intent wording`. The chapter box has
+// a line under it only for an incorporated chapter, off its own site; no contact line
+// under it; the footer is a privacy policy link, or on an incorporated chapter's own
+// site, when the details go to the chapter (its box, Volunteer or Lead ticked), both
+// organisations' (privacyFooter). With it (Harry's addenda, 17 Dec): the
+// launch box line without "once", and no hedged Volunteer or Lead line or "list could
+// not be loaded" note, as the form holds the signup until the list loads. Final from
+// abf499f9's follow-up; join-2026-12-17.1 and earlier drafts of 17.2 never shipped
+// to production, so only the final text is accepted under it.
+export const CONSENT_VERSION = 'join-2026-12-17.2'
+// A bump also drops any Volunteer or Lead request a signup in progress made under
+// the old id, if it is picked up again (keptIntent): the person is asked to tick it
+// again under the new wording.
+// Ids a form loaded before the last change may still post; each stays valid.
+// join-2026-12-13.1: every email box read "Email me updates from <sender>": the
+// chapter box's text is in retiredBoxWordings (messages.ts), and PauseAI Global's
+// box was that same label with "PauseAI Global" as the sender, in every locale.
+// join-2026-12-14.1: today's labels and contact line, but no "a separate
+// organisation" anywhere (its box text is in retiredBoxWordings too).
+// join-2026-12-15.1: today's boxes without the urgent alerts box, and the line saying
+// PauseAI Global may send a critical alert even if nothing is ticked.
+// join-2026-12-15.2: the urgent alerts box, before the 17 Dec rewording. Its chapter box
+// text, the same as 15.1's, is in retiredBoxWordings.
+const PAST_CONSENT_VERSIONS: readonly string[] = [
+	'join-2026-12-13.1',
+	'join-2026-12-14.1',
+	'join-2026-12-15.1',
+	'join-2026-12-15.2'
+]
+
+export function isConsentVersion(value: unknown): value is string {
+	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)
+}
+
+// The form that showed the consent boxes: /join's step 2, the browse card,
+// /subscribe, or a /subscribe continuation that asked the chapter box again. The
+// browse card and /subscribe exist to sign up to PauseAI Global's email, so their
+// `keep_informed` is the form's purpose rather than a ticked box.
+export type ConsentForm = 'join' | 'browse' | 'subscribe' | 'continuation'
+
+// What `Consent version` stores: the wording set's id and the form that showed it,
+// e.g. "join-2026-12-14.1/browse", so the record tells the forms apart.
+export function consentVersionFor(version: string, form: ConsentForm): string {
+	return `${version}/${form}`
+}
 
 // `Signup source`, stamped on a create: a label for people and Airtable, which the CRM
 // does not match (it reads FORM_VERSION, and the stored chapter-share wording for
@@ -637,27 +713,13 @@ export function getWeeklyHours(msgs: OnboardingMessages): { value: string; label
 	]
 }
 
+// Step 2's Volunteer and Lead boxes (/join and the /subscribe continuation). Each
+// option's sub-line is who follows up (chapterShare.ts, inTouch).
 export function getIntentOptions(
 	msgs: OnboardingMessages
-): { key: IntentKey; icon: string; label: string; sub: string }[] {
+): { key: IntentKey; icon: string; label: string }[] {
 	return [
-		{
-			key: 'act-now',
-			icon: '✊',
-			label: msgs.onboarding_intent_act_now_label,
-			sub: msgs.onboarding_intent_act_now_sub
-		},
-		{
-			key: 'volunteer',
-			icon: '🤝',
-			label: msgs.onboarding_intent_volunteer_label,
-			sub: msgs.onboarding_intent_volunteer_sub
-		},
-		{
-			key: 'lead',
-			icon: '🚀',
-			label: msgs.onboarding_intent_lead_label,
-			sub: msgs.onboarding_intent_lead_sub
-		}
+		{ key: 'volunteer', icon: '🤝', label: msgs.onboarding_intent_volunteer_label },
+		{ key: 'lead', icon: '🚀', label: msgs.onboarding_intent_lead_label }
 	]
 }

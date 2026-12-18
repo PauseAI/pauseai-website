@@ -1,9 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { onboardingMessages } from './messages.js'
+import { CONSENT_VERSION } from './options.js'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge.js'
 import {
 	afterChapterAnswerMissing,
 	afterRecordGone,
+	failureMessage,
+	confirmsChapterEmail,
+	loadSignupFor,
 	forgetChapterAnswer,
+	keptIntent,
+	droppedIntent,
+	resumedIntentKey,
+	nextIntentBoxes,
 	chapterAnswerFor,
 	heldChapterAnswer,
 	forgetSignup,
@@ -48,7 +57,9 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: true,
 			intent: 'Act now',
-			chapterAnswer: { answer: 'yes', country: 'Germany' }
+			chapterAnswer: { answer: 'yes', country: 'Germany' },
+			consentVersion: '',
+			country: ''
 		})
 	})
 
@@ -139,10 +150,172 @@ describe('signupResume', () => {
 	})
 
 	it('sends a missing chapter answer back to wherever the question can be shown', () => {
-		expect(afterChapterAnswerMissing('browse', false)).toBe('stay')
-		expect(afterChapterAnswerMissing('contact', false)).toBe('step-1')
-		// The /subscribe continuation has no step 1; it asks on its intent step.
-		expect(afterChapterAnswerMissing('contact', true)).toBe('step-2')
+		expect(afterChapterAnswerMissing('browse')).toBe('stay')
+		// The chapter box is on step 2, for /join and the /subscribe continuation alike.
+		expect(afterChapterAnswerMissing('contact')).toBe('step-2')
+	})
+
+	it("shows the form's own copy for a failure the person can fix, in every locale", () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(failureMessage({ formOutdated: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_form_outdated
+			)
+			expect(failureMessage({ chapterAnswerMissing: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_check_choices
+			)
+			expect(failureMessage({ chapterAnswerHeld: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_chapter_answer_held
+			)
+			expect(failureMessage({ emailChoiceNotSaved: true, message: 'English' }, msgs), locale).toBe(
+				msgs.onboarding_email_choice_not_saved
+			)
+			// A chapter answer asked for on the browse card, which shows no box: the join form.
+			expect(failureMessage({ chapterAnswerMissing: true }, msgs, true), locale).toBe(
+				msgs.onboarding_email_choice_not_saved
+			)
+			// The US note, as plain text.
+			const us = failureMessage({ usVolunteering: true, message: 'English' }, msgs)
+			expect(us, locale).toContain('People for a Pause')
+			expect(us, locale).not.toContain('<a')
+			expect(us, locale).toContain('(peopleforapause.org/get-involved)')
+			// It says who can change the answer.
+			expect(msgs.onboarding_chapter_answer_held, locale).toContain('privacy@pauseai.info')
+			expect(failureMessage({ message: 'From the server' }, msgs), locale).toBe('From the server')
+			expect(failureMessage(undefined, msgs), locale).toBe(msgs.onboarding_error_generic)
+		}
+		expect(failureMessage({ formOutdated: true }, onboardingMessages.en)).toBe(
+			'This form has been updated. Please reload the page and submit again.'
+		)
+	})
+
+	it("keeps a picked-up row's Volunteer or Lead request only if a version 3 form made it", () => {
+		const post = (consentVersion?: string) => {
+			const formData = new FormData()
+			formData.set('email', 'ada@example.org')
+			formData.set('country', 'France')
+			formData.set('intent', 'Volunteer')
+			if (consentVersion) formData.set('consent_version', consentVersion)
+			return formData
+		}
+		// Ticked under the line saying the chapter gets the details: kept, and step 2
+		// shows it ticked, so the screen matches the post and it can be unticked.
+		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
+		// Never in the US, which has no Volunteer or Lead box.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'United States')).toBeNull()
+		// Nor for another country: its line named France's chapter, not Germany's. It is
+		// dropped there and asked again.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'Germany')).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'Germany')).toBe('Volunteer')
+		// Back in France it is kept again, so a trip through another country loses nothing.
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		// Ticked under the previous wording set (join-2026-12-13.1, before the label
+		// change): dropped, and asked again under today's.
+		saveSignupFromPost(post('join-2026-12-13.1'), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
+		// Ticked under another wording set: not carried into a post stamped with this one.
+		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		// From a version 2 form (no consent_version): the request was made without that
+		// line, and picking it up moves the row to version 3, so it isn't carried over.
+		saveSignupFromPost(post(), 'rec1', 'tok1', null)
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		// The browse card, which has no box for it, says it was dropped.
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
+		// Saved by a form from before this was recorded: the same.
+		sessionStorage.setItem(
+			'pauseai-onboarding-signup',
+			JSON.stringify({
+				recordId: 'rec1',
+				email: 'ada@example.org',
+				intent: 'Lead',
+				savedAt: Date.now()
+			})
+		)
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+	})
+
+	it("sets the boxes for a picked-up request per box, never over the person's own", () => {
+		const none = { volunteer: false, lead: false }
+		// The pick-up, untouched: the kept request.
+		expect(nextIntentBoxes(none, none, 'volunteer')).toEqual({ volunteer: true, lead: false })
+		// Another country, untouched: a request kept for France isn't left ticked for
+		// Germany (kept is null there).
+		expect(nextIntentBoxes({ volunteer: true, lead: false }, none, null)).toEqual(none)
+		// They touched Lead only (ticked and unticked): Volunteer still follows the country.
+		expect(
+			nextIntentBoxes({ volunteer: true, lead: false }, { volunteer: false, lead: true }, null)
+		).toEqual(none)
+		// They unticked Volunteer: it stays unticked even where it would be kept.
+		expect(
+			nextIntentBoxes(
+				{ volunteer: false, lead: false },
+				{ volunteer: true, lead: false },
+				'volunteer'
+			)
+		).toEqual(none)
+		// They ticked Lead: it stays ticked.
+		expect(
+			nextIntentBoxes({ volunteer: false, lead: true }, { volunteer: false, lead: true }, null)
+		).toEqual({ volunteer: false, lead: true })
+	})
+
+	it('moves the saved copy to the email the browse card changes it to', () => {
+		const formData = new FormData()
+		formData.set('email', 'ada@exmaple.org')
+		formData.set('country', 'France')
+		formData.set('intent', 'Volunteer')
+		formData.set('consent_version', CONSENT_VERSION)
+		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		// Found by its row, whatever email it was saved under.
+		const before = loadSignupFor('rec1')!
+		expect(before.intent).toBe('Volunteer')
+		expect(loadSignupFor('rec2')).toBeNull()
+		formData.set('email', 'ada@example.org')
+		formData.set('intent', 'Act now')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
+		expect(loadSignup('ada@example.org')).toMatchObject({ recordId: 'rec1', intent: 'Volunteer' })
+	})
+
+	it('confirms chapter email only for a post that sent a ticked chapter box', () => {
+		expect(confirmsChapterEmail(false, true)).toBe(true)
+		// The browse card on an existing signup sends no chapter answer.
+		expect(confirmsChapterEmail(true, true)).toBe(false)
+		expect(confirmsChapterEmail(false, false)).toBe(false)
+	})
+
+	it('keeps the saved request after a browse post on the signup', () => {
+		const formData = new FormData()
+		formData.set('email', 'ada@example.org')
+		formData.set('country', 'France')
+		formData.set('intent', 'Volunteer')
+		formData.set('consent_version', CONSENT_VERSION)
+		saveSignupFromPost(formData, 'rec1', 'tok1', null)
+		formData.set('intent', 'Act now')
+		formData.set('mode', 'browse')
+		// A browse post on the signup leaves its request, and the wording and country it
+		// was made under, as they were.
+		const before = loadSignup('ada@example.org')!
+		formData.set('country', 'Germany')
+		formData.set('consent_version', 'join-2099-01-01.1')
+		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
+		expect(loadSignup('ada@example.org')).toMatchObject({
+			intent: 'Volunteer',
+			consentVersion: CONSENT_VERSION,
+			country: 'France'
+		})
+	})
+
+	it('says a dropped request in every locale, as plain text', () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			for (const intent of ['Volunteer', 'Lead'] as const) {
+				expect(msgs.onboarding_request_tick_again(intent), locale).not.toBe('')
+			}
+		}
 	})
 
 	it('forgets only the stored chapter answer, keeping the row', () => {
@@ -155,7 +328,12 @@ describe('signupResume', () => {
 		}
 		saveSignup('ada@example.org', saved)
 		forgetChapterAnswer()
-		expect(loadSignup('ada@example.org')).toEqual({ ...saved, chapterAnswer: null })
+		expect(loadSignup('ada@example.org')).toEqual({
+			...saved,
+			chapterAnswer: null,
+			consentVersion: '',
+			country: ''
+		})
 		forgetSignup()
 		forgetChapterAnswer()
 		expect(loadSignup('ada@example.org')).toBeNull()
@@ -177,7 +355,9 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: true,
 			intent: 'Lead',
-			chapterAnswer: null
+			chapterAnswer: null,
+			consentVersion: '',
+			country: ''
 		})
 		formData.set('intent', 'Overlord')
 		formData.delete('keep_informed')
@@ -187,7 +367,9 @@ describe('signupResume', () => {
 			recordToken: 'tok1',
 			keepInformed: false,
 			intent: 'None',
-			chapterAnswer: null
+			chapterAnswer: null,
+			consentVersion: '',
+			country: ''
 		})
 	})
 

@@ -30,7 +30,17 @@ import { subscribeToSubstackNewsletter } from '$lib/server/substack'
 import { isSignupKey, signupBackend, mintSignupKey, submitSignup } from '$lib/server/memberCrm'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
-import { possibleWordings } from '$lib/components/onboarding/chapterShare'
+import {
+	offersLaunchNotice,
+	possibleIntentWordings,
+	possibleWordings
+} from '$lib/components/onboarding/chapterShare'
+import { onboardingMessages } from '$lib/components/onboarding/messages'
+import {
+	CONSENT_VERSION,
+	consentVersionFor,
+	type ConsentForm
+} from '$lib/components/onboarding/options'
 import {
 	COUNTRIES,
 	DISCOVERY_OPTIONS,
@@ -40,8 +50,10 @@ import {
 	SKILLS,
 	WEEKLY_HOURS,
 	FORM_VERSION,
+	LEGACY_FORM_VERSION,
 	asksChapterQuestion,
 	isChapterAnswer,
+	isConsentVersion,
 	isValidUKPostcode,
 	normaliseUKPostcode,
 	signupSource,
@@ -100,8 +112,41 @@ const CHAPTER_ANSWER_MISSING =
 // a resumed row or the /subscribe continuation may not be showing.
 const chapterAnswerMissing = () =>
 	fail(400, { message: CHAPTER_ANSWER_MISSING, chapterAnswerMissing: true })
+// A form loaded before the row's Form version, found here or by CiviCRM
+// (`form_outdated`): its answers would be read by the wrong rules. `formOutdated`
+// has the form show its own localised copy of this. On an update the row and id
+// stay, so a reload picks the signup up again; a create returns no id, so the
+// person fills the reloaded form in again.
+const FORM_OUTDATED = 'This form has been updated. Please reload the page and submit again.'
+const formOutdated = () => fail(409, { message: FORM_OUTDATED, formOutdated: true })
+// CiviCRM keeps an earlier No over a fresh tick of the chapter box (`chapter_answer_held`)
+// and writes nothing. `chapterAnswerHeld` has the form show its own localised copy,
+// which says how to have it changed and how to save the rest without the tick.
+// The English copy is the form's own, so the two never drift apart.
+const CHAPTER_ANSWER_HELD = onboardingMessages.en.onboarding_chapter_answer_held
+const chapterAnswerHeld = () => fail(409, { message: CHAPTER_ANSWER_HELD, chapterAnswerHeld: true })
+// The browse card's email choice on a signup it can't record it for (an older form's):
+// the form's own English copy.
+const EMAIL_CHOICE_NOT_SAVED = onboardingMessages.en.onboarding_email_choice_not_saved
+// The form's own English copy, as for CHAPTER_ANSWER_HELD.
+const US_VOLUNTEERING = onboardingMessages.en.onboarding_us_note_text
 // Far above the longest wording any locale renders; only stops a bloated post.
 const MAX_WORDING_LENGTH = 2000
+
+// Whether a stored row holds a chapter No that a fresh tick doesn't replace, as
+// CiviCRM rules (pauseai-civicrm #1559), for this country with the flag off: a version
+// 2 answer (its wording ends with the option picked, "[chosen] …"), or the version 3
+// box ticked and then objected to (staff turn the flag off and leave the wording).
+// Not the version 3 box left unticked, and not a note saying no box was shown (no
+// chapter yet, or the list couldn't be read): neither is an answer to keep.
+function holdsChapterNo(row: FieldSet, country: string): boolean {
+	const wording = row['GDPR chapter share wording']
+	const rowCountry = row.Country
+	if (row['GDPR chapter share permission'] === true || typeof wording !== 'string') return false
+	if (typeof rowCountry !== 'string') return false
+	if (rowCountry.trim().toLowerCase() !== country.trim().toLowerCase()) return false
+	return wording.startsWith('[ticked] ') || /(^|\n)\[chosen\] /.test(wording)
+}
 
 function getString(formData: FormData, field: string): string {
 	const value = formData.get(field)
@@ -194,11 +239,25 @@ export const actions: Actions = {
 		const city = getString(data, 'city')
 		const intent = getString(data, 'intent')
 		const mode = getString(data, 'mode') === 'browse' ? 'browse' : 'contact'
+		// The browse card on a signup that already exists (picked up again, or created on
+		// this form) sends only PauseAI Global's email choice (with the basics): it shows no
+		// Volunteer, Lead or chapter box for it, so it leaves the row's Intent and chapter
+		// answer as they are, and never moves a version 2 row to version 3. A version 2
+		// row stays so until the full form is used.
+		// A create retried after an unconfirmed save (`create_retry`) is still a create.
+		const browseHeld =
+			mode === 'browse' && !!getString(data, 'record_id') && data.get('create_retry') !== '1'
 		const newsletter = data.get('newsletter') === 'on'
 		const keepInformed = data.get('keep_informed') === 'on'
+		// PauseAI Global's urgent alerts, its own opt-in (Harry, 15 Dec, after counsel).
+		const urgentAlerts = data.get('urgent_alerts') === 'on'
 		// GDPR consent gates every record-creating submission. Updates carry no
-		// checkbox, so the check below exempts them.
+		// checkbox, so the check below exempts them. Step 2 of a join-2026-12-17.2 form
+		// asks no agreement: it shows the privacy notice and says so
+		// (privacy_notice_shown, Harry, 17 Dec), which gates a signup in its place. Older
+		// pages' agree_gdpr stays accepted.
 		const gdprAgreed = data.get('agree_gdpr') === 'on'
+		const privacyNoticeShown = data.get('privacy_notice_shown') === '1'
 		// Set when an earlier submission already created the person's record, so
 		// this one updates it instead of creating a duplicate: /join step 2 then the
 		// volunteer form, or /subscribe then its "do more" hand-off.
@@ -222,6 +281,24 @@ export const actions: Actions = {
 		const chapterAnswer = isChapterAnswer(postedAnswer) ? postedAnswer : null
 		// Multipart encoding turns the wording's line breaks into CRLF; stored as LF.
 		const chapterWording = getString(data, 'chapter_share_wording').replace(/\r\n?/g, '\n')
+		// The email consent wordings the form showed (docs/join-form-flow.md, "Email
+		// consents"). A form loaded before they shipped posts none: it showed version 2's
+		// chapter question and Keep me informed, so its row follows version 2's rules.
+		const postedConsentVersion = getString(data, 'consent_version')
+		const namedConsents = isConsentVersion(postedConsentVersion)
+		// Set by the forms that show the consent boxes (/join step 2, the browse card,
+		// /subscribe): their answers are given on this post, so it is stamped.
+		const consentShown = namedConsents && data.get('consent_shown') === '1'
+		// Which form showed the boxes: /join's step 2 (a signup, or after Back an update
+		// marked consent_shown), the browse card, /subscribe, or a /subscribe continuation
+		// asking the chapter box again (the only update stamped without that mark).
+		const consentForm: ConsentForm = isSubscribeForm
+			? 'subscribe'
+			: mode === 'browse'
+				? 'browse'
+				: consentShown || isSignup
+					? 'join'
+					: 'continuation'
 
 		// Creates (both forms) require all four fields; an update (the volunteer
 		// step, or the subscribe "do more" hand-off) patches an existing record and
@@ -259,20 +336,31 @@ export const actions: Actions = {
 		}
 		// Other updates (the volunteer step, the /subscribe continuation) already
 		// consented at the signup; require consent only there.
-		if (isSignup && !gdprAgreed) {
+		// The notice alone counts only from a form under today's consent version, the
+		// one whose step 2 shows no agreement.
+		const noticeOnly = privacyNoticeShown && postedConsentVersion === CONSENT_VERSION
+		if (isSignup && !gdprAgreed && !noticeOnly) {
+			// Today's step 2 has nothing to agree to: a post missing the notice marker
+			// is from a page out of step, so ask for a reload.
+			if (postedConsentVersion === CONSENT_VERSION && !privacyNoticeShown && consentShown) {
+				return formOutdated()
+			}
 			return fail(400, { message: 'Please agree to the data processing consent to continue.' })
 		}
 
 		const fields: FieldSet = {
 			Email: email,
-			Intent: intent,
+			...(browseHeld ? {} : { Intent: intent }),
 			// Taken from the post on every call, updates included, so an update that
 			// omits keep_informed clears it. The forms repost it from state.
 			'Email subscription': keepInformed,
-			// Signing up is itself the privacy-policy consent: the /join checkbox,
-			// the line under the chapter-site checkbox and the /subscribe microcopy
-			// all link it.
-			'Data privacy policy agreed': true
+			// The privacy policy: agreed where the form asked (the browse card's checkbox,
+			// the /subscribe microcopy, and every form before join-2026-12-17.2); step 2
+			// of a join-2026-12-17.2 form only shows the notice, so it records that
+			// instead (Harry, 17 Dec; pauseai-civicrm #1559). A later step of a 17.2 form
+			// (the volunteer step, the continuation) sends neither.
+			...(gdprAgreed || !namedConsents ? { 'Data privacy policy agreed': true } : {}),
+			...(noticeOnly && !gdprAgreed ? { 'Privacy notice shown': true } : {})
 		}
 		// Which form produced the row — provenance, so it's written once at create and
 		// never on an update, or the volunteer step (which carries no subscribe marker)
@@ -291,7 +379,13 @@ export const actions: Actions = {
 		// yet, so a retried create whose first attempt never landed is still whole.
 		if (!existingRecordId || toCrm) {
 			fields['Signup source'] = signupSource(isSubscribeForm ? 'subscribe' : 'join', country)
-			fields['Form version'] = FORM_VERSION
+			// Not from the browse card on a signup that exists: CiviCRM would move a version 2
+			// contact to version 3 on it.
+			// A page from before version 3 still says so (Form version 2), so CiviCRM refuses
+			// it for a version 3 contact (form_outdated).
+			if (!browseHeld || !namedConsents) {
+				fields['Form version'] = namedConsents ? FORM_VERSION : LEGACY_FORM_VERSION
+			}
 			// CiviCRM sends the signup emails only for rows marked as its own. Create-only, so
 			// a row's sender is fixed when it is created and no later post can change it.
 			fields['Signup emails sent by'] = 'CiviCRM'
@@ -302,14 +396,16 @@ export const actions: Actions = {
 		// overwrites them when non-empty, so a partial post can't blank what the
 		// create collected.
 		if (!existingRecordId || fullName) fields['Full name'] = fullName
-		if (!existingRecordId || country) fields.Country = country
-		if (!existingRecordId || city) fields.City = city
+		// Not from the browse card on a signup that exists: a new country there would leave
+		// the old country's chapter answer and request standing for it.
+		if (!browseHeld && (!existingRecordId || country)) fields.Country = country
+		if (!browseHeld && (!existingRecordId || city)) fields.City = city
 		// UK postcode shares Airtable's `Zip code` field with the US volunteer ZIP
 		// (written further down, in the volunteer block). Only ever set when
 		// non-empty, so a partial repost can't blank it.
-		if (isUK && ukPostcode) fields['Zip code'] = ukPostcode
+		if (isUK && ukPostcode && !browseHeld) fields['Zip code'] = ukPostcode
 		// Like the postcode, only set when non-empty so a partial repost can't blank it.
-		if (hasUniversities(country) && university) fields.University = university
+		if (hasUniversities(country) && university && !browseHeld) fields.University = university
 
 		if (intent === 'Volunteer' && hasVolunteerDetails) {
 			const languages = getStrings(data, 'languages').filter((l) => STORED_LANGUAGES.includes(l))
@@ -392,23 +488,53 @@ export const actions: Actions = {
 		}
 		const storedCountry = typeof storedRow?.Country === 'string' ? storedRow.Country.trim() : ''
 		const chapterCountry = country || storedCountry
-		if (chapterCountry && !asksChapterQuestion(chapterCountry)) {
+		// No Volunteer or Lead in the US (Harry, 14 Dec): People for a Pause organises
+		// volunteering there and gets no data from us, and the form offers neither. A post
+		// asking for one anyway (a form loaded before, or a crafted one) is refused, by the
+		// posted country or the row's; `usVolunteering` has the form show its own copy of
+		// the note. CiviCRM's rows aren't read, so a Volunteer or Lead post to a signup key
+		// must say its country (every form posts it).
+		if (intent === 'Volunteer' || intent === 'Lead') {
+			if (chapterCountry && !asksChapterQuestion(chapterCountry)) {
+				return fail(400, { message: US_VOLUNTEERING, usVolunteering: true })
+			}
+			if (!chapterCountry && toCrm) {
+				return fail(400, { message: 'Please select a country from the list.' })
+			}
+		}
+		if (browseHeld) {
+			// The browse card on a signup that exists shows no chapter box: the row's answer
+			// stands, whatever is posted.
+		} else if (chapterCountry && !asksChapterQuestion(chapterCountry)) {
 			fields['GDPR chapter share permission'] = false
 			fields['GDPR chapter share wording'] = ''
 		} else if (chapterCountry && chapterAnswer !== null) {
-			// 'chapter-site' is 'join' with softer wording shown while embedded on
-			// that chapter's own site (chapterShare.ts) — either may legitimately
-			// be what the visitor saw, and the post doesn't say which.
+			// A version 3 form shows the chapter's email box; an older one version 2's
+			// question, where 'chapter-site' was 'join' with the wording shown while
+			// embedded on that chapter's own site (chapterShare.ts), and the post
+			// doesn't say which.
 			const offered = possibleWordings(
-				isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
+				namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
 				chapterCountry,
-				chapterAnswer
+				chapterAnswer,
+				postedConsentVersion
 			)
 			if (chapterWording.length > MAX_WORDING_LENGTH || !offered.includes(chapterWording)) {
 				return chapterAnswerMissing()
 			}
-			fields['GDPR chapter share permission'] = chapterAnswer === 'yes'
-			fields['GDPR chapter share wording'] = chapterWording
+			// A tick over a No CiviCRM keeps (chapter_answer_held there): a version 2 No, or
+			// an objection, whose wording isn't the version 3 box left unticked. On an Airtable
+			// row the action checks it itself, as CiviCRM only hears of the row after the
+			// person has been answered.
+			const held = namedConsents && !!storedRow && holdsChapterNo(storedRow, chapterCountry)
+			if (held && chapterAnswer === 'yes') return chapterAnswerHeld()
+			// Its box left unticked keeps the held answer as it is: overwriting its wording
+			// with the unticked box's would let a later tick replace it here while CiviCRM
+			// keeps the No.
+			if (!held) {
+				fields['GDPR chapter share permission'] = chapterAnswer === 'yes'
+				fields['GDPR chapter share wording'] = chapterWording
+			}
 		} else if (chapterCountry && (storedRow || !existingRecordId)) {
 			const storedWording = storedRow?.['GDPR chapter share wording']
 			const answered =
@@ -416,6 +542,132 @@ export const actions: Actions = {
 				storedWording.trim() !== '' &&
 				storedCountry.toLowerCase() === chapterCountry.toLowerCase()
 			if (!answered) return chapterAnswerMissing()
+		}
+
+		// A form loaded before version 3 shipped must not write version 2 answers into a
+		// row that already follows version 3's rules: its sharing-only Yes would be read
+		// as chapter email. (CiviCRM makes the same check for its contacts,
+		// pauseai-civicrm #1503.)
+		const storedFormVersion = Number(storedRow?.['Form version']) || 0
+		// The browse card's email choice on a signup that exists is PauseAI Global's email
+		// only under version 3: under version 2, Email subscription also meant chapter
+		// mail. So it is written only to a row known to follow version 3: an Airtable row
+		// that says so, or a signup key the form saved under version 3 (`held_v3`; CiviCRM
+		// keeps it only for a version 3 contact anyway).
+		// Where it can't be, nothing is saved and the person is told, rather than shown a
+		// success they'd read as their choice being recorded. Only from a version 3 card
+		// (an older form's post means what version 2 meant), and only where there is a
+		// real row: in stub mode nothing is read or written.
+		const rowNotV3 = toCrm
+			? data.get('held_v3') !== '1'
+			: storedRow !== null && storedFormVersion < FORM_VERSION
+		if (browseHeld && namedConsents && rowNotV3) {
+			return fail(409, { message: EMAIL_CHOICE_NOT_SAVED, emailChoiceNotSaved: true })
+		}
+		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
+			return formOutdated()
+		}
+		// A version 3 signup that picks a row up again (resumed) always shows the
+		// chapter box, so it must carry a fresh answer: the row's own may be version 2's,
+		// which meant sharing only. On either backend, whatever the row's version.
+		if (
+			namedConsents &&
+			isSignup &&
+			existingRecordId &&
+			!browseHeld &&
+			chapterCountry &&
+			asksChapterQuestion(chapterCountry) &&
+			chapterAnswer === null
+		) {
+			return chapterAnswerMissing()
+		}
+		// Its answers then move a version 2 Airtable row to version 3, so they are read
+		// by version 3's rules. (CiviCRM is sent Form version on every post.)
+		const upgradesRow =
+			namedConsents &&
+			isSignup &&
+			!browseHeld &&
+			storedRow !== null &&
+			storedFormVersion < FORM_VERSION
+		if (upgradesRow) fields['Form version'] = FORM_VERSION
+
+		// Proof of what the person agreed to by email, and when: the wording set the
+		// form showed and the server's clock, written on every post from a form that
+		// shows the boxes (whatever changed on it), and on a /subscribe continuation
+		// that showed the chapter box again. The volunteer step only reposts what was
+		// given. Never on a version 2 row the post does not move to version 3.
+		const rowFollowsNamedConsents =
+			!existingRecordId || toCrm || upgradesRow || storedFormVersion >= FORM_VERSION
+		// What a Volunteer or Lead tick agreed to (Intent wording): the sender its line
+		// names may email the person about it. Only a form under today's consent version
+		// posts it, with Volunteer or Lead; it must be the line that form shows for the
+		// country and the options ticked (possibleIntentWordings), or the page is out of
+		// date. A post without it (an older form, the volunteer step's repost) leaves the
+		// stored one; a post that showed the options with neither ticked clears it.
+		const postedIntentWording = getString(data, 'intent_wording').replace(/\r\n?/g, '\n')
+		const choosesIntent = intent === 'Volunteer' || intent === 'Lead'
+		let intentWording: string | null = null
+		if (namedConsents && rowFollowsNamedConsents && !browseHeld) {
+			if (choosesIntent && postedIntentWording !== '') {
+				if (
+					postedConsentVersion !== CONSENT_VERSION ||
+					postedIntentWording.length > MAX_WORDING_LENGTH ||
+					!possibleIntentWordings(chapterCountry, intent).includes(postedIntentWording)
+				) {
+					return formOutdated()
+				}
+				intentWording = postedIntentWording
+			} else if (!choosesIntent && consentShown) {
+				intentWording = ''
+			}
+			if (intentWording !== null) fields['Intent wording'] = intentWording
+		}
+		// Stamped also with a fresh Intent wording (the /subscribe continuation), so the
+		// stored version and time are those of the wording it holds.
+		if (
+			namedConsents &&
+			rowFollowsNamedConsents &&
+			(consentShown || chapterAnswer !== null || !!intentWording)
+		) {
+			// Tagged with the form that showed the boxes, so the record tells PauseAI
+			// Global's email ticked on /join apart from the browse card's and /subscribe's,
+			// whose purpose is that email (consentVersionFor).
+			fields['Consent version'] = consentVersionFor(postedConsentVersion, consentForm)
+			fields['Consent recorded at'] = new Date().toISOString()
+			// From a form that shows its box (step 2, the browse card, /subscribe): ticked or
+			// not. A post that doesn't show it (the /subscribe continuation) leaves it alone.
+			if (consentShown) fields['Urgent alerts'] = urgentAlerts
+			// Never a version 3 stamp beside an older Form version: CiviCRM moves a version 2
+			// contact to version 3 only on a post carrying both (pauseai-civicrm #1559), and
+			// an Airtable row stamped here follows version 3 already or is moved above. Not
+			// from the browse card on a signup that exists, which moves nothing: CiviCRM keeps
+			// these fields only for a contact already on version 3, and on Airtable it is
+			// stamped only then (rowFollowsNamedConsents).
+			if (!browseHeld) fields['Form version'] = FORM_VERSION
+		}
+		// The box in the chapter's place where the country has no chapter yet: one
+		// email from PauseAI Global when a chapter starts there. Only from a post that
+		// showed it: one carrying the no-chapter note as its chapter answer.
+		if (namedConsents && rowFollowsNamedConsents && chapterAnswer !== null && !browseHeld) {
+			fields['Chapter launch notice'] =
+				data.get('chapter_launch_notice') === 'on' &&
+				offersLaunchNotice(chapterCountry, chapterWording)
+		}
+		// At least one box: the form's rule, also here, so no signup stores someone's
+		// details for nothing they asked for. Every version 3 signup, whether or not the
+		// post says it showed the boxes, so leaving that marker out can't skip it.
+		if (
+			namedConsents &&
+			isSignup &&
+			!keepInformed &&
+			// Counted only where it is stored: from a form that shows its box.
+			!(urgentAlerts && consentShown) &&
+			!newsletter &&
+			chapterAnswer !== 'yes' &&
+			fields['Chapter launch notice'] !== true &&
+			intent === 'None'
+		) {
+			return fail(400, { message: 'Please tick at least one box.' })
 		}
 
 		// Verification vouches for one address (docs/join-form-flow.md, "Email verification
@@ -433,6 +685,10 @@ export const actions: Actions = {
 			switch (await submitSignup(record, token, deadline, platform)) {
 				case 'chapter_answer_missing':
 					return chapterAnswerMissing()
+				case 'form_outdated':
+					return formOutdated()
+				case 'chapter_answer_held':
+					return chapterAnswerHeld()
 				// A create has no earlier signup to have lost or to have run out: a refusal of its
 				// fresh key and token is a fault, and the person's next try mints new ones.
 				case 'session_expired':
@@ -476,7 +732,13 @@ export const actions: Actions = {
 			// Only after Airtable has the row, since the CRM keys the contact on its id.
 			// The CRM checks the token the browser posted, so the server never vouches
 			// for an id itself; a create has none.
-			queueCrmIntake(platform, written, existingRecordId ? postedToken : '')
+			// Airtable's answer leaves an unticked checkbox out, and CiviCRM never reads a
+			// missing value as unticked: an urgent-alerts No this post wrote is sent as false.
+			const toIntake =
+				fields['Urgent alerts'] === false
+					? { ...written, fields: { ...written.fields, 'Urgent alerts': false } }
+					: written
+			queueCrmIntake(platform, toIntake, existingRecordId ? postedToken : '')
 			// Only on the signup, which for /subscribe is its own form rather than a
 			// step 2. No other update re-subscribes.
 			if (newsletter && isSignup) {

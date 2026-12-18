@@ -19,6 +19,7 @@
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import ActionCards from './ActionCards.svelte'
 	import ChapterShareQuestion from './ChapterShareQuestion.svelte'
+	import ChapterListUnavailable from './ChapterListUnavailable.svelte'
 	import SaveError from './SaveError.svelte'
 	import Stepper from './Stepper.svelte'
 	import CheckInbox from './CheckInbox.svelte'
@@ -27,11 +28,18 @@
 		chapterName,
 		chapterQuestion,
 		chapterShareWording,
-		effectiveAnswer,
 		inTouch,
-		keepInformedConfirmation,
-		keepInformedSub,
-		loadChapterCountries
+		intentWording,
+		onHostSite,
+		waitsForChapterList,
+		forgetChapterLookup,
+		privacyFooter,
+		watchChapterLookup,
+		followUp,
+		KNOWN_CHAPTERS,
+		chapterIsOwnEntity,
+		type ChapterLookup,
+		shownAnswer as answerShownFor
 	} from './chapterShare'
 	import {
 		afterRecordGone,
@@ -40,10 +48,16 @@
 		heldChapterAnswer,
 		loadSignup as loadSavedSignup,
 		posted,
-		postedIntent,
 		sameEmail,
 		saveSignupFromPost,
+		resumedIntentKey,
+		nextIntentBoxes,
+		type IntentBoxes,
+		droppedIntent,
 		afterChapterAnswerMissing,
+		failureMessage,
+		confirmsChapterEmail,
+		loadSignupFor,
 		forgetChapterAnswer,
 		type SavedChapterAnswer,
 		type SavedSignup
@@ -56,6 +70,7 @@
 		DISCOVERY_SPECIFY_TRIGGERS,
 		LANGUAGES,
 		UK_POSTCODE_PATTERN,
+		CONSENT_VERSION,
 		asksChapterQuestion,
 		isValidUKPostcode,
 		getDiscoveryOptions,
@@ -63,16 +78,11 @@
 		getSkills,
 		getWeeklyHours,
 		getIntentOptions,
+		INTENT_VALUES,
+		isConsentVersion,
 		type ChapterAnswer,
-		type Intent,
 		type IntentKey
 	} from './options'
-
-	const INTENT_VALUES: Record<IntentKey, Intent> = {
-		'act-now': 'Act now',
-		volunteer: 'Volunteer',
-		lead: 'Lead'
-	}
 
 	const msgs = $derived(getMessages())
 	const intentOptions = $derived(getIntentOptions(msgs))
@@ -89,8 +99,8 @@
 		initialKeepInformed = false,
 		initialChapterAnswer = null,
 		initialSource = '',
-		chapterSiteCountry = null,
 		offerBrowse = true,
+		hostCountry = '',
 		onSignup,
 		onRecordGone
 	}: {
@@ -117,15 +127,14 @@
 		// continuation follows in its copy and never asks again. Null where it was
 		// not asked (the United States).
 		initialChapterAnswer?: ChapterAnswer | null
-		// The chapter whose own site this embed was detected on (matched by the
-		// iframe's referrer host, see /embed/onboarding-form/+page.svelte). Only
-		// softens the chapter question's wording when it equals basics.country —
-		// visiting PauseAI Germany's site and then picking France still asks the
-		// regular question.
-		chapterSiteCountry?: string | null
 		// Whether step 1 offers to skip signing up and browse actions instead. The
 		// embed turns it off: a visitor on the host's page came there to join.
 		offerBrowse?: boolean
+		// On a chapter's own site, the /embed form's ?country=: the host chapter's
+		// country. Where the visitor picks it, that chapter isn't called "a separate
+		// organisation", as they are on its site already (Harry, 17 Dec). Empty off
+		// the embed, or where the host doesn't say.
+		hostCountry?: string
 		// Called once per new signup, when the server confirms it created a record.
 		// Not called for updates to an existing record (the volunteer step, or a
 		// /subscribe continuation) nor for silently dropped spam submissions.
@@ -146,8 +155,26 @@
 	// Surface stub/live mode in the browser console when the form loads. The
 	// pages embedding the form can be prerendered (e.g. /join), so the runtime
 	// env isn't available at render time, ask the server instead.
+	// Retried while it fails, so a passing outage or a slow answer doesn't leave the
+	// form without the chapter list for the whole visit.
+	let stopChapterLookup: (() => void) | undefined
+	function lookUpChapters(fresh = false) {
+		stopChapterLookup?.()
+		if (fresh) forgetChapterLookup()
+		// Loading again: no box and no answer until the list arrives.
+		chapterCountries = null
+		chapterLookupFailed = false
+		stopChapterLookup = watchChapterLookup((lookup) => {
+			chapterCountries = lookup.countries
+			chapterLookupFailed = lookup.failed
+			chapterLookup = lookup
+		})
+	}
+	onMount(() => {
+		lookUpChapters()
+		return () => stopChapterLookup?.()
+	})
 	onMount(async () => {
-		void loadChapterCountries().then((countries) => (chapterCountries = countries))
 		try {
 			const response = await fetch('/api/onboarding-mode')
 			if (!response.ok) return
@@ -184,6 +211,23 @@
 	})
 	let mode: 'contact' | 'browse' = $state('contact')
 	let intent: IntentKey | null = $state(null)
+	// Step 2's Volunteer and Lead boxes, independent of each other. The row holds one
+	// Intent, so Lead wins when both are ticked: its application covers volunteering.
+	let volunteerTicked = $state(false)
+	let leadTicked = $state(false)
+	function syncIntent() {
+		intent = leadTicked ? 'lead' : volunteerTicked ? 'volunteer' : null
+	}
+	function setBoxes(boxes: IntentBoxes) {
+		volunteerTicked = boxes.volunteer
+		leadTicked = boxes.lead
+		syncIntent()
+	}
+	function setIntent(next: IntentKey | null) {
+		intent = next
+		volunteerTicked = next === 'volunteer'
+		leadTicked = next === 'lead'
+	}
 	// Airtable record id from the step-2 submission; later submissions send it
 	// back so the server updates the record instead of creating another. When the
 	// /subscribe flow hands off, it's seeded with the record already created there.
@@ -197,19 +241,22 @@
 	// own instead of overwriting the earlier signup. An id created in this mount
 	// isn't bound, so fixing a typo in the email after Back corrects that row.
 	let pickedUpFor = $state<string | null>(null)
-	// What the row holds for Intent, which the browse form must not lower.
-	let rowIntent: Intent | null = null
 	// From picking the id up out of sessionStorage until a post succeeds. The
 	// server (resumed=1) then treats the post as this form's signup.
 	let resumed = false
 	// Set when a create's 502 handed back the key and token of a signup CiviCRM did not confirm,
 	// which may still have landed: the next post resends it under them (resumed, so it stays
 	// this form's signup) and counts as the create when it succeeds.
-	let unconfirmedCreate = false
+	let unconfirmedCreate = $state(false)
+	// The row this tab last posted under a version 3 wording.
+	let postedV3: string | null = null
 	// Never pre-checked on /join: marketing consent must be freely given, for
 	// Volunteers/Leads too (operational volunteer comms ride legitimate interest).
 	// It is the only chapter mail permission: the chapter answer below is not one.
 	let keepInformed = $state(initialKeepInformed)
+	// PauseAI Global's urgent alerts: its own unticked box (Harry, 15 Dec, after counsel),
+	// on step 2 and the browse card, never pre-ticked or carried over.
+	let urgentAlerts = $state(false)
 	// The chapter-sharing answer given on this form, with the country it was given
 	// for: another country is another question, so it is asked again.
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
@@ -225,8 +272,26 @@
 	let reaskChapter = $state(false)
 	// Countries with a chapter; null until loaded, and the question waits for it.
 	let chapterCountries = $state<string[] | null>(null)
+	let chapterLookupFailed = $state(false)
+	let chapterLookup = $state<ChapterLookup | null>(null)
+	// The launch notice box (a country with no chapter yet), with the country it was
+	// ticked for: another country starts unticked.
+	let launchNoticeFor = $state<string | null>(null)
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
+	// A Volunteer or Lead request the row held that a signup picked up again did not
+	// carry over (droppedIntent): step 2 says so above its boxes.
+	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
+	// The saved signup picked up, while nothing has been sent since (resumed).
+	let pickedUp: SavedSignup | null = null
+	// The country the picked-up request was last applied for on step 2.
+	let appliedFor: string | null = null
+	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
+	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
+	// The boxes as they were when the country became the US, which clears them, to
+	// put back on leaving it.
+	let beforeUS: IntentBoxes | null = null
+
 	let honeypot = $state('')
 	let turnstileToken = $state('')
 
@@ -393,7 +458,10 @@
 		return isContinuation ? labels.slice(1) : labels
 	})
 
-	const chapter = $derived(chapterName(basics.country, chapterCountries ?? []))
+	// Before the list arrives, the chapters the form knows without it are named, so
+	// the UK and France never see the hedged lines first.
+	const chapter = $derived(chapterName(basics.country, chapterCountries ?? KNOWN_CHAPTERS))
+	const launchNotice = $derived(launchNoticeFor === basics.country)
 
 	// Step 1 and the browse form pick a saved row up only when they submit, but the
 	// question is asked before then, so whether that row already has an answer for
@@ -406,51 +474,114 @@
 					chapterAnswerFor(pendingPickup?.chapterAnswer ?? null, basics.country))
 	)
 	// Asked once a country from the list is picked, as on /subscribe.
+	// Step 2 of /join and the browse form always show the box: every answer there is
+	// given on this form, never carried over from a row picked up again (whose answer
+	// may be version 2's, and whose box the person would not see). The /subscribe
+	// continuation asks only when the server found no answer for the row's country.
 	const askChapter = $derived(
-		(!isContinuation || reaskChapter) &&
-			rowAnswer === null &&
+		(isContinuation ? reaskChapter && rowAnswer === null : true) &&
 			COUNTRIES.includes(basics.country) &&
 			asksChapterQuestion(basics.country)
 	)
+	// The chapter's email box (docs/join-form-flow.md, "Email consents"), on step 2
+	// and the browse form. Where the country has no named chapter it shows nothing
+	// and posts a No with a note saying so.
+	// The list couldn't be read and the country's chapter isn't one the form knows
+	// without it: no box, no answer and no Volunteer or Lead line, and the signup waits
+	// for the list (ChapterListUnavailable; Harry, 17 Dec).
+	const chapterUnavailable = $derived(
+		askChapter && waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries)
+	)
 	const chapterQ = $derived(
-		askChapter && chapterCountries !== null
+		askChapter && chapterCountries !== null && !chapterUnavailable
 			? chapterQuestion(
 					msgs,
-					chapterSiteCountry === basics.country ? 'chapter-site' : 'join',
+					'box',
 					basics.country,
-					chapter
+					chapter,
+					chapterLookupFailed,
+					chapterIsOwnEntity(basics.country, chapterLookup),
+					onHostSite(hostCountry, basics.country)
 				)
 			: null
 	)
-	// The chapter-site checkbox (chapterShare.ts, 'chapter-site') is asked on
-	// step 1, so step 2 shows no Privacy Policy checkbox while it is.
-	const isChapterSiteQuestion = $derived(!!chapterQ && chapterSiteCountry === basics.country)
+	// Unticked is a No, so once the box is known there is always an answer; only the
+	// chapter lookup can hold the submit back.
 	const answerForCountry = $derived(
-		chapterChoice?.country === basics.country ? chapterChoice.answer : null
+		answerShownFor(
+			chapterQ,
+			chapterChoice?.country === basics.country ? chapterChoice.answer : null
+		)
 	)
-	// What posts agree_gdpr. The chapter-site checkbox keeps its tick in
-	// chapterChoice, not gdprConsent, so a tick there never shows the Privacy
-	// Policy checkbox ticked after a switch to a country that asks it.
-	const consentGiven = $derived(isChapterSiteQuestion ? answerForCountry === 'yes' : gdprConsent)
 	const chapterAnswerMissing = $derived(askChapter && !answerForCountry)
-	// Posted by step 2, which creates the row, from the answer given on step 1.
 	const chapterWording = $derived(
 		chapterQ && answerForCountry ? chapterShareWording(chapterQ, answerForCountry) : ''
 	)
-	// What the copy below the question follows.
-	const shownAnswer = $derived(
-		effectiveAnswer(basics.country, askChapter ? answerForCountry : rowAnswer)
+	// Whether the person ticked the chapter's email box on this form, for the
+	// confirmation. A row's earlier answer may be version 2's, which meant sharing only.
+	// Taken when the post starts: once it succeeds the row holds the answer, and the
+	// box (and with it askChapter) is gone before the confirmation renders.
+	const chapterEmailTicked = $derived(!!chapter && askChapter && answerForCountry === 'yes')
+	let chapterEmailAgreed = $state(false)
+	// Step 2 needs at least one box ticked, never a particular one.
+	// A row picked up again that already holds a Yes for this country shows no box,
+	// and that Yes counts.
+	const anyTicked = $derived(
+		keepInformed ||
+			urgentAlerts ||
+			answerForCountry === 'yes' ||
+			(!askChapter && rowAnswer === 'yes') ||
+			(chapterQ?.kind === 'none' && !!chapterQ.yes && launchNotice) ||
+			volunteerTicked ||
+			leadTicked ||
+			basics.newsletter
 	)
-	const intentSub = (key: IntentKey, sub: string) =>
-		key === 'volunteer' || key === 'lead' ? `${sub} ${inTouch(msgs, shownAnswer, chapter)}` : sub
-	const showKeepInformedNudge = $derived(!isContinuation && shownAnswer === 'yes' && !keepInformed)
 
+	// Who follows up on Volunteer and Lead (inTouch): the chapter where there is one,
+	// unknown while the list can't be read, and PauseAI Global otherwise; never a
+	// chapter in the US, which has none (Harry, 14 Dec).
+	const contact = $derived(
+		followUp(
+			basics.country,
+			chapter,
+			chapterCountries !== null && !chapterLookupFailed,
+			chapterIsOwnEntity(basics.country, chapterLookup)
+		)
+	)
+	// Volunteer or Lead ticked while who follows up isn't known (the list loading or
+	// unreadable, as on the /subscribe continuation, which asks no chapter box): the
+	// submit waits, as their line can't say who will contact the person yet.
+	// Whether this post's details go to the chapter: its box ticked (or a stored Yes
+	// where the box isn't asked), or Volunteer or Lead where an incorporated chapter
+	// follows up. On its own site the footer then names both (privacyFooter).
+	const sharesWithChapter = $derived(
+		answerForCountry === 'yes' ||
+			(!askChapter && rowAnswer === 'yes') ||
+			((volunteerTicked || leadTicked) && !!contact.chapter)
+	)
+	const intentWaitsForList = $derived(
+		asksChapterQuestion(basics.country) && contact.unknown && (volunteerTicked || leadTicked)
+	)
+	const listUnreadable = $derived(
+		chapterUnavailable ||
+			(intentWaitsForList &&
+				waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries))
+	)
 	// Lead path: if the country already has a chapter, offer regional/city
-	// leadership instead of founding a national group. On a failed lookup it falls
-	// back to the national copy.
-	const countryHasChapter = $derived(chapter !== null)
+	// leadership instead of founding a national group, and say the chapter follows
+	// up, as the Lead line did. Where that is unknown, neither is claimed.
+	const countryHasChapter = $derived(contact.chapter !== null)
+	// The US: no chapter, no Volunteer or Lead boxes; the form points to People for a
+	// Pause instead (onboarding_us_note), on step 1 and on a /subscribe continuation.
+	const isUS = $derived(!asksChapterQuestion(basics.country))
 
-	const leadRole = $derived(countryHasChapter ? 'Regional Group Lead' : 'National Group Lead')
+	const leadRole = $derived(
+		countryHasChapter
+			? 'Regional Group Lead'
+			: contact.unknown
+				? 'Local Group Lead'
+				: 'National Group Lead'
+	)
 
 	// Irina's Notion application form, which asks for more than an email did, to
 	// filter out unserious requests.
@@ -461,9 +592,19 @@
 
 	const showDiscoverySpecify = $derived(DISCOVERY_SPECIFY_TRIGGERS.includes(volunteer.discovery))
 
+	// The browse card on a signup that already exists for this email (held, or about to
+	// be picked up) sends only PauseAI Global's email choice: the server leaves the row's
+	// Volunteer, Lead and chapter answers as they are, so the card shows no chapter box.
+	// Not while a create is being resent after an unconfirmed save: that post is a create.
+	const browseHeld = $derived(
+		!unconfirmedCreate &&
+			((!!recordId && (pickedUpFor === null || sameEmail(pickedUpFor, basics.email))) ||
+				!!savedFor(basics.email))
+	)
+
 	function startBrowse() {
 		mode = 'browse'
-		intent = 'act-now'
+		setIntent(null)
 		goToStep(3)
 	}
 
@@ -472,9 +613,6 @@
 		if (index >= 0) list.splice(index, 1)
 		else list.push(value)
 	}
-
-	const intentKey = (value: Intent): IntentKey | null =>
-		(Object.keys(INTENT_VALUES) as IntentKey[]).find((key) => INTENT_VALUES[key] === value) ?? null
 
 	function savedFor(email: string): SavedSignup | null {
 		const saved = loadSavedSignup(email)
@@ -489,11 +627,17 @@
 		recordId = saved.recordId
 		recordToken = saved.recordToken
 		pickedUpFor = email
-		rowIntent = saved.intent
+		// Only a request made on a version 3 form is kept (keptIntent): a version 2
+		// row's would reach the chapter under version 3 without its line being shown.
+		pickedUp = saved
+		intentTouched = { volunteer: false, lead: false }
+		dropped = droppedIntent(saved, basics.country)
 		resumed = true
-		// The update rewrites Email subscription from the post, so the form must
-		// start from what the row holds, not from the unticked default.
-		keepInformed = saved.keepInformed
+		// Every box starts unticked, as on a first visit: what step 2 posts is what the
+		// person ticks on it, and the post is stamped as their consent. A row's earlier
+		// tick may be version 2's Keep me informed, which also carried chapter mail.
+		keepInformed = false
+		urgentAlerts = false
 		rowChapterAnswer = saved.chapterAnswer
 		return saved
 	}
@@ -504,6 +648,7 @@
 		if (!recordId || pickedUpFor === null || sameEmail(pickedUpFor, email)) return false
 		dropRecord()
 		keepInformed = initialKeepInformed
+		urgentAlerts = false
 		return true
 	}
 
@@ -511,7 +656,11 @@
 		recordId = ''
 		recordToken = ''
 		pickedUpFor = null
-		rowIntent = null
+		dropped = null
+		pickedUp = null
+		appliedFor = null
+		intentTouched = { volunteer: false, lead: false }
+		beforeUS = null
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -519,13 +668,37 @@
 
 	function continueToIntent(event: SubmitEvent) {
 		event.preventDefault()
-		// Step 2 creates the row with the step-1 answer, and cannot ask for it.
-		if (chapterAnswerMissing) return
-		if (startOverUnlessFor(basics.email)) intent = null
+		if (startOverUnlessFor(basics.email)) setIntent(null)
 		const saved = recordId ? null : resume(basics.email)
-		// Intent is rewritten from the post too; preselect what the row holds.
-		if (saved) intent = intentKey(saved.intent) ?? intent
-		if (chapterAnswerMissing) return
+		// The email boxes start unticked on a signup picked up again. Volunteer or Lead
+		// shows ticked if the row's request was made under today's wording for this
+		// country (kept), so the post sends only what is on screen and the person can
+		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
+		// nothing has been sent, so a trip through another country doesn't lose it.
+		// Only on the pick-up and after a change of country, and then only for the boxes
+		// the person hasn't touched (nextIntentBoxes), so their own picks survive Back,
+		// Continue and a change of country.
+		if (!isUS && beforeUS) {
+			// Back from the US: the boxes as they were.
+			setBoxes(beforeUS)
+			beforeUS = null
+		}
+		const picked = saved ?? (resumed ? pickedUp : null)
+		if (picked && (saved || appliedFor !== basics.country)) {
+			appliedFor = basics.country
+			dropped = droppedIntent(picked, basics.country)
+			if (!isUS) {
+				const kept = resumedIntentKey(picked, basics.country)
+				setBoxes(
+					nextIntentBoxes({ volunteer: volunteerTicked, lead: leadTicked }, intentTouched, kept)
+				)
+			}
+		}
+		// No Volunteer or Lead in the US: the boxes are cleared, and kept for leaving it.
+		if (isUS && (volunteerTicked || leadTicked)) {
+			beforeUS = { volunteer: volunteerTicked, lead: leadTicked }
+			setIntent(null)
+		}
 		goToStep(2)
 	}
 
@@ -552,12 +725,30 @@
 			startOverUnlessFor(email)
 			// The browse form collects its own email, so it can only resume here. It
 			// always posts Act now, which must not lower a Volunteer or Lead row.
-			if (posted(formData, 'mode') === 'browse') {
-				if (!recordId) resume(email)
-				if (rowIntent === INTENT_VALUES.volunteer || rowIntent === INTENT_VALUES.lead) {
-					formData.set('intent', rowIntent)
-				}
+			// The browse card picks a saved signup up again only when it submits.
+			if (posted(formData, 'mode') === 'browse' && !recordId) {
+				resume(email)
+				// The card's own tick, which picking the signup up would otherwise clear.
+				urgentAlerts = posted(formData, 'urgent_alerts') === 'on'
 			}
+			// A browse post on a signup that exists leaves its request as it was (the server
+			// doesn't write Intent), so the saved copy keeps it too.
+			const browseHeldPost =
+				posted(formData, 'mode') === 'browse' && !!recordId && !unconfirmedCreate
+			// The copy for the posted email, or the row's under its earlier email (the card
+			// can change it), which then moves to the new one.
+			const heldBefore = browseHeldPost ? (savedFor(email) ?? loadSignupFor(recordId)) : null
+			// A create resent after an unconfirmed save is still a create, browse card or not.
+			if (unconfirmedCreate) formData.set('create_retry', '1')
+			// The row follows version 3 if this form saved it under a version 3 wording, or
+			// this tab posted it so (in case storage is blocked or the copy expired).
+			if (
+				browseHeldPost &&
+				(isConsentVersion(heldBefore?.consentVersion) || postedV3 === recordId)
+			) {
+				formData.set('held_v3', '1')
+			}
+
 			// The only place record_id is posted, so every form gets the checks above.
 			if (recordId) formData.set('record_id', recordId)
 			if (recordId && recordToken) formData.set('record_token', recordToken)
@@ -592,24 +783,53 @@
 						const token: unknown = result.data.recordToken
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
-						rowIntent = postedIntent(formData)
+						// The row now holds what this post wrote. A picked-up signup has nothing
+						// left to restore or re-judge; the person's own ticks parked for the US in
+						// a fresh signup stay for leaving it.
+						dropped = null
+						if (resumed && pickedUp) beforeUS = null
 						resumed = false
-						rowChapterAnswer = saveSignupFromPost(formData, recordId, recordToken, rowChapterAnswer)
+						if (isConsentVersion(posted(formData, 'consent_version')) && !browseHeldPost) {
+							postedV3 = recordId
+						}
+						// A browse post on a signup with no saved copy (expired, or another email)
+						// leaves the request unknown here: nothing is saved over it.
+						if (!browseHeldPost || heldBefore) {
+							rowChapterAnswer = saveSignupFromPost(
+								formData,
+								recordId,
+								recordToken,
+								rowChapterAnswer,
+								heldBefore ?? undefined
+							)
+						}
 					}
 					onSuccess(result.data, startValue)
 				} else if (result.type === 'failure') {
 					// 410: the row behind recordId no longer exists, or the post carried
 					// no valid continuation token for it. Any other failure, an outage
 					// included, keeps the id, or the retry would duplicate.
-					if (result.status === 400 && result.data?.chapterAnswerMissing === true) {
+					// A US Volunteer or Lead request (a form state from before): drop it and go back
+					// to step 2, which shows the US note in its place.
+					if (result.status === 400 && result.data?.usVolunteering === true) {
+						setIntent(null)
+						if (mode === 'contact') step = 2
+					}
+					// Not for the browse card on an existing signup, which sent no chapter answer
+					// and so changed none: the saved one stands.
+					if (
+						result.status === 400 &&
+						result.data?.chapterAnswerMissing === true &&
+						!browseHeldPost
+					) {
 						rowChapterAnswer = null
 						chapterChoice = null
+						launchNoticeFor = null
 						forgetChapterAnswer()
 						reaskChapter = true
-						const next = afterChapterAnswerMissing(mode, isContinuation)
-						if (next !== 'stay') step = next === 'step-1' ? 1 : 2
+						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
 					}
-					saveError = String(result.data?.message || msgs.onboarding_error_generic)
+					saveError = failureMessage(result.data, msgs, browseHeldPost)
 					const kept: unknown = result.data?.recordId
 					const keptToken: unknown = result.data?.recordToken
 					if (
@@ -628,6 +848,7 @@
 						dropRecord()
 						// The next post creates a row, so a re-shown question starts unanswered.
 						chapterChoice = null
+						launchNoticeFor = null
 						const next = afterRecordGone(mode, isContinuation)
 						if (next === 'step-1') step = 1
 						else if (next === 'signup-form') onRecordGone?.(saveError)
@@ -733,12 +954,24 @@
 {#snippet checkboxConfirmations()}
 	<!-- Not on the /subscribe continuation: those opt-ins were made and confirmed
 	     on the subscribe form. -->
-	{#if !isContinuation && (keepInformed || basics.newsletter)}
+	{#if !isContinuation && (keepInformed || urgentAlerts || chapterEmailAgreed || basics.newsletter)}
 		<ul class="signup-confirmations">
 			{#if keepInformed}
 				<li>
 					<span class="confirm-tick" aria-hidden="true">✓</span>
-					{keepInformedConfirmation(msgs, shownAnswer, chapter)}
+					{msgs.onboarding_confirm_keep_informed}
+				</li>
+			{/if}
+			{#if urgentAlerts}
+				<li>
+					<span class="confirm-tick" aria-hidden="true">✓</span>
+					{msgs.onboarding_confirm_urgent_alerts}
+				</li>
+			{/if}
+			{#if chapterEmailAgreed && chapter}
+				<li>
+					<span class="confirm-tick" aria-hidden="true">✓</span>
+					{msgs.onboarding_confirm_chapter_email(chapter)}
 				</li>
 			{/if}
 			{#if basics.newsletter}
@@ -752,7 +985,9 @@
 {/snippet}
 
 {#snippet chapterQuestionField(postAnswer: boolean, level: 3 | 4, label = '')}
-	{#if chapterQ}
+	{#if chapterUnavailable}
+		<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
+	{:else if chapterQ}
 		<ChapterShareQuestion
 			question={chapterQ}
 			{postAnswer}
@@ -763,41 +998,42 @@
 				(answer: ChapterAnswer | null) =>
 					(chapterChoice = answer ? { country: basics.country, answer } : null)
 			}
+			bind:launchNotice={
+				() => launchNotice, (ticked: boolean) => (launchNoticeFor = ticked ? basics.country : null)
+			}
 		/>
 	{/if}
 {/snippet}
 
-<!-- Replaces chapterQuestionField and gdprConsentField on a chapter's own site.
-     Unchecked leaves chapterChoice unset, so chapterAnswerMissing blocks
-     Continue/Submit. -->
-{#snippet chapterSiteConsentField()}
-	{#if chapterQ}
-		<label class="agreement">
-			<input
-				type="checkbox"
-				name="agree_gdpr"
-				required
-				aria-describedby="chapter-site-body"
-				checked={answerForCountry === 'yes'}
-				onchange={(event) => {
-					chapterChoice = event.currentTarget.checked
-						? { country: basics.country, answer: 'yes' }
-						: null
-				}}
-			/>
-			<span class="checkbox-box" aria-hidden="true"></span>
-			<span>{chapterQ.yes}</span>
-		</label>
-		<p class="helper" id="chapter-site-body">{chapterQ.body}</p>
-		<!-- What the browse form posts, as ChapterShareQuestion does for the regular
-		     question; on step 1 the form never submits and step 2 mirrors them. -->
-		{#if answerForCountry}
-			<input type="hidden" name="chapter_share" value={answerForCountry} />
-			<input type="hidden" name="chapter_share_wording" value={chapterWording} />
+<!-- Named by its label alone and described by the line under it, so a screen reader
+     reads the label, then the notice once, and not the emoji. -->
+{#snippet choiceBox(
+	id: string,
+	icon: string,
+	label: string,
+	sub: string,
+	checked: boolean,
+	toggle: () => void
+)}
+	<button
+		type="button"
+		class="intent-option"
+		class:selected={checked}
+		role="checkbox"
+		aria-checked={checked}
+		aria-labelledby="{id}-label"
+		aria-describedby={sub ? `${id}-sub` : undefined}
+		onclick={toggle}
+	>
+		<span class="intent-icon" aria-hidden="true">
+			<span class="checkbox-box">{checked ? '✓' : ''}</span>
+			{icon}
+		</span>
+		<span class="intent-label" id="{id}-label">{label}</span>
+		{#if sub}
+			<span class="intent-sub" id="{id}-sub">{sub}</span>
 		{/if}
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<p class="helper">{@html msgs.onboarding_chapter_site_alternative(chapter ?? '')}</p>
-	{/if}
+	</button>
 {/snippet}
 
 {#snippet gdprConsentField()}
@@ -809,13 +1045,16 @@
 	</label>
 {/snippet}
 
-{#snippet nextStepBlock()}
+<!-- The second paragraph links to the actions list; leave it out where the cards follow. -->
+{#snippet nextStepBlock(actionsLink = true)}
 	<div class="next-step">
 		<h3>{msgs.onboarding_next_step_title}</h3>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<p>{@html msgs.onboarding_next_step_p1}</p>
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<p>{@html msgs.onboarding_next_step_p2}</p>
+		{#if actionsLink}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<p>{@html msgs.onboarding_next_step_p2}</p>
+		{/if}
 	</div>
 {/snippet}
 
@@ -912,34 +1151,12 @@
 					{#if hasUniversities(basics.country)}
 						{@render universityField('ob-university')}
 					{/if}
-					<!-- Asked on step 1, after its fields, so step 2 stays short; step 2 posts
-					     the answer and its wording with the create. -->
-					{#if isChapterSiteQuestion}
-						{@render chapterSiteConsentField()}
-					{:else}
-						{@render chapterQuestionField(false, 3, msgs.onboarding_chapter_section_label)}
-					{/if}
 					<!-- Step 1 gates on native validation (pattern, optional), like the
 					     name/email/city fields above it, so the browser can explain an
-					     invalid postcode on submit. The chapter question has no native
-					     control, so Continue waits for its answer instead. -->
-					<button
-						type="submit"
-						class="primary"
-						disabled={chapterAnswerMissing}
-						aria-describedby={chapterAnswerMissing ? 'ob-chapter-pending' : undefined}
-					>
+					     invalid postcode on submit. The chapter's email box is on step 2. -->
+					<button type="submit" class="primary">
 						{msgs.onboarding_btn_continue}
 					</button>
-					{#if chapterAnswerMissing}
-						<p class="helper centered" id="ob-chapter-pending">
-							{!chapterQ
-								? msgs.onboarding_chapter_loading
-								: isChapterSiteQuestion
-									? msgs.onboarding_chapter_site_consent_needed
-									: msgs.onboarding_chapter_answer_needed}
-						</p>
-					{/if}
 				{/if}
 				{#if offerBrowse}
 					<div class="browse-option">
@@ -958,7 +1175,7 @@
 				method="POST"
 				action="/embed/onboarding-form?/submit"
 				use:enhance={submitWith(
-					() => {},
+					() => (chapterEmailAgreed = chapterEmailTicked),
 					() => (step = 3)
 				)}
 			>
@@ -972,122 +1189,178 @@
 				{#if keepInformed}
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
-				<h2>{msgs.onboarding_step2_heading}</h2>
+				{#if urgentAlerts && !isContinuation}
+					<input type="hidden" name="urgent_alerts" value="on" />
+				{/if}
+				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+				<!-- What a Volunteer or Lead tick agreed to, as shown: the sender named in its
+				     line may email the person about it (Intent wording). -->
+				{#if !isUS && !contact.unknown && (volunteerTicked || leadTicked)}
+					<input
+						type="hidden"
+						name="intent_wording"
+						value={intentWording(msgs, { volunteer: volunteerTicked, lead: leadTicked }, contact)}
+					/>
+				{/if}
 				{#if !isContinuation}
-					<!-- The answer given on step 1, posted only while the question is
-					     asked there; a post without one leaves the row's answer alone. -->
+					<!-- This post shows the consent boxes: the server stamps its answers. -->
+					<input type="hidden" name="consent_shown" value="1" />
+				{/if}
+				<!-- Step 2 shows the privacy notice (the footer's policy link) and asks no
+				     agreement: the record says the notice was shown, not agreed (Harry,
+				     17 Dec). Only at least one box is required. -->
+				{#if !isContinuation}
+					<input type="hidden" name="privacy_notice_shown" value="1" />
+				{/if}
+				<h2 id="choices-heading">{msgs.onboarding_step2_heading}</h2>
+				<!-- One unticked box per thing the person can ask for, each independent:
+				     the chapter's email (naming it, and saying it gets their details), PauseAI
+				     Global's email, volunteering, leading, and the Substack
+				     (docs/join-form-flow.md, "Email consents"). -->
+				<div class="intent-stack" role="group" aria-labelledby="choices-heading">
+					<!-- The chapter's box can appear once the chapter list arrives; announced. -->
+					<div class="chapter-slot" aria-live="polite">
+						{#if !isContinuation && chapterQ?.kind === 'box'}
+							{@render choiceBox(
+								'ob-choice-chapter',
+								'📍',
+								chapterQ.yes,
+								chapterQ.body,
+								answerForCountry === 'yes',
+								() =>
+									(chapterChoice = {
+										country: basics.country,
+										answer: answerForCountry === 'yes' ? 'no' : 'yes'
+									})
+							)}
+						{/if}
+						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
+							{@render choiceBox(
+								'ob-choice-launch',
+								'📍',
+								chapterQ.yes,
+								chapterQ.body,
+								launchNotice,
+								() => {
+									launchNoticeFor = launchNotice ? null : basics.country
+								}
+							)}
+						{/if}
+					</div>
+					{#if !isContinuation}
+						{@render choiceBox(
+							'ob-choice-global',
+							'🔔',
+							msgs.onboarding_intent_keep_informed_label,
+							'',
+							keepInformed,
+							() => (keepInformed = !keepInformed)
+						)}
+						{@render choiceBox(
+							'ob-choice-urgent',
+							'🚨',
+							msgs.onboarding_urgent_alerts_label,
+							msgs.onboarding_urgent_alerts_sub,
+							urgentAlerts,
+							() => (urgentAlerts = !urgentAlerts)
+						)}
+						{@render choiceBox(
+							'ob-choice-newsletter',
+							'📰',
+							msgs.onboarding_intent_newsletter_label,
+							msgs.onboarding_intent_newsletter_sub,
+							basics.newsletter,
+							() => (basics.newsletter = !basics.newsletter)
+						)}
+						<!-- Under the email boxes, not Volunteer and Lead, which aren't subscriptions. -->
+						<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
+					{/if}
+					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
+						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
+						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
+					{/if}
+					{#if isUS}
+						<!-- No Volunteer or Lead boxes in the US: People for a Pause organises
+						     volunteering there, and no US data goes to it (Harry, 14 Dec). -->
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						<p class="helper us-note">{@html msgs.onboarding_us_note}</p>
+					{/if}
+					{#each isUS ? [] : intentOptions as option (option.key)}
+						{@render choiceBox(
+							`ob-choice-${option.key}`,
+							option.icon,
+							option.label,
+							inTouch(msgs, option.key, contact),
+							option.key === 'volunteer' ? volunteerTicked : leadTicked,
+							() => {
+								intentTouched[option.key] = true
+								if (option.key === 'volunteer') volunteerTicked = !volunteerTicked
+								else leadTicked = !leadTicked
+								syncIntent()
+							}
+						)}
+					{/each}
+				</div>
+				{#if !isContinuation}
+					<!-- What the chapter box posts: its answer and wording. A post without
+					     one (the box not asked, as for a row that already holds an answer
+					     for this country) leaves the row's alone. -->
 					{#if chapterQ && answerForCountry}
 						<input type="hidden" name="chapter_share" value={answerForCountry} />
 						<input type="hidden" name="chapter_share_wording" value={chapterWording} />
 					{/if}
-					<!-- Step 1's chapterSiteConsentField checkbox lives in a form that
-					     never actually submits (continueToIntent prevents it); mirror its
-					     answer here, in the form that does. -->
-					{#if isChapterSiteQuestion && consentGiven}
-						<input type="hidden" name="agree_gdpr" value="on" />
+					{#if chapterQ?.kind === 'none' && chapterQ.yes && launchNotice}
+						<input type="hidden" name="chapter_launch_notice" value="on" />
 					{/if}
-					<p class="section-label" id="optins-heading">{msgs.onboarding_optins_heading}</p>
-					<div class="intent-grid" role="group" aria-labelledby="optins-heading">
-						<button
-							type="button"
-							class="intent-option"
-							class:selected={keepInformed}
-							role="checkbox"
-							aria-checked={keepInformed}
-							aria-describedby="critical-alert-notice"
-							onclick={() => (keepInformed = !keepInformed)}
-						>
-							<span class="intent-icon">
-								<span class="checkbox-box" aria-hidden="true">
-									{keepInformed ? '✓' : ''}
-								</span>
-								🔔
-							</span>
-							<span class="intent-label">{msgs.onboarding_intent_keep_informed_label}</span>
-							<span class="intent-sub">
-								{keepInformedSub(msgs, shownAnswer, chapter)}
-							</span>
-						</button>
-						<button
-							type="button"
-							class="intent-option"
-							class:selected={basics.newsletter}
-							role="checkbox"
-							aria-checked={basics.newsletter}
-							aria-describedby="critical-alert-notice"
-							onclick={() => (basics.newsletter = !basics.newsletter)}
-						>
-							<span class="intent-icon">
-								<span class="checkbox-box" aria-hidden="true">
-									{basics.newsletter ? '✓' : ''}
-								</span>
-								📰
-							</span>
-							<span class="intent-label">{msgs.onboarding_intent_newsletter_label}</span>
-							<span class="intent-sub">
-								{msgs.onboarding_intent_newsletter_sub}
-							</span>
-						</button>
-					</div>
-					<p class="helper" id="critical-alert-notice">
+					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html msgs.onboarding_email_critical_notice}
+						{@html privacyFooter(
+							msgs,
+							basics.country,
+							chapter,
+							chapterIsOwnEntity(basics.country, chapterLookup),
+							onHostSite(hostCountry, basics.country),
+							sharesWithChapter
+						)}
 					</p>
-					<p class="section-label">{msgs.onboarding_intent_more_optional}</p>
-				{/if}
-				<div
-					class="intent-stack"
-					role="radiogroup"
-					aria-label={msgs.onboarding_intent_more_optional}
-				>
-					{#each intentOptions as option (option.key)}
-						<button
-							type="button"
-							class="intent-option"
-							class:selected={intent === option.key}
-							role="radio"
-							aria-checked={intent === option.key}
-							onclick={() => (intent = intent === option.key ? null : option.key)}
-						>
-							<span class="intent-icon">
-								<span class="radio-box" aria-hidden="true">
-									<span class="radio-dot"></span>
-								</span>
-								{option.icon}
-							</span>
-							<span class="intent-label">{option.label}</span>
-							<span class="intent-sub">{intentSub(option.key, option.sub)}</span>
-						</button>
-					{/each}
-				</div>
-				{#if showKeepInformedNudge}
-					<p class="nudge">{msgs.onboarding_chapter_nudge(chapter)}</p>
-				{/if}
-				{#if isContinuation}
+				{:else}
 					<!-- Only after the server found no answer for the row's country. -->
 					{@render chapterQuestionField(true, 3, msgs.onboarding_chapter_section_label)}
-				{:else if !isChapterSiteQuestion}
-					<!-- The chapter-site checkbox on step 1 takes its place. -->
-					{@render gdprConsentField()}
 				{/if}
-				{#if onboardingLive && onboardingModeKnown}
-					{#key turnstileNonce}
-						<Turnstile bind:token={turnstileToken} />
-					{/key}
+				<!-- The continuation's re-asked box (chapterQuestionField) shows its own. -->
+				{#if listUnreadable && !(isContinuation && chapterUnavailable)}
+					<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
+				{:else if chapterAnswerMissing || intentWaitsForList}
+					<p class="helper centered">{msgs.onboarding_chapter_loading}</p>
+				{:else if !isContinuation && !anyTicked}
+					<p class="helper centered" id="ob-tick-one">{msgs.onboarding_at_least_one}</p>
 				{/if}
-				<button
-					type="submit"
-					class="primary"
-					disabled={(isContinuation ? !intent : !consentGiven) ||
-						chapterAnswerMissing ||
-						!canSubmit}
-				>
-					{submitting
-						? msgs.onboarding_btn_submitting
-						: isContinuation || intent === 'volunteer' || intent === 'lead'
-							? msgs.onboarding_btn_continue
-							: msgs.onboarding_btn_submit}
-				</button>
+				<!-- A US /subscribe continuation has nothing to send: it only points to
+				     People for a Pause. -->
+				{#if !(isContinuation && isUS)}
+					{#if onboardingLive && onboardingModeKnown}
+						{#key turnstileNonce}
+							<Turnstile bind:token={turnstileToken} />
+						{/key}
+					{/if}
+					<button
+						type="submit"
+						class="primary"
+						disabled={(isContinuation ? !intent : !anyTicked) ||
+							chapterAnswerMissing ||
+							intentWaitsForList ||
+							!canSubmit}
+						aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
+							? 'ob-tick-one'
+							: undefined}
+					>
+						{submitting
+							? msgs.onboarding_btn_submitting
+							: isContinuation || intent
+								? msgs.onboarding_btn_continue
+								: msgs.onboarding_btn_submit}
+					</button>
+				{/if}
 				{#if !isContinuation}
 					<button type="button" class="back" onclick={() => goToStep(1)}>
 						{msgs.onboarding_btn_back}
@@ -1095,20 +1368,12 @@
 				{/if}
 			</form>
 		{:else if step === 3 && !intent}
-			<!-- Path A: confirmation -->
-			<div class="confirmation">
-				<CheckInbox {msgs} />
-				{@render checkboxConfirmations()}
-				{@render nextStepBlock()}
-				{@render confirmationFooter()}
-			</div>
-		{:else if step === 3 && intent === 'act-now'}
-			<!-- Path B: act now (contact confirmation or browse landing) -->
+			<!-- Path A: confirmation, or the browse landing; both lead on to the actions -->
 			{#if mode === 'contact'}
 				<div class="confirmation">
 					<CheckInbox {msgs} />
-					<p>{msgs.onboarding_confirm_b_sub}</p>
 					{@render checkboxConfirmations()}
+					{@render nextStepBlock(false)}
 				</div>
 			{:else}
 				<div class="browse-header">
@@ -1120,17 +1385,22 @@
 				{#if browseSignedUp}
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
-						<p>{keepInformedConfirmation(msgs, shownAnswer, chapter)}</p>
+						<p>{msgs.onboarding_confirm_keep_informed}</p>
+						{#if urgentAlerts}
+							<p>{msgs.onboarding_confirm_urgent_alerts}</p>
+						{/if}
+						{#if chapterEmailAgreed && chapter}
+							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
+						{/if}
 					</div>
 				{:else}
 					<div class="keep-informed">
 						<h3>{msgs.onboarding_browse_keep_informed_title}</h3>
-						<p>{keepInformedSub(msgs, shownAnswer, chapter)}</p>
 						<form
 							method="POST"
 							action="/embed/onboarding-form?/submit"
 							use:enhance={submitWith(
-								() => {},
+								() => (chapterEmailAgreed = confirmsChapterEmail(browseHeld, chapterEmailTicked)),
 								() => (browseSignedUp = true)
 							)}
 						>
@@ -1138,6 +1408,8 @@
 							<input type="hidden" name="mode" value="browse" />
 							<input type="hidden" name="intent" value="Act now" />
 							<input type="hidden" name="keep_informed" value="on" />
+							<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+							<input type="hidden" name="consent_shown" value="1" />
 							{#if initialSource}
 								<input type="hidden" name="source" value={initialSource} />
 							{/if}
@@ -1179,45 +1451,53 @@
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 								<p class="helper us-note">{@html msgs.onboarding_us_note}</p>
 							{:else}
-								<div class="field">
-									<label class="field-label" for="loop-city">{msgs.onboarding_field_city}</label>
-									<input
-										type="text"
-										id="loop-city"
-										name="city"
-										required
-										placeholder={msgs.onboarding_placeholder_city}
-										autocomplete="address-level2"
-										bind:value={basics.city}
-									/>
-								</div>
-								{#if basics.country === 'United Kingdom'}
+								<!-- On a signup that exists the card saves only the email choice (with the
+								     name and email), so it doesn't ask for what it wouldn't save. -->
+								{#if !browseHeld}
 									<div class="field">
-										<label class="field-label" for="loop-postcode">
-											{msgs.onboarding_field_uk_postcode}
-										</label>
+										<label class="field-label" for="loop-city">{msgs.onboarding_field_city}</label>
 										<input
 											type="text"
-											id="loop-postcode"
-											name="zip_code"
-											pattern={ukPostcodeInputPattern}
-											placeholder={msgs.onboarding_placeholder_uk_postcode}
-											autocomplete="postal-code"
-											autocapitalize="characters"
-											bind:value={basics.postcode}
+											id="loop-city"
+											name="city"
+											required
+											placeholder={msgs.onboarding_placeholder_city}
+											autocomplete="address-level2"
+											bind:value={basics.city}
 										/>
-										<p class="helper">{msgs.onboarding_helper_uk_postcode}</p>
 									</div>
-								{/if}
-								{#if hasUniversities(basics.country)}
-									{@render universityField('loop-university')}
-								{/if}
-								{#if isChapterSiteQuestion}
-									{@render chapterSiteConsentField()}
-								{:else}
+									{#if basics.country === 'United Kingdom'}
+										<div class="field">
+											<label class="field-label" for="loop-postcode">
+												{msgs.onboarding_field_uk_postcode}
+											</label>
+											<input
+												type="text"
+												id="loop-postcode"
+												name="zip_code"
+												pattern={ukPostcodeInputPattern}
+												placeholder={msgs.onboarding_placeholder_uk_postcode}
+												autocomplete="postal-code"
+												autocapitalize="characters"
+												bind:value={basics.postcode}
+											/>
+											<p class="helper">{msgs.onboarding_helper_uk_postcode}</p>
+										</div>
+									{/if}
+									{#if hasUniversities(basics.country)}
+										{@render universityField('loop-university')}
+									{/if}
 									{@render chapterQuestionField(true, 4)}
-									{@render gdprConsentField()}
 								{/if}
+								<label class="agreement">
+									<input type="checkbox" name="urgent_alerts" bind:checked={urgentAlerts} />
+									<span class="checkbox-box" aria-hidden="true"></span>
+									<span>
+										{msgs.onboarding_urgent_alerts_label}<br />
+										<small>{msgs.onboarding_urgent_alerts_sub}</small>
+									</span>
+								</label>
+								{@render gdprConsentField()}
 								{#if onboardingLive && onboardingModeKnown}
 									{#key turnstileNonce}
 										<Turnstile bind:token={turnstileToken} />
@@ -1226,7 +1506,10 @@
 								<button
 									type="submit"
 									class="primary"
-									disabled={!consentGiven || chapterAnswerMissing || !ukPostcodeValid || !canSubmit}
+									disabled={!gdprConsent ||
+										(chapterAnswerMissing && !browseHeld) ||
+										(!browseHeld && !ukPostcodeValid) ||
+										!canSubmit}
 								>
 									{submitting ? msgs.onboarding_btn_signing_up : msgs.onboarding_btn_sign_me_up}
 								</button>
@@ -1234,8 +1517,8 @@
 						</form>
 					</div>
 				{/if}
-				<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			{/if}
+			<p class="section-label">{msgs.onboarding_section_ways_to_help}</p>
 			<ActionCards country={basics.country} />
 			{@render confirmationFooter()}
 		{:else if step === 3 && intent === 'volunteer'}
@@ -1264,6 +1547,9 @@
 				<input type="hidden" name="mode" value="contact" />
 				<input type="hidden" name="intent" value="Volunteer" />
 				<input type="hidden" name="volunteer_details" value="on" />
+				<!-- Every post names the rules it follows: CiviCRM takes the create-only
+				     fields (Form version) from whichever post creates the contact. -->
+				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
 				<!-- The server writes Email subscription from this post every time, so a
 				     post without this input clears the flag. Both forms that can update
 				     the record have to carry it. -->
@@ -1271,6 +1557,8 @@
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
 				{@render hiddenBasics()}
+				<!-- Kept for a US row already on this step from before 14 Dec; a new US
+				     signup can't reach it, and the server refuses a US Volunteer post. -->
 				{#if basics.country === 'United States'}
 					<div class="field">
 						<label class="field-label" for="vol-zip">{msgs.onboarding_field_zip}</label>
@@ -1467,6 +1755,9 @@
 			<h2>{msgs.onboarding_lead_title(leadRole)}</h2>
 			<p class="role-meta"><em>{msgs.onboarding_lead_meta}</em></p>
 			{@render checkboxConfirmations()}
+			{#if volunteerTicked}
+				<p>{msgs.onboarding_lead_also_volunteer}</p>
+			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
 				{#if countryHasChapter}
@@ -1502,8 +1793,15 @@
 				<h3>{msgs.onboarding_lead_support_title}</h3>
 				<p>{msgs.onboarding_lead_support}</p>
 				<h3>{msgs.onboarding_lead_next_steps_title}</h3>
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				<p>{@html msgs.onboarding_lead_next_steps}</p>
+				{#if contact.chapter}
+					<!-- Plain text: it carries the chapter's name. -->
+					<p>{msgs.onboarding_lead_next_steps_chapter(contact.chapter)}</p>
+				{:else if contact.unknown}
+					<p>{msgs.onboarding_lead_next_steps_unknown}</p>
+				{:else}
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<p>{@html msgs.onboarding_lead_next_steps}</p>
+				{/if}
 			</div>
 			<LinkWithoutIcon class="apply-button" href={LEAD_APPLICATION_URL} target="_blank">
 				{msgs.onboarding_lead_apply_btn}
@@ -1718,6 +2016,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+
+	/* Kept in the page for aria-live, without a gap when it holds no box. */
+	.chapter-slot:empty {
+		margin-bottom: -1rem;
 	}
 
 	.intent-option {
@@ -2046,15 +2349,6 @@
 		flex-shrink: 0;
 		color: var(--brand);
 		font-weight: 700;
-	}
-
-	.nudge {
-		margin: 0;
-		padding: 0.75rem 1rem;
-		border-radius: 12px;
-		background-color: var(--bg);
-		border-left: 4px solid var(--brand);
-		font-size: 0.95rem;
 	}
 
 	.inline-confirmation {
