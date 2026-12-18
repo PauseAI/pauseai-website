@@ -17,7 +17,8 @@ export const ABOUT_PEOPLE: AboutApiResponse = {
 		}
 	],
 	'Executive Team': [
-		{ name: 'Maxime Fournes', title: 'President', image: '/images/about/maxime-fournes.png' }
+		{ name: 'Maxime Fournes', title: 'President', image: '/images/about/maxime-fournes.png' },
+		{ name: 'Nathaniel Cooke', title: 'Interim Executive Director' }
 	],
 	'National Leaders': [
 		{

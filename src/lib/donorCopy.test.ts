@@ -44,11 +44,12 @@ describe('donor-facing copy', () => {
 
 	it('names Nathaniel Cooke as the contact for funders and large gifts', () => {
 		const contact =
-			'Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info)'
-		expect(post('donate').split(contact)).toHaveLength(4)
+			/Nathaniel Cooke(, Interim Executive Director,)? at \[partnerships@pauseai\.info\]/
+		expect(post('donate').match(new RegExp(contact, 'g'))).toHaveLength(3)
 		for (const name of ['partnerships', 'roadmap', 'tax-deductible-donations']) {
-			expect(post(name)).toContain(contact)
+			expect(post(name)).toMatch(contact)
 		}
+		expect(post('roadmap')).toContain('**Nathaniel Cooke** (Interim Executive Director)')
 	})
 
 	it('no longer calls PauseAI fully volunteer-run on /partnerships', () => {

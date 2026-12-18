@@ -8,7 +8,7 @@ PauseAI Global is a [Dutch ANBI](/organization) (public-benefit charity). Tax be
 ## 🇺🇸 United States
 
 Direct donations to PauseAI Global are _not_ tax-deductible: we are a Dutch foundation, not a US 501(c)(3).
-If you give through a US foundation or a donor-advised fund, email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first and we will work out the best way to give.
+If you give through a US foundation or a donor-advised fund, email Nathaniel Cooke, Interim Executive Director, at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first and we will work out the best way to give.
 
 ## 🇬🇧 United Kingdom
 
