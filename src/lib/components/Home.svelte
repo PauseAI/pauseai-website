@@ -1,16 +1,22 @@
 <script lang="ts">
 	import Block from '$lib/components/Block.svelte'
 	import LatestNews from '$lib/components/LatestNews.svelte'
-	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
 	import PreloadFonts from '$lib/components/PreloadFonts.svelte'
 	import QuotesCarousel from '$lib/components/QuotesCarousel.svelte'
 	import PressLogos from '$lib/components/PressLogos.svelte'
 	import Stats from '$lib/components/Stats.svelte'
+	import SvelteIntersectionObserver from '$lib/components/SvelteIntersectionObserver.svelte'
+	import Link from '$lib/components/Link.svelte'
+	import OnboardingFlow from '$lib/components/onboarding/OnboardingFlow.svelte'
 	import * as m from '$lib/paraglide/messages.js'
 	import robotoSlabLatin700 from '@fontsource/roboto-slab/files/roboto-slab-latin-700-normal.woff2'
 
 	const title = 'Keep humans in control. Pause AI.'
+	// The join form loads Turnstile and makes two API calls when it mounts, so it
+	// waits until the reader scrolls near it rather than costing every homepage view.
+	let joinFormNear = $state(false)
+
 	const description =
 		"Companies are racing to build smarter-than-human AI they cannot control. We call for an international pause in the development of advanced AI until it's safe and under democratic control."
 </script>
@@ -54,12 +60,24 @@
 <QuotesCarousel />
 <div class="divider"></div>
 
-<NewsletterSignup
-	handoffHref="/subscribe"
-	headingText={m.home_newsletter_heading()}
-	descriptionText={m.home_newsletter_description()}
-	buttonText={m.home_newsletter_button()}
-/>
+<section class="join" aria-labelledby="join-heading">
+	<h2 id="join-heading">Join the movement</h2>
+	<p>
+		One door into one global movement. Whether you have five minutes or five hours a week, there's a
+		place for you.
+	</p>
+	<SvelteIntersectionObserver
+		bind:isIntersecting={joinFormNear}
+		disconnectOnIntersect
+		rootMargin="800px"
+	>
+		{#if joinFormNear}
+			<OnboardingFlow />
+		{:else}
+			<p class="join-fallback"><Link href="/join">Sign up on the join page</Link></p>
+		{/if}
+	</SvelteIntersectionObserver>
+</section>
 
 <style>
 	.divider {
@@ -69,5 +87,8 @@
 		margin: 5rem 0;
 		background: var(--bg-subtle);
 		width: 100%;
+	}
+	.join-fallback {
+		min-height: 20rem;
 	}
 </style>
