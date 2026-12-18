@@ -95,7 +95,7 @@
 				{:else}
 					<LinkWithoutIcon
 						href={item.href}
-						class={item.c2a ? 'panel-link c2a' : 'panel-link'}
+						class={item.button ? 'panel-link button' : item.c2a ? 'panel-link c2a' : 'panel-link'}
 						aria-current={isCurrent(item) ? 'page' : undefined}
 					>
 						{item.label}
@@ -176,6 +176,17 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+	}
+
+	.panel :global(.panel-link.button) {
+		background: var(--brand);
+		color: var(--grey-800);
+		margin-block: 0.25rem;
+	}
+
+	.panel :global(.panel-link.button:hover) {
+		background: var(--brand-dark);
+		color: var(--grey-800);
 	}
 
 	.panel :global(.panel-link.c2a) {

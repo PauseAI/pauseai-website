@@ -7,6 +7,8 @@ export interface NavItem {
 	external?: boolean
 	/** Render as a call-to-action (brand-coloured) link. */
 	c2a?: boolean
+	/** Render as a filled button: the menu's main call to action. */
+	button?: boolean
 	/** Show a leading mail icon; the newsletter / updates entry. */
 	mail?: boolean
 	/** Sub-items shown in a dropdown (desktop) / accordion (mobile). */
@@ -32,20 +34,16 @@ export function getNavItems(): NavItem[] {
 			]
 		},
 		{
-			label: m.header_community(),
-			children: [
-				{ label: m.header_find_group(), href: '/communities' },
-				{ label: m.header_join_event(), href: '/events' }
-			]
-		},
-		{
 			label: m.header_get_involved(),
 			children: [
-				{ label: m.header_take_action(), href: '/join' },
-				{ label: m.header_start_group(), href: '/national-groups' }
+				{ label: m.header_find_group(), href: '/communities' },
+				{ label: m.header_events(), href: '/events' },
+				{ label: m.header_ways_to_help(), href: '/action' },
+				{ label: m.header_start_group(), href: '/national-groups' },
+				{ label: m.header_email_updates(), href: '/subscribe' }
 			]
 		},
-		{ label: m.header_join(), href: '/join' },
+		{ label: m.header_join(), href: '/join', button: true },
 		{ label: m.header_donate(), href: '/donate', c2a: true }
 	]
 }
