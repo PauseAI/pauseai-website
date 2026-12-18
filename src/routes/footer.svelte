@@ -23,7 +23,6 @@
 			<Link href="/contact-us">Contact Us</Link>
 			<Link href="/press">{m.footer_info_press()}</Link>
 			<Link href="/partnerships">{m.footer_info_partnerships()}</Link>
-			<Link href="/funding">{m.footer_info_funding()}</Link>
 			<Link href="/privacy">{m.footer_info_privacy()}</Link>
 			<button type="button" class="button-to-link" onclick={() => ($cookieSettingsOpen = true)}>
 				{m.footer_cookie_settings()}
