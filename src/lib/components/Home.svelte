@@ -6,6 +6,7 @@
 	import QuotesCarousel from '$lib/components/QuotesCarousel.svelte'
 	import PressLogos from '$lib/components/PressLogos.svelte'
 	import Stats from '$lib/components/Stats.svelte'
+	import EventsCalendar from '$lib/components/EventsCalendar.svelte'
 	import SvelteIntersectionObserver from '$lib/components/SvelteIntersectionObserver.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import * as m from '$lib/paraglide/messages.js'
@@ -16,6 +17,9 @@
 	// mount, so its code is only fetched, and it only mounts, once the reader
 	// scrolls near it, rather than costing every homepage view.
 	let joinFormNear = $state(false)
+	// The events list calls /api/calendar (a function reading every chapter's Luma
+	// calendar) on mount, so it too waits until the reader is near it.
+	let eventsNear = $state(false)
 
 	const description =
 		"Companies are racing to build smarter-than-human AI they cannot control. We call for an international pause in the development of advanced AI until it's safe and under democratic control."
@@ -86,6 +90,22 @@
 			{@render joinLink()}
 		{/if}
 	</SvelteIntersectionObserver>
+</section>
+<div class="divider"></div>
+
+<section class="upcoming-events" aria-labelledby="upcoming-events-heading">
+	<h2 id="upcoming-events-heading">Upcoming events</h2>
+	<p>Coming to an event is the easiest way to meet like-minded people near you.</p>
+	<SvelteIntersectionObserver
+		bind:isIntersecting={eventsNear}
+		disconnectOnIntersect
+		rootMargin="800px"
+	>
+		{#if eventsNear}
+			<EventsCalendar limit={4} showLinks={false} />
+		{/if}
+	</SvelteIntersectionObserver>
+	<p><Link href="/events">See all events</Link></p>
 </section>
 <div class="divider"></div>
 <LatestNews />
