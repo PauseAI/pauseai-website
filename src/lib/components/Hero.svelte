@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Image from '$lib/components/images/Image.svelte'
 	import Link from '$lib/components/Link.svelte'
-	import heroPicture from '$assets/images/protests/Home_Hero_-_London_June_2025.jpg?picture'
+	import heroPicture from '$assets/images/protests/london-march-against-ai-extinction-2026-11.jpg?picture'
 	import problemPicture from '$assets/images/protests/london-whitehall-protest-tv-interview-wide-2026-09.jpg?picture'
 	import askPicture from '$assets/images/brussels-european-parliament-panel-wide-2026-02.jpg?picture'
 
@@ -14,6 +14,7 @@
 	<section class="slogan">
 		<Image
 			picture={heroPicture}
+			alt="PauseAI's March Against AI Extinction, London, November 2026"
 			class="slogan-photo"
 			sizes="200vw"
 			loading="eager"
@@ -93,7 +94,7 @@
 		   The min-height guarantees enough photo + headline room. */
 		flex: 1;
 		/* Enough photo to see the crowd, now the cards below take more room. */
-		min-height: clamp(360px, 55vh, 560px);
+		min-height: clamp(420px, 65vh, 640px);
 		overflow: hidden;
 		/* Solid orange while the photo loads, matching the menu band above. */
 		background-color: var(--hero-orange);
@@ -109,7 +110,9 @@
 		height: 100%;
 		border-radius: 0;
 		object-fit: cover;
-		object-position: 50% 35%;
+		/* Wide crops show the lower half: the PAUSE AI banner and the front row,
+		   with the headline over the upper street. */
+		object-position: 50% 66%;
 	}
 
 	/* Dark scrim over the photo. Heavier on the top-left, where the headline sits;
@@ -168,7 +171,8 @@
 		color: var(--text);
 	}
 	.pitch-inner {
-		padding-block: 1.75rem 2.25rem;
+		/* 5rem: the same gap as the homepage dividers' margin (Home.svelte). */
+		padding-block: 5rem 2.25rem;
 		padding-inline: clamp(1.5rem, 20vw, 18rem);
 		display: flex;
 		flex-direction: column;
@@ -309,7 +313,7 @@
 			display: flex;
 		}
 		.slogan :global(.slogan-photo) {
-			object-position: 62% 50%;
+			object-position: 52% 50%;
 		}
 		/* Darker at the top behind the headline and at the bottom behind the
 		   buttons, clear in the middle where the banner is. */
@@ -335,7 +339,7 @@
 			max-width: none;
 		}
 		.pitch-inner {
-			padding: 1.75rem 1.5rem 2.25rem;
+			padding: 5rem 1.5rem 2.25rem;
 		}
 		.pitch h2 {
 			font-size: clamp(1.6rem, 7.5vw, 2.25rem);
@@ -343,6 +347,11 @@
 		/* Keeps "Join the movement" and "Donate" on one row at phone widths. */
 		:global(.hero-buttons a) {
 			padding-inline: 1.125rem;
+		}
+		@media (max-width: 360px) {
+			:global(.hero-buttons a) {
+				padding-inline: 0.75rem;
+			}
 		}
 		.pitch-parts {
 			grid-template-columns: 1fr;
