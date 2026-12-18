@@ -48,7 +48,7 @@
 		--cqw: 1cqw;
 
 		/* Vertical spacing: smooth transition from max→min below 600px viewport width */
-		--vspace-max: 3rem;
+		--vspace-max: 2.25rem;
 		--vspace-min: 1.5rem;
 		--vspace-threshold: 600px;
 		--vspace: clamp(

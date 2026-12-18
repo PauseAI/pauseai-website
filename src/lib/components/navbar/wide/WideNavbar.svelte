@@ -31,7 +31,14 @@
 				<span>{item.label}</span>
 			</LinkWithoutIcon>
 		{:else}
-			<Navlink {inverted} first={i === 0} href={item.href} c2a={item.c2a} external={item.external}>
+			<Navlink
+				{inverted}
+				first={i === 0}
+				href={item.href}
+				c2a={item.c2a}
+				button={item.button}
+				external={item.external}
+			>
 				{item.label}
 			</Navlink>
 		{/if}
