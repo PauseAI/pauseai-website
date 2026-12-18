@@ -17,7 +17,7 @@
 		<div class="slogan-scrim" aria-hidden="true"></div>
 
 		<div class="slogan-inner">
-			<h1>Keep humans in control. <em>Pause</em> AI.</h1>
+			<h1>Keep humans in control.<br /><span class="nowrap"><em>Pause</em> AI.</span></h1>
 			<div class="hero-buttons">
 				<Link href="/join" class="btn-primary">Join the movement</Link>
 				<Link href="/donate" class="btn-on-photo">Donate</Link>
@@ -125,9 +125,12 @@
 		line-height: 1;
 		color: white;
 		margin: 0 0 1.5rem;
-		max-width: 16ch;
 		letter-spacing: 0.005em;
 		text-shadow: 0 2px 12px rgba(var(--black-rgb), 0.4);
+	}
+	/* "Pause AI." always gets its own line and never splits. */
+	.slogan-inner h1 .nowrap {
+		white-space: nowrap;
 	}
 	.slogan-inner h1 em {
 		color: var(--brand);
@@ -179,7 +182,7 @@
 	.pitch-eyebrow {
 		display: inline-block;
 		background: var(--brand);
-		color: white;
+		color: var(--grey-800);
 		font-family: var(--font-heading);
 		font-weight: 700;
 		letter-spacing: 0.16em;
@@ -226,7 +229,8 @@
 	.hero-buttons :global(a.btn-primary) {
 		background: var(--brand);
 		border-color: var(--brand);
-		color: white;
+		/* Near-black, not white: white on this orange is about 2.2:1; #1a1a1a is about 7.5:1. */
+		color: var(--grey-800);
 	}
 	.hero-buttons :global(a.btn-primary:hover) {
 		background: var(--brand-dark);

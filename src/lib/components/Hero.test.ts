@@ -13,7 +13,9 @@ function linksTo(href: string, label: string): boolean {
 
 describe('Hero', () => {
 	it('leads with the redesign headline and calls to action', () => {
-		expect(html).toMatch(/Keep humans in control\. <em[^>]*>Pause<\/em> AI\./)
+		expect(html).toMatch(
+			/Keep humans in control\.<br\s*\/?><span class="nowrap[^"]*"><em[^>]*>Pause<\/em> AI\.<\/span>/
+		)
 		expect(linksTo('/join', 'Join the movement')).toBe(true)
 		expect(linksTo('/donate', 'Donate')).toBe(true)
 	})
