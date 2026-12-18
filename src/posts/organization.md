@@ -58,6 +58,7 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 - **[Microgrants](/microgrants)** — Apply for funding for your PauseAI-related project or event.
 - **[Vacancies](/vacancies)** — See open positions.
 - **[Join the Operations Team](/join-operations)** — Help build and maintain the website and our wider tech stack.
+- **[Events](/events)** — Upcoming PauseAI events, also on our [Luma calendar](https://luma.com/PauseAI).
 - **[Anonymous feedback](https://pauseai.info/contact-us?tab=feedback)** — Share critical thoughts with us while remaining anonymous.
 
 ## Educational Resources
