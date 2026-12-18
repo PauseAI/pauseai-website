@@ -15,10 +15,9 @@ describe('donor-facing copy', () => {
 		expect(donate).toContain('<Donate />')
 	})
 
-	it('says who receives gifts and that PauseAI US is separate', () => {
+	it('says who receives gifts', () => {
 		const donate = post('donate')
-		expect(donate).toContain('Stichting PauseAI')
-		expect(donate).toMatch(/PauseAI US is a separate organisation/)
+		expect(donate).toContain('Your gift goes to **Stichting PauseAI**')
 		expect(donate).not.toMatch(/in their free time/)
 	})
 

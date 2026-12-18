@@ -11,7 +11,7 @@ PauseAI is a federation of volunteer-led national teams in 25+ countries. We cal
 
 PauseAI Global trains and coaches organisers, builds shared tools, speaks directly to the public, and raises money for chapters so their people can spend their time organising. We ran on less than $1m in total from 2023 to mid-2026, and most chapters still depend on the spare time of one or a few people. More funding lets us pay organisers and the team that supports them.
 
-Your gift goes to **Stichting PauseAI** (PauseAI Global), a Dutch foundation with [ANBI status](/legal). PauseAI US is a separate organisation and is not covered by gifts made here.
+Your gift goes to **Stichting PauseAI** (PauseAI Global), a Dutch foundation with [ANBI status](/legal).
 
 <Donate />
 
@@ -56,9 +56,9 @@ We do not have an official crypto token. Any coins branded with our name are una
 
 ## Frequently asked questions
 
-### Which PauseAI am I giving to?
+### Who receives my gift?
 
-Stichting PauseAI (PauseAI Global), a Dutch foundation registered with the Dutch Chamber of Commerce (KvK 92951031, tax number RSIN 866227696). It coordinates the national chapters. PauseAI US is a separate organisation and is not covered by gifts made here. See our [legal information](/legal).
+Stichting PauseAI (PauseAI Global), a Dutch foundation registered with the Dutch Chamber of Commerce (KvK 92951031, tax number RSIN 866227696). It coordinates the national chapters. See our [legal information](/legal).
 
 ### Is my gift tax-deductible?
 
