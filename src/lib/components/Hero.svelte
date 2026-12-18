@@ -2,14 +2,6 @@
 	import Image from '$lib/components/images/Image.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import heroPicture from '$assets/images/protests/Home_Hero_-_London_June_2025.jpg?picture'
-
-	// Current campaign. Update this block when the active campaign changes.
-	const campaign = {
-		description:
-			'AI labs are explicitly racing to automate every job on the planet, including yours, within years. And job loss is only the tip of the iceberg.',
-		primary: { href: 'https://tally.so/r/GxBRr2', label: 'Share your story' },
-		secondary: { href: '/ai-not-just-coming-for-your-job', label: 'Read more' }
-	}
 </script>
 
 <div class="hero">
@@ -25,25 +17,38 @@
 		<div class="slogan-scrim" aria-hidden="true"></div>
 
 		<div class="slogan-inner">
-			<h1>Join the movement to <em>Pause</em> AI.</h1>
+			<h1>Keep humans in control. <em>Pause</em> AI.</h1>
 			<div class="hero-buttons">
-				<Link href="/join" class="btn-primary">Get involved</Link>
+				<Link href="/join" class="btn-primary">Join the movement</Link>
 				<Link href="/donate" class="btn-on-photo">Donate</Link>
 			</div>
 		</div>
 	</section>
 
-	<!-- CAMPAIGN — the active campaign, on a clean light band so it reads as distinct & current. -->
-	<section class="campaign">
-		<div class="campaign-inner">
-			<span class="campaign-eyebrow">Current campaign</span>
-			<h2>AI is not <em>just</em> coming for your job.</h2>
-			<p class="campaign-copy">{campaign.description}</p>
-			<div class="hero-buttons">
-				<Link href={campaign.primary.href} class="btn-primary">{campaign.primary.label}</Link>
-				{#if campaign.secondary}
-					<Link href={campaign.secondary.href} class="btn-outline">{campaign.secondary.label}</Link>
-				{/if}
+	<!-- PITCH — what PauseAI is about, in two parts, on a clean light band. -->
+	<section class="pitch" aria-labelledby="pitch-heading">
+		<div class="pitch-inner">
+			<h2 id="pitch-heading">We understand the risks. We have solutions.</h2>
+			<div class="pitch-parts">
+				<div class="pitch-part">
+					<h3 class="pitch-eyebrow">The problem</h3>
+					<p class="pitch-copy">
+						Companies are racing to build smarter-than-human AI they cannot control.
+					</p>
+					<div class="hero-buttons">
+						<Link href="/xrisk" class="btn-outline">Why pause</Link>
+					</div>
+				</div>
+				<div class="pitch-part">
+					<h3 class="pitch-eyebrow">Our ask</h3>
+					<p class="pitch-copy">
+						We call for an international pause in the development of advanced AI until it's safe and
+						under democratic control.
+					</p>
+					<div class="hero-buttons">
+						<Link href="/proposal" class="btn-outline">Our proposal</Link>
+					</div>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -60,8 +65,8 @@
 	/* ---------- SLOGAN ---------- */
 	.slogan {
 		position: relative;
-		/* Menu band + slogan + campaign together fill the viewport; the slogan
-		   flexes to take whatever height is left after the (compact) campaign band.
+		/* Menu band + slogan + pitch together fill the viewport; the slogan
+		   flexes to take whatever height is left after the (compact) pitch band.
 		   The min-height guarantees enough photo + headline room. */
 		flex: 1;
 		min-height: 240px;
@@ -107,6 +112,9 @@
 		position: relative;
 		z-index: 1;
 		width: 100%;
+		/* The site doesn't load reset.css: without this the inline padding adds to
+		   the 100% width and long headlines run off the right edge on phones. */
+		box-sizing: border-box;
 		padding-block: 1.75rem 3rem;
 		padding-inline: clamp(1.5rem, 20vw, 18rem);
 	}
@@ -126,21 +134,39 @@
 		font-style: normal;
 	}
 
-	/* ---------- CAMPAIGN ---------- */
-	.campaign {
+	/* ---------- PITCH ---------- */
+	.pitch {
 		position: relative;
 		background: var(--bg);
 		color: var(--text);
 	}
-	.campaign-inner {
+	.pitch-inner {
 		padding-block: 1.75rem 2.25rem;
 		padding-inline: clamp(1.5rem, 20vw, 18rem);
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+	.pitch h2 {
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+		line-height: 1.04;
+		color: var(--text);
+		margin: 0;
+	}
+	.pitch-parts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem 2.5rem;
+	}
+	.pitch-part {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.875rem;
 	}
-	.campaign-eyebrow {
+	.pitch-eyebrow {
 		display: inline-block;
 		background: var(--brand);
 		color: white;
@@ -149,23 +175,12 @@
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
 		font-size: 0.8125rem;
+		line-height: 1.2;
 		padding: 0.4rem 0.75rem;
 		border-radius: 4px;
-	}
-	.campaign h2 {
-		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-		line-height: 1.04;
-		color: var(--text);
 		margin: 0;
-		max-width: 18ch;
 	}
-	.campaign h2 em {
-		color: var(--brand);
-		font-style: normal;
-	}
-	.campaign-copy {
+	.pitch-copy {
 		color: var(--text);
 		opacity: 0.8;
 		font-size: 1rem;
@@ -173,6 +188,7 @@
 		max-width: 44rem;
 		margin: 0;
 		font-weight: 400;
+		flex: 1;
 	}
 
 	/* ---------- BUTTONS ---------- */
@@ -218,7 +234,7 @@
 		background: var(--cream);
 		border-color: var(--cream);
 	}
-	/* Secondary CTA on the light campaign band — outlined so it stays quiet. */
+	/* Secondary CTA on the light pitch band — outlined so it stays quiet. */
 	.hero-buttons :global(a.btn-outline) {
 		background: transparent;
 		border-color: var(--text);
@@ -244,12 +260,19 @@
 			font-size: clamp(2.25rem, 10vw, 3rem);
 			max-width: none;
 		}
-		.campaign-inner {
+		.pitch-inner {
 			padding: 1.75rem 1.5rem 2.25rem;
 		}
-		.campaign h2 {
+		.pitch h2 {
 			font-size: clamp(1.6rem, 7.5vw, 2.25rem);
-			max-width: none;
+		}
+		/* Keeps "Join the movement" and "Donate" on one row at phone widths. */
+		.hero-buttons :global(a) {
+			padding-inline: 1.125rem;
+		}
+		.pitch-parts {
+			grid-template-columns: 1fr;
+			gap: 1.75rem;
 		}
 	}
 </style>
