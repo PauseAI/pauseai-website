@@ -41,7 +41,7 @@ describe('Home', () => {
 		expect(source).toMatch(
 			/<CountryFilter[\s\S]*?bind:selected=\{eventsCountry\}[\s\S]*?bind:ready=\{eventsReady\}/
 		)
-		expect(source).toContain('<Link href={allEventsHref}>See all events</Link>')
+		expect(source).toContain('<Link href={allEventsHref} class="btn-outline">See all events</Link>')
 	})
 
 	it('describes the page with the hero copy', () => {
