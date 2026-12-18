@@ -154,7 +154,7 @@
 			"name": "Berlin",
 			"lat": 52.52,
 			"lon": 13.405,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/berlin",
 			"parent_name": "Germany"
 		},
 		{
@@ -182,7 +182,7 @@
 			"name": "München",
 			"lat": 48.137,
 			"lon": 11.576,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/muenchen",
 			"parent_name": "Germany"
 		},
 		{
@@ -300,42 +300,42 @@
 			"name": "Halle (Saale)",
 			"lat": 51.482,
 			"lon": 11.97,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/halle",
 			"parent_name": "Germany"
 		},
 		{
 			"name": "Freiburg",
 			"lat": 47.999,
 			"lon": 7.842,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/freiburg",
 			"parent_name": "Germany"
 		},
 		{
 			"name": "Würzburg",
 			"lat": 49.794,
 			"lon": 9.929,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/wuerzburg",
 			"parent_name": "Germany"
 		},
 		{
 			"name": "Bonn",
 			"lat": 50.735,
 			"lon": 7.1,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/bonn",
 			"parent_name": "Germany"
 		},
 		{
 			"name": "Leipzig",
 			"lat": 51.34,
 			"lon": 12.375,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/leipzig",
 			"parent_name": "Germany"
 		},
 		{
 			"name": "Nürnberg",
 			"lat": 49.4543,
 			"lon": 11.0746,
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/nuremberg",
 			"parent_name": "Germany"
 		},
 		{
@@ -498,7 +498,7 @@
 			"parent_name": "Czechia"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/muenster",
 			"name": "Münster",
 			"lat": 51.96,
 			"lon": 7.62,
@@ -512,38 +512,73 @@
 			"parent_name": "Czechia"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/koeln",
 			"name": "Köln",
 			"lat": 50.94,
 			"lon": 6.96,
 			"parent_name": "Germany"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
-			"name": "Mannheim",
+			"link": "https://www.pause-ai.de/heidelberg",
+			"name": "Heidelberg/Mannheim",
 			"lat": 49.49,
 			"lon": 8.47,
 			"parent_name": "Germany"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/frankfurt",
 			"name": "Frankfurt",
 			"lat": 50.11,
 			"lon": 8.68,
 			"parent_name": "Germany"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/saarland",
 			"name": "Saarland",
 			"lat": 49.38,
 			"lon": 6.95,
 			"parent_name": "Germany"
 		},
 		{
-			"link": "https://www.pause-ai.de/lokalgruppen",
+			"link": "https://www.pause-ai.de/osnabrueck",
 			"name": "Osnabrück",
 			"lat": 52.27,
 			"lon": 8.05,
+			"parent_name": "Germany"
+		},
+		{
+			"link": "https://www.pause-ai.de/augsburg",
+			"name": "Augsburg",
+			"lat": 48.3705,
+			"lon": 10.8978,
+			"parent_name": "Germany"
+		},
+		{
+			"link": "https://www.pause-ai.de/bremen",
+			"name": "Bremen",
+			"lat": 53.0793,
+			"lon": 8.8017,
+			"parent_name": "Germany"
+		},
+		{
+			"link": "https://www.pause-ai.de/hamburg",
+			"name": "Hamburg",
+			"lat": 53.5511,
+			"lon": 9.9937,
+			"parent_name": "Germany"
+		},
+		{
+			"link": "https://www.pause-ai.de/hannover",
+			"name": "Hannover",
+			"lat": 52.3759,
+			"lon": 9.732,
+			"parent_name": "Germany"
+		},
+		{
+			"link": "https://www.pause-ai.de/stuttgart",
+			"name": "Stuttgart",
+			"lat": 48.7758,
+			"lon": 9.1829,
 			"parent_name": "Germany"
 		}
 	]
