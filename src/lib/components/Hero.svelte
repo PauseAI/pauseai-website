@@ -20,7 +20,6 @@
 			loading="eager"
 			fetchpriority="high"
 		/>
-		<div class="slogan-scrim" aria-hidden="true"></div>
 
 		<div class="slogan-inner">
 			<h1>Keep humans in control.<br /><span class="nowrap"><em>Pause</em> AI.</span></h1>
@@ -115,22 +114,6 @@
 		object-position: 50% 56%;
 	}
 
-	/* Light gradients only where the text sits (the headline and buttons, top
-	   left on desktop), so the photo stays bright; the headline's text-shadow
-	   does the rest. */
-	.slogan-scrim {
-		position: absolute;
-		inset: 0;
-		background:
-			linear-gradient(
-				to bottom,
-				rgba(var(--black-rgb), 0.5) 0%,
-				rgba(var(--black-rgb), 0.3) 30%,
-				transparent 55%
-			),
-			linear-gradient(to right, rgba(var(--black-rgb), 0.3) 0%, transparent 55%);
-	}
-
 	.slogan-inner {
 		position: relative;
 		z-index: 1;
@@ -149,7 +132,36 @@
 		color: white;
 		margin: 0 0 1.5rem;
 		letter-spacing: 0.005em;
-		text-shadow: 0 2px 12px rgba(var(--black-rgb), 0.4);
+		/* No overlay on the photo: a soft dark glow around the letters (layered,
+		   wide, low-opacity shadows) and a halo behind the line (::before) keep it
+		   legible. */
+		text-shadow:
+			0 0 3px rgba(var(--black-rgb), 0.8),
+			0 0 8px rgba(var(--black-rgb), 0.7),
+			0 0 18px rgba(var(--black-rgb), 0.55),
+			0 0 40px rgba(var(--black-rgb), 0.45);
+		position: relative;
+	}
+	/* Soft dark halos just behind the headline and the buttons: radial, fading
+	   to transparent, so there's no visible box. Behind the text, above the photo
+	   (.slogan-inner is the stacking context). */
+	.slogan-inner h1::before,
+	.slogan-inner .hero-buttons::before {
+		content: '';
+		position: absolute;
+		inset: -30% -12%;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(
+			closest-side,
+			rgba(var(--black-rgb), var(--halo, 0.5)) 0%,
+			rgba(var(--black-rgb), calc(var(--halo, 0.5) * 0.7)) 55%,
+			transparent 100%
+		);
+	}
+	.slogan-inner .hero-buttons {
+		position: relative;
+		--halo: 0.3;
 	}
 	/* "Pause AI." always gets its own line and never splits. */
 	.slogan-inner h1 .nowrap {
@@ -319,19 +331,6 @@
 		.slogan :global(.slogan-photo) {
 			object-position: 52% 50%;
 		}
-		/* Darker at the top behind the headline and at the bottom behind the
-		   buttons, clear in the middle where the banner is. */
-		.slogan-scrim {
-			background: linear-gradient(
-				to bottom,
-				rgba(var(--black-rgb), 0.7) 0%,
-				rgba(var(--black-rgb), 0.62) 26%,
-				rgba(var(--black-rgb), 0.2) 35%,
-				transparent 42%,
-				transparent 78%,
-				rgba(var(--black-rgb), 0.4) 100%
-			);
-		}
 		.slogan-inner {
 			padding: 1.25rem 1.5rem 2rem;
 			display: flex;
@@ -343,6 +342,8 @@
 		.slogan-inner h1 {
 			font-size: clamp(2.25rem, 10vw, 3rem);
 			max-width: none;
+			/* Phones show the bright sky behind the headline: a stronger halo. */
+			--halo: 0.7;
 		}
 		.pitch-inner {
 			padding: 5rem 1.5rem 2.25rem;
