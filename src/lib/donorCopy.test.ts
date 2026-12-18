@@ -42,6 +42,15 @@ describe('donor-facing copy', () => {
 		}
 	})
 
+	it('names Nathaniel Cooke as the contact for funders and large gifts', () => {
+		const contact =
+			'Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info)'
+		expect(post('donate').split(contact)).toHaveLength(4)
+		for (const name of ['partnerships', 'roadmap', 'tax-deductible-donations']) {
+			expect(post(name)).toContain(contact)
+		}
+	})
+
 	it('no longer calls PauseAI fully volunteer-run on /partnerships', () => {
 		expect(post('partnerships')).not.toMatch(/100% Volunteer-Run/)
 		expect(post('partnerships')).toMatch(/## Funders and major donors/)

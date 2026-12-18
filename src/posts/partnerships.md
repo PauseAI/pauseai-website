@@ -6,7 +6,7 @@ description: How organizations, researchers, media, and policymakers can partner
 
 ## Funders and major donors
 
-PauseAI Global is a Dutch foundation (Stichting PauseAI) with ANBI status. To fund our work or discuss a major gift, email [partnerships@pauseai.info](mailto:partnerships@pauseai.info). See [what more funding does](/donate), [who funds us](/funding), our [roadmap](/roadmap) and our [legal and ANBI details](/legal).
+PauseAI Global is a Dutch foundation (Stichting PauseAI) with ANBI status. To fund our work or discuss a major gift, email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info). See [what more funding does](/donate), [who funds us](/funding), our [roadmap](/roadmap) and our [legal and ANBI details](/legal).
 
 ## Partner with us
 

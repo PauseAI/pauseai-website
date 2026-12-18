@@ -43,7 +43,7 @@ This is our current plan for the next 12 months (December 2026).
 
 We depend on volunteers, often just one or two key people in many countries. Paid roles reduce that dependence. We release chapter money in stages, as chapters show they can employ and manage staff.
 
-To discuss a gift, email [partnerships@pauseai.info](mailto:partnerships@pauseai.info), or [donate](/donate).
+To discuss a gift, email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info), or [donate](/donate).
 
 ## Related documents
 

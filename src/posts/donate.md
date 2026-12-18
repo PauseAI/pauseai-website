@@ -15,9 +15,9 @@ Your gift goes to **Stichting PauseAI** (PauseAI Global), a Dutch foundation wit
 
 <Donate />
 
-Thinking of giving more than $5,000 (or the equivalent in your currency)? We would love to hear from you: email [partnerships@pauseai.info](mailto:partnerships@pauseai.info) and we can talk about how your gift will be used and the best way to give.
+Thinking of giving more than $5,000 (or the equivalent in your currency)? We would love to hear from you: email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) and we can talk about how your gift will be used and the best way to give.
 
-> **Giving from the US?** Stichting PauseAI is a Dutch foundation, not a US 501(c)(3), so gifts are not directly tax-deductible in the US. If you give through a US foundation or a donor-advised fund, email [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first and we will work out the best way to give.
+> **Giving from the US?** Stichting PauseAI is a Dutch foundation, not a US 501(c)(3), so gifts are not directly tax-deductible in the US. If you give through a US foundation or a donor-advised fund, email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first and we will work out the best way to give.
 
 Whether your donation is tax-deductible elsewhere depends on your country: see [tax-deductible donations](/tax-deductible-donations).
 
@@ -62,7 +62,7 @@ Stichting PauseAI (PauseAI Global), a Dutch foundation registered with the Dutch
 
 ### Is my gift tax-deductible?
 
-In the Netherlands, yes: Stichting PauseAI has ANBI status. In many other countries, gifts to a foreign foundation are not deductible. US foundations and donor-advised funds should email [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first. See [tax-deductible donations](/tax-deductible-donations) for each country.
+In the Netherlands, yes: Stichting PauseAI has ANBI status. In many other countries, gifts to a foreign foundation are not deductible. US foundations and donor-advised funds should email Nathaniel Cooke at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first. See [tax-deductible donations](/tax-deductible-donations) for each country.
 
 ### How is money for chapters spent?
 
