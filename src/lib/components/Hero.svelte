@@ -136,10 +136,12 @@
 		   wide, low-opacity shadows) and a halo behind the line (::before) keep it
 		   legible. */
 		text-shadow:
-			0 0 3px rgba(var(--black-rgb), 0.8),
-			0 0 8px rgba(var(--black-rgb), 0.7),
-			0 0 18px rgba(var(--black-rgb), 0.55),
-			0 0 40px rgba(var(--black-rgb), 0.45);
+			0 0 2px rgba(var(--black-rgb), 0.55),
+			0 0 8px rgba(var(--black-rgb), 0.45),
+			0 0 20px rgba(var(--black-rgb), 0.4),
+			0 0 40px rgba(var(--black-rgb), 0.35),
+			0 0 70px rgba(var(--black-rgb), 0.3),
+			0 0 110px rgba(var(--black-rgb), 0.25);
 		position: relative;
 	}
 	/* Soft dark halos just behind the headline and the buttons: radial, fading
@@ -149,15 +151,20 @@
 	.slogan-inner .hero-buttons::before {
 		content: '';
 		position: absolute;
-		inset: -30% -12%;
+		/* Spread far beyond the text with a gentle falloff and a blur, so it reads
+		   as a softening of the photo, not a shape. */
+		inset: -110% -35%;
 		z-index: -1;
 		pointer-events: none;
 		background: radial-gradient(
 			closest-side,
-			rgba(var(--black-rgb), var(--halo, 0.5)) 0%,
-			rgba(var(--black-rgb), calc(var(--halo, 0.5) * 0.7)) 55%,
+			rgba(var(--black-rgb), var(--halo, 0.42)) 0%,
+			rgba(var(--black-rgb), calc(var(--halo, 0.42) * 0.85)) 25%,
+			rgba(var(--black-rgb), calc(var(--halo, 0.42) * 0.55)) 50%,
+			rgba(var(--black-rgb), calc(var(--halo, 0.42) * 0.25)) 75%,
 			transparent 100%
 		);
+		filter: blur(24px);
 	}
 	.slogan-inner .hero-buttons {
 		position: relative;
