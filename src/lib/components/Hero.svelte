@@ -93,8 +93,8 @@
 		   flexes to take whatever height is left after the (compact) pitch band.
 		   The min-height guarantees enough photo + headline room. */
 		flex: 1;
-		/* Enough photo to see the crowd, now the cards below take more room. */
-		min-height: clamp(420px, 65vh, 640px);
+		/* Most of the screen, so the march photo shows. */
+		min-height: clamp(480px, 75vh, 820px);
 		overflow: hidden;
 		/* Solid orange while the photo loads, matching the menu band above. */
 		background-color: var(--hero-orange);
@@ -112,27 +112,23 @@
 		object-fit: cover;
 		/* Wide crops show the lower half: the PAUSE AI banner and the front row,
 		   with the headline over the upper street. */
-		object-position: 50% 66%;
+		object-position: 50% 56%;
 	}
 
-	/* Dark scrim over the photo. Heavier on the top-left, where the headline sits;
-	   lighter on the right so the crowd and the PAUSE AI banner stay visible. */
+	/* Light gradients only where the text sits (the headline and buttons, top
+	   left on desktop), so the photo stays bright; the headline's text-shadow
+	   does the rest. */
 	.slogan-scrim {
 		position: absolute;
 		inset: 0;
 		background:
 			linear-gradient(
 				to bottom,
-				rgba(var(--black-rgb), 0.62) 0%,
-				rgba(var(--black-rgb), 0.12) 55%,
-				rgba(var(--black-rgb), 0.32) 100%
+				rgba(var(--black-rgb), 0.5) 0%,
+				rgba(var(--black-rgb), 0.3) 30%,
+				transparent 55%
 			),
-			linear-gradient(
-				to right,
-				rgba(var(--black-rgb), 0.62) 0%,
-				rgba(var(--black-rgb), 0.18) 60%,
-				transparent 100%
-			);
+			linear-gradient(to right, rgba(var(--black-rgb), 0.3) 0%, transparent 55%);
 	}
 
 	.slogan-inner {
@@ -321,9 +317,11 @@
 			background: linear-gradient(
 				to bottom,
 				rgba(var(--black-rgb), 0.7) 0%,
-				rgba(var(--black-rgb), 0.25) 35%,
-				rgba(var(--black-rgb), 0.05) 60%,
-				rgba(var(--black-rgb), 0.45) 100%
+				rgba(var(--black-rgb), 0.62) 26%,
+				rgba(var(--black-rgb), 0.2) 35%,
+				transparent 42%,
+				transparent 78%,
+				rgba(var(--black-rgb), 0.4) 100%
 			);
 		}
 		.slogan-inner {
