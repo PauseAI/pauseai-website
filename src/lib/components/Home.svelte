@@ -8,13 +8,13 @@
 	import Stats from '$lib/components/Stats.svelte'
 	import SvelteIntersectionObserver from '$lib/components/SvelteIntersectionObserver.svelte'
 	import Link from '$lib/components/Link.svelte'
-	import OnboardingFlow from '$lib/components/onboarding/OnboardingFlow.svelte'
 	import * as m from '$lib/paraglide/messages.js'
 	import robotoSlabLatin700 from '@fontsource/roboto-slab/files/roboto-slab-latin-700-normal.woff2'
 
 	const title = 'Keep humans in control. Pause AI.'
-	// The join form loads Turnstile and makes two API calls when it mounts, so it
-	// waits until the reader scrolls near it rather than costing every homepage view.
+	// The join form is a large module that loads Turnstile and calls two APIs on
+	// mount, so its code is only fetched, and it only mounts, once the reader
+	// scrolls near it, rather than costing every homepage view.
 	let joinFormNear = $state(false)
 
 	const description =
@@ -60,6 +60,11 @@
 <QuotesCarousel />
 <div class="divider"></div>
 
+<!-- Shown until the form loads, if it fails to, and without JavaScript. -->
+{#snippet joinLink()}
+	<p><Link href="/join">Sign up on the join page</Link></p>
+{/snippet}
+
 <section class="join" aria-labelledby="join-heading">
 	<h2 id="join-heading">Join the movement</h2>
 	<p>
@@ -72,9 +77,15 @@
 		rootMargin="800px"
 	>
 		{#if joinFormNear}
-			<OnboardingFlow />
+			{#await import('$lib/components/onboarding/OnboardingFlow.svelte')}
+				{@render joinLink()}
+			{:then { default: OnboardingFlow }}
+				<OnboardingFlow />
+			{:catch}
+				{@render joinLink()}
+			{/await}
 		{:else}
-			<p class="join-fallback"><Link href="/join">Sign up on the join page</Link></p>
+			{@render joinLink()}
 		{/if}
 	</SvelteIntersectionObserver>
 </section>
@@ -87,8 +98,5 @@
 		margin: 5rem 0;
 		background: var(--bg-subtle);
 		width: 100%;
-	}
-	.join-fallback {
-		min-height: 20rem;
 	}
 </style>

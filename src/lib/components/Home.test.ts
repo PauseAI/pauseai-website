@@ -21,9 +21,11 @@ describe('Home', () => {
 
 	it('ends with the /join signup form instead of the newsletter signup', () => {
 		expect(source).toContain('>Join the movement</h2>')
-		expect(source).toContain(
-			"import OnboardingFlow from '$lib/components/onboarding/OnboardingFlow.svelte'"
+		// Mounted only once the reader is near it, and its code fetched only then.
+		expect(source).toMatch(
+			/\{#if joinFormNear\}\s*\{#await import\('\$lib\/components\/onboarding\/OnboardingFlow\.svelte'\)\}[\s\S]*?<OnboardingFlow \/>[\s\S]*?\{:else\}\s*\{@render joinLink\(\)\}\s*\{\/if\}/
 		)
+		expect(source).not.toMatch(/^\s*import OnboardingFlow/m)
 		expect(source).not.toContain('NewsletterSignup')
 		// Without JavaScript, or before the form mounts, there is still a way to sign up.
 		expect(source).toContain('<Link href="/join">')

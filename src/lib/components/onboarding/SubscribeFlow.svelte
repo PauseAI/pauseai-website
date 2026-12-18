@@ -108,7 +108,7 @@
 		chapterChoice = null
 	})
 
-	// A newsletter signup elsewhere (e.g. the homepage box) hands off here via
+	// A newsletter signup elsewhere (NewsletterSignup's handoffHref) hands off here via
 	// ?subscribe-email=...; that email arrives after mount. Apply it once into an
 	// empty field, then never again — so it neither clobbers typed input nor
 	// snaps back when the visitor clears it to fix a typo.
