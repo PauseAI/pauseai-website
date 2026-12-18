@@ -2,6 +2,11 @@
 	import Image from '$lib/components/images/Image.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import heroPicture from '$assets/images/protests/Home_Hero_-_London_June_2025.jpg?picture'
+	import problemPicture from '$assets/images/protests/london-whitehall-protest-tv-interview-wide-2026-09.jpg?picture'
+	import askPicture from '$assets/images/brussels-european-parliament-panel-wide-2026-02.jpg?picture'
+
+	// Each card is half the content column on desktop and the full column on phones.
+	const cardSizes = '(max-width: 850px) calc(100vw - 3rem), 30rem'
 </script>
 
 <div class="hero">
@@ -31,22 +36,40 @@
 			<h2 id="pitch-heading">We understand the risks. We have solutions.</h2>
 			<div class="pitch-parts">
 				<div class="pitch-card">
-					<h3 class="pitch-eyebrow">The problem</h3>
-					<p class="pitch-statement">
-						Companies are racing to build smarter-than-human AI they cannot control.
-					</p>
-					<div class="hero-buttons">
-						<Link href="/xrisk" class="btn-outline">Why pause</Link>
+					<Image
+						picture={problemPicture}
+						alt="A TV crew films an interview with a PauseAI protester on Whitehall, London, September 2026"
+						class="pitch-photo"
+						sizes={cardSizes}
+						aspectRatio={16 / 9}
+					/>
+					<div class="pitch-body">
+						<h3 class="pitch-eyebrow">The problem</h3>
+						<p class="pitch-statement">
+							Companies are racing to build smarter-than-human AI they cannot control.
+						</p>
+						<div class="hero-buttons">
+							<Link href="/xrisk" class="btn-outline">Why pause</Link>
+						</div>
 					</div>
 				</div>
 				<div class="pitch-card">
-					<h3 class="pitch-eyebrow">Our ask</h3>
-					<p class="pitch-statement">
-						We call for an international pause in the development of advanced AI until it's safe and
-						under democratic control.
-					</p>
-					<div class="hero-buttons">
-						<Link href="/proposal" class="btn-outline">Our proposal</Link>
+					<Image
+						picture={askPicture}
+						alt="A panel discussion in a European Parliament committee room, Brussels, February 2026"
+						class="pitch-photo"
+						sizes={cardSizes}
+						aspectRatio={16 / 9}
+					/>
+					<div class="pitch-body">
+						<h3 class="pitch-eyebrow">Our ask</h3>
+						<p class="pitch-statement">
+							We call for an international pause in the development of advanced AI until it's safe
+							and under democratic control.
+						</p>
+						<div class="hero-buttons">
+							<Link href="/proposal" class="btn-outline">Our proposal</Link>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -168,12 +191,27 @@
 	.pitch-card {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		gap: 1rem;
-		padding: 1.75rem;
 		background: var(--bg-subtle);
 		color: var(--text);
 		border-radius: 8px;
+		overflow: hidden;
+	}
+	/* Full-bleed across the top of the card; the card's overflow rounds its top corners. */
+	.pitch-card :global(.pitch-photo) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		height: auto;
+		object-fit: cover;
+		border-radius: 0;
+	}
+	.pitch-body {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+		padding: 1.75rem;
 	}
 	.pitch-card .hero-buttons {
 		margin-top: auto;
@@ -286,7 +324,7 @@
 			grid-template-columns: 1fr;
 			gap: 1rem;
 		}
-		.pitch-card {
+		.pitch-body {
 			padding: 1.5rem;
 		}
 	}

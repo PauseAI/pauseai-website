@@ -39,6 +39,20 @@ describe('Hero', () => {
 		}
 	})
 
+	it('illustrates the cards with the redesign photos, described by alt text', () => {
+		expect(html).toContain(
+			'alt="A TV crew films an interview with a PauseAI protester on Whitehall, London, September 2026"'
+		)
+		expect(html).toContain(
+			'alt="A panel discussion in a European Parliament committee room, Brussels, February 2026"'
+		)
+		expect(
+			html.match(
+				/class="pitch-photo[^"]*"[^>]*loading="lazy"|loading="lazy"[^>]*class="pitch-photo/g
+			)
+		).toHaveLength(2)
+	})
+
 	it('no longer shows the jobs campaign', () => {
 		expect(html).not.toContain('Current campaign')
 		expect(html).not.toContain('coming for')

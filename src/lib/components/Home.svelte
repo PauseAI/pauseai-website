@@ -55,8 +55,6 @@
 <div class="divider"></div>
 <PressLogos />
 <div class="divider"></div>
-<LatestNews />
-<div class="divider"></div>
 <QuotesCarousel />
 <div class="divider"></div>
 
@@ -89,6 +87,8 @@
 		{/if}
 	</SvelteIntersectionObserver>
 </section>
+<div class="divider"></div>
+<LatestNews />
 
 <style>
 	.divider {
