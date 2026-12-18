@@ -26,7 +26,7 @@ export type ChapterFeed = {
 	url: string
 }
 
-export const CHAPTER_FEEDS: ChapterFeed[] = [
+const CHAPTER_FEEDS: ChapterFeed[] = [
 	{ chapter: 'France', url: 'https://pauseia.fr/api/groupes-locaux.json' }
 ]
 
