@@ -7,8 +7,8 @@ PauseAI Global is a [Dutch ANBI](/organization) (public-benefit charity). Tax be
 
 ## 🇺🇸 United States
 
-Direct donations to PauseAI Global are _not_ tax-deductible.
-PauseAI Global has an NGOsource Equivalency Determination, which allows US foundations and Donor-Advised Funds to grant to us efficiently.
+Direct donations to PauseAI Global are _not_ tax-deductible: we are a Dutch foundation, not a US 501(c)(3).
+If you give through a US foundation or a donor-advised fund, email Nathaniel Cooke, Interim Executive Director, at [partnerships@pauseai.info](mailto:partnerships@pauseai.info) first and we will work out the best way to give.
 
 ## 🇬🇧 United Kingdom
 
@@ -20,7 +20,10 @@ Direct donations are not deductible; French donors can donate tax-efficiently th
 
 ## 🇳🇱 Netherlands
 
-PauseAI Global is an **ANBI**, so Dutch donors receive full tax benefits.
+PauseAI Global is an **ANBI**, so Dutch donors can deduct their gifts.
+
+- **One-off gifts** are deductible above a threshold of 1% of your threshold income (at least €60), up to 10% of that income.
+- **Periodic gifts** are deductible with no threshold: you give the same amount every year for at least 5 calendar years, set down in a written agreement with us or by a notary. See the [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/aftrek-en-kortingen/content/verschil-periodieke-giften-gewone-giften) for the full conditions, and email [partnerships@pauseai.info](mailto:partnerships@pauseai.info) to set one up.
 
 ## 🇩🇪 Germany
 

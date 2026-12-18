@@ -29,11 +29,16 @@ We are committed to a peaceful approach to our advocacy.
 
 <AboutPeople />
 
+## Support our work
+
+PauseAI Global is funded by donations. [Support our work](/donate) and help fund organisers in our national chapters.
+
 ## Essential Information
 
 - [Privacy Policy](/privacy)
 - [Legal Info](/legal)
 - [Global Funding and Donors](/funding)
+- [Tax-deductible Donations](/tax-deductible-donations)
 - [Roadmap](/roadmap)
 - [Press](/press)
 - [Vacancies](/vacancies)

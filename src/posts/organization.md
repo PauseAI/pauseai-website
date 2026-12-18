@@ -11,7 +11,8 @@ PauseAI is a federation of local chapters coordinated by a global entity (PauseA
 
 **Executive Team** — The decision-making body for PauseAI Global, composed of paid and voluntary leadership staff. The Executive Team sets strategy, allocates resources, and coordinates the federation.
 
-- **President** — Maxime Fournes. Owns organizational strategy, governance, major external relationships, budget, and global operations.
+- **President** — Maxime Fournes.
+- **Interim Executive Director** — Nathaniel Cooke.
 
 **Board** — Joep Meindertsma (Founder, Board Chair), Otto Barten and Michiel van den Ingh (Board Members). The Board provides governance oversight: strategy approval, annual budget, and major structural changes. The Board does not intervene in day-to-day operations.
 
@@ -33,7 +34,7 @@ Volunteers are the heart of the movement. At PauseAI Global, volunteers contribu
 | **Onboarding Team** | Welcoming new volunteers and getting them active           |
 | **Comms Team**      | Content support, social media, newsletter                  |
 
-Each team is owned by a member of the paid staff, and may be led day-to-day by a dedicated volunteer.
+Each team is led by a volunteer or a member of paid staff.
 
 If you want to get involved locally — protests, meetups, lobbying — that happens through your [local chapter](/communities).
 
@@ -45,7 +46,7 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 
 **Decision documentation:** We follow a principle of "if it's not written down, it doesn't exist." Significant decisions are recorded with what was decided, who decided, when, and why.
 
-**Communication:** [Discord](https://discord.gg/2XXWXvErfA) is our community space for discussion and coordination. Decisions and documentation live in our internal knowledge management system (Notion).
+**Communication:** [Discord](https://discord.gg/2XXWXvErfA) is our community space for discussion and coordination. Decisions and documentation live in our internal systems.
 
 **Campaigns:** PauseAI runs coordinated campaigns across the federation. Campaign themes are set by the Executive Team in consultation with chapter leaders. Chapters adapt campaigns to their local context.
 
@@ -57,7 +58,7 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 - **[Microgrants](/microgrants)** — Apply for funding for your PauseAI-related project or event.
 - **[Vacancies](/vacancies)** — See open positions.
 - **[Join the Operations Team](/join-operations)** — Help build and maintain the website and our wider tech stack.
-- **[Google Calendar](https://calendar.google.com/calendar/u/0?cid=Y19mNWE4YWYyMDZlNjM1ODc2NjVjNmU4MzAzOTgzZmVmYWYzYTBjNjE0NGRiMGFhNDljOTcwZWZhNTEwYTNkODY3QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20)** — PauseAI events calendar.
+- **[Events](/events)** — Upcoming PauseAI events, also on our [Luma calendar](https://luma.com/PauseAI).
 - **[Anonymous feedback](https://pauseai.info/contact-us?tab=feedback)** — Share critical thoughts with us while remaining anonymous.
 
 ## Educational Resources
@@ -69,7 +70,7 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 - [Learn about AI safety](/learn)
 - [PauseAI in the media](/press)
 - [Email builder](/email-builder)
-- [US Lobby guide](/us-lobby-guide), [taking action in the US](/us-take-action)
+- [Taking action in the US](/us-take-action)
 - [Writing press releases](/writing-press-releases)
 
 ## Strategy
@@ -78,14 +79,6 @@ The Advisory Council is a group of experienced, high-contribution volunteers who
 - [Communication strategy](/communication-strategy): How we write our messages
 - [Roadmap](/roadmap): Budget-dependent planning
 - [Values](/values): Core values that guide our decisions
-
-## Tools We Use
-
-- [Discord](https://discord.gg/2XXWXvErfA) — Community coordination and chat
-- [Gmail](https://gmail.com) — @pauseai.info email addresses
-- [Google Suite](https://drive.google.com) — Documents, spreadsheets, files
-- [Notion](https://notion.so) — Knowledge management, internal wiki, project management
-- [Airtable](https://airtable.com) — Managing volunteers and responsibilities
 
 ## Social Media
 
