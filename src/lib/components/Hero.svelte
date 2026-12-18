@@ -5,8 +5,8 @@
 	import problemPicture from '$assets/images/protests/london-whitehall-protest-tv-interview-wide-2026-09.jpg?picture'
 	import askPicture from '$assets/images/brussels-european-parliament-panel-wide-2026-02.jpg?picture'
 
-	// Each card is half the content column on desktop and the full column on phones.
-	const cardSizes = '(max-width: 850px) calc(100vw - 3rem), 30rem'
+	// Each card is half the content column on desktop and the full column up to 1024px.
+	const cardSizes = '(max-width: 1024px) calc(100vw - 3rem), 30rem'
 </script>
 
 <div class="hero">
@@ -300,6 +300,14 @@
 	}
 
 	/* ---------- RESPONSIVE ---------- */
+	/* Two cards side by side only above tablet width; narrower, the text wraps
+	   every few words. */
+	@media (max-width: 1024px) {
+		.pitch-parts {
+			grid-template-columns: 1fr;
+		}
+	}
+
 	@media (max-width: 850px) {
 		/* Tall enough on phones and tablets for the crowd and the PAUSE AI banner
 		   to show between the headline (top) and the buttons (bottom). */
@@ -352,7 +360,6 @@
 			}
 		}
 		.pitch-parts {
-			grid-template-columns: 1fr;
 			gap: 1rem;
 		}
 		.pitch-body {
