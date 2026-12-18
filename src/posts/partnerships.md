@@ -17,10 +17,11 @@ Our unique value propositions highlight how collaboration with PauseAI can ampli
 
 ## PauseAI’s Unique Selling Points
 
-1. **Grassroots Lobbying Expertise:** Direct line to policymakers.
-2. **Protest Experience:** Organizing public demonstrations and attracting media.
-3. **Flexibility:** Adaptable and open to new activities and partnerships.
-4. **Public Engagement:** Skilled at mobilizing public support and awareness.
+1. **Volunteer-powered:** Most of our work is done by volunteers, out of genuine passion and commitment.
+2. **Grassroots Lobbying Expertise:** Direct line to policymakers.
+3. **Protest Experience:** Organizing public demonstrations and attracting media.
+4. **Flexibility:** Adaptable and open to new activities and partnerships.
+5. **Public Engagement:** Skilled at mobilizing public support and awareness.
 
 PauseAI offers unique benefits to a variety of organizations and individuals, enhancing the collective effort to address AI risks. Here are our tailored value propositions:
 

@@ -9,7 +9,7 @@ description: Fund the volunteer-led PauseAI chapters in 25+ countries building p
 
 PauseAI is a federation of volunteer-led national teams in 25+ countries. We call for an international agreement pausing the training of the most powerful general AI systems until they can be built safely. Our chapters build visible public demand for that agreement, through protests, open letters and meetings with representatives. In many of these countries, PauseAI is the only substantive AI safety advocacy organisation.
 
-PauseAI Global trains and coaches organisers, builds shared tools, speaks directly to the public, and raises money for chapters so their people can spend their time organising. We ran on less than $1m in total from 2023 to mid-2026, and most chapters still depend on the spare time of one or a few people. More funding lets us pay organisers and the team that supports them.
+PauseAI Global trains and coaches organisers, builds shared tools, speaks directly to the public, and raises money for chapters so their people can spend their time organising. PauseAI began with volunteers giving their free time, and most of our work is still done by volunteers, out of genuine passion and commitment. We ran on less than $1m in total from 2023 to mid-2026, and most chapters still depend on the spare time of one or a few people. More funding lets us pay organisers and the team that supports them.
 
 Your gift goes to **Stichting PauseAI** (PauseAI Global), a Dutch foundation with [ANBI status](/legal).
 
