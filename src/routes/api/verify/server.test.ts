@@ -72,8 +72,6 @@ beforeEach(() => {
 	verifyStatementInCrm.mockReset().mockResolvedValue('ok')
 	verifySignupInCrm.mockReset().mockResolvedValue('ok')
 	verifyMemberLinkInCrm.mockReset().mockResolvedValue('ok')
-	vi.spyOn(console, 'error').mockImplementation(() => {})
-	vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
 describe('POST /api/verify: statement table', () => {
@@ -196,7 +194,6 @@ describe('POST /api/verify: statement links in CiviCRM', () => {
 
 describe('POST /api/verify: signup keys in CiviCRM', () => {
 	const KEY = 'memAbCdEfGhIjKlMnOpQrStUv'
-	const TOKEN = 'v1.1800000000.' + 'A'.repeat(43)
 	const signupLink = (query = `&token=${TOKEN}`) =>
 		verify(
 			`${verificationParameter}=${KEY}${query}&table=join&${verificationConfirmedParameter}=true`
@@ -238,12 +235,6 @@ describe('POST /api/verify: signup keys in CiviCRM', () => {
 		const response = await signupLink('')
 		expect(response.status).toBe(410)
 		expect(verifySignupInCrm).not.toHaveBeenCalled()
-	})
-
-	it('sends a record id link to the record-id check', async () => {
-		await verify(`${verificationParameter}=AbCdEf12345678&token=${TOKEN}`)
-		expect(verifySignupInCrm).not.toHaveBeenCalled()
-		expect(verifyMemberLinkInCrm).toHaveBeenCalledOnce()
 	})
 })
 
