@@ -10,7 +10,7 @@ engineStrict: true
 overrides:
   # @sentry/vite-plugin 5 (build only) pins glob 13; Sentry's own newer plugin uses glob ^14.0.6.
   # glob 14 also moves it to minimatch 11, fixing the minimatch alerts.
-  'glob@>=13 <14.0.6': ^14.0.6
+  'glob@>=13 <14.0.6': ^14.0.9
   # @sveltejs/kit 2 pins cookie ^0.6.0; 0.7 only adds validation of names, paths and domains.
   'cookie@<0.7.0': ^0.7.2
   # Only in @eslint/markdown's math extension (lint).
