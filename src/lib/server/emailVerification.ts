@@ -1,5 +1,5 @@
 // The token in the welcome email's verification link, which CiviCRM mints and checks.
-// The token signs the record id and a hash of the row's current address, and expires.
+// The token signs the record id and a hash of the address it was sent to, and expires.
 // docs/join-form-flow.md, "Email verification link", has the format. CiviCRM's PHP must
 // produce the same tokens, so change the format only together with
 // emailVerification.vectors.json and the PHP side.

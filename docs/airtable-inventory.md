@@ -55,7 +55,6 @@ These are Airtable-hosted forms in an iframe, so they stop working when the Airt
 
 - **/about people (row 5).** Decided 19 Nov: CiviCRM becomes the source, with a public read action the website calls with its key, as it does `PauseaiChapterDetails.publicList`. Per person shown it needs display name, title, bio, photo URL, privacy flag (show first name only, no photo) and sort order, already filtered to the people marked for /about. The website side then follows `nationalGroups.ts` (`callCrmRows`, a last-good copy for when the CRM is down). Not built yet.
 - **Signups to CiviCRM only (rows 1 and 13).** Built on both sides; the switch waits on the Airtable readers listed in pauseai-civicrm#1278 (in progress).
-- **Members verification links with `rec` keys (row 2).** Done on both sides (#1308, pauseai-civicrm#1410); only the Production switch is left, at the 5 Dec freeze.
 - **Microgrant form (row 14).** A later item in pauseai-civicrm#1278; the destination is still to be chosen.
 
 ## Outside this repo
