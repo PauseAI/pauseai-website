@@ -80,5 +80,5 @@ Our [funding page](/funding) lists our largest donors by name.
 - Organized 110+ [protests](/protests) in 20+ countries.
 - 100+ other types of [events](/events) (lobby workshops, flyering sessions, action meetings, etc.)
 - 40+ [Media appearances](/press) on major news outlets, podcasts, documentaries, TV and more.
-- Videos and interviews by PauseAI, our CEO and campaigners close to us have been viewed over 13 million times.
+- Videos and interviews by PauseAI, our President and campaigners close to us have been viewed over 13 million times.
 - Many meetings with politicians and other stakeholders.

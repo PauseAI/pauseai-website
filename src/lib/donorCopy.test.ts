@@ -59,7 +59,7 @@ describe('donor-facing copy', () => {
 
 	it('states the reach of our videos on /donate', () => {
 		expect(post('donate')).toContain(
-			'Videos and interviews by PauseAI, our CEO and campaigners close to us have been viewed over 13 million times.'
+			'Videos and interviews by PauseAI, our President and campaigners close to us have been viewed over 13 million times.'
 		)
 	})
 
