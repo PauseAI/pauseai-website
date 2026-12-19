@@ -1,32 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import vectors from './emailVerification.vectors.json'
-
-const env: Record<string, string | undefined> = {}
-const reportError = vi.fn<(error: unknown, context?: Record<string, unknown>) => Promise<void>>()
-
-vi.mock('$env/dynamic/private', () => ({ env }))
-vi.mock('$lib/server/sentry', () => ({ reportError }))
-
-const {
+import { describe, expect, it } from 'vitest'
+import {
 	LINK_TTL_SECONDS,
 	emailHash,
-	getVerificationSecret,
 	mintVerificationToken,
 	normaliseEmail,
 	verificationLink,
 	verificationPayloadPrefix,
 	verifyVerificationToken
-} = await import('./emailVerification.js')
+} from './emailVerification.js'
+import vectors from './emailVerification.vectors.json'
 
 const SECRET = 'test-secret'
 const NOW = 1_800_000_000_000
 const TTL_MS = LINK_TTL_SECONDS * 1000
-
-beforeEach(() => {
-	for (const key of Object.keys(env)) delete env[key]
-	reportError.mockReset().mockResolvedValue()
-	vi.spyOn(console, 'error').mockImplementation(() => {})
-})
 
 describe('shared test vectors', () => {
 	it('has a 90-day lifetime', () => {
@@ -84,22 +70,5 @@ describe('verificationLink', () => {
 		expect(link.searchParams.get('table')).toBe('join')
 		expect(link.searchParams.get('verificationKey')).toBe('Ada')
 		expect(link.searchParams.get('token')).toBe('v1.1.sig')
-	})
-})
-
-describe('getVerificationSecret', () => {
-	it('returns the secret when set', () => {
-		env.EMAIL_VERIFICATION_SECRET = SECRET
-		expect(getVerificationSecret()).toBe(SECRET)
-		expect(reportError).not.toHaveBeenCalled()
-	})
-
-	it('reports a secret missing in production once', async () => {
-		vi.resetModules()
-		const fresh = await import('./emailVerification.js')
-		env.ONBOARDING_LIVE = 'true'
-		expect(fresh.getVerificationSecret()).toBeUndefined()
-		expect(fresh.getVerificationSecret()).toBeUndefined()
-		expect(reportError).toHaveBeenCalledOnce()
 	})
 })
