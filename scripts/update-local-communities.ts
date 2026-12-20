@@ -15,7 +15,7 @@ import {
 	fetchChapterCommunities,
 	mergeChapterCommunities,
 	type RawCommunity
-} from './local-communities.js'
+} from './utils/local-communities.js'
 
 const TARGET_FILE = fileURLToPath(
 	new URL('../src/routes/communities/pauseai-communities.json', import.meta.url)
