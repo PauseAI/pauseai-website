@@ -57,6 +57,12 @@ describe('donor-facing copy', () => {
 		expect(post('partnerships')).toMatch(/## Funders and major donors/)
 	})
 
+	it('states the reach of our videos on /donate', () => {
+		expect(post('donate')).toContain(
+			'Videos and interviews by PauseAI, our President and campaigners close to us have been viewed over 13 million times.'
+		)
+	})
+
 	it('links /about to donating and tax information', () => {
 		expect(post('about')).toContain('(/donate)')
 		expect(post('about')).toContain('(/tax-deductible-donations)')
