@@ -7,7 +7,7 @@ import {
 	type ChapterCommunity,
 	type ChapterFeed,
 	type RawCommunity
-} from './local-communities'
+} from './utils/local-communities'
 
 const FEED: ChapterFeed = { chapter: 'France', url: 'https://example.org/groups.json' }
 const GROUP = { name: 'Lyon', lat: 45.76, lon: 4.84, link: 'https://pauseia.fr/fr/groupes-locaux' }
