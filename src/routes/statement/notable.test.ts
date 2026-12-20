@@ -19,6 +19,15 @@ describe('NotableSignatories', () => {
 		}
 	})
 
+	it('lists the current notable signatories, newest last', () => {
+		const { body } = render(NotableSignatories)
+		expect(body).toContain('7 notable signatories')
+		expect(notableSignatories.slice(-2).map((s) => s.name)).toEqual([
+			'Nicola Spaldin',
+			'Prof. Jacob Tsimerman'
+		])
+	})
+
 	it('joins distinction, affiliation and country, skipping a missing affiliation', () => {
 		const { body } = render(NotableSignatories, {
 			props: {
