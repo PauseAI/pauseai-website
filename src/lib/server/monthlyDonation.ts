@@ -1,0 +1,85 @@
+import { env } from '$env/dynamic/private'
+import { reportError } from '$lib/server/sentry'
+import { isNonProductionDeploy } from '$lib/server/testHost'
+
+const CHECKOUT_SESSIONS_URL = 'https://api.stripe.com/v1/checkout/sessions'
+// Pinned so that changing the Stripe account's default version can't change what this sends or
+// reads. https://docs.stripe.com/api/versioning
+const STRIPE_VERSION = '2026-09-30.endive'
+const STRIPE_TIMEOUT_MS = 10_000
+
+export type MonthlyDonationConfig = { key: string; product: string; manageUrl: string }
+
+/**
+ * The Stripe settings, or null while monthly donations are off. All three are needed: nobody
+ * should be able to start a monthly donation on a site that doesn't show how to stop it.
+ *
+ * The key's mode has to match the site. A test key on the real site would thank donors without
+ * charging them, and a live key on a preview would charge people trying it out.
+ */
+export function monthlyDonationConfig(
+	hostname: string,
+	platform: App.Platform | undefined
+): MonthlyDonationConfig | null {
+	const key = env.STRIPE_DONATIONS_KEY
+	const product = env.STRIPE_MONTHLY_DONATION_PRODUCT
+	const manageUrl = env.STRIPE_PORTAL_LOGIN_URL
+	if (!key || !product || !manageUrl) return null
+	const isLiveKey = /^[rs]k_live_/.test(key)
+	if (isLiveKey === isNonProductionDeploy(hostname, platform)) {
+		console.error('STRIPE_DONATIONS_KEY is for the wrong mode, so monthly donations are off')
+		return null
+	}
+	return { key, product, manageUrl }
+}
+
+type StripeAnswer = {
+	url?: unknown
+	error?: { type?: unknown; code?: unknown; param?: unknown }
+} | null
+
+const isHttpsUrl = (value: unknown): value is string =>
+	typeof value === 'string' && value.startsWith('https://')
+
+/**
+ * Creates a Stripe Checkout Session that charges `cents` every month, and returns the address of
+ * its payment page, or null if that failed. Nothing is charged until the donor pays there.
+ * https://docs.stripe.com/api/checkout/sessions/create
+ */
+export async function createMonthlyCheckout(
+	{ key, product }: MonthlyDonationConfig,
+	{ cents, successUrl, cancelUrl }: { cents: number; successUrl: string; cancelUrl: string }
+): Promise<string | null> {
+	try {
+		const response = await fetch(CHECKOUT_SESSIONS_URL, {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${key}`, 'Stripe-Version': STRIPE_VERSION },
+			body: new URLSearchParams({
+				mode: 'subscription',
+				submit_type: 'donate',
+				'line_items[0][quantity]': '1',
+				'line_items[0][price_data][currency]': 'eur',
+				'line_items[0][price_data][product]': product,
+				'line_items[0][price_data][unit_amount]': String(cents),
+				'line_items[0][price_data][recurring][interval]': 'month',
+				client_reference_id: 'website',
+				'subscription_data[metadata][source]': 'website',
+				success_url: successUrl,
+				cancel_url: cancelUrl
+			}),
+			signal: AbortSignal.timeout(STRIPE_TIMEOUT_MS)
+		})
+		const answer = (await response.json().catch(() => null)) as StripeAnswer
+		if (response.ok && isHttpsUrl(answer?.url)) return answer.url
+
+		// Not Stripe's message, which can quote part of the key.
+		const { type, code, param } = answer?.error ?? {}
+		const details = { status: response.status, type, code, param }
+		console.error('Stripe did not create a monthly checkout:', details)
+		await reportError(new Error('Stripe did not create a monthly checkout'), details)
+	} catch (error) {
+		console.error('Could not reach Stripe:', error)
+		await reportError(error, { operation: 'createMonthlyCheckout' })
+	}
+	return null
+}

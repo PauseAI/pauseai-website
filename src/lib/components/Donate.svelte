@@ -1,17 +1,50 @@
-<script>
+<script lang="ts">
 	import PayPal from '$assets/PayPal.svg?url'
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
+	import ManageMonthly from '$lib/components/ManageMonthly.svelte'
+	import MonthlyDonate from '$lib/components/MonthlyDonate.svelte'
 	import StripeDonate from '$lib/components/StripeDonate.svelte'
+	import { fetchMonthlyManageUrl } from '$lib/monthlyAvailability'
+	import { onMount } from 'svelte'
 
 	const WIDTH = 256
 	const ASPECT_RATIO = 45.67 / 11.69 // from viewBox property
 
 	const height = WIDTH / ASPECT_RATIO
+
+	// Monthly giving stays hidden unless the server says it is set up.
+	let manageUrl = $state<string | null>(null)
+	let frequency = $state<'once' | 'monthly'>('once')
+
+	onMount(async () => {
+		manageUrl = await fetchMonthlyManageUrl()
+	})
 </script>
 
 <div class="donate">
-	<p>One-off donation by card, Apple Pay or Google Pay:</p>
-	<StripeDonate />
+	{#if manageUrl}
+		<fieldset class="frequency">
+			<legend>How often would you like to give?</legend>
+			<label>
+				<input type="radio" name="frequency" value="once" bind:group={frequency} />
+				<span>One-off</span>
+			</label>
+			<label>
+				<input type="radio" name="frequency" value="monthly" bind:group={frequency} />
+				<span>Monthly</span>
+			</label>
+		</fieldset>
+	{/if}
+	{#if manageUrl && frequency === 'monthly'}
+		<p>Monthly donation by card:</p>
+		<MonthlyDonate />
+	{:else}
+		<p>One-off donation by card, Apple Pay or Google Pay:</p>
+		<StripeDonate />
+	{/if}
+	{#if manageUrl}
+		<ManageMonthly href={manageUrl} />
+	{/if}
 	<p>Or with PayPal:</p>
 	<LinkWithoutIcon
 		href="https://www.paypal.com/donate/?hosted_button_id=4TWZXY62EM5VE"
@@ -32,6 +65,66 @@
 
 	.donate p {
 		margin: 0;
+	}
+
+	.frequency {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		width: 100%;
+		max-width: 24rem;
+		margin: 0 0 0.5rem;
+		padding: 0;
+		border: 0;
+	}
+
+	.frequency legend {
+		width: 100%;
+		margin-bottom: 0.5rem;
+		padding: 0;
+	}
+
+	.frequency label {
+		position: relative;
+	}
+
+	/* Covers the label, so it stays reachable by keyboard and screen reader */
+	.frequency input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	.frequency span {
+		display: block;
+		padding: 0.6rem 0.5rem;
+		border: 2px solid var(--brand);
+		color: var(--text);
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 1.15rem;
+	}
+
+	.frequency label:first-of-type span {
+		border-right-width: 0;
+		border-radius: 10px 0 0 10px;
+	}
+
+	.frequency label:last-of-type span {
+		border-radius: 0 10px 10px 0;
+	}
+
+	.frequency input:checked + span {
+		background-color: var(--brand);
+		color: var(--black);
+	}
+
+	.frequency input:focus-visible + span {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
 	}
 
 	* :global(.donate-link) {
