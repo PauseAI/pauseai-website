@@ -5,6 +5,9 @@ const verifyTurnstile = vi.fn<(...args: unknown[]) => Promise<{ ok: boolean; mes
 const reportError = vi.fn<(...args: unknown[]) => Promise<void>>()
 const stripe = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 
+const appEnvironment = vi.hoisted(() => ({ dev: false }))
+
+vi.mock('$app/environment', () => appEnvironment)
 vi.mock('$env/dynamic/private', () => ({ env }))
 vi.mock('$lib/server/sentry', () => ({ reportError }))
 vi.mock('$lib/server/turnstile-verify', () => ({
@@ -64,6 +67,7 @@ function sentToStripe() {
 
 beforeEach(() => {
 	for (const key of Object.keys(env)) delete env[key]
+	appEnvironment.dev = false
 	resetRateLimits()
 	verifyTurnstile.mockReset().mockResolvedValue({ ok: true })
 	reportError.mockReset().mockResolvedValue()
@@ -103,7 +107,29 @@ describe('GET', () => {
 	})
 })
 
+describe('GET on a dev server', () => {
+	it('takes a test key only, whatever address it is opened on', async () => {
+		appEnvironment.dev = true
+		configure()
+		expect(await get('https://phone.example.ts.net:4130')).toEqual({ available: false })
+		configure({ STRIPE_DONATIONS_KEY: 'rk_test_example' })
+		expect(await get('https://phone.example.ts.net:4130')).toMatchObject({ available: true })
+	})
+})
+
 describe('POST', () => {
+	it('answers 400 to a body that is not a form', async () => {
+		configure()
+		const url = new URL('https://pauseai.info/api/donate/monthly')
+		const request = new Request(url, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: '{}'
+		})
+		const response = await POST({ request, url, getClientAddress: () => '192.0.2.1' } as never)
+		expect(response.status).toBe(400)
+	})
+
 	it('creates a monthly Checkout Session for the amount and answers its URL', async () => {
 		configure()
 		const { response, body } = await post({ amount: '3500' })
@@ -125,7 +151,7 @@ describe('POST', () => {
 			client_reference_id: 'website',
 			'subscription_data[metadata][source]': 'website',
 			success_url: 'https://pauseai.info/donate/thank-you',
-			cancel_url: 'https://pauseai.info/donate'
+			cancel_url: 'https://pauseai.info/donate?monthly=35'
 		})
 	})
 
@@ -140,10 +166,32 @@ describe('POST', () => {
 		}
 	)
 
+	it('tags the donation with the source from the page link, also after going back', async () => {
+		configure()
+		await post({ amount: '3550', source: 'newsletter-2026-12-22' })
+		expect(sentToStripe().params).toMatchObject({
+			client_reference_id: 'newsletter-2026-12-22',
+			'subscription_data[metadata][source]': 'newsletter-2026-12-22',
+			cancel_url: 'https://pauseai.info/donate?monthly=35.5&source=newsletter-2026-12-22'
+		})
+	})
+
+	it.each(['recA1b2C3d4E5f6G7', 'memA1b2C3d4E5f6G7h8I9j0K1', 'a b', 'x'.repeat(65)])(
+		'takes the donation but not the source %j',
+		async (source) => {
+			configure()
+			expect((await post({ amount: '3500', source })).response.status).toBe(200)
+			expect(sentToStripe().params).toMatchObject({
+				client_reference_id: 'website',
+				'subscription_data[metadata][source]': 'website'
+			})
+		}
+	)
+
 	it('ignores a locale the site does not have', async () => {
 		configure()
 		await post({ amount: '3500', locale: '//evil.example' })
-		expect(sentToStripe().params.cancel_url).toBe('https://pauseai.info/donate')
+		expect(sentToStripe().params.cancel_url).toBe('https://pauseai.info/donate?monthly=35')
 	})
 
 	it('refuses a request with no amount', async () => {
@@ -163,7 +211,7 @@ describe('POST', () => {
 		verifyTurnstile.mockResolvedValue({ ok: false, message: 'The anti-spam check failed.' })
 		const { response, body } = await post({ amount: '3500' })
 		expect(response.status).toBe(403)
-		expect(body.error).toBe('The anti-spam check failed.')
+		expect(body.error).toMatch(/anti-spam check .* not been charged/)
 		expect(stripe).not.toHaveBeenCalled()
 	})
 

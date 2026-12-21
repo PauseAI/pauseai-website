@@ -4,7 +4,10 @@
 	import ManageMonthly from '$lib/components/ManageMonthly.svelte'
 	import MonthlyDonate from '$lib/components/MonthlyDonate.svelte'
 	import StripeDonate from '$lib/components/StripeDonate.svelte'
+	import { page } from '$app/state'
+	import { DEFAULT_DONATION_SOURCE, donationSource } from '$lib/donationSource'
 	import { fetchMonthlyManageUrl } from '$lib/monthlyAvailability'
+	import { monthlyCentsFromLink } from '$lib/monthlyDonation'
 	import { onMount } from 'svelte'
 
 	const WIDTH = 256
@@ -16,7 +19,15 @@
 	let manageUrl = $state<string | null>(null)
 	let frequency = $state<'once' | 'monthly'>('once')
 
+	// From the page's link, e.g. /donate?source=newsletter-2026-12-22&monthly=22. Read once in the
+	// browser, as the prerendered page has no query, and never stored.
+	let source = $state(DEFAULT_DONATION_SOURCE)
+	let linkedCents = $state<number | null>(null)
+
 	onMount(async () => {
+		source = donationSource(page.url.searchParams.get('source'))
+		linkedCents = monthlyCentsFromLink(page.url.searchParams.get('monthly'))
+		if (linkedCents !== null) frequency = 'monthly'
 		manageUrl = await fetchMonthlyManageUrl()
 	})
 </script>
@@ -37,10 +48,10 @@
 	{/if}
 	{#if manageUrl && frequency === 'monthly'}
 		<p>Monthly donation by card:</p>
-		<MonthlyDonate />
+		<MonthlyDonate {source} initialCents={linkedCents} />
 	{:else}
 		<p>One-off donation by card, Apple Pay or Google Pay:</p>
-		<StripeDonate />
+		<StripeDonate {source} />
 	{/if}
 	{#if manageUrl}
 		<ManageMonthly href={manageUrl} />

@@ -1,5 +1,6 @@
 export const prerender = false
 
+import { DEFAULT_DONATION_SOURCE, donationSource } from '$lib/donationSource'
 import { AMOUNT_MESSAGE, isValidMonthlyCents } from '$lib/monthlyDonation'
 import { isLocale, localizeHref } from '$lib/paraglide/runtime'
 import { createMonthlyCheckout, monthlyDonationConfig } from '$lib/server/monthlyDonation'
@@ -18,6 +19,9 @@ export type MonthlyDonationResponse = { url: string } | { error: string }
 // down: what keeps scripts out is the Turnstile check, and Stripe's own protection against card
 // testing on the page where cards are entered.
 const CHECKOUT_LIMIT = { attempts: 10, windowMs: 10 * 60 * 1000 }
+
+const SPAM_MESSAGE =
+	"The anti-spam check didn't go through. You have not been charged. Please try again, or use another way to give on this page."
 
 function senderKey(getClientAddress: () => string): string {
 	try {
@@ -52,14 +56,14 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 		)
 	}
 
-	const data = await request.formData()
+	const data = await request.formData().catch(() => null)
+	if (!data) return refuse(StatusCodes.BAD_REQUEST, 'Please send the donation form again.')
 	const amount = data.get('amount')
 	const cents = typeof amount === 'string' && /^\d+$/.test(amount) ? Number(amount) : NaN
 	if (!isValidMonthlyCents(cents)) return refuse(StatusCodes.BAD_REQUEST, AMOUNT_MESSAGE)
 
 	const spam = await checkNotSpam(data, url.hostname)
-	if (spam.drop) return refuse(StatusCodes.FORBIDDEN, 'The anti-spam check failed.')
-	if (spam.message) return refuse(StatusCodes.FORBIDDEN, spam.message)
+	if (spam.drop || spam.message) return refuse(StatusCodes.FORBIDDEN, SPAM_MESSAGE)
 
 	const retryAfter = takeRateLimit(
 		senderKey(getClientAddress),
@@ -74,13 +78,19 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 		)
 	}
 
+	const source = donationSource(data.get('source'))
 	const locale = data.get('locale')
 	const donatePath = isLocale(locale) ? localizeHref('/donate', { locale }) : '/donate'
+	const cancelUrl = new URL(donatePath, url.origin)
+	// Going back reopens the form as it was sent, and keeps the source for another try.
+	cancelUrl.searchParams.set('monthly', String(cents / 100))
+	if (source !== DEFAULT_DONATION_SOURCE) cancelUrl.searchParams.set('source', source)
 	const checkoutUrl = await createMonthlyCheckout(config, {
 		cents,
+		source,
 		// In English for everyone, like the form's own text.
 		successUrl: `${url.origin}/donate/thank-you`,
-		cancelUrl: `${url.origin}${donatePath}`
+		cancelUrl: cancelUrl.href
 	})
 	if (!checkoutUrl) {
 		return refuse(

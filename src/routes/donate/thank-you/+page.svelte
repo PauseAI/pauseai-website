@@ -20,18 +20,21 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<PostMeta title="Thank you" description="Thank you for your monthly donation to PauseAI." />
+<!-- Out of the site search, which would show it to people who never gave -->
+<div data-pagefind-ignore="all">
+	<PostMeta title="Thank you" description="Thank you for your monthly donation to PauseAI." />
 
-<h1>Thank you for giving monthly</h1>
-<p>
-	Your donation repeats every month until you cancel it. Regular gifts let us plan ahead, and
-	support the people building public demand for a pause.
-</p>
-<p>
-	You can cancel at any time. If you need help, email
-	<Link href="mailto:contact@pauseai.info">contact@pauseai.info</Link>.
-</p>
-{#if manageUrl}
-	<ManageMonthly href={manageUrl} />
-{/if}
-<p><Link href="/action">See other ways to help</Link></p>
+	<h1>Thank you for giving monthly</h1>
+	<p>
+		Your donation repeats every month until you cancel it. Regular gifts let us plan ahead, and
+		support the people building public demand for a pause.
+	</p>
+	<p>
+		You can cancel at any time. If you need help, email
+		<Link href="mailto:contact@pauseai.info">contact@pauseai.info</Link>.
+	</p>
+	{#if manageUrl}
+		<ManageMonthly href={manageUrl} />
+	{/if}
+	<p><Link href="/action">See other ways to help</Link></p>
+</div>

@@ -10,19 +10,30 @@
 	} from '$lib/monthlyDonation'
 	import { getLocale } from '$lib/paraglide/runtime'
 	import { TURNSTILE_FIELD, turnstileSiteKey } from '$lib/turnstile'
+	import { untrack } from 'svelte'
+
+	interface Props {
+		source: string
+		/** The amount to start from, or null for the default. */
+		initialCents: number | null
+	}
+	let { source, initialCents }: Props = $props()
+	const startCents = untrack(() => initialCents) ?? 1000
+	const startsOnPreset = MONTHLY_PRESETS_CENTS.some((amount) => amount === startCents)
 
 	const GENERIC_ERROR =
 		"Sorry, we couldn't reach the payment page. You have not been charged. Please check your connection and try again."
 
 	/** The chosen button, or null while the donor types their own amount. */
-	let preset = $state<number | null>(1000)
-	let other = $state('')
+	let preset = $state<number | null>(startsOnPreset ? startCents : null)
+	let other = $state(startsOnPreset ? '' : formatEuros(startCents).replace(/[€,]/g, ''))
 	let submitting = $state(false)
 	let amountError = $state('')
 	let errorMessage = $state('')
 	let otherInput = $state<HTMLInputElement>()
 
 	let turnstileToken = $state('')
+	let turnstileFailed = $state(false)
 	// Tokens are single-use: bumped after each attempt to remount the widget.
 	let turnstileNonce = $state(0)
 	const waitingForTurnstile = $derived(!submitting && !!turnstileSiteKey && turnstileToken === '')
@@ -33,6 +44,7 @@
 	function reset() {
 		submitting = false
 		turnstileToken = ''
+		turnstileFailed = false
 		turnstileNonce += 1
 	}
 
@@ -48,6 +60,7 @@
 		submitting = true
 		const body = new FormData()
 		body.set('amount', String(validCents))
+		body.set('source', source)
 		body.set('locale', getLocale())
 		body.set(TURNSTILE_FIELD, turnstileToken)
 		try {
@@ -117,7 +130,7 @@
 	</fieldset>
 
 	{#key turnstileNonce}
-		<Turnstile bind:token={turnstileToken} />
+		<Turnstile bind:token={turnstileToken} bind:failed={turnstileFailed} />
 	{/key}
 
 	<button type="submit" disabled={submitting || waitingForTurnstile}>
@@ -129,7 +142,12 @@
 			Give monthly
 		{/if}
 	</button>
-	{#if waitingForTurnstile}
+	{#if turnstileFailed}
+		<p class="note">
+			If it still doesn't load, an ad blocker may be stopping it. You can also give by PayPal or
+			bank transfer, below.
+		</p>
+	{:else if waitingForTurnstile}
 		<p class="note">Waiting for the anti-spam check above.</p>
 	{/if}
 
@@ -176,7 +194,9 @@
 		gap: 0.75rem;
 	}
 
+	/* Both labels undo the column layout and margin that styles.css gives form labels */
 	.preset {
+		margin-bottom: 0;
 		position: relative;
 		cursor: pointer;
 	}
@@ -216,6 +236,8 @@
 
 	.other {
 		display: flex;
+		flex-direction: row;
+		margin-bottom: 0;
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0 0.75rem;

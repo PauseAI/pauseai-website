@@ -4,6 +4,7 @@ import {
 	isValidMonthlyCents,
 	MAX_MONTHLY_CENTS,
 	MIN_MONTHLY_CENTS,
+	monthlyCentsFromLink,
 	parseEuros
 } from './monthlyDonation'
 
@@ -12,6 +13,8 @@ describe('parseEuros', () => {
 		['35', 3500],
 		[' 35 ', 3500],
 		['€35', 3500],
+		['35€', 3500],
+		['35,50 €', 3550],
 		['35.5', 3550],
 		['35.50', 3550],
 		['35,50', 3550],
@@ -33,6 +36,7 @@ describe('parseEuros', () => {
 		'1e3',
 		'0x10',
 		'5 0',
+		'5€0',
 		'Infinity',
 		'.5'
 	])('refuses %j', (text) => {
@@ -59,5 +63,16 @@ describe('formatEuros', () => {
 		expect(formatEuros(3500)).toBe('€35')
 		expect(formatEuros(3550)).toBe('€35.50')
 		expect(formatEuros(100_000)).toBe('€1,000')
+	})
+})
+
+describe('monthlyCentsFromLink', () => {
+	it('reads an amount in euros', () => {
+		expect(monthlyCentsFromLink('22')).toBe(2200)
+		expect(monthlyCentsFromLink('35.5')).toBe(3550)
+	})
+
+	it.each([null, '', 'lots', '1', '1001', '-22'])('ignores %j', (value) => {
+		expect(monthlyCentsFromLink(value)).toBeNull()
 	})
 })

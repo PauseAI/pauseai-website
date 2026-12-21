@@ -22,12 +22,19 @@ export const AMOUNT_MESSAGE = `Please enter an amount between ${formatEuros(MIN_
 
 /**
  * A typed amount in cents, or null if it isn't clearly one. Takes a comma or a point before the
- * cents. A thousands separator is refused: "1,000" is a thousand to some readers and one to others.
+ * cents, and € on either side. A thousands separator is refused: "1,000" is a thousand to some readers and one to others.
  */
 export function parseEuros(text: string): number | null {
-	const match = /^€?\s*(\d+)(?:[.,](\d{1,2}))?$/.exec(text.trim())
+	const number = text.trim().replace(/^€\s*|\s*€$/, '')
+	const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(number)
 	if (!match) return null
 	return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
+}
+
+/** The `monthly` amount in a link to /donate, in euros, as cents. Null if missing or unusable. */
+export function monthlyCentsFromLink(value: string | null): number | null {
+	const cents = parseEuros(value ?? '')
+	return cents !== null && isValidMonthlyCents(cents) ? cents : null
 }
 
 export function isValidMonthlyCents(cents: number): boolean {

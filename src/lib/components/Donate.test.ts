@@ -3,6 +3,7 @@ import { render } from 'svelte/server'
 import { describe, expect, it } from 'vitest'
 import Donate from './Donate.svelte'
 import MonthlyDonate from './MonthlyDonate.svelte'
+import StripeDonate from './StripeDonate.svelte'
 
 const MEMBERSHIP_LINK = 'https://donate.stripe.com/6oU14n1RD0So1oGftCd7q01'
 
@@ -18,6 +19,15 @@ describe('Donate', () => {
 		expect(links).toHaveLength(5)
 		for (const link of links) {
 			expect(new URL(link).searchParams.get('client_reference_id')).toBe('website')
+		}
+	})
+
+	it('tags them with the source from the page link instead, when there is one', () => {
+		const { body } = render(StripeDonate, { props: { source: 'newsletter-2026-12-22' } })
+		const links = stripeLinks(body)
+		expect(links).toHaveLength(5)
+		for (const link of links) {
+			expect(new URL(link).searchParams.get('client_reference_id')).toBe('newsletter-2026-12-22')
 		}
 	})
 
@@ -44,7 +54,9 @@ describe('Donate', () => {
 })
 
 describe('MonthlyDonate', () => {
-	const { body } = render(MonthlyDonate)
+	const show = (initialCents: number | null = null) =>
+		render(MonthlyDonate, { props: { source: 'website', initialCents } }).body
+	const body = show()
 
 	it('offers €5, €10, €22 and €50, and another amount', () => {
 		const presets = [...body.matchAll(/<input type="radio"[^>]*value="(\d+)"/g)].map((m) => m[1])
@@ -54,5 +66,11 @@ describe('MonthlyDonate', () => {
 
 	it('says on the button what will happen', () => {
 		expect(body).toContain('Give €10 a month')
+	})
+
+	it('starts from the amount in the page link', () => {
+		expect(show(2200)).toContain('Give €22 a month')
+		expect(show(3550)).toContain('Give €35.50 a month')
+		expect(show(3550)).toContain('value="35.50"')
 	})
 })

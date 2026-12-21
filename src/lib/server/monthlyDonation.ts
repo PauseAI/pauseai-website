@@ -1,3 +1,4 @@
+import { dev } from '$app/environment'
 import { env } from '$env/dynamic/private'
 import { reportError } from '$lib/server/sentry'
 import { isNonProductionDeploy } from '$lib/server/testHost'
@@ -26,7 +27,8 @@ export function monthlyDonationConfig(
 	const manageUrl = env.STRIPE_PORTAL_LOGIN_URL
 	if (!key || !product || !manageUrl) return null
 	const isLiveKey = /^[rs]k_live_/.test(key)
-	if (isLiveKey === isNonProductionDeploy(hostname, platform)) {
+	// `dev` too, as a dev server can be opened on any address.
+	if (isLiveKey === (dev || isNonProductionDeploy(hostname, platform))) {
 		console.error('STRIPE_DONATIONS_KEY is for the wrong mode, so monthly donations are off')
 		return null
 	}
@@ -48,7 +50,12 @@ const isHttpsUrl = (value: unknown): value is string =>
  */
 export async function createMonthlyCheckout(
 	{ key, product }: MonthlyDonationConfig,
-	{ cents, successUrl, cancelUrl }: { cents: number; successUrl: string; cancelUrl: string }
+	{
+		cents,
+		source,
+		successUrl,
+		cancelUrl
+	}: { cents: number; source: string; successUrl: string; cancelUrl: string }
 ): Promise<string | null> {
 	try {
 		const response = await fetch(CHECKOUT_SESSIONS_URL, {
@@ -62,8 +69,8 @@ export async function createMonthlyCheckout(
 				'line_items[0][price_data][product]': product,
 				'line_items[0][price_data][unit_amount]': String(cents),
 				'line_items[0][price_data][recurring][interval]': 'month',
-				client_reference_id: 'website',
-				'subscription_data[metadata][source]': 'website',
+				client_reference_id: source,
+				'subscription_data[metadata][source]': source,
 				success_url: successUrl,
 				cancel_url: cancelUrl
 			}),
