@@ -27,7 +27,8 @@ export type ChapterFeed = {
 }
 
 const CHAPTER_FEEDS: ChapterFeed[] = [
-	{ chapter: 'France', url: 'https://pauseia.fr/api/groupes-locaux.json' }
+	{ chapter: 'France', url: 'https://pauseia.fr/api/groupes-locaux.json' },
+	{ chapter: 'Germany', url: 'https://www.pause-ai.de/api/local-groups' }
 ]
 
 export type CommunityChange =
