@@ -45,11 +45,17 @@ async function post(
 	{ origin = 'https://pauseai.info', address = '192.0.2.1' } = {}
 ) {
 	const url = new URL('/api/donate/monthly', origin)
-	const body = new FormData()
+	const form = new FormData()
 	for (const [name, value] of Object.entries({ turnstile_token: 'token', ...fields })) {
-		body.set(name, value)
+		form.set(name, value)
 	}
-	const request = new Request(url, { method: 'POST', body })
+	// Encoded first, as a server gets bytes, not a form still being written.
+	const encoded = new Response(form)
+	const request = new Request(url, {
+		method: 'POST',
+		headers: { 'content-type': encoded.headers.get('content-type') ?? '' },
+		body: await encoded.arrayBuffer()
+	})
 	const response = await POST({ request, url, getClientAddress: () => address } as never)
 	return { response, body: (await response.json()) as { url?: string; error?: string } }
 }
@@ -87,30 +93,35 @@ describe('GET', () => {
 		expect(await get()).toEqual({ available: true, manageUrl: PORTAL_URL })
 	})
 
-	it.each(['STRIPE_DONATIONS_KEY', 'STRIPE_MONTHLY_DONATION_PRODUCT', 'STRIPE_PORTAL_LOGIN_URL'])(
-		'keeps them hidden without %s',
+	it.each(['STRIPE_DONATIONS_KEY', 'STRIPE_MONTHLY_DONATION_PRODUCT'])(
+		'stops offering them without %s, but still shows existing donors how to cancel',
 		async (name) => {
 			for (const value of [undefined, '']) {
 				configure({ [name]: value })
-				expect(await get()).toEqual({ available: false })
+				expect(await get()).toEqual({ available: false, manageUrl: PORTAL_URL })
 			}
 		}
 	)
 
-	it('keeps them hidden when a test key is on the real site, or a live one on a preview', async () => {
+	it('does not offer them without a usable portal link', async () => {
+		for (const value of [undefined, '', 'http://billing.stripe.com/p/login/x', 'javascript:x']) {
+			configure({ STRIPE_PORTAL_LOGIN_URL: value })
+			expect(await get()).toEqual({ available: false, manageUrl: null })
+		}
+	})
+
+	it('does not offer them with a test key on the real site, or a live one on a preview', async () => {
 		const preview = 'https://deploy-preview-1--pauseai.netlify.app'
 		configure()
-		expect(await get(preview)).toEqual({ available: false })
+		expect(await get(preview)).toMatchObject({ available: false })
 		configure({ STRIPE_DONATIONS_KEY: 'rk_test_example' })
-		expect(await get()).toEqual({ available: false })
+		expect(await get()).toEqual({ available: false, manageUrl: PORTAL_URL })
 		expect(await get(preview)).toMatchObject({ available: true })
 	})
-})
 
-describe('GET with mismatched settings', () => {
-	it('stays hidden when a live key comes with a test portal link', async () => {
+	it('neither offers them nor shows a test portal on the real site', async () => {
 		configure({ STRIPE_PORTAL_LOGIN_URL: 'https://billing.stripe.com/p/login/test_example' })
-		expect(await get()).toEqual({ available: false })
+		expect(await get()).toEqual({ available: false, manageUrl: null })
 	})
 
 	it('reports each problem once, without the key', async () => {
@@ -123,13 +134,11 @@ describe('GET with mismatched settings', () => {
 		expect(reportError).toHaveBeenCalledTimes(1)
 		expect(String(reportError.mock.calls[0][0])).not.toContain('rk_test_example')
 	})
-})
 
-describe('GET on a dev server', () => {
-	it('takes a test key only, whatever address it is opened on', async () => {
+	it('takes a test key only on a dev server, whatever address it is opened on', async () => {
 		appEnvironment.dev = true
 		configure()
-		expect(await get('https://phone.example.ts.net:4130')).toEqual({ available: false })
+		expect(await get('https://phone.example.ts.net:4130')).toMatchObject({ available: false })
 		configure({ STRIPE_DONATIONS_KEY: 'rk_test_example' })
 		expect(await get('https://phone.example.ts.net:4130')).toMatchObject({ available: true })
 	})
@@ -205,6 +214,14 @@ describe('POST', () => {
 			})
 		}
 	)
+
+	it('refuses an oversized body before checking anything in it', async () => {
+		configure()
+		const { response } = await post({ amount: '3500', padding: 'x'.repeat(10_000) })
+		expect(response.status).toBe(413)
+		expect(verifyTurnstile).not.toHaveBeenCalled()
+		expect(stripe).not.toHaveBeenCalled()
+	})
 
 	it('ignores a locale the site does not have', async () => {
 		configure()

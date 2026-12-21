@@ -1,7 +1,8 @@
 export const prerender = false
 
+import { readLimitedBody } from '$lib/server/limitedBody'
 import {
-	readLimitedBody,
+	MAX_BODY_BYTES,
 	SIGN_RESULT_HTTP_STATUS,
 	signingMode,
 	signStatement,
@@ -107,7 +108,7 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 		return refuse(StatusCodes.UNSUPPORTED_MEDIA_TYPE, 'unsupported_media_type')
 	}
 
-	const bytes = await readLimitedBody(request)
+	const bytes = await readLimitedBody(request, MAX_BODY_BYTES)
 	if (!bytes) return refuse(StatusCodes.REQUEST_TOO_LONG, 'payload_too_large')
 
 	let body: unknown

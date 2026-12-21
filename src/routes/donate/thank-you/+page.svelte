@@ -6,13 +6,13 @@
 	import Link from '$lib/components/Link.svelte'
 	import ManageMonthly from '$lib/components/ManageMonthly.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
-	import { fetchMonthlyManageUrl } from '$lib/monthlyAvailability'
+	import { fetchMonthlyAvailability } from '$lib/monthlyAvailability'
 	import { onMount } from 'svelte'
 
 	let manageUrl = $state<string | null>(null)
 
 	onMount(async () => {
-		manageUrl = await fetchMonthlyManageUrl()
+		manageUrl = (await fetchMonthlyAvailability()).manageUrl
 	})
 </script>
 

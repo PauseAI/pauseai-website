@@ -6,7 +6,7 @@
 	import StripeDonate from '$lib/components/StripeDonate.svelte'
 	import { page } from '$app/state'
 	import { DEFAULT_DONATION_SOURCE, donationSource } from '$lib/donationSource'
-	import { fetchMonthlyManageUrl } from '$lib/monthlyAvailability'
+	import { fetchMonthlyAvailability } from '$lib/monthlyAvailability'
 	import { monthlyCentsFromLink } from '$lib/monthlyDonation'
 	import { onMount } from 'svelte'
 
@@ -16,6 +16,8 @@
 	const height = WIDTH / ASPECT_RATIO
 
 	// Monthly giving stays hidden unless the server says it is set up.
+	let available = $state(false)
+	// Shown on its own too, as existing donors need it when new monthly giving is off.
 	let manageUrl = $state<string | null>(null)
 	let frequency = $state<'once' | 'monthly'>('once')
 
@@ -28,12 +30,12 @@
 		source = donationSource(page.url.searchParams.get('source'))
 		monthlyCents = monthlyCentsFromLink(page.url.searchParams.get('monthly'))
 		if (monthlyCents !== null) frequency = 'monthly'
-		manageUrl = await fetchMonthlyManageUrl()
+		;({ available, manageUrl } = await fetchMonthlyAvailability())
 	})
 </script>
 
 <div class="donate">
-	{#if manageUrl}
+	{#if available}
 		<fieldset class="frequency">
 			<legend>How often would you like to give?</legend>
 			<label>
@@ -46,7 +48,7 @@
 			</label>
 		</fieldset>
 	{/if}
-	{#if manageUrl && frequency === 'monthly'}
+	{#if available && frequency === 'monthly'}
 		<p>Monthly donation by card:</p>
 		<MonthlyDonate
 			{source}

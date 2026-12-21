@@ -1,13 +1,12 @@
 import type { MonthlyDonationAvailability } from '$api/donate/monthly/+server.js'
 
-/** Where donors manage a monthly donation, or null when monthly donations aren't on offer. */
-export async function fetchMonthlyManageUrl(): Promise<string | null> {
+/** What the server says to show about monthly donations; nothing if it can't be asked. */
+export async function fetchMonthlyAvailability(): Promise<MonthlyDonationAvailability> {
 	try {
 		const response = await fetch('/api/donate/monthly')
-		if (!response.ok) return null
-		const answer = (await response.json()) as MonthlyDonationAvailability
-		return answer.available ? answer.manageUrl : null
+		if (response.ok) return (await response.json()) as MonthlyDonationAvailability
 	} catch {
-		return null
+		// Answered below.
 	}
+	return { available: false, manageUrl: null }
 }

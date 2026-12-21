@@ -3,15 +3,24 @@ export const prerender = false
 import { DEFAULT_DONATION_SOURCE, donationSource } from '$lib/donationSource'
 import { AMOUNT_MESSAGE, isValidMonthlyCents } from '$lib/monthlyDonation'
 import { isLocale, localizeHref } from '$lib/paraglide/runtime'
-import { createMonthlyCheckout, monthlyDonationConfig } from '$lib/server/monthlyDonation'
+import { readLimitedBody } from '$lib/server/limitedBody'
+import {
+	createMonthlyCheckout,
+	monthlyDonationConfig,
+	monthlyManageUrl
+} from '$lib/server/monthlyDonation'
 import { rateLimitKeyForAddress, takeRateLimit } from '$lib/server/rateLimit'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { json } from '@sveltejs/kit'
 import { StatusCodes } from 'http-status-codes'
 import type { RequestHandler } from './$types'
 
-export type MonthlyDonationAvailability =
-	{ available: true; manageUrl: string } | { available: false }
+export type MonthlyDonationAvailability = {
+	/** Whether new monthly donations are on offer. */
+	available: boolean
+	/** Where existing donors manage theirs, whether or not new ones are on offer. */
+	manageUrl: string | null
+}
 
 export type MonthlyDonationResponse = { url: string } | { error: string }
 
@@ -19,6 +28,9 @@ export type MonthlyDonationResponse = { url: string } | { error: string }
 // down: what keeps scripts out is the Turnstile check, and Stripe's own protection against card
 // testing on the page where cards are entered.
 const CHECKOUT_LIMIT = { attempts: 10, windowMs: 10 * 60 * 1000 }
+
+// The form's few short fields, with room for a Turnstile token (2048 characters at most).
+const MAX_BODY_BYTES = 8 * 1024
 
 const SPAM_MESSAGE =
 	"The anti-spam check didn't go through. You have not been charged. Please try again, or use another way to give on this page."
@@ -32,12 +44,12 @@ function senderKey(getClientAddress: () => string): string {
 	}
 }
 
-// /donate is prerendered, so its form asks here whether to offer monthly donations.
+// /donate is prerendered, so its form asks here what to show.
 export const GET: RequestHandler = ({ url, platform }) => {
-	const config = monthlyDonationConfig(url.hostname, platform)
-	const body: MonthlyDonationAvailability = config
-		? { available: true, manageUrl: config.manageUrl }
-		: { available: false }
+	const body: MonthlyDonationAvailability = {
+		available: monthlyDonationConfig(url.hostname, platform) !== null,
+		manageUrl: monthlyManageUrl(url.hostname, platform)
+	}
 	return json(body, { headers: { 'cache-control': 'no-store' } })
 }
 
@@ -56,7 +68,12 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 		)
 	}
 
-	const data = await request.formData().catch(() => null)
+	const bytes = await readLimitedBody(request, MAX_BODY_BYTES)
+	if (!bytes) return refuse(StatusCodes.REQUEST_TOO_LONG, 'The donation form was too large.')
+	const contentType = request.headers.get('content-type') ?? ''
+	const data = await new Response(bytes, { headers: { 'content-type': contentType } })
+		.formData()
+		.catch(() => null)
 	if (!data) return refuse(StatusCodes.BAD_REQUEST, 'Please send the donation form again.')
 	const amount = data.get('amount')
 	const cents = typeof amount === 'string' && /^\d+$/.test(amount) ? Number(amount) : NaN
