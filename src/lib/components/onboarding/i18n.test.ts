@@ -3,8 +3,8 @@ import { getMessages, isOnboardingLocale, setOnboardingLocale } from './i18n.sve
 import { onboardingMessages } from './messages.js'
 
 describe('onboarding locale', () => {
-	it('accepts every supported locale, Italian included', () => {
-		for (const locale of ['en', 'de', 'fr', 'es', 'it']) {
+	it('accepts every supported locale, Italian and Swedish included', () => {
+		for (const locale of ['en', 'de', 'fr', 'es', 'it', 'sv']) {
 			expect(isOnboardingLocale(locale), locale).toBe(true)
 		}
 		setOnboardingLocale('it')
