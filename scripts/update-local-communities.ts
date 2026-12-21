@@ -1,6 +1,6 @@
 /**
  * Syncs local communities in src/routes/communities/pauseai-communities.json with the local
- * groups published by national chapters on their own sites (currently France's feed).
+ * groups published by national chapters on their own sites (currently France and Germany).
  *
  * Usage:
  *   pnpm update:local-communities
