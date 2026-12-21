@@ -22,12 +22,12 @@
 	// From the page's link, e.g. /donate?source=newsletter-2026-12-22&monthly=22. Read once in the
 	// browser, as the prerendered page has no query, and never stored.
 	let source = $state(DEFAULT_DONATION_SOURCE)
-	let linkedCents = $state<number | null>(null)
+	let monthlyCents = $state<number | null>(null)
 
 	onMount(async () => {
 		source = donationSource(page.url.searchParams.get('source'))
-		linkedCents = monthlyCentsFromLink(page.url.searchParams.get('monthly'))
-		if (linkedCents !== null) frequency = 'monthly'
+		monthlyCents = monthlyCentsFromLink(page.url.searchParams.get('monthly'))
+		if (monthlyCents !== null) frequency = 'monthly'
 		manageUrl = await fetchMonthlyManageUrl()
 	})
 </script>
@@ -48,7 +48,13 @@
 	{/if}
 	{#if manageUrl && frequency === 'monthly'}
 		<p>Monthly donation by card:</p>
-		<MonthlyDonate {source} initialCents={linkedCents} />
+		<MonthlyDonate
+			{source}
+			initialCents={monthlyCents}
+			onamount={(cents: number) => {
+				monthlyCents = cents
+			}}
+		/>
 	{:else}
 		<p>One-off donation by card, Apple Pay or Google Pay:</p>
 		<StripeDonate {source} />

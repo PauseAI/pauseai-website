@@ -10,14 +10,16 @@
 	} from '$lib/monthlyDonation'
 	import { getLocale } from '$lib/paraglide/runtime'
 	import { TURNSTILE_FIELD, turnstileSiteKey } from '$lib/turnstile'
-	import { untrack } from 'svelte'
+	import { onDestroy, untrack } from 'svelte'
 
 	interface Props {
 		source: string
 		/** The amount to start from, or null for the default. */
 		initialCents: number | null
+		/** Told each usable amount, so the parent can bring it back after a switch to one-off. */
+		onamount?: (cents: number) => void
 	}
-	let { source, initialCents }: Props = $props()
+	let { source, initialCents, onamount }: Props = $props()
 	const startCents = untrack(() => initialCents) ?? 1000
 	const startsOnPreset = MONTHLY_PRESETS_CENTS.some((amount) => amount === startCents)
 
@@ -40,6 +42,14 @@
 
 	const cents = $derived(preset ?? parseEuros(other))
 	const validCents = $derived(cents !== null && isValidMonthlyCents(cents) ? cents : null)
+
+	$effect(() => {
+		if (validCents !== null) onamount?.(validCents)
+	})
+
+	// A donor who switches to one-off mustn't be sent to a monthly checkout after all.
+	const abort = new AbortController()
+	onDestroy(() => abort.abort())
 
 	function reset() {
 		submitting = false
@@ -64,8 +74,13 @@
 		body.set('locale', getLocale())
 		body.set(TURNSTILE_FIELD, turnstileToken)
 		try {
-			const response = await fetch('/api/donate/monthly', { method: 'POST', body })
+			const response = await fetch('/api/donate/monthly', {
+				method: 'POST',
+				body,
+				signal: abort.signal
+			})
 			const answer = (await response.json()) as MonthlyDonationResponse
+			if (abort.signal.aborted) return
 			if ('url' in answer) {
 				// Still submitting, so the button can't be pressed again while Stripe loads.
 				window.location.assign(answer.url)
@@ -73,6 +88,7 @@
 			}
 			errorMessage = answer.error || GENERIC_ERROR
 		} catch {
+			if (abort.signal.aborted) return
 			errorMessage = GENERIC_ERROR
 		}
 		reset()
@@ -87,7 +103,8 @@
 <svelte:window {onpageshow} />
 
 <form class="monthly" onsubmit={submit} novalidate>
-	<fieldset>
+	<!-- Fixed while submitting, so the amount on screen is the one Stripe is sent -->
+	<fieldset disabled={submitting}>
 		<legend class="visually-hidden">Monthly amount</legend>
 		<div class="presets">
 			{#each MONTHLY_PRESETS_CENTS as amount (amount)}

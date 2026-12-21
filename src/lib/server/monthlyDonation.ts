@@ -11,6 +11,18 @@ const STRIPE_TIMEOUT_MS = 10_000
 
 export type MonthlyDonationConfig = { key: string; product: string; manageUrl: string }
 
+const reported = new Set<string>()
+
+/** Reports a problem once per server instance, as every view of /donate asks for the settings. */
+function misconfigured(problem: string): null {
+	if (!reported.has(problem)) {
+		reported.add(problem)
+		console.error(`Monthly donations are off: ${problem}`)
+		void reportError(new Error(`Monthly donations are off: ${problem}`))
+	}
+	return null
+}
+
 /**
  * The Stripe settings, or null while monthly donations are off. All three are needed: nobody
  * should be able to start a monthly donation on a site that doesn't show how to stop it.
@@ -29,8 +41,11 @@ export function monthlyDonationConfig(
 	const isLiveKey = /^[rs]k_live_/.test(key)
 	// `dev` too, as a dev server can be opened on any address.
 	if (isLiveKey === (dev || isNonProductionDeploy(hostname, platform))) {
-		console.error('STRIPE_DONATIONS_KEY is for the wrong mode, so monthly donations are off')
-		return null
+		return misconfigured('STRIPE_DONATIONS_KEY is for the wrong mode')
+	}
+	// A test portal doesn't know the live site's donors, so they couldn't cancel there.
+	if (isLiveKey && manageUrl.includes('/p/login/test_')) {
+		return misconfigured('STRIPE_PORTAL_LOGIN_URL is a test link beside a live key')
 	}
 	return { key, product, manageUrl }
 }

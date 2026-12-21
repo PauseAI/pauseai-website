@@ -107,6 +107,24 @@ describe('GET', () => {
 	})
 })
 
+describe('GET with mismatched settings', () => {
+	it('stays hidden when a live key comes with a test portal link', async () => {
+		configure({ STRIPE_PORTAL_LOGIN_URL: 'https://billing.stripe.com/p/login/test_example' })
+		expect(await get()).toEqual({ available: false })
+	})
+
+	it('reports each problem once, without the key', async () => {
+		vi.resetModules()
+		const fresh = await import('./+server')
+		configure({ STRIPE_DONATIONS_KEY: 'rk_test_example' })
+		const event = { url: new URL('https://pauseai.info/api/donate/monthly') } as never
+		await fresh.GET(event)
+		await fresh.GET(event)
+		expect(reportError).toHaveBeenCalledTimes(1)
+		expect(String(reportError.mock.calls[0][0])).not.toContain('rk_test_example')
+	})
+})
+
 describe('GET on a dev server', () => {
 	it('takes a test key only, whatever address it is opened on', async () => {
 		appEnvironment.dev = true
