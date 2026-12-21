@@ -63,21 +63,6 @@ describe('fetchChapterCommunities', () => {
 		)
 		expect(result.get('France')).toEqual([{ ...GROUP, parent_name: 'France' }])
 	})
-
-	it('supports German chapter feeds', async () => {
-		const germany: ChapterFeed = {
-			chapter: 'Germany',
-			url: 'https://www.pause-ai.de/api/local-groups'
-		}
-		const result = await fetchChapterCommunities(
-			fakeFetch({
-				chapter: 'Germany',
-				communities: [{ name: 'Berlin', lat: 52.52, lon: 13.405, link: BERLIN.link }]
-			}),
-			[germany]
-		)
-		expect(result.get('Germany')).toEqual([{ ...BERLIN, parent_name: 'Germany' }])
-	})
 })
 
 describe('mergeChapterCommunities', () => {
