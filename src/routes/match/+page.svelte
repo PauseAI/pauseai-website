@@ -8,6 +8,7 @@
 	import { donationSource } from '$lib/donationSource'
 	import { onMount } from 'svelte'
 	import MatchButtons from './MatchButtons.svelte'
+	import { meta } from './meta'
 
 	const DEFAULT_SOURCE = 'match'
 
@@ -18,12 +19,9 @@
 	})
 </script>
 
-<PostMeta
-	title="Match your AI subscription"
-	description="Pay for ChatGPT or Claude? Match it with a monthly gift to PauseAI, towards keeping AI safe and under democratic control."
-/>
+<PostMeta {...meta} />
 
-<h1>Match your AI subscription</h1>
+<h1>{meta.title}</h1>
 <p>
 	Many of us pay OpenAI or Anthropic around €22 a month for ChatGPT or Claude. In 2027, match it
 	with a monthly gift to PauseAI, and put the same amount you give to AI companies towards keeping

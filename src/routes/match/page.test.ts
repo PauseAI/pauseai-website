@@ -56,6 +56,14 @@ describe('/match', () => {
 	})
 })
 
+describe('the list of pages', () => {
+	it('includes /match, so the sitemap and the site search do too', async () => {
+		const { GET } = await import('$api/posts/+server')
+		const pages = (await (await GET({} as never)).json()) as { slug: string; title: string }[]
+		expect(pages.find((page) => page.slug === 'match')?.title).toBe('Match your AI subscription')
+	})
+})
+
 describe('the buttons on /match', () => {
 	it('pass on the source they are given', () => {
 		const { body } = render(MatchButtons, { props: { source: 'x-2026-12-22' } })

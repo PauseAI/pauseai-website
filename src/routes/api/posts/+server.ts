@@ -7,6 +7,7 @@ import { meta as emailBuilderMeta } from '../../email-builder/meta'
 import { meta as statementMeta } from '../../statement/meta'
 import { meta as contactMeta } from '../../contact-us/meta'
 import { meta as linksMeta } from '../../links/meta'
+import { meta as matchMeta } from '../../match/meta'
 import { eventsMeta, pastEventsMeta } from '../../events/meta'
 import { newsMeta } from '../../news/meta'
 import type { RequestHandler } from './$types'
@@ -22,6 +23,7 @@ const hardCodedPages: StrictPost[] = [
 	statementMeta,
 	contactMeta,
 	linksMeta,
+	matchMeta,
 	eventsMeta,
 	pastEventsMeta,
 	newsMeta
