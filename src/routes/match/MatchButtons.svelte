@@ -45,6 +45,8 @@
 		font-family: var(--font-heading);
 		font-weight: 700;
 		font-size: 1.15rem;
+		line-height: 1.3;
+		text-wrap: balance;
 	}
 
 	ul :global(.match-button:hover),
