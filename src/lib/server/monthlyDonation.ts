@@ -100,6 +100,10 @@ export async function createMonthlyCheckout(
 				'line_items[0][price_data][product]': product,
 				'line_items[0][price_data][unit_amount]': String(cents),
 				'line_items[0][price_data][recurring][interval]': 'month',
+				// Charge the amount in euros the donor chose. Stripe would otherwise convert it to their own
+				// currency with a 2-4% fee on top.
+				// https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing
+				'adaptive_pricing[enabled]': 'false',
 				client_reference_id: source,
 				'subscription_data[metadata][source]': source,
 				success_url: successUrl,

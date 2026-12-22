@@ -2,6 +2,8 @@
 // checks every amount itself; the form uses them to answer sooner.
 
 export const MONTHLY_PRESETS_CENTS = [500, 1000, 2200, 5000] as const
+/** Selected when the page's link names no amount. */
+export const DEFAULT_MONTHLY_CENTS = 2200
 
 /** Below this, card fees take a large part of each payment. */
 export const MIN_MONTHLY_CENTS = 200

@@ -3,6 +3,7 @@
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import {
 		AMOUNT_MESSAGE,
+		DEFAULT_MONTHLY_CENTS,
 		formatEuros,
 		isValidMonthlyCents,
 		MONTHLY_PRESETS_CENTS,
@@ -20,7 +21,7 @@
 		onamount?: (cents: number) => void
 	}
 	let { source, initialCents, onamount }: Props = $props()
-	const startCents = untrack(() => initialCents) ?? 1000
+	const startCents = untrack(() => initialCents) ?? DEFAULT_MONTHLY_CENTS
 	const startsOnPreset = MONTHLY_PRESETS_CENTS.some((amount) => amount === startCents)
 
 	const GENERIC_ERROR =

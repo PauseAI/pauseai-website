@@ -65,11 +65,11 @@ describe('MonthlyDonate', () => {
 	})
 
 	it('says on the button what will happen', () => {
-		expect(body).toContain('Give €10 a month')
+		expect(body).toContain('Give €22 a month')
 	})
 
 	it('starts from the amount in the page link', () => {
-		expect(show(2200)).toContain('Give €22 a month')
+		expect(show(500)).toContain('Give €5 a month')
 		expect(show(3550)).toContain('Give €35.50 a month')
 		expect(show(3550)).toContain('value="35.50"')
 	})

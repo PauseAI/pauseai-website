@@ -175,6 +175,7 @@ describe('POST', () => {
 			'line_items[0][price_data][product]': 'prod_monthly',
 			'line_items[0][price_data][unit_amount]': '3500',
 			'line_items[0][price_data][recurring][interval]': 'month',
+			'adaptive_pricing[enabled]': 'false',
 			client_reference_id: 'website',
 			'subscription_data[metadata][source]': 'website',
 			success_url: 'https://pauseai.info/donate/thank-you',
