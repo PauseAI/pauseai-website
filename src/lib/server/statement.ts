@@ -33,7 +33,7 @@ export const MAX_NAME_LENGTH = 200
 const MAX_EMAIL_LENGTH = 254
 export const MAX_BIO_LENGTH = 2000
 // Roomy enough for the longest valid bio with every character escaped, plus a Turnstile token.
-const MAX_BODY_BYTES = 32 * 1024
+export const MAX_BODY_BYTES = 32 * 1024
 
 // Both limits are per edge isolate, so neither is a hard limit (see rateLimit.ts), and both
 // only see requests that passed Turnstile, so traffic without a token cannot use them up.
@@ -315,32 +315,4 @@ export async function signStatement(
 	// A skipped repeat counts too, or the limit would reveal which addresses have signed.
 	recordRateLimit(sender, SAVE_LIMIT.windowMs)
 	return { status: 'accepted' }
-}
-
-/** Reads a request body, or returns null once it passes MAX_BODY_BYTES. */
-export async function readLimitedBody(request: Request): Promise<Uint8Array | null> {
-	const declared = Number(request.headers.get('content-length'))
-	if (declared > MAX_BODY_BYTES) return null
-	if (!request.body) return new Uint8Array()
-
-	const reader = request.body.getReader()
-	const chunks: Uint8Array[] = []
-	let total = 0
-	for (;;) {
-		const { done, value } = await reader.read()
-		if (done) break
-		total += value.byteLength
-		if (total > MAX_BODY_BYTES) {
-			await reader.cancel()
-			return null
-		}
-		chunks.push(value)
-	}
-	const body = new Uint8Array(total)
-	let offset = 0
-	for (const chunk of chunks) {
-		body.set(chunk, offset)
-		offset += chunk.byteLength
-	}
-	return body
 }

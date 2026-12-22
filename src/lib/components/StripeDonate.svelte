@@ -1,18 +1,22 @@
 <script lang="ts">
 	import LinkWithoutIcon from '$lib/components/LinkWithoutIcon.svelte'
+	import { DEFAULT_DONATION_SOURCE } from '$lib/donationSource'
+
+	let { source = DEFAULT_DONATION_SOURCE }: { source?: string } = $props()
 
 	// Stripe Payment Links for PauseAI Global (one-off donations in EUR).
 	// client_reference_id is saved on the Checkout Session, so donations made
 	// from the website can be told apart from other channels (e.g. the newsletter).
 	// Stripe doesn't save UTM params, so they're no use here.
-	const withSource = (link: string) => `${link}?client_reference_id=website`
-	const amounts = [
+	// Each link is set in Stripe to redirect to /donate/thank-you?type=one-off after payment.
+	const withSource = (link: string) => `${link}?client_reference_id=${source}`
+	const amounts = $derived([
 		{ label: '€5', href: withSource('https://donate.stripe.com/cNi28rbsd0So8R881ad7q02') },
 		{ label: '€10', href: withSource('https://donate.stripe.com/6oUeVd0Nz0So6J0epyd7q03') },
 		{ label: '€15', href: withSource('https://donate.stripe.com/fZu8wPgMx58E6J0epyd7q04') },
 		{ label: '€50', href: withSource('https://donate.stripe.com/7sY3cv8g11Wsffwchqd7q05') }
-	]
-	const otherAmount = withSource('https://donate.stripe.com/00wdR9eEpbx22sK95ed7q06')
+	])
+	const otherAmount = $derived(withSource('https://donate.stripe.com/00wdR9eEpbx22sK95ed7q06'))
 </script>
 
 <ul class="stripe-donate">

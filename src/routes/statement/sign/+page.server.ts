@@ -3,10 +3,11 @@
 // with actions. Same split as /join posting to /embed/onboarding-form.
 //
 // Validation and saving are shared with the public endpoint: $lib/server/statement.
+import { readLimitedBody } from '$lib/server/limitedBody'
 import {
 	MAX_BIO_LENGTH,
 	MAX_NAME_LENGTH,
-	readLimitedBody,
+	MAX_BODY_BYTES,
 	SIGN_RESULT_HTTP_STATUS,
 	signStatement,
 	type SignatureErrors,
@@ -55,12 +56,12 @@ export const actions: Actions = {
 	default: async ({ request, url, getClientAddress, platform }) => {
 		// None of these failures echo what was posted. The form keeps its own state and never
 		// resets on a failure, so the person's input stays on screen.
-		const bytes = await readLimitedBody(request)
+		const bytes = await readLimitedBody(request, MAX_BODY_BYTES)
 		if (!bytes) return fail(413, { message: 'That was too long to send. Please shorten it.' })
 		let data: FormData
 		try {
 			const contentType = request.headers.get('content-type') ?? ''
-			data = await new Response(new Blob([bytes as BlobPart]), {
+			data = await new Response(new Blob([bytes]), {
 				headers: { 'content-type': contentType }
 			}).formData()
 		} catch {
