@@ -6,6 +6,8 @@ vi.mock('$app/state', () => ({ page: { url: new URL('https://pauseai.info/match'
 
 const { default: Page } = await import('./+page.svelte')
 const { default: MatchButtons } = await import('./MatchButtons.svelte')
+// Loads every post, which is too slow to do inside a test.
+const { GET } = await import('$api/posts/+server')
 
 /** The donate links in some HTML, in order. */
 function donateLinks(html: string) {
@@ -58,7 +60,6 @@ describe('/match', () => {
 
 describe('the list of pages', () => {
 	it('includes /match, so the sitemap and the site search do too', async () => {
-		const { GET } = await import('$api/posts/+server')
 		const pages = (await (await GET({} as never)).json()) as { slug: string; title: string }[]
 		expect(pages.find((page) => page.slug === 'match')?.title).toBe('Match your AI subscription')
 	})
