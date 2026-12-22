@@ -82,7 +82,10 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 	if (!isValidMonthlyCents(cents)) return refuse(StatusCodes.BAD_REQUEST, AMOUNT_MESSAGE)
 
 	const spam = await checkNotSpam(data, url.hostname)
-	if (spam.drop || spam.message) return refuse(StatusCodes.FORBIDDEN, SPAM_MESSAGE)
+	if (spam.drop || spam.message) {
+		platformWaitUntil(platform)?.(flushReports())
+		return refuse(StatusCodes.FORBIDDEN, SPAM_MESSAGE)
+	}
 
 	const retryAfter = takeRateLimit(
 		senderKey(getClientAddress),

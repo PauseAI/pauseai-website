@@ -29,6 +29,10 @@
 	const GENERIC_ERROR =
 		"Sorry, we couldn't reach the payment page. You have not been charged. Please check your connection and try again."
 
+	// Longer than the server takes to give up on the anti-spam check (5s) and then Stripe (10s).
+	const REQUEST_TIMEOUT_MS = 20_000
+	const REDIRECT_TIMEOUT_MS = 15_000
+
 	/** The chosen button, or null while the donor types their own amount. */
 	let preset = $state<number | null>(startsOnPreset ? startCents : null)
 	let other = $state(startsOnPreset ? '' : formatEuros(startCents).replace(/[€,]/g, ''))
@@ -50,10 +54,17 @@
 	})
 
 	// A donor who leaves the page mustn't be sent to a monthly checkout after all.
-	const abort = new AbortController()
-	onDestroy(() => abort.abort())
+	let left = false
+	let request: AbortController | undefined
+	let unlockTimer: ReturnType<typeof setTimeout> | undefined
+	onDestroy(() => {
+		left = true
+		request?.abort()
+		clearTimeout(unlockTimer)
+	})
 
 	function reset() {
+		clearTimeout(unlockTimer)
 		submitting = false
 		turnstileToken = ''
 		turnstileFailed = false
@@ -75,23 +86,30 @@
 		body.set('source', source)
 		body.set('locale', getLocale())
 		body.set(TURNSTILE_FIELD, turnstileToken)
+		const controller = new AbortController()
+		request = controller
+		const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 		try {
 			const response = await fetch('/api/donate/monthly', {
 				method: 'POST',
 				body,
-				signal: abort.signal
+				signal: controller.signal
 			})
 			const answer = (await response.json()) as MonthlyDonationResponse
-			if (abort.signal.aborted) return
+			if (left) return
 			if ('url' in answer) {
 				// Still submitting, so the button can't be pressed again while Stripe loads.
 				window.location.assign(answer.url)
+				// Still here after a while: the donor stopped the page loading, or it failed.
+				unlockTimer = setTimeout(reset, REDIRECT_TIMEOUT_MS)
 				return
 			}
 			errorMessage = answer.error || GENERIC_ERROR
 		} catch {
-			if (abort.signal.aborted) return
+			if (left) return
 			errorMessage = GENERIC_ERROR
+		} finally {
+			clearTimeout(timeout)
 		}
 		reset()
 	}

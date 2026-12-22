@@ -269,6 +269,16 @@ describe('POST', () => {
 		expect(stripe).not.toHaveBeenCalled()
 	})
 
+	it('keeps the server running until an anti-spam outage has been reported', async () => {
+		configure()
+		verifyTurnstile.mockResolvedValue({ ok: false, message: 'Spam protection is unavailable.' })
+		const waitUntil = vi.fn<(work: Promise<unknown>) => void>()
+		const platform = { context: { deploy: { context: 'production' }, waitUntil } }
+		await post({ amount: '3500' }, { platform })
+		expect(waitUntil).toHaveBeenCalledTimes(1)
+		expect(flushReports).toHaveBeenCalledTimes(1)
+	})
+
 	it('refuses a filled honeypot', async () => {
 		configure()
 		expect((await post({ amount: '3500', nickname: 'bot' })).response.status).toBe(403)
