@@ -40,6 +40,11 @@ describe('/donate/match', () => {
 		}
 	})
 
+	it('does not suggest that payments start later than today', () => {
+		expect(body).toContain('Match it with a monthly gift to PauseAI')
+		expect(body).not.toContain('2027')
+	})
+
 	it('says what each amount is for', () => {
 		for (const text of [
 			'Give €22 a month',

@@ -23,8 +23,8 @@
 
 <h1>{meta.title}</h1>
 <p>
-	Many of us pay OpenAI or Anthropic around €22 a month for ChatGPT or Claude. In 2027, match it
-	with a monthly gift to PauseAI, and put the same amount you give to AI companies towards keeping
-	AI safe and under democratic control.
+	Many of us pay OpenAI or Anthropic around €22 a month for ChatGPT or Claude. Match it with a
+	monthly gift to PauseAI, and put the same amount you give to AI companies towards keeping AI safe
+	and under democratic control.
 </p>
 <MatchButtons {source} />
