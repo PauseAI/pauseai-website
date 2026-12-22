@@ -1,6 +1,6 @@
 <!--
 	A page to share on social media: match what you pay for ChatGPT or Claude with a monthly
-	donation. /match?source=x-2026-12-22 tags the donations with that source instead of `match`.
+	donation. /donate/match?source=x-2026-12-22 tags the donations with that source instead of `match`.
 -->
 <script lang="ts">
 	import { page } from '$app/state'

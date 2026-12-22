@@ -98,6 +98,15 @@ describe('handleRedirects', () => {
 		})
 	})
 
+	it('moves /match to /donate/match, keeping the source in the query string', () => {
+		expect(redirectOf('/match')).toEqual({ status: 301, location: '/donate/match' })
+		expect(redirectOf('/match', '?source=x-test')).toEqual({
+			status: 301,
+			location: '/donate/match?source=x-test'
+		})
+		expect(redirectOf('/donate/match')).toBeNull()
+	})
+
 	it("doesn't read the query string unless a section redirect matches, as prerendered pages can't", () => {
 		const search = () => {
 			throw new Error('read the query string')

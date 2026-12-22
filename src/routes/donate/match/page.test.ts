@@ -2,7 +2,7 @@ import { render } from 'svelte/server'
 import { describe, expect, it, vi } from 'vitest'
 import { monthlyCentsFromLink } from '$lib/monthlyDonation'
 
-vi.mock('$app/state', () => ({ page: { url: new URL('https://pauseai.info/match') } }))
+vi.mock('$app/state', () => ({ page: { url: new URL('https://pauseai.info/donate/match') } }))
 
 const { default: Page } = await import('./+page.svelte')
 const { default: MatchButtons } = await import('./MatchButtons.svelte')
@@ -16,7 +16,7 @@ function donateLinks(html: string) {
 	)
 }
 
-describe('/match', () => {
+describe('/donate/match', () => {
 	// What the server sends, so what a visitor without JavaScript gets.
 	const { head, body } = render(Page)
 
@@ -59,13 +59,15 @@ describe('/match', () => {
 })
 
 describe('the list of pages', () => {
-	it('includes /match, so the sitemap and the site search do too', async () => {
+	it('includes /donate/match, so the sitemap and the site search do too', async () => {
 		const pages = (await (await GET({} as never)).json()) as { slug: string; title: string }[]
-		expect(pages.find((page) => page.slug === 'match')?.title).toBe('Match your AI subscription')
+		expect(pages.find((page) => page.slug === 'donate/match')?.title).toBe(
+			'Match your AI subscription'
+		)
 	})
 })
 
-describe('the buttons on /match', () => {
+describe('the buttons on /donate/match', () => {
 	it('pass on the source they are given', () => {
 		const { body } = render(MatchButtons, { props: { source: 'x-2026-12-22' } })
 		const links = donateLinks(body)
