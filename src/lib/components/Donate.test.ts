@@ -73,4 +73,11 @@ describe('MonthlyDonate', () => {
 		expect(show(3550)).toContain('Give €35.50 a month')
 		expect(show(3550)).toContain('value="35.50"')
 	})
+
+	it('fixes the amount while the payment page is opening', () => {
+		const props = { source: 'website', initialCents: null, submitting: true }
+		const opening = render(MonthlyDonate, { props }).body
+		expect(opening).toMatch(/<fieldset[^>]* disabled/)
+		expect(opening).toContain('Opening payment page')
+	})
 })

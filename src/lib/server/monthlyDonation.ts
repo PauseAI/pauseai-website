@@ -1,6 +1,7 @@
 import { dev } from '$app/environment'
 import { env } from '$env/dynamic/private'
-import { reportError } from '$lib/server/sentry'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
+import { flushReports, reportError } from '$lib/server/sentry'
 import { isNonProductionDeploy } from '$lib/server/testHost'
 
 const CHECKOUT_SESSIONS_URL = 'https://api.stripe.com/v1/checkout/sessions'
@@ -14,11 +15,12 @@ export type MonthlyDonationConfig = { key: string; product: string }
 const reported = new Set<string>()
 
 /** Reports a problem once per server instance, as every view of /donate asks for the settings. */
-function misconfigured(problem: string): null {
+function misconfigured(problem: string, platform: App.Platform | undefined): null {
 	if (!reported.has(problem)) {
 		reported.add(problem)
 		console.error(`Monthly donations: ${problem}`)
-		void reportError(new Error(`Monthly donations: ${problem}`))
+		const sent = reportError(new Error(`Monthly donations: ${problem}`)).then(() => flushReports())
+		platformWaitUntil(platform)?.(sent)
 	}
 	return null
 }
@@ -40,10 +42,11 @@ export function monthlyManageUrl(
 ): string | null {
 	const manageUrl = env.STRIPE_PORTAL_LOGIN_URL
 	if (!manageUrl) return null
-	if (!isHttpsUrl(manageUrl)) return misconfigured('STRIPE_PORTAL_LOGIN_URL is not an https link')
+	if (!isHttpsUrl(manageUrl))
+		return misconfigured('STRIPE_PORTAL_LOGIN_URL is not an https link', platform)
 	// A test portal doesn't know the real site's donors, so they couldn't cancel there.
 	if (manageUrl.includes('/p/login/test_') && !isTestSite(hostname, platform)) {
-		return misconfigured('STRIPE_PORTAL_LOGIN_URL is a test link on the real site')
+		return misconfigured('STRIPE_PORTAL_LOGIN_URL is a test link on the real site', platform)
 	}
 	return manageUrl
 }
@@ -64,7 +67,7 @@ export function monthlyDonationConfig(
 	if (!key || !product || !monthlyManageUrl(hostname, platform)) return null
 	const isLiveKey = /^[rs]k_live_/.test(key)
 	if (isLiveKey === isTestSite(hostname, platform)) {
-		return misconfigured('STRIPE_DONATIONS_KEY is for the wrong mode')
+		return misconfigured('STRIPE_DONATIONS_KEY is for the wrong mode', platform)
 	}
 	return { key, product }
 }

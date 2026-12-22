@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const env: Record<string, string | undefined> = {}
 const verifyTurnstile = vi.fn<(...args: unknown[]) => Promise<{ ok: boolean; message?: string }>>()
 const reportError = vi.fn<(...args: unknown[]) => Promise<void>>()
+const flushReports = vi.fn<() => Promise<void>>()
 const stripe = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 
 const appEnvironment = vi.hoisted(() => ({ dev: false }))
 
 vi.mock('$app/environment', () => appEnvironment)
 vi.mock('$env/dynamic/private', () => ({ env }))
-vi.mock('$lib/server/sentry', () => ({ reportError }))
+vi.mock('$lib/server/sentry', () => ({ reportError, flushReports }))
 vi.mock('$lib/server/turnstile-verify', () => ({
 	checkNotSpam: async (data: FormData, hostname: string) => {
 		if (data.get('nickname')) return { drop: true }
@@ -42,7 +43,11 @@ async function get(origin = 'https://pauseai.info') {
 
 async function post(
 	fields: Record<string, string>,
-	{ origin = 'https://pauseai.info', address = '192.0.2.1' } = {}
+	{
+		origin = 'https://pauseai.info',
+		address = '192.0.2.1',
+		platform
+	}: { origin?: string; address?: string; platform?: unknown } = {}
 ) {
 	const url = new URL('/api/donate/monthly', origin)
 	const form = new FormData()
@@ -56,7 +61,7 @@ async function post(
 		headers: { 'content-type': encoded.headers.get('content-type') ?? '' },
 		body: await encoded.arrayBuffer()
 	})
-	const response = await POST({ request, url, getClientAddress: () => address } as never)
+	const response = await POST({ request, url, getClientAddress: () => address, platform } as never)
 	return { response, body: (await response.json()) as { url?: string; error?: string } }
 }
 
@@ -77,6 +82,7 @@ beforeEach(() => {
 	resetRateLimits()
 	verifyTurnstile.mockReset().mockResolvedValue({ ok: true })
 	reportError.mockReset().mockResolvedValue()
+	flushReports.mockReset().mockResolvedValue()
 	stripe.mockReset().mockImplementation(() => Promise.resolve(Response.json({ url: CHECKOUT_URL })))
 	vi.stubGlobal('fetch', stripe)
 	vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -133,6 +139,18 @@ describe('GET', () => {
 		await fresh.GET(event)
 		expect(reportError).toHaveBeenCalledTimes(1)
 		expect(String(reportError.mock.calls[0][0])).not.toContain('rk_test_example')
+	})
+
+	it('keeps the server running until a problem has been reported', async () => {
+		vi.resetModules()
+		const fresh = await import('./+server')
+		configure({ STRIPE_DONATIONS_KEY: 'rk_test_example' })
+		const waitUntil = vi.fn<(work: Promise<unknown>) => void>()
+		const platform = { context: { deploy: { context: 'production' }, waitUntil } }
+		await fresh.GET({ url: new URL('https://pauseai.info/api/donate/monthly'), platform } as never)
+		expect(waitUntil).toHaveBeenCalledTimes(1)
+		await waitUntil.mock.calls[0][0]
+		expect(flushReports).toHaveBeenCalledTimes(1)
 	})
 
 	it('takes a test key only on a dev server, whatever address it is opened on', async () => {
@@ -271,6 +289,16 @@ describe('POST', () => {
 	})
 
 	describe('when Stripe fails', () => {
+		it('keeps the server running until the failure has been reported', async () => {
+			configure()
+			stripe.mockRejectedValue(new TypeError('fetch failed'))
+			const waitUntil = vi.fn<(work: Promise<unknown>) => void>()
+			const platform = { context: { deploy: { context: 'production' }, waitUntil } }
+			await post({ amount: '3500' }, { platform })
+			expect(waitUntil).toHaveBeenCalledTimes(1)
+			expect(flushReports).toHaveBeenCalledTimes(1)
+		})
+
 		const failures: [string, () => Promise<Response>][] = [
 			['cannot be reached', () => Promise.reject(new TypeError('fetch failed'))],
 			['times out', () => Promise.reject(new DOMException('timed out', 'TimeoutError'))],

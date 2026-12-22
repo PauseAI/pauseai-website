@@ -19,8 +19,10 @@
 		initialCents: number | null
 		/** Told each usable amount, so the parent can bring it back after a switch to one-off. */
 		onamount?: (cents: number) => void
+		/** While the payment page is opening. */
+		submitting?: boolean
 	}
-	let { source, initialCents, onamount }: Props = $props()
+	let { source, initialCents, onamount, submitting = $bindable(false) }: Props = $props()
 	const startCents = untrack(() => initialCents) ?? DEFAULT_MONTHLY_CENTS
 	const startsOnPreset = MONTHLY_PRESETS_CENTS.some((amount) => amount === startCents)
 
@@ -30,7 +32,6 @@
 	/** The chosen button, or null while the donor types their own amount. */
 	let preset = $state<number | null>(startsOnPreset ? startCents : null)
 	let other = $state(startsOnPreset ? '' : formatEuros(startCents).replace(/[€,]/g, ''))
-	let submitting = $state(false)
 	let amountError = $state('')
 	let errorMessage = $state('')
 	let otherInput = $state<HTMLInputElement>()
@@ -48,7 +49,7 @@
 		if (validCents !== null) onamount?.(validCents)
 	})
 
-	// A donor who switches to one-off mustn't be sent to a monthly checkout after all.
+	// A donor who leaves the page mustn't be sent to a monthly checkout after all.
 	const abort = new AbortController()
 	onDestroy(() => abort.abort())
 

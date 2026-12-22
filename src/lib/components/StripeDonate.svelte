@@ -8,6 +8,7 @@
 	// client_reference_id is saved on the Checkout Session, so donations made
 	// from the website can be told apart from other channels (e.g. the newsletter).
 	// Stripe doesn't save UTM params, so they're no use here.
+	// Each link is set in Stripe to redirect to /donate/thank-you?type=one-off after payment.
 	const withSource = (link: string) => `${link}?client_reference_id=${source}`
 	const amounts = $derived([
 		{ label: '€5', href: withSource('https://donate.stripe.com/cNi28rbsd0So8R881ad7q02') },

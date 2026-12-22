@@ -8,56 +8,46 @@
 	import Link from '$lib/components/Link.svelte'
 	import ManageMonthly from '$lib/components/ManageMonthly.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
-	import { fetchMonthlyAvailability } from '$lib/monthlyAvailability'
-	import { onMount } from 'svelte'
+	import { DEFAULT_MONTHLY_CENTS } from '$lib/monthlyDonation'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()
-
-	let monthlyAvailable = $state(false)
-	let manageUrl = $state<string | null>(null)
-
-	onMount(async () => {
-		;({ available: monthlyAvailable, manageUrl } = await fetchMonthlyAvailability())
-	})
 </script>
+
+{#snippet join()}
+	<p>
+		Want to do more? <Link href="/join">Join PauseAI</Link> and we'll help you find a way to take part.
+	</p>
+{/snippet}
 
 <svelte:head>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<!-- Out of the site search, which would show it to people who never gave -->
-<div data-pagefind-ignore="all">
-	<PostMeta title="Thank you" description="Thank you for your donation to PauseAI." />
+<PostMeta title="Thank you" description="Thank you for your donation to PauseAI." />
 
-	{#if data.oneOff}
-		<h1>Thank you for your donation</h1>
+{#if data.oneOff}
+	<h1>Thank you for your donation</h1>
+	<p>
+		Your gift supports the people building public demand for a pause on dangerous AI development.
+	</p>
+	{@render join()}
+	{#if data.monthlyAvailable}
 		<p>
-			Your gift supports the people building public demand for a pause. If you have a question about
-			it, email <Link href="mailto:contact@pauseai.info">contact@pauseai.info</Link>.
+			You can also <Link href="/donate?monthly={DEFAULT_MONTHLY_CENTS / 100}">give monthly</Link>,
+			which helps us plan ahead.
 		</p>
-		<p>
-			Want to do more? <Link href="/join">Join PauseAI</Link> and help in the way that suits you.
-		</p>
-		{#if monthlyAvailable}
-			<p>
-				You can also <Link href="/donate?monthly=22">give monthly</Link>. Regular gifts let us plan
-				ahead.
-			</p>
-		{/if}
-	{:else}
-		<h1>Thank you for giving monthly</h1>
-		<p>
-			Your donation repeats every month until you cancel it. Regular gifts let us plan ahead, and
-			support the people building public demand for a pause.
-		</p>
-		<p>
-			You can cancel at any time. If you need help, email
-			<Link href="mailto:contact@pauseai.info">contact@pauseai.info</Link>.
-		</p>
-		{#if manageUrl}
-			<ManageMonthly href={manageUrl} />
-		{/if}
 	{/if}
+{:else}
+	<h1>Thank you for giving monthly</h1>
+	<p>
+		Your donation repeats every month until you cancel it. Regular gifts let us plan ahead, and
+		support the people building public demand for a pause.
+	</p>
+	<p>You can cancel at any time.</p>
+	{#if data.manageUrl}
+		<ManageMonthly href={data.manageUrl} />
+	{/if}
+	{@render join()}
 	<p><Link href="/action">See other ways to help</Link></p>
-</div>
+{/if}

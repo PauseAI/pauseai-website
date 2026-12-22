@@ -9,7 +9,9 @@ import {
 	monthlyDonationConfig,
 	monthlyManageUrl
 } from '$lib/server/monthlyDonation'
+import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { rateLimitKeyForAddress, takeRateLimit } from '$lib/server/rateLimit'
+import { flushReports } from '$lib/server/sentry'
 import { checkNotSpam } from '$lib/server/turnstile-verify'
 import { json } from '@sveltejs/kit'
 import { StatusCodes } from 'http-status-codes'
@@ -110,6 +112,7 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress, pla
 		cancelUrl: cancelUrl.href
 	})
 	if (!checkoutUrl) {
+		platformWaitUntil(platform)?.(flushReports())
 		return refuse(
 			StatusCodes.SERVICE_UNAVAILABLE,
 			"Sorry, we couldn't open the payment page. You have not been charged. Please try again in a moment, or use another way to give on this page."

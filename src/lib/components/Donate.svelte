@@ -19,6 +19,8 @@
 	let available = $state(false)
 	// Shown on its own too, as existing donors need it when new monthly giving is off.
 	let manageUrl = $state<string | null>(null)
+	// The switch is off while the monthly payment page opens: one-off couldn't stop it by then.
+	let submitting = $state(false)
 	let frequency = $state<'once' | 'monthly'>('once')
 
 	// From the page's link, e.g. /donate?source=newsletter-2026-12-22&monthly=22. Read once in the
@@ -36,7 +38,7 @@
 
 <div class="donate">
 	{#if available}
-		<fieldset class="frequency">
+		<fieldset class="frequency" disabled={submitting}>
 			<legend>How often would you like to give?</legend>
 			<label>
 				<input type="radio" name="frequency" value="once" bind:group={frequency} />
@@ -52,6 +54,7 @@
 		<p>Monthly donation by card:</p>
 		<MonthlyDonate
 			{source}
+			bind:submitting
 			initialCents={monthlyCents}
 			onamount={(cents: number) => {
 				monthlyCents = cents
@@ -134,6 +137,14 @@
 
 	.frequency label:last-of-type span {
 		border-radius: 0 10px 10px 0;
+	}
+
+	.frequency:disabled {
+		opacity: 0.6;
+	}
+
+	.frequency:disabled input {
+		cursor: default;
 	}
 
 	.frequency input:checked + span {
