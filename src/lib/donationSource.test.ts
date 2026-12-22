@@ -22,4 +22,10 @@ describe('donationSource', () => {
 	])('answers website for %s', (_, value) => {
 		expect(donationSource(value)).toBe('website')
 	})
+
+	it("answers a page's own default instead, if it has one", () => {
+		expect(donationSource(null, 'match')).toBe('match')
+		expect(donationSource('a b', 'match')).toBe('match')
+		expect(donationSource('x-2026-12-22', 'match')).toBe('x-2026-12-22')
+	})
 })
