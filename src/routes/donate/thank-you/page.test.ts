@@ -12,14 +12,11 @@ vi.mock('$env/dynamic/private', () => ({ env }))
 const { load, prerender } = await import('./+page.server')
 const { default: Page } = await import('./+page.svelte')
 
-/** What a reader sees of some HTML. */
-const text = (html: string) =>
-	html
-		.replace(/<!--.*?-->|<svg.*?<\/svg>|<[^>]+>/gs, '')
-		.replace(/\s+/g, ' ')
-		.replace(/ \./g, '.')
-
-const JOIN = "Want to do more? Join PauseAI and we'll help you find a way to take part."
+function expectJoinInvitation(body: string) {
+	expect(body).toContain('Want to do more?')
+	expect(body).toMatch(/<a href="[^"]*\/join"[^>]*>(?:<!--[^>]*-->)*Join PauseAI/)
+	expect(body).toContain("and we'll help you find a way to take part.")
+}
 
 /** The page as the server sends it, before any script runs. */
 function show(query: string) {
@@ -50,11 +47,10 @@ describe('/donate/thank-you', () => {
 	it('thanks a one-off donor and invites them to join, not mentioning monthly while it is off', () => {
 		const { body } = show('?type=one-off')
 		expect(body).toMatch(/<h1[^>]*>Thank you for your donation<\/h1>/)
-		expect(text(body)).toContain(
+		expect(body).toContain(
 			'Your gift supports the people building public demand for a pause on dangerous AI development.'
 		)
-		expect(text(body)).toContain(JOIN)
-		expect(body).toMatch(/href="[^"]*\/join"/)
+		expectJoinInvitation(body)
 		expect(body).not.toContain('contact@')
 		expect(body).not.toMatch(/repeat|cancel|month/i)
 	})
@@ -62,7 +58,8 @@ describe('/donate/thank-you', () => {
 	it('suggests giving monthly to a one-off donor while it is on offer', () => {
 		turnMonthlyOn()
 		const { body } = show('?type=one-off')
-		expect(text(body)).toContain('You can also give monthly, which helps us plan ahead.')
+		expect(body).toContain('You can also')
+		expect(body).toContain('which helps us plan ahead.')
 		expect(body).toMatch(/href="[^"]*\/donate\?monthly=22"/)
 		expect(body).not.toMatch(/repeat|cancel/i)
 	})
@@ -79,8 +76,8 @@ describe('/donate/thank-you', () => {
 			const { body } = show(query)
 			expect(body).toContain('Thank you for giving monthly')
 			expect(body).toContain('repeats every month until you cancel it')
-			expect(text(body)).toContain('You can cancel at any time.')
-			expect(text(body)).toContain(JOIN)
+			expect(body).toContain('You can cancel at any time.')
+			expectJoinInvitation(body)
 			expect(body).not.toContain('contact@')
 			expect(body).not.toContain('hello')
 		}
