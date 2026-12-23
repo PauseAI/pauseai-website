@@ -16,6 +16,15 @@ for (const button of stepButtons) {
 	})
 }
 
+// See the matching @supports rule in page.css
+if (!('popover' in HTMLElement.prototype)) {
+	for (const button of document.querySelectorAll('[popovertarget]')) {
+		button.addEventListener('click', () => {
+			document.getElementById(button.getAttribute('popovertarget') ?? '')?.scrollIntoView()
+		})
+	}
+}
+
 const share = document.querySelector('[data-share]')
 const result = document.querySelector('[data-share-result]')
 async function shareLink() {

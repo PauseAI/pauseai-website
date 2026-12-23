@@ -57,8 +57,9 @@ function headTags() {
 export function renderDocument() {
 	// Svelte's comments mark where its client-side code would attach, and this page has none.
 	const body = render(Page).body.replace(/<!--[\s\S]*?-->/g, '')
+	// "en" like the rest of the site: its search keeps a separate index for each language tag.
 	return `<!doctype html>
-<html lang="en-GB">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

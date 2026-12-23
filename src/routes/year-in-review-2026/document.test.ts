@@ -17,6 +17,10 @@ describe('year in review 2026', () => {
 		expect(html).not.toMatch(/url\(["']?https?:|googleapis|gstatic/)
 	})
 
+	it('has the same language tag as the site, whose search keeps an index for each', () => {
+		expect(html).toContain('<html lang="en">')
+	})
+
 	it('declares both fonts itself', () => {
 		for (const family of ['Saira Condensed', 'Inter'])
 			expect(head).toContain(`@font-face{font-family:'${family}'`)

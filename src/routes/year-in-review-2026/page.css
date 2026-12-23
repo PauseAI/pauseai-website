@@ -749,6 +749,25 @@ button {
 	}
 }
 
+/* Browsers from before popovers show the stories in the page; the script makes the list scroll to them. */
+@supports not selector(:popover-open) {
+	.story {
+		max-height: none;
+		margin: 24px auto;
+		scroll-margin-top: 24px;
+		border: 1px solid var(--line);
+		box-shadow: none;
+	}
+
+	.story-bar {
+		position: static;
+	}
+
+	.story-bar button {
+		display: none;
+	}
+}
+
 /* Photos */
 
 .photo img {
