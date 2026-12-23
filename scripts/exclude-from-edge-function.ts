@@ -6,7 +6,8 @@ if (!USE_EDGE_FUNCTIONS) {
 	process.exit(0)
 }
 
-const EXCLUDE_PATHS: `/${string}`[] = ['/pagefind/*']
+// /year-in-review-2026/ is excluded with its trailing slash too, so Netlify serves the static page for both
+const EXCLUDE_PATHS: `/${string}`[] = ['/pagefind/*', '/year-in-review-2026/*']
 
 const manifest = await readEdgeManifest()
 const renderFunction = searchRenderFunction(manifest)!
