@@ -13,7 +13,6 @@
 	import SearchModal from '$lib/components/SearchModal.svelte'
 	import Toc from '$lib/components/Toc.svelte'
 	import { showsContentsList } from '$lib/contentsList'
-	import UsVisitorModal from '$lib/components/UsVisitorModal.svelte'
 	import { url as rootUrl } from '$lib/config'
 	import { isReloadPending } from '$lib/cookieConsent'
 	import { searchOpen } from '$lib/stores/searchModal'
@@ -84,7 +83,6 @@
 
 	let eventFound: boolean = $state(false)
 	let geoForNearbyEvent: GeoApiResponse | null = $state(null)
-	let visitorCountry: string | null = $state(null)
 	let hero = $derived(deLocalizeHref(page.url.pathname) === '/')
 	let embed = $derived(isEmbedPath(page.route.id))
 
@@ -122,8 +120,6 @@
 		const countryString = (
 			typeof geo?.country === 'object' ? geo?.country?.code : geo?.country
 		) as string
-
-		visitorCountry = countryString ?? null
 
 		if (countryString) {
 			// Session-only: no Max-Age or Expires. Rewritten on every load so a cookie from before,
@@ -288,7 +284,6 @@
 {#if !embed}
 	<SearchModal bind:open={$searchOpen} />
 	<CookieConsent />
-	<UsVisitorModal country={visitorCountry} />
 
 	<Toaster
 		toastOptions={{
