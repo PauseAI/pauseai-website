@@ -168,5 +168,10 @@ export default defineConfig(
 		// TODO remove when done
 		'src/routes/api/write',
 		'src/routes/write'
-	])
+	]),
+	{
+		// Stands alone, without the site's styles or client-side code that its link components need
+		files: ['src/routes/year-in-review-2026/*.svelte'],
+		rules: { 'svelte/no-restricted-html-elements': 'off' }
+	}
 )

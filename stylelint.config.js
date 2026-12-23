@@ -21,9 +21,10 @@ export default {
 			}
 		},
 		{
-			// This is the token definitions file — the one place raw color values
+			// These are the token definitions files — the only places raw color values
 			// are meant to live, so everything else can reference them by name.
-			files: ['src/styles/styles.css'],
+			// The year in review stands alone, with its own tokens at the top of its stylesheet.
+			files: ['src/styles/styles.css', 'src/routes/year-in-review-2026/page.css'],
 			rules: {
 				'color-no-hex': null,
 				'declaration-property-value-disallowed-list': null

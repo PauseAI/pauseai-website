@@ -1,16 +1,17 @@
 import escapeHtml from 'escape-html'
+import { render } from 'svelte/server'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
-import dmSerifLatin from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2'
-import dmSerifLatinExt from '@fontsource/dm-serif-display/files/dm-serif-display-latin-ext-400-normal.woff2'
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'
 import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2'
+import sairaLatin from '@fontsource/saira-condensed/files/saira-condensed-latin-700-normal.woff2'
+import sairaLatinExt from '@fontsource/saira-condensed/files/saira-condensed-latin-ext-700-normal.woff2'
+import { content } from './content'
+import Page from './Page.svelte'
+import script from './page.client.js?raw'
+import styles from './page.css?raw'
 
 // Absolute even on previews and in dev: social crawlers and canonical links need the live address.
 const ORIGIN = 'https://pauseai.info'
-
-/** Word for word from the page's opening paragraph; prepare.test.ts fails if a new version changes it. */
-export const DESCRIPTION =
-	"Our first groups in Asia. France's first march. The biggest AI safety protest ever. 14 new country groups, and politicians listening from Bucharest to Canberra."
 
 // Unicode ranges as published by Google Fonts and Fontsource for these subsets.
 const LATIN =
@@ -21,23 +22,21 @@ const LATIN_EXT =
 const fontFace = (family: string, weight: string, src: string, range: string) =>
 	`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${src}) format('woff2');unicode-range:${range}}`
 
-// Inter stops at 700, the heaviest weight the page was designed with: its 800s and 900s render as 700.
 const FONTS = [
-	fontFace('DM Serif Display', '400', dmSerifLatinExt, LATIN_EXT),
-	fontFace('DM Serif Display', '400', dmSerifLatin, LATIN),
+	fontFace('Saira Condensed', '700', sairaLatinExt, LATIN_EXT),
+	fontFace('Saira Condensed', '700', sairaLatin, LATIN),
 	fontFace('Inter', '400 700', interLatinExt, LATIN_EXT),
 	fontFace('Inter', '400 700', interLatin, LATIN)
 ].join('\n')
 
-// The timeline's last row can't wrap, which makes the whole page wider than a phone screen and cuts off
-// the pop-up cards' close buttons. "body" outranks the page's own rule, which comes later.
-const PHONE_FIX = 'body .tlx .tlx-end .tlx-t{flex:0 1 auto}'
-
-function headTags(title: string) {
+function headTags() {
 	const url = ORIGIN + PATH
 	const image = `${url}/thumb.jpg`
-	const description = escapeHtml(DESCRIPTION)
-	return `<link rel="icon" href="/favicon.png">
+	const title = escapeHtml(content.title)
+	const description = escapeHtml(content.hero.intro)
+	return `<title>${title}</title>
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#090a15">
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
@@ -50,24 +49,31 @@ function headTags(title: string) {
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
-<style>
-${FONTS}
-${PHONE_FIX}
-</style>
-`
+<link rel="preload" href="${sairaLatin}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${interLatin}" as="font" type="font/woff2" crossorigin>`
 }
 
-/** Turns index.html, kept in the form its author supplies it, into the page we publish. */
-export function preparePage(supplied: string) {
-	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
-	return (
-		supplied
-			.replace(/<link\b[^>]*\brel="artifact-thumbnail"[^>]*>\n?/g, '')
-			.replace(/<meta\b[^>]*\bname="claude:[^>]*>\n?/g, '')
-			.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?/g, '')
-			// Relative paths would resolve against the site root, as the page's URL has no trailing slash.
-			// Also matches paths built in the page's scripts. A <base> tag would break its SVG url(#…) references.
-			.replace(/(["'])(?=img\/)/g, `$1${PATH}/`)
-			.replace('</head>', () => `${headTags(title)}</head>`)
-	)
+/** The whole page as one HTML document, with its styles and script inside. */
+export function renderDocument() {
+	// Svelte's comments mark where its client-side code would attach, and this page has none.
+	const body = render(Page).body.replace(/<!--[\s\S]*?-->/g, '')
+	return `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${headTags()}
+<style>
+${FONTS}
+${styles}
+</style>
+</head>
+<body>
+${body}
+<script type="module">
+${script}
+</script>
+</body>
+</html>
+`
 }
