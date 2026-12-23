@@ -16,15 +16,14 @@ const { default: AboutPost } = await import('../../posts/about.md')
 const loadPage = async (slug: string, fetch: () => Promise<Response>) =>
 	(await load({ params: { slug }, fetch } as never)) as Record<string, unknown>
 
-/** The page's text, with tags dropped, whitespace collapsed and entities decoded */
-const text = (data: typeof page.data) => {
+/** The page's HTML, with whitespace collapsed */
+const html = (data: typeof page.data) => {
 	page.data = data
-	return render(AboutPost)
-		.body.replace(/<[^>]*>/g, '')
-		.replace(/\s+/g, ' ')
-		.replace(/&lt;/g, '<')
-		.replace(/&amp;/g, '&')
+	return render(AboutPost).body.replace(/\s+/g, ' ')
 }
+
+/** Text as it appears in server-rendered HTML */
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 describe('/about load', () => {
 	beforeEach(() => {
@@ -61,30 +60,30 @@ describe('/about load', () => {
 
 describe('/about page', () => {
 	it('rounds the signature count down to the hundred', () => {
-		expect(text({ signatureCount: 4588 })).toContain(
-			'More than 4,500 people have signed the PauseAI Statement, which'
+		expect(html({ signatureCount: 4588 })).toContain(
+			'More than 4,500 people have signed the <a href="/statement"'
 		)
 	})
 
 	it('stays true when the count is an exact hundred', () => {
-		expect(text({ signatureCount: 4500 })).toContain('More than 4,400 people have signed')
+		expect(html({ signatureCount: 4500 })).toContain('More than 4,400 people have signed')
 	})
 
 	it('reads properly without a count', () => {
-		const body = text({})
-		expect(body).toContain('People around the world have signed the PauseAI Statement, which')
+		const body = html({})
+		expect(body).toContain('People around the world have signed the <a href="/statement"')
 		expect(body).not.toMatch(/more than (0|undefined|NaN)/i)
 	})
 
 	it('names every notable signatory with what makes them notable', () => {
-		const body = text({})
+		const body = html({})
 		expect(notableSignatories.length).toBeGreaterThan(0)
 		for (const { name, distinction } of notableSignatories) {
-			expect(body).toContain(`${name} (${distinction})`)
+			expect(body).toContain(escape(`${name} (${distinction})`))
 		}
 	})
 
 	it('gives the live number of national chapters', () => {
-		expect(text({ nationalChapterCount: 17 })).toContain('national chapters in 17 countries')
+		expect(html({ nationalChapterCount: 17 })).toContain('national chapters in 17 countries')
 	})
 })
