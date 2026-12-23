@@ -75,7 +75,6 @@
 	}
 
 	const msgs = $derived(getMessages())
-	const intentOptions = $derived(getIntentOptions(msgs))
 
 	let {
 		initialEmail = '',
@@ -437,6 +436,7 @@
 	const chapterWording = $derived(
 		chapterQ && answerForCountry ? chapterShareWording(chapterQ, answerForCountry) : ''
 	)
+	const intentOptions = $derived(getIntentOptions(msgs, basics.country))
 	// What the copy below the question follows.
 	const shownAnswer = $derived(
 		effectiveAnswer(basics.country, askChapter ? answerForCountry : rowAnswer)
@@ -525,6 +525,8 @@
 		const saved = recordId ? null : resume(basics.email)
 		// Intent is rewritten from the post too; preselect what the row holds.
 		if (saved) intent = intentKey(saved.intent) ?? intent
+		// Not one picked for another country that this one doesn't offer.
+		if (!intentOptions.some(({ key }) => key === intent)) intent = null
 		if (chapterAnswerMissing) return
 		goToStep(2)
 	}
