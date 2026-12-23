@@ -438,6 +438,9 @@ describe('the chapter email box', () => {
 		expect(privacyFooter(en, 'United Kingdom', 'PauseAI UK', true, true, true)).toBe(
 			'PauseAI UK and PauseAI Global hold your details together. Privacy: <a target="_blank" rel="noopener noreferrer" href="https://pauseai.uk/privacy">PauseAI UK</a> · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>'
 		)
+		expect(privacyFooter(en, 'Spain', 'PauseAI en Español', true, true, true)).toContain(
+			'href="https://pauseai.es/privacy">PauseAI en Español</a>'
+		)
 		// An incorporated chapter without a known policy is named without a link.
 		expect(privacyFooter(en, 'Germany', 'PauseAI Deutschland', true, true, true)).toContain(
 			'Privacy: PauseAI Deutschland · '
@@ -583,9 +586,10 @@ describe('chapterQuestion, version 2 (accepted from forms loaded before version 
 	})
 
 	it("uses a chapter's own name where it is not PauseAI <country>", () => {
-		const chapters = ['Germany', 'Sweden', 'United Kingdom']
+		const chapters = ['Germany', 'Spain', 'Sweden', 'United Kingdom']
 		expect(chapterName('United Kingdom', chapters)).toBe('PauseAI UK')
 		expect(chapterName('Germany', chapters)).toBe('PauseAI Deutschland')
+		expect(chapterName('Spain', chapters)).toBe('PauseAI en Español')
 		expect(chapterName('Sweden', chapters)).toBe('PauseAI Sverige')
 	})
 

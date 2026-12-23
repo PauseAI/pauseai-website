@@ -2026,6 +2026,7 @@
 	.intent-option {
 		display: flex;
 		flex-direction: column;
+		width: 100%;
 		gap: 0.4rem;
 		padding: 1.25rem;
 		background-color: var(--bg);

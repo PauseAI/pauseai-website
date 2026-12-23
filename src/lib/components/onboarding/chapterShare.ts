@@ -65,6 +65,7 @@ export const contactText = (contact: BoxContact | undefined): string =>
 const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	France: 'Pause IA',
 	Germany: 'PauseAI Deutschland',
+	Spain: 'PauseAI en Español',
 	Sweden: 'PauseAI Sverige',
 	'United Kingdom': 'PauseAI UK'
 }
@@ -525,7 +526,8 @@ export function onHostSite(hostCountry: string, country: string): boolean {
 // (onboarding_joint_privacy). A chapter missing here is named without a link.
 export const CHAPTER_PRIVACY_URLS: Readonly<Record<string, string>> = {
 	'United Kingdom': 'https://pauseai.uk/privacy',
-	France: 'https://pauseia.fr/politique-de-confidentialite'
+	France: 'https://pauseia.fr/politique-de-confidentialite',
+	Spain: 'https://pauseai.es/privacy'
 }
 
 // The footer's privacy line (HTML): on the host chapter's own site, for a chapter
