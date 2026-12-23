@@ -4,7 +4,7 @@ import { getIgnores } from './utils/ignores.js'
 const MANUAL_IGNORES = [
 	'pnpm-lock.yaml',
 	'src/lib/components/widget-consent/loadTwitter.js',
-	'src/routes/year-in-review-2026/index.html' // kept exactly as supplied
+	'src/routes/year-in-review-2026/index.html' // keeps its author's formatting
 ]
 
 const content = [

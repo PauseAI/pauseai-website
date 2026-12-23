@@ -57,7 +57,7 @@ ${PHONE_FIX}
 `
 }
 
-/** Turns index.html, kept exactly as its author supplies it, into the page we publish. */
+/** Turns index.html, kept in the form its author supplies it, into the page we publish. */
 export function preparePage(supplied: string) {
 	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
 	return (

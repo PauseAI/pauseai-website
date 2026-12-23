@@ -67,4 +67,11 @@ describe('year in review 2026', () => {
 	it("describes itself in the page's own words", () => {
 		expect(supplied).toContain(DESCRIPTION)
 	})
+
+	it('has the agreed wording about the Infrastructure team', () => {
+		expect(supplied).toContain(
+			'is building and adopting tools to help with activities like tracking interactions with politicians, greeting new members, and making <a href="https://pauseai.info/tools/materials">flyers and posters</a> for their group.'
+		)
+		expect(supplied).not.toContain('Zolm')
+	})
 })
