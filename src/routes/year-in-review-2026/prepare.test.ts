@@ -74,4 +74,10 @@ describe('year in review 2026', () => {
 		)
 		expect(supplied).not.toContain('Zolm')
 	})
+
+	it('leaves out the Reuters photo', () => {
+		// Mentions of Reuters' coverage stay.
+		expect(supplied).not.toMatch(/japan-reuters|(?:Photo|Image): Reuters/i)
+		expect(existsSync(`static${PATH}/img/japan-reuters.jpg`)).toBe(false)
+	})
 })
