@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import supplied from './index.html?raw'
-import { DESCRIPTION, PATH, preparePage } from './prepare'
+import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
+import { DESCRIPTION, preparePage } from './prepare'
 
 // These run on the real index.html, so they also check each new version of it.
 const html = preparePage(supplied)
