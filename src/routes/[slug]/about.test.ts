@@ -16,12 +16,14 @@ const { default: AboutPost } = await import('../../posts/about.md')
 const loadPage = async (slug: string, fetch: () => Promise<Response>) =>
 	(await load({ params: { slug }, fetch } as never)) as Record<string, unknown>
 
-/** The page's text, with tags dropped and whitespace collapsed */
+/** The page's text, with tags dropped, whitespace collapsed and entities decoded */
 const text = (data: typeof page.data) => {
 	page.data = data
 	return render(AboutPost)
 		.body.replace(/<[^>]*>/g, '')
 		.replace(/\s+/g, ' ')
+		.replace(/&lt;/g, '<')
+		.replace(/&amp;/g, '&')
 }
 
 describe('/about load', () => {
