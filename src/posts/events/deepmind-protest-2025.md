@@ -12,7 +12,7 @@ lumaEvents:
   - 'bvffgzmb'
 ---
 
-PauseAI held its biggest protest yet outside Google DeepMind's London office.
+PauseAI held its biggest protest at the time outside Google DeepMind's London office.
 
 ## Media Coverage
 

@@ -34,7 +34,7 @@ export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse |
 
 /**
  * Countries whose chapter the CRM lists but the site leaves off /communities, the event calendars, the
- * materials tools and the press page's count (pauseai-website#1056).
+ * materials tools and the press and about pages' count (pauseai-website#1056).
  */
 const UNLISTED_COUNTRIES = new Set(['US'])
 
