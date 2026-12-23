@@ -467,7 +467,8 @@ export const content: YearInReview = {
 				photos: [
 					{
 						file: 'japan.jpg',
-						alt: 'PauseAI Japan’s lead Akira Hayashi being interviewed on ABEMA News',
+						alt: 'Akira Hayashi being interviewed on ABEMA News, with an on-screen caption in Japanese naming him as the head of PauseAI Japan',
+						shape: '16 / 9',
 						caption:
 							'Akira Hayashi on [ABEMA News](https://www.youtube.com/watch?v=JJQMWiOvhzI), September. Image: ABEMA News'
 					}
@@ -1108,7 +1109,8 @@ export const content: YearInReview = {
 				photos: [
 					{
 						file: 'japan.jpg',
-						alt: 'PauseAI Japan’s lead being interviewed on ABEMA News',
+						alt: 'Akira Hayashi being interviewed on ABEMA News, with an on-screen caption in Japanese naming him as the head of PauseAI Japan',
+						shape: '16 / 9',
 						caption: 'PauseAI Japan on ABEMA News, September. Image: ABEMA News'
 					}
 				]

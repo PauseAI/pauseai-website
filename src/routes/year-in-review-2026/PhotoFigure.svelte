@@ -12,6 +12,7 @@
 		alt={photo.alt}
 		loading="lazy"
 		style:object-position={photo.position}
+		style:aspect-ratio={photo.shape}
 	/>
 	<figcaption><Rich text={photo.caption} /></figcaption>
 </figure>

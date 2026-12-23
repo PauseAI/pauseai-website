@@ -4,6 +4,8 @@ export interface Photo {
 	caption: string
 	/** Which part stays in view when the photo is cropped, as a CSS object-position. */
 	position?: string
+	/** Width / height, for a photo in a story or moment that can't be cropped to the usual 3 / 2. */
+	shape?: string
 }
 
 interface LinkText {
