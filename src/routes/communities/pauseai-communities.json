@@ -1,13 +1,6 @@
 {
 	"communities": [
 		{
-			"name": "Utrecht",
-			"lat": 52.09073739999999,
-			"lon": 5.081420100000023,
-			"link": "",
-			"parent_name": "Netherlands"
-		},
-		{
 			"name": "Nottingham",
 			"lat": 52.9548,
 			"lon": -1.1581,
@@ -170,13 +163,6 @@
 			"lon": -79.347,
 			"link": "",
 			"parent_name": "Canada"
-		},
-		{
-			"name": "Amsterdam",
-			"lat": 52.378,
-			"lon": 4.8971,
-			"link": "https://chat.whatsapp.com/EOGvhoPCiCqDqwuf9JUxtB",
-			"parent_name": "Netherlands"
 		},
 		{
 			"name": "München",
