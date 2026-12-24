@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import supplied from './index.html?raw'
 
 // Runs the map's own script from the page on stand-ins for its elements, to check which story previous and next open.
-const script = [...supplied.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-	.map((match) => match[1])
+const script = supplied
+	.split('<script>')
+	.map((part) => part.split('</script>')[0])
 	.find((code) => code.includes("querySelector('.mapwrap')"))!
 
 const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F']
