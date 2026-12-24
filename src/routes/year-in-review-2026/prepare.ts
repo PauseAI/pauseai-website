@@ -1,5 +1,6 @@
 import escapeHtml from 'escape-html'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
+import { usePhotoSizes } from './photos'
 import dmSerifLatin from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2'
 import dmSerifLatinExt from '@fontsource/dm-serif-display/files/dm-serif-display-latin-ext-400-normal.woff2'
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'
@@ -8,9 +9,15 @@ import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-wght
 // Absolute even on previews and in dev: social crawlers and canonical links need the live address.
 const ORIGIN = 'https://pauseai.info'
 
+/**
+ * The link preview image, 1200 by 630, in static/year-in-review-2026/. This one is cropped from img/uk-hero.jpg;
+ * to use the thumb.jpg supplied with the page, add that file and put its name here.
+ */
+export const SHARE_IMAGE = 'share.jpg'
+
 /** Word for word from the page's opening paragraph; prepare.test.ts fails if a new version changes it. */
 export const DESCRIPTION =
-	"Our first groups in Asia. France's first march. The biggest AI safety protest ever. 14 new country groups, and politicians listening from Bucharest to Canberra."
+	"Our first groups in Asia. France's first march. The biggest AI safety protest ever. 15 new country groups, and politicians listening from Bucharest to Canberra."
 
 // Unicode ranges as published by Google Fonts and Fontsource for these subsets.
 const LATIN =
@@ -29,13 +36,9 @@ const FONTS = [
 	fontFace('Inter', '400 700', interLatin, LATIN)
 ].join('\n')
 
-// The timeline's last row can't wrap, which makes the whole page wider than a phone screen and cuts off
-// the pop-up cards' close buttons. "body" outranks the page's own rule, which comes later.
-const PHONE_FIX = 'body .tlx .tlx-end .tlx-t{flex:0 1 auto}'
-
 function headTags(title: string) {
 	const url = ORIGIN + PATH
-	const image = `${url}/thumb.jpg`
+	const image = `${url}/${SHARE_IMAGE}`
 	const description = escapeHtml(DESCRIPTION)
 	return `<link rel="icon" href="/favicon.png">
 <meta name="description" content="${description}">
@@ -52,16 +55,17 @@ function headTags(title: string) {
 <meta name="twitter:image" content="${image}">
 <style>
 ${FONTS}
-${PHONE_FIX}
 </style>
 `
 }
 
-/** Turns index.html, kept in the form its author supplies it, into the page we publish. */
-export function preparePage(supplied: string) {
+/**
+ * Turns index.html, kept in the form its author supplies it, into the page we publish. `srcsets`: see usePhotoSizes.
+ */
+export function preparePage(supplied: string, srcsets: Record<string, string>) {
 	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
 	return (
-		supplied
+		usePhotoSizes(supplied, srcsets)
 			.replace(/<link\b[^>]*\brel="artifact-thumbnail"[^>]*>\n?/g, '')
 			.replace(/<meta\b[^>]*\bname="claude:[^>]*>\n?/g, '')
 			.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?/g, '')

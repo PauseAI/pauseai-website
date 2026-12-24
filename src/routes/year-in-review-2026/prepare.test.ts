@@ -1,16 +1,25 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import supplied from './index.html?raw'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
-import { DESCRIPTION, preparePage } from './prepare'
+import { DESCRIPTION, preparePage, SHARE_IMAGE } from './prepare'
 
 // These run on the real index.html, so they also check each new version of it.
-const html = preparePage(supplied)
+// Stand-ins for the resized photos, which take a while to make.
+const photos = Object.keys(import.meta.glob('./img/**/*'))
+const srcsets = Object.fromEntries(
+	photos.map((path) => [path, `/small/${path.slice(2)} 320w, /large/${path.slice(2)} 960w`])
+)
+const html = preparePage(supplied, srcsets)
 const head = html.slice(0, html.indexOf('</head>'))
 
 describe('year in review 2026', () => {
 	it('loads nothing from Google', () => {
 		expect(html).not.toMatch(/googleapis|gstatic/)
+	})
+
+	it("links to PauseAI's own copy of the Al Jazeera video", () => {
+		expect(supplied).not.toContain('1YDEb')
 	})
 
 	it('declares both fonts itself', () => {
@@ -40,13 +49,32 @@ describe('year in review 2026', () => {
 		expect(html).not.toMatch(/["'(](?:\.\/)?(?:img\/|thumb\.jpg)/)
 	})
 
-	it('only refers to images that exist', () => {
-		const images = html.match(/\/year-in-review-2026\/[\w/-]+\.(?:jpe?g|png|webp|svg|gif)/g) ?? []
-		expect(images.length).toBeGreaterThan(0)
-		expect([...new Set(images)].filter((path) => !existsSync(`static${path}`))).toEqual([])
+	it('has every photo and flag it uses, and no others', () => {
+		const used = [...supplied.matchAll(/["'](img\/[\w/-]+\.\w+)["']/g)].map((m) => `./${m[1]}`)
+		expect(used.length).toBeGreaterThan(0)
+		expect([...new Set(used)].sort()).toEqual(photos.sort())
 		const codes = /"codes": (\{[^}]*\})/.exec(html)?.[1]
 		const flags = Object.values(JSON.parse(codes!) as Record<string, string>)
-		expect(flags.filter((code) => !existsSync(`static${PATH}/img/flags/${code}.png`))).toEqual([])
+		expect(flags.map((code) => `${code}.png`).sort()).toEqual(
+			readdirSync(`static${PATH}/img/flags`).sort()
+		)
+		expect(existsSync(`static${PATH}/${SHARE_IMAGE}`)).toBe(true)
+	})
+
+	it('shows resized photos, loading those below the first screen only when needed', () => {
+		const tags = html.match(/<img\b[^>]*src="\/(?:small|large)\/[^>]*>/g) ?? []
+		expect(tags.length).toBe(supplied.match(/<img\b[^>]*src="img\/[^"']*"/g)?.length)
+		for (const tag of tags) expect(tag).toMatch(/ srcset="[^"]+" sizes="[^"]+"/)
+		expect(tags.filter((tag) => !tag.includes('loading="lazy"')).length).toBe(1)
+	})
+
+	it('has originals without metadata, which can hold the place a photo was taken', () => {
+		// The repository is public, so this matters although the resized photos have none.
+		const withMetadata = photos.filter((path) => {
+			const file = readFileSync(new URL(path, import.meta.url), 'latin1')
+			return /Exif\0\0|http:\/\/ns\.adobe\.com\/xap|Photoshop 3\.0|eXIf/.test(file)
+		})
+		expect(withMetadata).toEqual([])
 	})
 
 	it('has link preview tags', () => {
@@ -57,8 +85,8 @@ describe('year in review 2026', () => {
 		expect(content('og:url')).toBe(url)
 		expect(content('og:title')).toMatch(/PauseAI/)
 		expect(content('twitter:title')).toBe(content('og:title'))
-		expect(content('og:image')).toBe(`${url}/thumb.jpg`)
-		expect(content('twitter:image')).toBe(`${url}/thumb.jpg`)
+		expect(content('og:image')).toBe(`${url}/${SHARE_IMAGE}`)
+		expect(content('twitter:image')).toBe(`${url}/${SHARE_IMAGE}`)
 		expect(content('description')).toBeTruthy()
 		expect(content('og:description')).toBe(content('description'))
 		expect(content('twitter:description')).toBe(content('description'))
@@ -78,6 +106,6 @@ describe('year in review 2026', () => {
 	it('leaves out the Reuters photo', () => {
 		// Mentions of Reuters' coverage stay.
 		expect(supplied).not.toMatch(/japan-reuters|(?:Photo|Image): Reuters/i)
-		expect(existsSync(`static${PATH}/img/japan-reuters.jpg`)).toBe(false)
+		expect(photos).not.toContain('./img/japan-reuters.jpg')
 	})
 })
