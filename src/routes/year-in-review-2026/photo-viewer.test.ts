@@ -26,6 +26,7 @@ class Photo extends Fake {
 /** `shown`: how many of the photos the wall shows, as it shows fewer in narrow windows. */
 function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 	const focused: Fake[] = []
+	const scrolled: Fake[] = []
 	const focusable = <T extends Fake>(element: T) =>
 		Object.assign(element, { focus: () => focused.push(element) })
 	const figures = PHOTOS.map((name, i) => {
@@ -34,6 +35,7 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 			Object.assign(new Fake({ img: photo }), { offsetWidth: i < shown ? 90 : 0 })
 		)
 		figure.setAttribute('title', `Caption ${name}`)
+		Object.assign(figure, { scrollIntoView: () => scrolled.push(figure) })
 		return figure
 	})
 	const [closeButton, previous, next] = [new Fake(), new Fake(), new Fake()].map(focusable)
@@ -69,12 +71,13 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		visualViewport: Object.assign(new Fake(), { scale })
 	})
 	const navigator = { connection: { saveData } }
-	runInNewContext(script, { window, document, navigator, Image })
+	let now = 0
+	runInNewContext(script, { window, document, navigator, Image, performance: { now: () => now } })
 	/** A click on something in the viewer, which goes on to the viewer itself unless stopped. */
 	const click = (...path: Fake[]) => {
 		let stopped = false
 		for (const element of [...path, viewer])
-			if (!stopped) element.fire('click', { stopPropagation: () => (stopped = true) })
+			if (!stopped) element.fire('click', { detail: 1, stopPropagation: () => (stopped = true) })
 	}
 	/** A finger or mouse going from x to x + dx, y to y + dy, then the click that browsers may still send. */
 	const drag = (
@@ -93,10 +96,18 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		viewer.fire('pointerdown', at(0, 0))
 		for (const part of [0.25, 0.5, 0.75, 1]) viewer.fire('pointermove', at(part, ms * part))
 		viewer.fire('pointerup', at(1, ms))
-		if (thenClick) viewer.fire('click')
+		if (thenClick) viewer.fire('click', { detail: 1 })
 	}
 	return {
-		open: (name: string) => figures[PHOTOS.indexOf(name)].fire('click', { detail: 1 }),
+		/** `wait`: milliseconds until whatever comes next. */
+		open: (name: string, wait = 1000) => {
+			figures[PHOTOS.indexOf(name)].fire('click', { detail: 1 })
+			now += wait
+		},
+		scrolledTo: () =>
+			scrolled
+				.map((figure) => PHOTOS[figures.indexOf(figure as (typeof figures)[number])])
+				.join(''),
 		next: () => click(next, nav),
 		previous: () => click(previous, nav),
 		besideArrows: () => click(nav),
@@ -129,6 +140,42 @@ describe('enlarged photos', () => {
 		const wall = runWall()
 		wall.open('B')
 		expect(wall.photo()).toBe('B')
+	})
+
+	it('stays open on the second click of a double click', () => {
+		const wall = runWall()
+		wall.open('B', 200)
+		wall.tap()
+		expect(wall.photo()).toBe('B')
+	})
+
+	it('stays open after a drag with a mouse', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.drag(-80, 5, { pointerType: 'mouse' })
+		expect(wall.photo()).toBe('B')
+		wall.drag(2, 1, { pointerType: 'mouse' })
+		expect(wall.photo()).toBe('closed')
+	})
+
+	it('stays open on a tap while pinched in, but Close still works', () => {
+		const wall = runWall({ scale: 2 })
+		wall.open('B')
+		wall.tap()
+		expect(wall.photo()).toBe('B')
+		wall.pressClose()
+		expect(wall.photo()).toBe('closed')
+	})
+
+	it('scrolls the wall on closing only if the photo has changed', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.key('Escape')
+		expect(wall.scrolledTo()).toBe('')
+		wall.open('B')
+		wall.next()
+		wall.key('Escape')
+		expect(wall.scrolledTo()).toBe('C')
 	})
 
 	it('goes through the photos in order and round, both ways', () => {
@@ -242,6 +289,6 @@ describe('enlarged photos', () => {
 		const wall = runWall(page)
 		wall.open('B')
 		wall.drag(dx, dy, options)
-		expect(['B', 'closed']).toContain(wall.photo())
+		expect(wall.photo()).toBe('B')
 	})
 })

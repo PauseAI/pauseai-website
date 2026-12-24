@@ -26,8 +26,16 @@ export class Fake {
 		;(this.listeners[type] ??= []).push(listener)
 	}
 	fire(type: string, event: object = {}) {
-		const all = { type, target: this, preventDefault() {}, stopPropagation() {}, ...event }
-		for (const listener of this.listeners[type] ?? []) listener(all)
+		let stopped = false
+		const all = {
+			type,
+			target: this,
+			preventDefault() {},
+			stopPropagation() {},
+			stopImmediatePropagation: () => (stopped = true),
+			...event
+		}
+		for (const listener of this.listeners[type] ?? []) if (!stopped) listener(all)
 	}
 	setAttribute(name: string, value: string) {
 		this.attributes[name] = value

@@ -1242,7 +1242,7 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
   var im=lb.querySelector('img'),cp=lb.querySelector('p'),xb=lb.querySelector('.wlb-x'),pv=lb.querySelector('.wlb-prev'),nx=lb.querySelector('.wlb-next'),nav=lb.querySelector('.wlb-nav'),cnt=lb.querySelector('.wlb-nav span');
   im.addEventListener('load',function(){im.style.background=''});
   // the figure whose photo is enlarged; the only record of where stepping goes on from
-  var at=null,ahead=[];
+  var at=null,opened=null,openedAt=0,ahead=[];
   // how many photos the wall shows depends on the width of the window
   function shown(){return figs.filter(function(f){return f.offsetWidth>0||f===at})}
   function beside(d){var l=shown();return l[(l.indexOf(at)+d+l.length)%l.length]}
@@ -1255,10 +1255,10 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
     cp.textContent=f.getAttribute('title')||'';tally();
     ahead=saving()?[]:[1,-1].map(function(d){var a=new Image();a.src=beside(d).querySelector('img').src;return a})}
   function step(d){show(beside(d))}
-  function open(f){swiped=false;show(f);lb.hidden=false;root.classList.add('wlb-open');xb.focus()}
+  function open(f){moved=false;opened=f;openedAt=performance.now();show(f);lb.hidden=false;root.classList.add('wlb-open');xb.focus()}
   function close(){lb.hidden=true;root.classList.remove('wlb-open');
     // the window may have become narrower meanwhile, and the wall no longer show this photo
-    var f=at.offsetWidth?at:figs.filter(function(g){return g.offsetWidth>0}).pop()||at;at=null;ahead=[];f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}
+    var f=at.offsetWidth?at:figs.filter(function(g){return g.offsetWidth>0}).pop()||at;at=null;ahead=[];f.focus({preventScroll:true});if(f!==opened)f.scrollIntoView({block:'nearest'})}
   figs.forEach(function(f){f.setAttribute('tabindex','0');f.setAttribute('role','button');f.setAttribute('aria-label','Enlarge photo: '+(f.getAttribute('title')||''));
     f.addEventListener('click',function(){open(f)});
     f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(f)}});
@@ -1279,27 +1279,32 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
     e.preventDefault();e.stopPropagation()},true);
 
   // swiping: sideways only, with one finger, not from the edge (which goes back a page on iPhones) or while pinched in
-  var EDGE=24,finger=null,swiped=false;
+  // `moved`: the pointer went more than 10px, so the click that may follow doesn't close the photo
+  var EDGE=24,finger=null,down=null,moved=false;
   function calm(){return window.matchMedia('(prefers-reduced-motion:reduce)').matches}
   function zoomed(){return !!window.visualViewport&&window.visualViewport.scale>1.05}
   function slide(el,from,to,fade){if(calm()||!el.animate)return null;return el.animate([{transform:'translateX('+from+'px)',opacity:fade?0:1},{transform:'translateX('+to+'px)',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})}
   function drop(){var x=finger&&finger.on?finger.dx:0;finger=null;im.style.transform='';return x}
   lb.addEventListener('pointerdown',function(e){
     if(!e.isPrimary){if(finger)slide(im,drop(),0);return}
-    swiped=false;finger=null;
+    moved=false;finger=null;down={x:e.clientX,y:e.clientY};
     if(e.pointerType==='mouse'||zoomed()||e.clientX<EDGE||e.clientX>window.innerWidth-EDGE||e.target.closest('button'))return;
     finger={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,on:false}});
-  lb.addEventListener('pointermove',function(e){if(!finger||e.pointerId!==finger.id)return;
+  lb.addEventListener('pointermove',function(e){if(down&&e.isPrimary&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)moved=true;
+    if(!finger||e.pointerId!==finger.id)return;
     var dx=e.clientX-finger.x,dy=e.clientY-finger.y;
-    if(!finger.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.5){finger=null;return}finger.on=swiped=true}
+    if(!finger.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.5){finger=null;return}finger.on=moved=true}
     finger.dx=dx;im.style.transform='translateX('+dx+'px)'});
-  lb.addEventListener('pointerup',function(e){if(!finger||e.pointerId!==finger.id||!finger.on){finger=null;return}
+  lb.addEventListener('pointerup',function(e){down=null;if(!finger||e.pointerId!==finger.id||!finger.on){finger=null;return}
     var quick=Math.abs(finger.dx)/Math.max(1,e.timeStamp-finger.t)>.4,dx=drop();
     if(Math.abs(dx)<(quick?20:60)){slide(im,dx,0);return}
     var d=dx<0?1:-1;step(d);slide(im,d*Math.min(160,window.innerWidth/3),0,true)});
-  lb.addEventListener('pointercancel',function(){if(finger)slide(im,drop(),0)});
+  lb.addEventListener('pointercancel',function(){down=null;if(finger)slide(im,drop(),0)});
   if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){lb.classList.toggle('pinched',zoomed())});
-  lb.addEventListener('click',function(){if(swiped){swiped=false;return}close()});
+  // a double click's second click lands here, on whatever is now under the pointer
+  lb.addEventListener('click',function(e){if(e.detail&&performance.now()-openedAt<400)e.stopImmediatePropagation()},true);
+  // zoomed in, people tap to look around: only the close button closes
+  lb.addEventListener('click',function(){if(moved){moved=false;return}if(!zoomed())close()});
 })();
 </script>
 <style>
@@ -1316,6 +1321,7 @@ html.wlb-open{overflow:hidden}
 .wlb-nav{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:28px;color:#fff;font:600 14px/1 Inter,sans-serif}
 .wlb-nav span{min-width:64px;text-align:center}
 .wlb-nav button{width:44px;height:44px;border-radius:50%;border:2px solid #ff9416;background:#141414;color:#ff9416;font:700 26px/1 Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;touch-action:manipulation}
+.wlb-nav button{position:relative}.wlb-nav button::after{content:"";position:absolute;inset:-14px}
 .wlb-nav button:hover,.wlb-nav button:focus-visible{background:#ff9416;color:#141414}
 @media(hover:none){.wlb-nav button:hover:not(:focus-visible){background:#141414;color:#ff9416}}
 @media(min-width:761px),(max-height:480px){
