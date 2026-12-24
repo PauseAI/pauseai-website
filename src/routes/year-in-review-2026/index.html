@@ -1250,7 +1250,7 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
   function saving(){var c=navigator.connection;return !!(c&&c.saveData)||window.matchMedia('(prefers-reduced-data:reduce)').matches}
   function show(f){at=f;var i=f.querySelector('img');
     // the old photo goes at once; until the new one has loaded, its small version from the wall stands in
-    im.removeAttribute('src');im.style.aspectRatio=i.naturalWidth?i.naturalWidth+'/'+i.naturalHeight:'1';
+    im.removeAttribute('src');var ratio=i.naturalWidth?i.naturalWidth/i.naturalHeight:1;im.style.aspectRatio=ratio;im.style.setProperty('--ratio',ratio);
     im.style.background=i.naturalWidth?'#333 center/cover url("'+i.currentSrc+'")':'#333';im.alt=i.alt;im.src=i.src;
     cp.textContent=f.getAttribute('title')||'';tally();
     ahead=saving()?[]:[1,-1].map(function(d){var a=new Image();a.src=beside(d).querySelector('img').src;return a})}
@@ -1260,7 +1260,7 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
     // the window may have become narrower meanwhile, and the wall no longer show this photo
     var f=at.offsetWidth?at:figs.filter(function(g){return g.offsetWidth>0}).pop()||at;at=null;ahead=[];f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}
   figs.forEach(function(f){f.setAttribute('tabindex','0');f.setAttribute('role','button');f.setAttribute('aria-label','Enlarge photo: '+(f.getAttribute('title')||''));
-    f.addEventListener('click',function(e){if(e.detail&&window.matchMedia('(hover:hover)').matches)return;open(f)});
+    f.addEventListener('click',function(){open(f)});
     f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(f)}});
   });
   pv.addEventListener('click',function(){step(-1)});
@@ -1305,13 +1305,14 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
 <style>
 .wlb{position:fixed;inset:0;z-index:10000;background:rgba(10,10,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;animation:tlin .2s ease}
 .wlb[hidden]{display:none}
-.wlb img{max-width:min(92vw,560px);max-height:70vh;width:100%;height:auto;object-fit:contain;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.wlb img{width:min(92vw,560px,calc(70vh*var(--ratio,1)));max-width:none;height:auto;object-fit:contain;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .wlb p{margin:14px 0 0;color:#fff;font:600 15px/1.4 Inter,sans-serif;text-align:center;max-width:560px}
 .wlb-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#ff9416;color:#141414;font:700 24px/1 Inter,sans-serif;cursor:pointer}
 html.wlb-open{overflow:hidden}
 /* previous and next: in a row at the foot on phones, beside the photo where there is room. They never move, so quick taps land */
 .wlb{touch-action:pan-y pinch-zoom;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}.wlb.pinched{touch-action:auto}
 .wlb img{user-select:none;-webkit-user-select:none}
+@media(hover:hover){.wall figure{cursor:zoom-in}}
 .wlb-nav{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:28px;color:#fff;font:600 14px/1 Inter,sans-serif}
 .wlb-nav span{min-width:64px;text-align:center}
 .wlb-nav button{width:44px;height:44px;border-radius:50%;border:2px solid #ff9416;background:#141414;color:#ff9416;font:700 26px/1 Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;touch-action:manipulation}

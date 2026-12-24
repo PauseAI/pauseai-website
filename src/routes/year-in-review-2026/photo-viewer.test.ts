@@ -63,7 +63,8 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		}
 	}
 	const window = Object.assign(new Fake(), {
-		matchMedia: () => ({ matches: false }),
+		// A computer with a mouse.
+		matchMedia: (query: string) => ({ matches: query.includes('hover:hover') }),
 		innerWidth: 390,
 		visualViewport: Object.assign(new Fake(), { scale })
 	})
@@ -124,6 +125,12 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 }
 
 describe('enlarged photos', () => {
+	it('enlarges a photo on a click, with a mouse too', () => {
+		const wall = runWall()
+		wall.open('B')
+		expect(wall.photo()).toBe('B')
+	})
+
 	it('goes through the photos in order and round, both ways', () => {
 		const wall = runWall()
 		wall.open('D')
