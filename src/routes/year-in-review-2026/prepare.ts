@@ -1,6 +1,7 @@
 import escapeHtml from 'escape-html'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
-import { usePhotoSizes } from './photos'
+import { type Photo, usePhotoSizes } from './photos'
+import photosAhead from './photos-ahead.js?raw'
 import dmSerifLatin from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2'
 import dmSerifLatinExt from '@fontsource/dm-serif-display/files/dm-serif-display-latin-ext-400-normal.woff2'
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'
@@ -69,12 +70,12 @@ ${FONTS}
 }
 
 /**
- * Turns index.html, kept in the form its author supplies it, into the page we publish. `srcsets`: see usePhotoSizes.
+ * Turns index.html, kept in the form its author supplies it, into the page we publish. `photos`: see usePhotoSizes.
  */
-export function preparePage(supplied: string, srcsets: Record<string, string>) {
+export function preparePage(supplied: string, photos: Record<string, Photo>) {
 	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
 	return (
-		usePhotoSizes(supplied, srcsets)
+		usePhotoSizes(supplied, photos)
 			.replace(/<link\b[^>]*\brel="artifact-thumbnail"[^>]*>\n?/g, '')
 			.replace(/<meta\b[^>]*\bname="claude:[^>]*>\n?/g, '')
 			.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?/g, '')
@@ -86,5 +87,6 @@ export function preparePage(supplied: string, srcsets: Record<string, string>) {
 				`<a href="${AL_JAZEERA.href}">${AL_JAZEERA.text}</a>`
 			)
 			.replace('</head>', () => `${headTags(title)}</head>`)
+			.replace('</body>', () => `<script>\n${photosAhead}</script>\n</body>`)
 	)
 }

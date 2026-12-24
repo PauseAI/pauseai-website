@@ -7,10 +7,13 @@ import { AL_JAZEERA, DESCRIPTION, preparePage, SHARE_IMAGE } from './prepare'
 // These run on the real index.html, so they also check each new version of it.
 // Stand-ins for the resized photos, which take a while to make.
 const photos = Object.keys(import.meta.glob('./img/**/*'))
-const srcsets = Object.fromEntries(
-	photos.map((path) => [path, `/small/${path.slice(2)} 320w, /large/${path.slice(2)} 960w`])
+const resized = Object.fromEntries(
+	photos.map((path) => [
+		path,
+		{ srcset: `/small/${path.slice(2)} 320w, /large/${path.slice(2)} 960w`, w: 960, h: 640 }
+	])
 )
-const html = preparePage(supplied, srcsets)
+const html = preparePage(supplied, resized)
 const head = html.slice(0, html.indexOf('</head>'))
 
 describe('year in review 2026', () => {
