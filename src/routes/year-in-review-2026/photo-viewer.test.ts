@@ -24,7 +24,7 @@ class Photo extends Fake {
 }
 
 /** `shown`: how many of the photos the wall shows, as it shows fewer in narrow windows. */
-function runWall({ shown = PHOTOS.length, scale = 1 } = {}) {
+function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 	const focused: Fake[] = []
 	const focusable = <T extends Fake>(element: T) =>
 		Object.assign(element, { focus: () => focused.push(element) })
@@ -40,12 +40,14 @@ function runWall({ shown = PHOTOS.length, scale = 1 } = {}) {
 	const image = new Photo()
 	const caption = new Fake()
 	const count = new Fake()
+	const nav = new Fake()
 	const viewer = new Fake({
 		img: image,
 		p: caption,
 		'.wlb-x': closeButton,
 		'.wlb-prev': previous,
 		'.wlb-next': next,
+		'.wlb-nav': nav,
 		'.wlb-nav span': count
 	})
 	const document = Object.assign(new Fake({ '.wall': new Fake({ figure: figures }) }), {
@@ -65,9 +67,20 @@ function runWall({ shown = PHOTOS.length, scale = 1 } = {}) {
 		innerWidth: 390,
 		visualViewport: Object.assign(new Fake(), { scale })
 	})
-	runInNewContext(script, { window, document, Image })
+	const navigator = { connection: { saveData } }
+	runInNewContext(script, { window, document, navigator, Image })
+	/** A click on something in the viewer, which goes on to the viewer itself unless stopped. */
+	const click = (...path: Fake[]) => {
+		let stopped = false
+		for (const element of [...path, viewer])
+			if (!stopped) element.fire('click', { stopPropagation: () => (stopped = true) })
+	}
 	/** A finger or mouse going from x to x + dx, y to y + dy, then the click that browsers may still send. */
-	const drag = (dx: number, dy: number, { x = 200, pointerType = 'touch', ms = 300 } = {}) => {
+	const drag = (
+		dx: number,
+		dy: number,
+		{ x = 200, pointerType = 'touch', ms = 300, thenClick = true } = {}
+	) => {
 		const at = (part: number, timeStamp: number) => ({
 			pointerId: 1,
 			isPrimary: true,
@@ -79,12 +92,18 @@ function runWall({ shown = PHOTOS.length, scale = 1 } = {}) {
 		viewer.fire('pointerdown', at(0, 0))
 		for (const part of [0.25, 0.5, 0.75, 1]) viewer.fire('pointermove', at(part, ms * part))
 		viewer.fire('pointerup', at(1, ms))
-		viewer.fire('click')
+		if (thenClick) viewer.fire('click')
 	}
 	return {
 		open: (name: string) => figures[PHOTOS.indexOf(name)].fire('click', { detail: 1 }),
-		next: () => next.fire('click'),
-		previous: () => previous.fire('click'),
+		next: () => click(next, nav),
+		previous: () => click(previous, nav),
+		besideArrows: () => click(nav),
+		pressClose: () => click(closeButton),
+		narrowTo: (left: number) => {
+			figures.forEach((figure, i) => (figure.offsetWidth = i < left ? 90 : 0))
+			window.fire('resize')
+		},
 		key: (key: string) => {
 			const event = { key, preventDefault: vi.fn(), stopPropagation: vi.fn() }
 			document.fire('keydown', event)
@@ -134,6 +153,40 @@ describe('enlarged photos', () => {
 		const wall = runWall()
 		wall.open('A')
 		expect(wall.loadedAhead).toEqual(['/B.webp', '/E.webp'])
+	})
+
+	it('loads nothing ahead when the browser asks to save data', () => {
+		const wall = runWall({ saveData: true })
+		wall.open('A')
+		expect(wall.loadedAhead).toEqual([])
+	})
+
+	it('closes on the first press of Close after a swipe', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.drag(-120, 0, { thenClick: false })
+		wall.pressClose()
+		expect(wall.photo()).toBe('closed')
+	})
+
+	it('stays open on a tap just beside the arrows', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.besideArrows()
+		expect(wall.photo()).toBe('B')
+	})
+
+	it('copes with the wall showing fewer photos, as when a tablet is turned', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.narrowTo(3)
+		expect(wall.count()).toBe('2 of 3')
+		wall.key('Escape')
+		wall.narrowTo(5)
+		wall.open('E')
+		wall.narrowTo(3)
+		wall.key('Escape')
+		expect(wall.focused()).toBe(2)
 	})
 
 	it('takes the arrow keys and Escape only while a photo is enlarged', () => {
