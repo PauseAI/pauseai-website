@@ -1,8 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import supplied from './index.html?raw'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
-import { AL_JAZEERA, DESCRIPTION, preparePage, SHARE_IMAGE } from './prepare'
+import {
+	AL_JAZEERA,
+	DESCRIPTION,
+	preparePage,
+	SHARE_IMAGE,
+	TITLE,
+	X_IMAGE,
+	X_TITLE
+} from './prepare'
 
 // These run on the real index.html, so they also check each new version of it.
 // Stand-ins for the resized photos, which take a while to make.
@@ -64,7 +72,9 @@ describe('year in review 2026', () => {
 		expect(flags.map((code) => `${code}.png`).sort()).toEqual(
 			readdirSync(`static${PATH}/img/flags`).sort()
 		)
-		expect(existsSync(`static${PATH}/${SHARE_IMAGE.file}`)).toBe(true)
+		expect(readdirSync(`static${PATH}`).sort()).toEqual(
+			['img', SHARE_IMAGE.file, X_IMAGE.file].sort()
+		)
 	})
 
 	it('shows resized photos, loading those below the first screen only when needed', () => {
@@ -85,14 +95,17 @@ describe('year in review 2026', () => {
 
 	it('has link preview tags', () => {
 		const content = (name: string) =>
-			new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`).exec(head)?.[1]
+			new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`).exec(head)?.[1]
 		const url = 'https://pauseai.info/year-in-review-2026'
 		expect(head).toContain(`<link rel="canonical" href="${url}">`)
 		expect(content('og:url')).toBe(url)
-		expect(content('og:title')).toMatch(/PauseAI/)
-		expect(content('twitter:title')).toBe(content('og:title'))
+		expect(head.match(/<title>.*<\/title>/g)).toEqual([`<title>${TITLE}</title>`])
+		expect(content('og:title')).toBe(TITLE)
+		expect(content('twitter:title')).toBe(X_TITLE)
+		// The name the site's search shows. Without this it would be the heading, which doesn't say what the page is.
+		expect(head).toContain(`content="${TITLE}" data-pagefind-meta="title[content]"`)
 		expect(content('og:image')).toBe(`${url}/${SHARE_IMAGE.file}`)
-		expect(content('twitter:image')).toBe(`${url}/${SHARE_IMAGE.file}`)
+		expect(content('twitter:image')).toBe(`${url}/${X_IMAGE.file}`)
 		expect(content('description')).toBeTruthy()
 		expect(content('og:description')).toBe(content('description'))
 		expect(content('twitter:description')).toBe(content('description'))
@@ -100,15 +113,22 @@ describe('year in review 2026', () => {
 
 	it('describes the link preview image as it is', () => {
 		const content = (property: string) =>
-			new RegExp(`<meta (?:name|property)="${property}" content="([^"]*)">`).exec(head)?.[1]
+			new RegExp(`<meta (?:name|property)="${property}" content="([^"]*)"`).exec(head)?.[1]
 		expect(content('og:image:alt')).toBe(SHARE_IMAGE.alt)
-		expect(content('twitter:image:alt')).toBe(SHARE_IMAGE.alt)
-		// The real size, from the JPEG's frame header.
-		const file = readFileSync(`static${PATH}/${SHARE_IMAGE.file}`)
+		expect(content('twitter:image:alt')).toBe(X_IMAGE.alt)
+		expect(content('og:image:height')).toBe(String(SHARE_IMAGE.height))
+		expect(content('og:image:width')).toBe(String(SHARE_IMAGE.width))
+	})
+
+	it.each([SHARE_IMAGE, X_IMAGE])('has the stated size, under 300 KB: $file', (image) => {
+		const file = readFileSync(`static${PATH}/${image.file}`)
+		// From the JPEG's frame header.
 		let at = 2
 		while (file[at + 1] < 0xc0 || file[at + 1] > 0xc2) at += 2 + file.readUInt16BE(at + 2)
-		expect(content('og:image:height')).toBe(String(file.readUInt16BE(at + 5)))
-		expect(content('og:image:width')).toBe(String(file.readUInt16BE(at + 7)))
+		expect([file.readUInt16BE(at + 7), file.readUInt16BE(at + 5)]).toEqual([
+			image.width,
+			image.height
+		])
 		expect(file.length).toBeLessThan(300_000)
 	})
 
