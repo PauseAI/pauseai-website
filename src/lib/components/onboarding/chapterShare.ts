@@ -26,6 +26,7 @@ export type ChapterQuestion = { heading: string; body: string; yes: string; no: 
 // stored on each record, so it must be the one the chapter uses.
 const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	Germany: 'PauseAI Deutschland',
+	Portugal: 'PausaIA',
 	Sweden: 'PauseAI Sverige',
 	'United Kingdom': 'PauseAI UK'
 }
