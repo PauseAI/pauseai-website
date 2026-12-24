@@ -11,6 +11,8 @@ import {
 import { onboardingMessages, retiredChapterWordings } from './messages.js'
 
 const en = onboardingMessages.en
+// Locales shipped before the chapter wordings changed. A later locale has none to retire.
+const LOCALES_WITH_RETIRED_WORDINGS = ['en', 'de', 'fr', 'es', 'it']
 
 describe('chapterQuestion', () => {
 	it('names the chapter where the country has one', () => {
@@ -26,9 +28,10 @@ describe('chapterQuestion', () => {
 	})
 
 	it("uses a chapter's own name where it is not PauseAI <country>", () => {
-		const chapters = ['Germany', 'Sweden', 'United Kingdom']
+		const chapters = ['Germany', 'Portugal', 'Sweden', 'United Kingdom']
 		expect(chapterName('United Kingdom', chapters)).toBe('PauseAI UK')
 		expect(chapterName('Germany', chapters)).toBe('PauseAI Deutschland')
+		expect(chapterName('Portugal', chapters)).toBe('PausaIA')
 		expect(chapterName('Sweden', chapters)).toBe('PauseAI Sverige')
 	})
 
@@ -49,6 +52,7 @@ describe('chapterQuestion', () => {
 		}
 		expect(onboardingMessages.de.onboarding_chapter_no).toBe('Nein, nur PauseAI Global')
 		expect(onboardingMessages.it.onboarding_chapter_no).toBe('No, solo PauseAI Global')
+		expect(onboardingMessages.pt.onboarding_chapter_no).toBe('Não, só a PauseAI Global')
 	})
 
 	it('asks about a future chapter where the country has none', () => {
@@ -110,8 +114,10 @@ describe('possibleWordings', () => {
 			const question = chapterQuestion(msgs, 'chapter-site', 'United Kingdom', 'PauseAI UK')!
 			expect(offered, locale).toContain(chapterShareWording(question, 'yes'))
 			const retiredForLocale = retiredChapterWordings[locale]?.['chapter-site'] ?? []
-			// Every locale shipped the earlier label, so each must keep one.
-			expect(retiredForLocale.length, locale).toBeGreaterThan(0)
+			// Every locale that shipped the earlier label must keep one.
+			if (LOCALES_WITH_RETIRED_WORDINGS.includes(locale)) {
+				expect(retiredForLocale.length, locale).toBeGreaterThan(0)
+			}
 			for (const retired of retiredForLocale) {
 				expect(offered, locale).toContain(
 					chapterShareWording({ ...retired('PauseAI UK'), no: question.no }, 'yes')
@@ -134,11 +140,13 @@ describe('possibleWordings', () => {
 		)
 	})
 
-	it('keeps an earlier /join and /subscribe wording in every locale, accepted with either answer', () => {
+	it('keeps an earlier /join and /subscribe wording in every locale that had one, accepted with either answer', () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			for (const form of ['join', 'subscribe'] as const) {
 				const retired = retiredChapterWordings[locale]?.[form] ?? []
-				expect(retired.length, `${locale} ${form}`).toBeGreaterThan(0)
+				if (LOCALES_WITH_RETIRED_WORDINGS.includes(locale)) {
+					expect(retired.length, `${locale} ${form}`).toBeGreaterThan(0)
+				}
 				for (const answer of ['yes', 'no'] as const) {
 					const offered = possibleWordings([form], 'United Kingdom', answer)
 					for (const wording of retired) {
