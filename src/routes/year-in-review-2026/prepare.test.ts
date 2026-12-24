@@ -64,7 +64,7 @@ describe('year in review 2026', () => {
 		expect(flags.map((code) => `${code}.png`).sort()).toEqual(
 			readdirSync(`static${PATH}/img/flags`).sort()
 		)
-		expect(existsSync(`static${PATH}/${SHARE_IMAGE}`)).toBe(true)
+		expect(existsSync(`static${PATH}/${SHARE_IMAGE.file}`)).toBe(true)
 	})
 
 	it('shows resized photos, loading those below the first screen only when needed', () => {
@@ -91,11 +91,25 @@ describe('year in review 2026', () => {
 		expect(content('og:url')).toBe(url)
 		expect(content('og:title')).toMatch(/PauseAI/)
 		expect(content('twitter:title')).toBe(content('og:title'))
-		expect(content('og:image')).toBe(`${url}/${SHARE_IMAGE}`)
-		expect(content('twitter:image')).toBe(`${url}/${SHARE_IMAGE}`)
+		expect(content('og:image')).toBe(`${url}/${SHARE_IMAGE.file}`)
+		expect(content('twitter:image')).toBe(`${url}/${SHARE_IMAGE.file}`)
 		expect(content('description')).toBeTruthy()
 		expect(content('og:description')).toBe(content('description'))
 		expect(content('twitter:description')).toBe(content('description'))
+	})
+
+	it('describes the link preview image as it is', () => {
+		const content = (property: string) =>
+			new RegExp(`<meta (?:name|property)="${property}" content="([^"]*)">`).exec(head)?.[1]
+		expect(content('og:image:alt')).toBe(SHARE_IMAGE.alt)
+		expect(content('twitter:image:alt')).toBe(SHARE_IMAGE.alt)
+		// The real size, from the JPEG's frame header.
+		const file = readFileSync(`static${PATH}/${SHARE_IMAGE.file}`)
+		let at = 2
+		while (file[at + 1] < 0xc0 || file[at + 1] > 0xc2) at += 2 + file.readUInt16BE(at + 2)
+		expect(content('og:image:height')).toBe(String(file.readUInt16BE(at + 5)))
+		expect(content('og:image:width')).toBe(String(file.readUInt16BE(at + 7)))
+		expect(file.length).toBeLessThan(300_000)
 	})
 
 	it("describes itself in the page's own words", () => {

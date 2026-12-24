@@ -11,10 +11,15 @@ import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-wght
 const ORIGIN = 'https://pauseai.info'
 
 /**
- * The link preview image, 1200 by 630, in static/year-in-review-2026/. This one is cropped from img/uk-hero.jpg;
- * to use the thumb.jpg supplied with the page, add that file and put its name here.
+ * The link preview image, in static/year-in-review-2026/. Apps keep an image by its address, so a new one needs a new
+ * name.
  */
-export const SHARE_IMAGE = 'share.jpg'
+export const SHARE_IMAGE = {
+	file: 'share-2026.jpg',
+	width: 1200,
+	height: 630,
+	alt: 'Marchers behind an orange PauseAI banner in London, above the words PauseAI, 2026 in review: A year of firsts'
+}
 
 /**
  * Where every "Al Jazeera" link on the page goes, whatever index.html says: their own post about the Tokyo march.
@@ -48,8 +53,9 @@ const FONTS = [
 
 function headTags(title: string) {
 	const url = ORIGIN + PATH
-	const image = `${url}/${SHARE_IMAGE}`
+	const image = `${url}/${SHARE_IMAGE.file}`
 	const description = escapeHtml(DESCRIPTION)
+	const imageAlt = escapeHtml(SHARE_IMAGE.alt)
 	return `<link rel="icon" href="/favicon.png">
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
@@ -59,10 +65,14 @@ function headTags(title: string) {
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
+<meta property="og:image:width" content="${SHARE_IMAGE.width}">
+<meta property="og:image:height" content="${SHARE_IMAGE.height}">
+<meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${imageAlt}">
 <style>
 ${FONTS}
 </style>
