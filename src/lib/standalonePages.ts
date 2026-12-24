@@ -15,10 +15,10 @@ export function isStandalonePage(pathname: string): boolean {
 export function reloadStandaloneLinks(event: Event) {
 	for (const element of event.composedPath()) {
 		if (!('href' in element) || !('setAttribute' in element)) continue
-		const { href } = element as HTMLAnchorElement
-		const url = typeof href === 'string' && URL.canParse(href) ? new URL(href) : null
-		if (url && url.origin === location.origin && isStandalonePage(url.pathname))
-			(element as HTMLAnchorElement).setAttribute('data-sveltekit-reload', '')
+		const link = element as HTMLAnchorElement
+		// Read off the link itself, as Safari before 17 has no URL.canParse, and this runs on every click on the site.
+		if (link.origin === location.origin && isStandalonePage(link.pathname))
+			link.setAttribute('data-sveltekit-reload', '')
 		return
 	}
 }

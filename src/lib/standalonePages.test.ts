@@ -17,8 +17,10 @@ it('marks only links to standalone pages on this site for a full load', () => {
 	vi.stubGlobal('location', { origin: 'https://pauseai.info' })
 	const click = (href: string) => {
 		const setAttribute = vi.fn()
+		// As browsers give them: empty for a link without an address.
+		const { origin, pathname } = href ? new URL(href) : { origin: '', pathname: '' }
 		// As from a link in a web component, such as the search results: text, link, shadow root, document.
-		const path = [{}, { href, setAttribute }, {}, {}]
+		const path = [{}, { href, origin, pathname, setAttribute }, {}, {}]
 		reloadStandaloneLinks({ composedPath: () => path } as unknown as Event)
 		return setAttribute.mock.calls
 	}

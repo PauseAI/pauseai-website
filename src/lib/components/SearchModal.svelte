@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { beforeNavigate, onNavigate } from '$app/navigation'
+	import { onNavigate } from '$app/navigation'
 	import type { PagefindModal, PagefindSearchResult } from '@pagefind/component-ui'
 	import { onMount } from 'svelte'
-	import { isStandalonePage } from '$lib/standalonePages'
 	import { searchOpen } from '$lib/stores/searchModal'
 
 	interface Props {
@@ -122,11 +121,13 @@
 		}
 	}
 	onNavigate(close)
-	// These load as a new document, without onNavigate. Left open, the modal could still be there on Back.
-	beforeNavigate(({ to }) => {
-		if (to && isStandalonePage(to.url.pathname)) close()
-	})
+	const closeIfRestored = (event: PageTransitionEvent) => {
+		if (event.persisted) close()
+	}
 </script>
+
+<!-- After a result that loads as a new document, Back can restore this page as it was left, with the modal open. -->
+<svelte:window onpageshow={closeIfRestored} />
 
 {#if ready}
 	<pagefind-modal bind:this={modalEl} reset-on-close data-pf-theme={theme}></pagefind-modal>
