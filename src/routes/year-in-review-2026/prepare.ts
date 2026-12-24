@@ -15,6 +15,15 @@ const ORIGIN = 'https://pauseai.info'
  */
 export const SHARE_IMAGE = 'share.jpg'
 
+/**
+ * Where every "Al Jazeera" link on the page goes, whatever index.html says: their own post about the Tokyo march.
+ * A link to a version with subtitles needs their permission first.
+ */
+export const AL_JAZEERA = {
+	href: 'https://www.instagram.com/reel/DgnIeHxCsug/',
+	text: 'Al Jazeera (in Arabic)'
+}
+
 /** Word for word from the page's opening paragraph; prepare.test.ts fails if a new version changes it. */
 export const DESCRIPTION =
 	"Our first groups in Asia. France's first march. The biggest AI safety protest ever. 15 new country groups, and politicians listening from Bucharest to Canberra."
@@ -72,6 +81,10 @@ export function preparePage(supplied: string, srcsets: Record<string, string>) {
 			// Relative paths would resolve against the site root, as the page's URL has no trailing slash.
 			// Also matches paths built in the page's scripts. A <base> tag would break its SVG url(#…) references.
 			.replace(/(["'])(?=img\/)/g, `$1${PATH}/`)
+			.replace(
+				/<a\b[^>]*>Al Jazeera\b[^<]*<\/a>/g,
+				`<a href="${AL_JAZEERA.href}">${AL_JAZEERA.text}</a>`
+			)
 			.replace('</head>', () => `${headTags(title)}</head>`)
 	)
 }

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import supplied from './index.html?raw'
 import { YEAR_IN_REVIEW_PATH as PATH } from '$lib/standalonePages'
-import { DESCRIPTION, preparePage, SHARE_IMAGE } from './prepare'
+import { AL_JAZEERA, DESCRIPTION, preparePage, SHARE_IMAGE } from './prepare'
 
 // These run on the real index.html, so they also check each new version of it.
 // Stand-ins for the resized photos, which take a while to make.
@@ -18,8 +18,11 @@ describe('year in review 2026', () => {
 		expect(html).not.toMatch(/googleapis|gstatic/)
 	})
 
-	it("links to PauseAI's own copy of the Al Jazeera video", () => {
-		expect(supplied).not.toContain('1YDEb')
+	it('links to Al Jazeera in one agreed place, and to nothing on Google Drive', () => {
+		const links = html.match(/<a\b[^>]*>Al Jazeera[^<]*<\/a>/g) ?? []
+		expect(links.length).toBeGreaterThan(0)
+		expect(new Set(links)).toEqual(new Set([`<a href="${AL_JAZEERA.href}">${AL_JAZEERA.text}</a>`]))
+		expect(supplied + html).not.toContain('drive.google.com')
 	})
 
 	it('declares both fonts itself', () => {
