@@ -20,7 +20,7 @@
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
 	import { isEmbedPath } from '$lib/embed'
-	import { isStandalonePage } from '$lib/standalonePages'
+	import { isStandalonePage, reloadStandaloneLinks } from '$lib/standalonePages'
 	import '@fontsource/roboto-slab/400.css'
 	import '@fontsource/roboto-slab/500.css'
 	import '@fontsource/roboto-slab/700.css'
@@ -98,7 +98,12 @@
 	$effect(() => {
 		if (updated.current) document.body.dataset.sveltekitReload = ''
 	})
+	$effect(() => {
+		document.addEventListener('click', reloadStandaloneLinks, true)
+		return () => document.removeEventListener('click', reloadStandaloneLinks, true)
+	})
 	beforeNavigate(({ type, to, willUnload, cancel }) => {
+		// Links are full loads already (see above); this is for a goto.
 		if (to && !willUnload && isStandalonePage(to.url.pathname)) {
 			cancel()
 			location.href = to.url.href
