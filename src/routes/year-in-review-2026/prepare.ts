@@ -41,6 +41,11 @@ export const AL_JAZEERA = {
 	text: 'Al Jazeera (in Arabic)'
 }
 
+/** Replaces the title in index.html. With X_TITLE, the words match the share images. */
+export const TITLE = 'PauseAI 2026 in review: A year of firsts'
+/** Shorter, as X lays it over the picture. */
+export const X_TITLE = 'PauseAI 2026 in review'
+
 /** Word for word from the page's opening paragraph; prepare.test.ts fails if a new version changes it. */
 export const DESCRIPTION =
 	"Our first groups in Asia. France's first march. The biggest AI safety protest ever. 15 new country groups, and politicians listening from Bucharest to Canberra."
@@ -62,15 +67,16 @@ const FONTS = [
 	fontFace('Inter', '400 700', interLatin, LATIN)
 ].join('\n')
 
-function headTags(title: string) {
+function headTags() {
 	const url = ORIGIN + PATH
+	const title = escapeHtml(TITLE)
 	const description = escapeHtml(DESCRIPTION)
 	return `<link rel="icon" href="/favicon.png">
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PauseAI">
-<meta property="og:title" content="${title}">
+<meta property="og:title" content="${title}" data-pagefind-meta="title[content]">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${url}/${SHARE_IMAGE.file}">
@@ -78,7 +84,7 @@ function headTags(title: string) {
 <meta property="og:image:height" content="${SHARE_IMAGE.height}">
 <meta property="og:image:alt" content="${escapeHtml(SHARE_IMAGE.alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title}">
+<meta name="twitter:title" content="${escapeHtml(X_TITLE)}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${url}/${X_IMAGE.file}">
 <meta name="twitter:image:alt" content="${escapeHtml(X_IMAGE.alt)}">
@@ -101,7 +107,6 @@ const keepCreditsTogether = (html: string) =>
  * Turns index.html, kept in the form its author supplies it, into the page we publish. `photos`: see usePhotoSizes.
  */
 export function preparePage(supplied: string, photos: Record<string, Photo>) {
-	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
 	return (
 		keepCreditsTogether(usePhotoSizes(supplied, photos))
 			.replace(/<link\b[^>]*\brel="artifact-thumbnail"[^>]*>\n?/g, '')
@@ -114,7 +119,8 @@ export function preparePage(supplied: string, photos: Record<string, Photo>) {
 				/<a\b[^>]*>Al Jazeera\b[^<]*<\/a>/g,
 				`<a href="${AL_JAZEERA.href}">${AL_JAZEERA.text}</a>`
 			)
-			.replace('</head>', () => `${headTags(title)}</head>`)
+			.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(TITLE)}</title>`)
+			.replace('</head>', () => `${headTags()}</head>`)
 			.replace('</body>', () => `<script>\n${photosAhead}</script>\n</body>`)
 	)
 }
