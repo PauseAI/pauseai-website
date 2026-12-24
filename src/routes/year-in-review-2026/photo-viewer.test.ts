@@ -34,7 +34,7 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		const figure = focusable(
 			Object.assign(new Fake({ img: photo }), { offsetWidth: i < shown ? 90 : 0 })
 		)
-		figure.setAttribute('title', `Caption ${name}`)
+		figure.setAttribute('data-title', `Caption ${name}`)
 		Object.assign(figure, { scrollIntoView: () => scrolled.push(figure) })
 		return figure
 	})

@@ -152,6 +152,13 @@ describe('year in review 2026', () => {
 		expect(preparePage(long, {})).toContain(long)
 	})
 
+	it('shows no browser tooltips over the wall photos or the map', () => {
+		expect(supplied).not.toMatch(/<figure\b[^>]* title=/)
+		expect(supplied.match(/<figure\b[^>]* data-title="[^"]+"/g)?.length).toBeGreaterThan(0)
+		// A title straight inside the map would show over all of it. The pins' own are taken out by the page's script.
+		expect(supplied).toMatch(/<svg class="gmap"[^>]* aria-label="[^"]+"[^>]*>(?!\s*<title)/)
+	})
+
 	it('leaves out the Reuters photo', () => {
 		// Mentions of Reuters' coverage stay.
 		expect(supplied).not.toMatch(/japan-reuters|(?:Photo|Image): Reuters/i)
