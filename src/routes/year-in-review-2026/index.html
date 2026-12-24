@@ -1235,25 +1235,100 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
 <style>.mnext{text-align:center;margin:26px auto 0!important;max-width:none!important;font:400 clamp(26px,2.8vw,36px)/1.1 'DM Serif Display',Georgia,serif;color:#fff}.mnext .pf{width:1.1em;height:1.1em}</style>
 <script>
 (function(){var wall=document.querySelector('.wall');if(!wall)return;
+  var figs=[].slice.call(wall.querySelectorAll('figure')), root=document.documentElement;
   var lb=document.createElement('div');lb.className='wlb';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Photo');
-  lb.innerHTML='<button type="button" class="wlb-x" aria-label="Close">&times;</button><img alt=""><p></p>';document.body.appendChild(lb);
-  var im=lb.querySelector('img');im.addEventListener('load',function(){im.style.background=''});var cp=lb.querySelector('p'),xb=lb.querySelector('button'),from=null;
-  function close(){lb.hidden=true;document.documentElement.classList.remove('wlb-open');if(from)from.focus({preventScroll:true})}
-  [].forEach.call(wall.querySelectorAll('figure'),function(f){f.setAttribute('tabindex','0');f.setAttribute('role','button');f.setAttribute('aria-label','Enlarge photo: '+(f.getAttribute('title')||''));
-    function open(){var i=f.querySelector('img');im.removeAttribute('src');im.style.aspectRatio=i.naturalWidth?i.naturalWidth+'/'+i.naturalHeight:'1';im.style.background='#333 center/cover url("'+i.currentSrc+'")';im.src=i.src;im.alt=i.alt;cp.textContent=f.getAttribute('title')||'';lb.hidden=false;document.documentElement.classList.add('wlb-open');from=f;xb.focus()}
-    f.addEventListener('click',function(e){if(e.detail&&window.matchMedia('(hover:hover)').matches)return;open()});
-    f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  lb.innerHTML='<button type="button" class="wlb-x" aria-label="Close">&times;</button><img alt="" draggable="false"><p aria-live="polite"></p><div class="wlb-nav" role="group" aria-label="More photos"><button type="button" class="wlb-prev" aria-label="Previous photo">&#8249;</button><span aria-live="polite"></span><button type="button" class="wlb-next" aria-label="Next photo">&#8250;</button></div>';
+  document.body.appendChild(lb);
+  var im=lb.querySelector('img'),cp=lb.querySelector('p'),xb=lb.querySelector('.wlb-x'),pv=lb.querySelector('.wlb-prev'),nx=lb.querySelector('.wlb-next'),nav=lb.querySelector('.wlb-nav'),cnt=lb.querySelector('.wlb-nav span');
+  im.addEventListener('load',function(){im.style.background=''});
+  // the figure whose photo is enlarged; the only record of where stepping goes on from
+  var at=null,opened=null,openedAt=0,ahead=[];
+  // how many photos the wall shows depends on the width of the window
+  function shown(){return figs.filter(function(f){return f.offsetWidth>0||f===at})}
+  function beside(d){var l=shown();return l[(l.indexOf(at)+d+l.length)%l.length]}
+  function tally(){var l=shown();cnt.textContent=(l.indexOf(at)+1)+' of '+l.length}
+  function saving(){var c=navigator.connection;return !!(c&&c.saveData)||window.matchMedia('(prefers-reduced-data:reduce)').matches}
+  function show(f){at=f;var i=f.querySelector('img');
+    // the old photo goes at once; until the new one has loaded, its small version from the wall stands in
+    im.removeAttribute('src');var ratio=i.naturalWidth?i.naturalWidth/i.naturalHeight:1;im.style.aspectRatio=ratio;im.style.setProperty('--ratio',ratio);
+    im.style.background=i.naturalWidth?'#333 center/cover url("'+i.currentSrc+'")':'#333';im.alt=i.alt;im.src=i.src;
+    cp.textContent=f.getAttribute('title')||'';tally();
+    ahead=saving()?[]:[1,-1].map(function(d){var a=new Image();a.src=beside(d).querySelector('img').src;return a})}
+  function step(d){show(beside(d))}
+  function open(f){moved=false;opened=f;openedAt=performance.now();show(f);lb.hidden=false;root.classList.add('wlb-open');xb.focus()}
+  function close(){lb.hidden=true;root.classList.remove('wlb-open');
+    // the window may have become narrower meanwhile, and the wall no longer show this photo
+    var f=at.offsetWidth?at:figs.filter(function(g){return g.offsetWidth>0}).pop()||at;at=null;ahead=[];f.focus({preventScroll:true});if(f!==opened)f.scrollIntoView({block:'nearest'})}
+  figs.forEach(function(f){f.setAttribute('tabindex','0');f.setAttribute('role','button');f.setAttribute('aria-label','Enlarge photo: '+(f.getAttribute('title')||''));
+    f.addEventListener('click',function(){open(f)});
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(f)}});
   });
-  lb.addEventListener('click',close);document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();xb.focus()}});
+  pv.addEventListener('click',function(){step(-1)});
+  nx.addEventListener('click',function(){step(1)});
+  // a tap just beside the arrows doesn't close the photo
+  nav.addEventListener('click',function(e){e.stopPropagation()});
+  xb.addEventListener('click',function(e){e.stopPropagation();close()});
+  window.addEventListener('resize',function(){if(at)tally()});
+  // while a photo is enlarged these keys are its own: caught first, so the map and the timeline don't get them
+  document.addEventListener('keydown',function(e){if(lb.hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowRight')step(1);
+    else if(e.key==='ArrowLeft')step(-1);
+    else if(e.key==='Tab'){var b=[xb,pv,nx],k=b.indexOf(document.activeElement);if(k<0)k=e.shiftKey?0:2;b[(k+(e.shiftKey?2:1))%3].focus()}
+    else return;
+    e.preventDefault();e.stopPropagation()},true);
+
+  // swiping: sideways only, with one finger, not from the edge (which goes back a page on iPhones) or while pinched in
+  // `moved`: the pointer went more than 10px, so the click that may follow doesn't close the photo
+  var EDGE=24,finger=null,down=null,moved=false;
+  function calm(){return window.matchMedia('(prefers-reduced-motion:reduce)').matches}
+  function zoomed(){return !!window.visualViewport&&window.visualViewport.scale>1.05}
+  function slide(el,from,to,fade){if(calm()||!el.animate)return null;return el.animate([{transform:'translateX('+from+'px)',opacity:fade?0:1},{transform:'translateX('+to+'px)',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  function drop(){var x=finger&&finger.on?finger.dx:0;finger=null;im.style.transform='';return x}
+  lb.addEventListener('pointerdown',function(e){
+    if(!e.isPrimary){if(finger)slide(im,drop(),0);return}
+    moved=false;finger=null;down={x:e.clientX,y:e.clientY};
+    if(e.pointerType==='mouse'||zoomed()||e.clientX<EDGE||e.clientX>window.innerWidth-EDGE||e.target.closest('button'))return;
+    finger={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,on:false}});
+  lb.addEventListener('pointermove',function(e){if(down&&e.isPrimary&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)moved=true;
+    if(!finger||e.pointerId!==finger.id)return;
+    var dx=e.clientX-finger.x,dy=e.clientY-finger.y;
+    if(!finger.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.5){finger=null;return}finger.on=moved=true}
+    finger.dx=dx;im.style.transform='translateX('+dx+'px)'});
+  lb.addEventListener('pointerup',function(e){down=null;if(!finger||e.pointerId!==finger.id||!finger.on){finger=null;return}
+    var quick=Math.abs(finger.dx)/Math.max(1,e.timeStamp-finger.t)>.4,dx=drop();
+    if(Math.abs(dx)<(quick?20:60)){slide(im,dx,0);return}
+    var d=dx<0?1:-1;step(d);slide(im,d*Math.min(160,window.innerWidth/3),0,true)});
+  lb.addEventListener('pointercancel',function(){down=null;if(finger)slide(im,drop(),0)});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){lb.classList.toggle('pinched',zoomed())});
+  // a double click's second click lands here, on whatever is now under the pointer
+  lb.addEventListener('click',function(e){if(e.detail&&performance.now()-openedAt<400)e.stopImmediatePropagation()},true);
+  // zoomed in, people tap to look around: only the close button closes
+  lb.addEventListener('click',function(){if(moved){moved=false;return}if(!zoomed())close()});
 })();
 </script>
 <style>
 .wlb{position:fixed;inset:0;z-index:10000;background:rgba(10,10,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;animation:tlin .2s ease}
 .wlb[hidden]{display:none}
-.wlb img{max-width:min(92vw,560px);max-height:70vh;width:100%;height:auto;object-fit:contain;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.wlb img{width:min(92vw,560px,calc(70vh*var(--ratio,1)));max-width:none;height:auto;object-fit:contain;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .wlb p{margin:14px 0 0;color:#fff;font:600 15px/1.4 Inter,sans-serif;text-align:center;max-width:560px}
 .wlb-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#ff9416;color:#141414;font:700 24px/1 Inter,sans-serif;cursor:pointer}
 html.wlb-open{overflow:hidden}
+/* previous and next: in a row at the foot on phones, beside the photo where there is room. They never move, so quick taps land */
+.wlb{touch-action:pan-y pinch-zoom;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}.wlb.pinched{touch-action:auto}
+.wlb img{user-select:none;-webkit-user-select:none}
+@media(hover:hover){.wall figure{cursor:zoom-in}}
+.wlb-nav{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:28px;color:#fff;font:600 14px/1 Inter,sans-serif}
+.wlb-nav span{min-width:64px;text-align:center}
+.wlb-nav button{width:44px;height:44px;border-radius:50%;border:2px solid #ff9416;background:#141414;color:#ff9416;font:700 26px/1 Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;touch-action:manipulation}
+.wlb-nav button{position:relative}.wlb-nav button::after{content:"";position:absolute;inset:-14px}
+.wlb-nav button:hover,.wlb-nav button:focus-visible{background:#ff9416;color:#141414}
+@media(hover:none){.wlb-nav button:hover:not(:focus-visible){background:#141414;color:#ff9416}}
+@media(min-width:761px),(max-height:480px){
+ .wlb{padding-bottom:20px}
+ .wlb-nav{top:50%;bottom:auto;height:0;justify-content:space-between;padding:0 max(12px,calc(50% - 360px))}
+ .wlb-nav span{position:absolute;left:50%;top:0;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media(hover:none){.wall figure{cursor:pointer}.wall figure:active{transform:scale(.96)!important}}
 </style>
 <style>
