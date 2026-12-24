@@ -109,6 +109,15 @@ describe('year in review 2026', () => {
 		expect(supplied).not.toContain('Zolm')
 	})
 
+	it('keeps each photo credit on one line, unless it is very long', () => {
+		// In captions, and in the attributes that sliders and enlarged photos take theirs from.
+		expect(supplied.match(/\bPhoto: /g)?.length).toBeGreaterThan(0)
+		expect(html).not.toMatch(/\b(?:Photo|Image): [^<".]{1,40}[<".]/)
+		expect(html).toContain('London, 21 November. Photo:\u00a0PauseAI\u00a0UK</p>')
+		const long = `<small>Photo: ${'a long name '.repeat(5)}</small>`
+		expect(preparePage(long, {})).toContain(long)
+	})
+
 	it('leaves out the Reuters photo', () => {
 		// Mentions of Reuters' coverage stay.
 		expect(supplied).not.toMatch(/japan-reuters|(?:Photo|Image): Reuters/i)

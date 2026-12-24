@@ -70,12 +70,21 @@ ${FONTS}
 }
 
 /**
+ * Joins the words of a photo credit with non-breaking spaces, so a caption too long for one line breaks before "Photo:".
+ * Works for captions the page's scripts fill in as well. A credit over 40 characters may still wrap.
+ */
+const keepCreditsTogether = (html: string) =>
+	html.replace(/\b(?:Photo|Image): [^<".]{1,40}(?=[<".])/g, (credit) =>
+		credit.trimEnd().replaceAll(' ', '\u00a0')
+	)
+
+/**
  * Turns index.html, kept in the form its author supplies it, into the page we publish. `photos`: see usePhotoSizes.
  */
 export function preparePage(supplied: string, photos: Record<string, Photo>) {
 	const title = /<title>([^<]*)<\/title>/.exec(supplied)?.[1] ?? ''
 	return (
-		usePhotoSizes(supplied, photos)
+		keepCreditsTogether(usePhotoSizes(supplied, photos))
 			.replace(/<link\b[^>]*\brel="artifact-thumbnail"[^>]*>\n?/g, '')
 			.replace(/<meta\b[^>]*\bname="claude:[^>]*>\n?/g, '')
 			.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?/g, '')
