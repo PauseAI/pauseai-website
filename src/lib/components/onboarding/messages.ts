@@ -467,6 +467,61 @@ const chapterShareIt: ChapterShareMessages = {
 		'Riceverai aggiornamenti sulle campagne globali e modi per aiutare.'
 }
 
+const chapterShareSv: ChapterShareMessages = {
+	onboarding_chapter_answer_needed: 'Svara på frågan om avdelningen ovan för att fortsätta.',
+	onboarding_chapter_loading: 'Hämtar frågan om avdelningen…',
+	onboarding_chapter_section_label: 'Din lokala avdelning',
+	onboarding_chapter_heading: (chapter) => `Dela dina uppgifter med ${chapter}?`,
+	onboarding_chapter_body: (chapter) =>
+		`Om du svarar ja använder organisatörerna i ${chapter} dina uppgifter för att samordna PauseAI:s lokala aktiviteter. ${chapter} kan vara en annan organisation än PauseAI Global. Du kan ändra dig när som helst genom att mejla ${PRIVACY_EMAIL}.`,
+	onboarding_chapter_subscribe_body: (chapter) =>
+		`Om du svarar ja använder organisatörerna i ${chapter} dina uppgifter för att samordna PauseAI:s lokala aktiviteter och mejla dig lokala nyheter. ${chapter} kan vara en annan organisation än PauseAI Global. Du kan ändra dig när som helst genom att mejla ${PRIVACY_EMAIL}.`,
+	onboarding_chapter_yes: (chapter) => `Ja, dela mina uppgifter med ${chapter}`,
+	onboarding_chapter_site_label: (chapter) => `Dela mina uppgifter med ${chapter}`,
+	onboarding_chapter_site_body: (chapter) =>
+		`Organisatörerna i ${chapter} använder dina uppgifter för att samordna PauseAI:s lokala aktiviteter. ${chapter} kan vara en annan organisation än PauseAI Global. Du kan ändra dig när som helst genom att mejla ${PRIVACY_EMAIL}.`,
+	onboarding_chapter_site_alternative: (chapter) =>
+		`<a target="_blank" rel="noopener noreferrer" href="/privacy">Integritetspolicy</a> · Vill du inte att ${chapter} ska se dina uppgifter? <a target="_blank" rel="noopener noreferrer" href="/join">Gå bara med i PauseAI Global</a>.`,
+	onboarding_chapter_site_consent_needed: 'Kryssa i rutan ovan för att fortsätta.',
+	onboarding_chapter_subscribe_heading: (chapter) => `Vill du också få nyheter från ${chapter}?`,
+	onboarding_chapter_subscribe_yes: (chapter) =>
+		`Ja, dela mina uppgifter med ${chapter} så att jag får lokala nyheter via mejl`,
+	onboarding_chapter_none_heading: (country) =>
+		`Dela dina uppgifter med en PauseAI-avdelning i ${country} när en startar?`,
+	onboarding_chapter_none_body: (country) =>
+		`Om du svarar ja och en avdelning startar i ${country} delar vi dina anmälningsuppgifter med den. Den kan vara en annan organisation än PauseAI Global. Du kan ändra dig när som helst genom att mejla ${PRIVACY_EMAIL}.`,
+	onboarding_chapter_none_yes: 'Ja, dela mina uppgifter med avdelningen när den startar',
+	onboarding_chapter_none_subscribe_heading: (country) =>
+		`Vill du få nyheter från en PauseAI-avdelning i ${country} när en startar?`,
+	onboarding_chapter_none_subscribe_yes:
+		'Ja, dela mina uppgifter med avdelningen när den startar, så att den kan mejla mig lokala nyheter',
+	onboarding_chapter_no: 'Nej, bara PauseAI Global',
+	onboarding_keep_informed_sub_shared: (chapter) =>
+		chapter
+			? `Nyheter om de globala kampanjerna, och nyheter och sätt att hjälpa till från ${chapter}.`
+			: 'Nyheter om de globala kampanjerna, och nyheter och sätt att hjälpa till från din avdelning när en startar.',
+	onboarding_keep_informed_sub_unanswered: (chapter) =>
+		`Nyheter om de globala kampanjerna, och nyheter och sätt att hjälpa till från ${chapter ?? 'din avdelning när en startar'} om du delar dina uppgifter med den.`,
+	onboarding_keep_informed_sub_not_shared:
+		'Nyheter om de globala kampanjerna och sätt att hjälpa till.',
+	onboarding_in_touch_shared: (chapter) =>
+		chapter
+			? `${chapter} mejlar dig om det.`
+			: 'PauseAI Global mejlar dig om det, och din avdelning gör det också när en startar.',
+	onboarding_in_touch_unanswered: 'Vi mejlar dig om det.',
+	onboarding_in_touch_not_shared: 'PauseAI Global mejlar dig om det.',
+	onboarding_chapter_nudge: (chapter) =>
+		chapter
+			? `Kryssa i Håll mig informerad för att få veta om evenemang och kampanjer från ${chapter} och PauseAI Global.`
+			: 'Kryssa i Håll mig informerad för att få veta om evenemang och kampanjer från PauseAI Global, och från din avdelning när en startar.',
+	onboarding_confirm_keep_informed_shared: (chapter) =>
+		chapter
+			? `Du får nyheter om de globala kampanjerna, och nyheter och sätt att hjälpa till från ${chapter}.`
+			: 'Du får nyheter om de globala kampanjerna, och nyheter och sätt att hjälpa till från din avdelning när en startar.',
+	onboarding_confirm_keep_informed_not_shared:
+		'Du får nyheter om de globala kampanjerna och sätt att hjälpa till.'
+}
+
 export interface OnboardingMessages extends ChapterShareMessages {
 	onboarding_page_title: string
 	onboarding_page_description: string
@@ -1757,4 +1812,221 @@ const it: OnboardingMessages = {
 	onboarding_error_unexpected: 'Si è verificato un errore imprevisto. Riprova.'
 }
 
-export const onboardingMessages: Record<string, OnboardingMessages> = { en, de, fr, es, it }
+const sv: OnboardingMessages = {
+	...chapterShareSv,
+	onboarding_page_title: 'Engagera dig',
+	onboarding_page_description:
+		'Hitta det sätt där du gör mest nytta för att pausa utvecklingen av övermänsklig AI.',
+	onboarding_browse_banner:
+		'Du tittar runt utan att anmäla dig. Lämna din e-postadress nedan så hör vi av oss när det finns nya sätt att hjälpa till.',
+	onboarding_field_full_name: 'Namn *',
+	onboarding_placeholder_full_name: 'För- och efternamn',
+	onboarding_field_email: 'E-post *',
+	onboarding_placeholder_email: 'E-post',
+	onboarding_field_country: 'Land där du bor *',
+	onboarding_placeholder_country: 'Välj land',
+	onboarding_field_city: 'Ort där du bor *',
+	onboarding_placeholder_city: 'Ort',
+	onboarding_us_note:
+		'PauseAI US är en separat organisation. Gå till <a target="_blank" rel="noopener noreferrer" href="https://peopleforapause.org/get-involved">People for a Pause</a> för att engagera dig där.',
+	onboarding_btn_continue: 'Fortsätt →',
+	onboarding_btn_browse: '👀 Jag vill bara göra något direkt',
+	onboarding_browse_helper:
+		'Hoppa direkt till saker du kan göra i dag, utan att lämna din e-postadress.',
+	onboarding_step2_heading: 'Vad vill du göra?',
+	onboarding_optins_heading: 'Vill du höra från oss?',
+	onboarding_email_critical_notice:
+		'Vi kan ibland skicka ett viktigt meddelande även om du inte väljer något av detta. Du kan avsluta alla utskick när som helst. Läs vår <a target="_blank" rel="noopener noreferrer" href="/privacy">integritetspolicy</a>.',
+	onboarding_intent_keep_informed_label: 'Håll mig informerad',
+	onboarding_intent_newsletter_label: 'Prenumerera på vårt Substack',
+	onboarding_intent_newsletter_sub: 'AI-nyheter ur PauseAI-teamets perspektiv.',
+	onboarding_intent_more_optional: 'Vill du göra mer? (valfritt)',
+	onboarding_intent_act_now_label: 'Jag vill bara göra något direkt',
+	onboarding_intent_act_now_sub: 'Visa vad jag kan göra i dag.',
+	onboarding_intent_volunteer_label: 'Jag vill vara volontär regelbundet',
+	onboarding_intent_volunteer_sub: 'Hjälp mig hitta en uppgift som passar.',
+	onboarding_intent_lead_label: 'Jag vill leda',
+	onboarding_intent_lead_sub: 'Jag är redo att organisera i mitt land eller min region.',
+	onboarding_gdpr_consent:
+		'Jag godkänner <a target="_blank" rel="noopener noreferrer" href="/privacy">integritetspolicyn</a>.&nbsp;*',
+	onboarding_btn_submit: 'Skicka →',
+	onboarding_btn_submitting: 'Skickar...',
+	onboarding_btn_back: '← Tillbaka',
+	onboarding_confirm_newsletter:
+		'Du prenumererar nu på vårt Substack: AI-nyheter ur PauseAI-teamets perspektiv, via mejl.',
+	onboarding_check_inbox_title: 'Kolla din inkorg',
+	onboarding_check_inbox_body:
+		'Vi har skickat ett mejl till dig. Klicka på länken i det för att bekräfta din adress. Hittar du det inte, titta i skräpposten.',
+	onboarding_confirm_b_sub: 'Här är några sätt att göra skillnad redan i dag.',
+	onboarding_confirm_volunteer_title: 'Välkommen till teamet.',
+	onboarding_confirm_volunteer_sub: 'Du står nu på volontärlistan. Vi hör av oss snart.',
+	onboarding_browse_header_title: 'Gör något direkt.',
+	onboarding_browse_header_sub:
+		'Här nedan finns saker du kan göra redan nu. Det bästa sättet att få veta om nya möjligheter är att anmäla dig nedan.',
+	onboarding_browse_keep_informed_title: 'Håll mig informerad',
+	onboarding_btn_sign_me_up: 'Anmäl mig →',
+	onboarding_btn_signing_up: 'Anmäler...',
+	onboarding_section_ways_to_help: 'Några sätt att hjälpa till i dag',
+	onboarding_next_step_title: '★ Rekommenderat nästa steg',
+	onboarding_next_step_p1:
+		'Kom på ett av våra välkomstmöten för nya medlemmar, eller en lokal träff, och lär känna PauseAI:s gemenskap: <a target="_blank" rel="noopener noreferrer" href="/events">se kommande evenemang</a> (på engelska).',
+	onboarding_next_step_p2:
+		'Vill du komma igång direkt? Titta på vår <a target="_blank" rel="noopener noreferrer" href="/action">lista över saker du kan göra</a> (på engelska).',
+	onboarding_footer_join_conversation: 'Var med i samtalet',
+	onboarding_footer_discord_btn: 'Gå med i PauseAI på Discord',
+	onboarding_footer_follow_us: 'Följ oss',
+	onboarding_step_about: 'Om dig',
+	onboarding_step_intent: 'Ditt val',
+	onboarding_step_volunteer_form: 'Volontärformulär',
+	onboarding_step_check_inbox: 'Kolla din inkorg',
+	onboarding_step_next_steps: 'Nästa steg',
+	onboarding_volunteer_title: 'Anmäl dig som volontär',
+	onboarding_volunteer_intro:
+		'Berätta lite om dig själv så att vi kan hitta en uppgift som passar dig.',
+	onboarding_field_zip: 'ZIP-kod',
+	onboarding_placeholder_zip: 't.ex. 02134',
+	onboarding_helper_zip: 'Din femsiffriga ZIP-kod används för att hitta din lokala grupp.',
+	onboarding_field_uk_postcode: 'Postnummer',
+	onboarding_placeholder_uk_postcode: 't.ex. SW1A 1AA',
+	onboarding_helper_uk_postcode:
+		'Ditt fullständiga postnummer. Vi använder det för att koppla dig till din parlamentsledamots valkrets och närmaste lokala grupp.',
+	onboarding_field_university: 'Universitet (valfritt)',
+	onboarding_placeholder_university: 'Sök på namn eller förkortning, t.ex. LSE',
+	onboarding_helper_university: 'Studerar du på ett universitet? Berätta vilket.',
+	onboarding_field_discord: 'Användarnamn på Discord',
+	onboarding_helper_discord:
+		'Om du inte har ett Discord-konto tycker vi att du ska <a target="_blank" rel="noopener noreferrer" href="https://discord.com/register">skapa ett här</a>.',
+	onboarding_field_phone: 'Telefonnummer',
+	onboarding_placeholder_dial_code: '+46',
+	onboarding_placeholder_phone: '70 000 00 00',
+	onboarding_field_languages: 'Vilka språk talar du? *',
+	onboarding_placeholder_languages: 'Välj språk',
+	onboarding_field_discovery: 'Hur fick du höra talas om PauseAI?',
+	onboarding_placeholder_discovery: 'Välj ett alternativ',
+	onboarding_field_motivations: 'Vad fick dig att vilja engagera dig?',
+	onboarding_field_skills: 'Kunskaper och intressen',
+	onboarding_field_hours: 'Hur mycket tid kan du lägga per vecka? *',
+	onboarding_placeholder_specify: 'Ange vad',
+	onboarding_agree_volunteer:
+		'Jag godkänner <a target="_blank" rel="noopener noreferrer" href="/volunteer-agreement">volontäravtalet</a>&nbsp;*',
+	onboarding_agree_conduct:
+		'Jag godkänner <a target="_blank" rel="noopener noreferrer" href="/code-of-conduct">uppförandekoden</a>&nbsp;*',
+	onboarding_become_paying_member:
+		'Jag vill bli betalande medlem. Öppna sidan för donationer när jag har skickat formuläret.',
+	onboarding_become_paying_member_disclaimer:
+		'Betaltjänsten (Stripe) öppnas i en ny flik när du skickar formuläret.',
+	onboarding_paying_member_heading: 'Vill du bli betalande medlem i PauseAI Global?',
+	onboarding_paying_member_description:
+		'Med en månadsavgift på 5 dollar stöttar du PauseAI Globals volontärer när de demonstrerar, lobbar och samordnar arbetet för en global paus i utvecklingen av artificiell generell intelligens. Vill du avsluta, mejla oss på <a href="mailto:unsubscribe@pauseai.info">unsubscribe@pauseai.info</a>.',
+	onboarding_paying_member_donate_notice:
+		'Du kan också ge ett större bidrag till PauseAI Global genom att <a target="_blank" rel="noopener noreferrer" href="https://pauseai.info/donate">donera här</a>.',
+	onboarding_lead_title: (role) => `${role}: volontäruppdrag`,
+	onboarding_lead_meta: 'Volontäruppdrag på deltid · 5–15 timmar i veckan',
+	onboarding_lead_intro:
+		'PauseAI Global söker ledare runt om i världen som vill driva lokala grupper och leda organiseringen där de bor. Det är ett volontäruppdrag på deltid, 5–15 timmar i veckan. Varje gruppledare planerar direkta aktioner, mobiliserar volontärer och samordnar med PauseAI:s globala team.',
+	onboarding_lead_has_chapter: (country) =>
+		`<strong>${country} har redan en PauseAI-avdelning</strong>, så i stället för att grunda en nationell grupp kan du leda en regional grupp eller en grupp i din stad inom den. Hitta din avdelning på <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>, eller ansök nedan så pratar vi om det.`,
+	onboarding_lead_check_chapter:
+		'<strong>Kontrollera först att ditt land inte redan har en avdelning:</strong> <a target="_blank" rel="noopener noreferrer" href="/communities">pauseai.info/communities</a>.',
+	onboarding_lead_what_you_do_title: 'Vad du gör',
+	onboarding_lead_do_1:
+		'Rekryterar och bygger upp din lokala grupp genom att välkomna nya volontärer och ordna evenemang tillsammans.',
+	onboarding_lead_do_2: 'Bygger relationer med lokala aktivistgrupper och journalister.',
+	onboarding_lead_do_3:
+		'Träffar PauseAI:s globala team varje månad för att utbyta idéer och hålla er samordnade med den globala strategin och kvartalets kampanjer.',
+	onboarding_lead_do_4:
+		'Berättar i sociala medier vad din avdelning gör och hjälper till att sprida evenemang.',
+	onboarding_lead_looking_for_title: 'Vad vi söker',
+	onboarding_lead_looking_1:
+		'Förmåga att planera och genomföra direkta aktioner, till exempel workshoppar och offentliga evenemang.',
+	onboarding_lead_looking_2:
+		'Mycket god kommunikationsförmåga, och lust och förmåga att nå många olika grupper.',
+	onboarding_lead_looking_3: 'Driv, och förmåga att arbeta både självständigt och i grupp.',
+	onboarding_lead_looking_4: 'Engagemang för AI-säkerhet och för PauseAI:s mål.',
+	onboarding_lead_looking_5: 'Du kommunicerar bekvämt på engelska',
+	onboarding_lead_looking_6: 'Du håller dig till ickevåld och lagliga metoder.',
+	onboarding_lead_nice_to_have_title: 'Meriterande',
+	onboarding_lead_nice_1: 'God organisationsförmåga och erfarenhet av gräsrotsaktivism.',
+	onboarding_lead_nice_2: 'Erfarenhet av lobbying och kontakter med beslutsfattare',
+	onboarding_lead_nice_3: 'Erfarenhet av media och av att skriva texter',
+	onboarding_lead_imperfect:
+		'Även om du inte uppfyller alla krav vill vi gärna höra från dig. Det viktigaste är ditt engagemang för AI-säkerhet och tron på att vi kan göra skillnad. Vi kan ge utbildning, material och en gemenskap att luta sig mot.',
+	onboarding_lead_support_title: 'Stöd du får',
+	onboarding_lead_support:
+		'Du blir en del av ett globalt nätverk av organisatörer som löser det här tillsammans. Vi träffas varje månad, delar material i våra chattkanaler och hjälper varandra när det kör ihop sig. Det är ett bra sätt att lära sig nytt, träffa eftertänksamma människor och vara med i en snabbt växande rörelse som arbetar med en av vår tids viktigaste frågor.',
+	onboarding_lead_next_steps_title: 'Nästa steg',
+	onboarding_lead_next_steps:
+		'Låter det som du? Fyll i ansökningsformuläret nedan. PauseAI Globals organisationsansvarige läser varje ansökan och hör av sig om nästa steg.',
+	onboarding_lead_apply_btn: 'Ansök om att bli ledare',
+	onboarding_discovery_pauseai_social: 'PauseAI:s sociala medier',
+	onboarding_discovery_other_social: 'Andra sociala medier',
+	onboarding_discovery_referral: 'Tips från vän eller familj',
+	onboarding_discovery_news: 'Nyhetsartikel',
+	onboarding_discovery_event: 'Evenemang eller föredrag',
+	onboarding_discovery_search: 'Sökning på nätet',
+	onboarding_discovery_other: 'Annat',
+	onboarding_motivation_ai_safety: 'AI-säkerhet',
+	onboarding_motivation_democratic_oversight: 'Behovet av demokratisk kontroll',
+	onboarding_motivation_ethical_tech: 'Etisk teknik',
+	onboarding_motivation_ai_governance: 'Styrning av AI',
+	onboarding_motivation_job_displacement: 'Jobb som försvinner',
+	onboarding_motivation_misinformation: 'Desinformation',
+	onboarding_motivation_deepfakes: 'Bedrägerier och trakasserier med deepfakes',
+	onboarding_motivation_power: 'Maktkoncentration',
+	onboarding_motivation_privacy: 'Förlorad integritet',
+	onboarding_motivation_environment: 'Miljöskador',
+	onboarding_motivation_addiction: 'Teknikberoende',
+	onboarding_motivation_weapons: 'Autonoma vapen',
+	onboarding_motivation_cyber: 'Cyberattacker',
+	onboarding_motivation_bioweapons: 'Biologiska vapen',
+	onboarding_motivation_other: 'Annat',
+	onboarding_skill_software: 'Mjukvaruutveckling',
+	onboarding_skill_video: 'Videoproduktion',
+	onboarding_skill_social_media: 'Sociala medier',
+	onboarding_skill_events: 'Ordna evenemang',
+	onboarding_skill_speaking: 'Tala inför publik',
+	onboarding_skill_writing: 'Skriva',
+	onboarding_skill_design: 'Grafisk design och bild',
+	onboarding_skill_research: 'Research',
+	onboarding_skill_comms: 'Kommunikation och PR',
+	onboarding_skill_fundraising: 'Insamling',
+	onboarding_skill_community: 'Organisering',
+	onboarding_skill_advocacy: 'Påverkansarbete och lobbying',
+	onboarding_skill_education: 'Utbildning och undervisning',
+	onboarding_skill_admin: 'Administration',
+	onboarding_skill_legal: 'Juridik',
+	onboarding_skill_other: 'Annat',
+	onboarding_hours_under_3: 'Mindre än 3 timmar',
+	onboarding_hours_3_6: '3–6 timmar',
+	onboarding_hours_6_10: '6–10 timmar',
+	onboarding_hours_10_20: '10–20 timmar',
+	onboarding_hours_20_plus: 'Mer än 20 timmar',
+	onboarding_action_ai_concerns_title: 'Berätta om din oro för AI',
+	onboarding_action_ai_concerns_sub: 'Dela din berättelse och låt din röst höras.',
+	onboarding_action_email_reps_title: 'Mejla dina folkvalda',
+	onboarding_action_email_reps_sub:
+		'Använd vårt mejlverktyg för ett färdigt utkast som du kan göra personligt och skicka.',
+	onboarding_action_lobby_title: 'Kontakta dina folkvalda',
+	onboarding_action_lobby_sub: 'Våra lobbytips visar vad du kan säga.',
+	onboarding_action_talk_title: 'Prata med någon i din närhet om AI-säkerhet',
+	onboarding_action_talk_sub:
+		'En vän, granne, kollega eller någon i familjen. Vår <a target="_blank" rel="noopener noreferrer" href="/counterarguments">guide till motargument</a> hjälper dig svara på svåra frågor och få andra att agera.',
+	onboarding_action_hub_title: 'Action Hub: hitta ett volontärprojekt',
+	onboarding_action_hub_sub:
+		'Bläddra bland volontärprojekt och gå med i ett som passar dina kunskaper och din tid.',
+	onboarding_action_uk_events_title: 'PauseAI UK:s evenemang: hitta ett nära dig',
+	onboarding_action_uk_events_sub:
+		'Se vad PauseAI UK har på gång, från lokala träffar till protester, och anmäl dig.',
+	onboarding_action_uk_email_mp_title: 'Mejla din parlamentsledamot: reglera AI-utvecklarna nu',
+	onboarding_action_uk_email_mp_sub:
+		'Använd PauseAI UK:s verktyg för att be din brittiska parlamentsledamot stödja brevet till premiärministern om att reglera AI-utvecklarna.',
+	onboarding_action_petitions_title: 'Skriv under uppropen',
+	onboarding_action_petitions_sub: 'Skriv ditt namn bredvid tusentals andra som kräver säkrare AI.',
+	onboarding_action_donate_title: 'Donera eller köp något i butiken',
+	onboarding_action_donate_sub:
+		'Ge en <a target="_blank" rel="noopener noreferrer" href="/donate">donation</a> eller köp något i vår <a target="_blank" rel="noopener noreferrer" href="https://pauseai-shop.fourthwall.com/">butik</a>.',
+	onboarding_error_generic: 'Något gick fel. Försök igen.',
+	onboarding_error_unexpected: 'Ett oväntat fel uppstod. Försök igen.'
+}
+
+export const onboardingMessages: Record<string, OnboardingMessages> = { en, de, fr, es, it, sv }
