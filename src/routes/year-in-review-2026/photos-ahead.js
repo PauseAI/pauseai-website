@@ -57,16 +57,20 @@
 		})
 	}
 
-	// Stepping goes through the country buttons in order, and round from the last to the first.
-	function loadNeighbours() {
-		var buttons = Array.from(document.querySelectorAll('.mchips [data-c]'))
-		var open = buttons.findIndex(function (button) {
-			return button.classList.contains('on')
+	/** @type {string | null} */
+	var lastOpen = null
+
+	/**
+	 * Loads the story that stepping would open next: it goes through the country buttons in order, round from the last to
+	 * the first, from the last story opened.
+	 * @param {number} step 1 for next, -1 for previous
+	 */
+	function loadNeighbour(step) {
+		var groups = Array.from(document.querySelectorAll('.mchips [data-c]')).map(function (button) {
+			return button.getAttribute('data-c')
 		})
-		;[open + 1, open < 0 ? -1 : open - 1].forEach(function (i) {
-			var button = buttons[(i + buttons.length) % buttons.length]
-			if (button) loadNow(storyOf(button.getAttribute('data-c')))
-		})
+		var from = lastOpen ? groups.indexOf(lastOpen) : step > 0 ? -1 : 0
+		loadNow(storyOf(groups[(from + step + groups.length) % groups.length]))
 	}
 
 	/** @param {Event} e */
@@ -74,7 +78,8 @@
 		if (!(e.target instanceof Element)) return
 		var group = e.target.closest('.mapwrap [data-c], .mchips [data-c]')
 		if (group) loadNow(storyOf(group.getAttribute('data-c')))
-		if (e.target.closest('.mbrowse')) loadNeighbours()
+		var step = e.target.closest('.mbrowse [data-s]')
+		if (step) loadNeighbour(Number(step.getAttribute('data-s')))
 		var moment = e.target.closest('.tlx button')
 		if (moment)
 			loadNow(cards[Array.from(document.querySelectorAll('.tlx li button')).indexOf(moment)])
@@ -82,16 +87,30 @@
 	;['pointerover', 'pointerdown', 'focusin'].forEach(function (type) {
 		document.addEventListener(type, onInterest, { passive: true })
 	})
-	// After the page's own handlers, which mark the open group.
-	;['click', 'keyup'].forEach(function (type) {
-		document.addEventListener(type, function () {
-			if (document.querySelector('.mchips .on')) loadNeighbours()
-		})
-	})
 
 	var connection = /** @type {{ connection?: { saveData?: boolean } }} */ (navigator).connection
-	if ((connection && connection.saveData) || matchMedia('(prefers-reduced-data: reduce)').matches)
-		return
+	var saveData =
+		!!(connection && connection.saveData) || matchMedia('(prefers-reduced-data: reduce)').matches
+
+	// Capturing, as the page stops some of these events from bubbling; and after its own handlers, which mark the group.
+	;['click', 'keyup'].forEach(function (type) {
+		document.addEventListener(
+			type,
+			function () {
+				setTimeout(function () {
+					var open = document.querySelector('.mchips .on')
+					if (!open) return
+					lastOpen = open.getAttribute('data-c')
+					if (saveData) return
+					loadNeighbour(1)
+					loadNeighbour(-1)
+				})
+			},
+			true
+		)
+	})
+
+	if (saveData) return
 	/** @param {Element[]} holders */
 	function photosOf(holders) {
 		var lists = holders.map(function (holder) {

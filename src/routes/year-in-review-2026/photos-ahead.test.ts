@@ -7,14 +7,18 @@ type Listener = (event: { target: unknown }) => void
 
 class FakeElement {
 	listeners: Record<string, Listener[]> = {}
-	addEventListener(type: string, listener: Listener) {
+	capturing = new Set<Listener>()
+	addEventListener(type: string, listener: Listener, options?: unknown) {
 		;(this.listeners[type] ??= []).push(listener)
+		if (options === true) this.capturing.add(listener)
 	}
 	removeEventListener(type: string, listener: Listener) {
 		this.listeners[type] = (this.listeners[type] ?? []).filter((l) => l !== listener)
 	}
-	fire(type: string, target: unknown = this) {
-		for (const listener of [...(this.listeners[type] ?? [])]) listener({ target })
+	/** `stopped`: only capturing listeners on the document see it. */
+	fire(type: string, target: unknown = this, stopped = false) {
+		for (const listener of [...(this.listeners[type] ?? [])])
+			if (!stopped || this.capturing.has(listener)) listener({ target })
 	}
 }
 
@@ -24,20 +28,19 @@ class Photo extends FakeElement {
 	naturalWidth = 0
 }
 
-/** A country button; hovering it counts as interest in that group's story. */
+/** A country button ('.mchips'), or previous or next ('.mbrowse'). `value` is its group, or 1 or -1. */
 class Button extends FakeElement {
 	constructor(
-		private group: string,
-		private isOpen = () => false
+		private value: string,
+		private parent = '.mchips'
 	) {
 		super()
 	}
-	classList = { contains: () => this.isOpen() }
 	getAttribute() {
-		return this.group
+		return this.value
 	}
 	closest(selector: string) {
-		return selector.includes('.mchips') ? this : null
+		return selector.includes(this.parent) ? this : null
 	}
 }
 
@@ -55,10 +58,14 @@ function runPage({ saveData = false } = {}) {
 		querySelectorAll: () => [photos[i]]
 	}))
 	let open: string | undefined
-	const buttons = GROUPS.map((group) => new Button(group, () => group === open))
+	const buttons = GROUPS.map((group) => new Button(group))
 	const document = Object.assign(new FakeElement(), {
 		querySelector: (selector: string) =>
-			selector === '#year' || (selector === '.mchips .on' && open) ? {} : null,
+			selector === '#year'
+				? {}
+				: selector === '.mchips .on' && open
+					? buttons[GROUPS.indexOf(open)]
+					: null,
 		querySelectorAll: (selector: string) =>
 			selector === '#mapstories article'
 				? stories
@@ -87,6 +94,7 @@ function runPage({ saveData = false } = {}) {
 		IntersectionObserver,
 		requestIdleCallback,
 		Element: FakeElement,
+		setTimeout: (callback: () => void) => callback(),
 		navigator: { connection: { saveData } },
 		matchMedia: () => ({ matches: false })
 	})
@@ -96,9 +104,11 @@ function runPage({ saveData = false } = {}) {
 		beIdle: () => whenIdle?.(),
 		reachTimeline: () => comeNear?.(),
 		hover: (group: string) => document.fire('pointerover', buttons[GROUPS.indexOf(group)]),
-		openStory: (group: string) => {
+		hoverStep: (step: 1 | -1) => document.fire('pointerover', new Button(String(step), '.mbrowse')),
+		/** Opens a story, or closes it, as a click that the page stops from bubbling. */
+		clickTo: (group?: string) => {
 			open = group
-			document.fire('click')
+			document.fire('click', undefined, true)
 		},
 		started: () => GROUPS.filter((_, i) => photos[i].loading === 'eager').join(''),
 		startedCards: () => cardPhotos.map((photo) => photo.loading === 'eager')
@@ -150,8 +160,19 @@ describe('photos ahead', () => {
 
 	it('loads the stories either side of the open one, round from the last to the first', () => {
 		const page = runPage()
-		page.openStory('A')
+		page.clickTo('A')
 		expect(page.started()).toBe('BH')
+	})
+
+	it('loads the story that stepping will open, from the last one opened even if it is closed', () => {
+		const first = runPage()
+		first.hoverStep(1)
+		expect(first.started()).toBe('A')
+		const page = runPage({ saveData: true })
+		page.clickTo('D')
+		page.clickTo(undefined)
+		page.hoverStep(1)
+		expect(page.started()).toBe('E')
 	})
 
 	it('loads only what someone points at when the browser asks to save data', () => {
@@ -162,6 +183,7 @@ describe('photos ahead', () => {
 		expect(page.started()).toBe('')
 		expect(page.startedCards()).toEqual([false, false, false])
 		page.hover('C')
+		page.clickTo('C')
 		expect(page.started()).toBe('C')
 	})
 
