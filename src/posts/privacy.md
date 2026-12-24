@@ -30,6 +30,8 @@ Under the GDPR, we must have a "legal basis" for using your data. Here is why we
 
 - **To Manage our Volunteer Network:** We use your information to organize our community, contact you via Airtable, and coordinate PauseAI events and activities.
   - _Legal basis:_ **Legitimate interest** (to successfully run our non-profit volunteer organization).
+- **To Put You in Touch with Your Chapter:** If you tell us you want to volunteer, or to lead or start a group, and your country has a PauseAI chapter, we pass your name, contact details and what you tell us to that chapter's organisers so they can contact you about it.
+  - _Legal basis:_ **Your consent**, because you asked us to. As this can reveal your political opinions, we also rely on our work as a not-for-profit with its own members and supporters (Article 9(2)(d) GDPR).
 - **To Send our Newsletter:** If you choose to subscribe to our newsletter, we will add your email to our [Substack list](https://pauseai.substack.com/).
   - _Legal basis:_ **Your explicit consent**.
 - **To Improve our Website:** If you accept cookies, we analyze website traffic with Google Analytics to make our site better.
