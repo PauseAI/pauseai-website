@@ -34,7 +34,7 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		const figure = focusable(
 			Object.assign(new Fake({ img: photo }), { offsetWidth: i < shown ? 90 : 0 })
 		)
-		figure.setAttribute('title', `Caption ${name}`)
+		figure.setAttribute('data-title', `Caption ${name}`)
 		Object.assign(figure, { scrollIntoView: () => scrolled.push(figure) })
 		return figure
 	})
@@ -52,10 +52,11 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		'.wlb-nav': nav,
 		'.wlb-nav span': count
 	})
+	const root = Object.assign(new Fake(), { clientWidth: 390 })
 	const document = Object.assign(new Fake({ '.wall': new Fake({ figure: figures }) }), {
 		createElement: () => viewer,
 		body: new Fake(),
-		documentElement: new Fake(),
+		documentElement: root,
 		activeElement: null as Fake | null
 	})
 	const loadedAhead: string[] = []
@@ -112,6 +113,10 @@ function runWall({ shown = PHOTOS.length, scale = 1, saveData = false } = {}) {
 		previous: () => click(previous, nav),
 		besideArrows: () => click(nav),
 		pressClose: () => click(closeButton),
+		turnPhone: () => {
+			root.clientWidth = 844
+			window.fire('resize')
+		},
 		narrowTo: (left: number) => {
 			figures.forEach((figure, i) => (figure.offsetWidth = i < left ? 90 : 0))
 			window.fire('resize')
@@ -176,6 +181,14 @@ describe('enlarged photos', () => {
 		wall.next()
 		wall.key('Escape')
 		expect(wall.scrolledTo()).toBe('C')
+	})
+
+	it('scrolls the wall back into view on closing after the phone was turned', () => {
+		const wall = runWall()
+		wall.open('B')
+		wall.turnPhone()
+		wall.key('Escape')
+		expect(wall.scrolledTo()).toBe('B')
 	})
 
 	it('goes through the photos in order and round, both ways', () => {
