@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { onNavigate } from '$app/navigation'
+	import { beforeNavigate, onNavigate } from '$app/navigation'
 	import type { PagefindModal, PagefindSearchResult } from '@pagefind/component-ui'
 	import { onMount } from 'svelte'
+	import { isStandalonePage } from '$lib/standalonePages'
 	import { searchOpen } from '$lib/stores/searchModal'
 
 	interface Props {
@@ -114,11 +115,16 @@
 		}
 	})
 
-	onNavigate(() => {
+	const close = () => {
 		if (modalEl) {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- Can't resolve PagefindModal
 			modalEl.close()
 		}
+	}
+	onNavigate(close)
+	// These load as a new document, without onNavigate. Left open, the modal could still be there on Back.
+	beforeNavigate(({ to }) => {
+		if (to && isStandalonePage(to.url.pathname)) close()
 	})
 </script>
 

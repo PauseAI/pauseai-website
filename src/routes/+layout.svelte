@@ -20,6 +20,7 @@
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
 	import { isEmbedPath } from '$lib/embed'
+	import { isStandalonePage } from '$lib/standalonePages'
 	import '@fontsource/roboto-slab/400.css'
 	import '@fontsource/roboto-slab/500.css'
 	import '@fontsource/roboto-slab/700.css'
@@ -97,7 +98,12 @@
 	$effect(() => {
 		if (updated.current) document.body.dataset.sveltekitReload = ''
 	})
-	beforeNavigate(({ type }) => {
+	beforeNavigate(({ type, to, willUnload, cancel }) => {
+		if (to && !willUnload && isStandalonePage(to.url.pathname)) {
+			cancel()
+			location.href = to.url.href
+			return
+		}
 		// The address bar already shows the target, so reload it: assigning a URL with a hash would only
 		// scroll. Not cancelled: SvelteKit undoes a cancelled popstate with history.go().
 		// Also after declining cookies on a page with unsaved input, to leave Google Tag Manager behind
