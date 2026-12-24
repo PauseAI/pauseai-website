@@ -53,6 +53,10 @@ class Fake {
 		return null
 	}
 	appendChild() {}
+	contains() {
+		return false
+	}
+	scrollBy() {}
 	insertBefore() {}
 	scrollIntoView() {}
 	focus() {}
@@ -88,6 +92,11 @@ function runMap({ phone }: { phone: boolean }) {
 	const pin = (group: string) => pins[GROUPS.indexOf(group)]
 	return {
 		story: () => (pop.hidden ? 'closed' : label.textContent.split(' ')[0]),
+		escape: () => {
+			const preventDefault = vi.fn()
+			document.fire('keydown', { key: 'Escape', preventDefault })
+			return preventDefault.mock.calls.length > 0
+		},
 		next: () => next.fire('click', { detail: 1 }),
 		previous: () => previous.fire('click', { detail: 1 }),
 		pressButton: (group: string) => buttons[GROUPS.indexOf(group)].fire('click', { detail: 1 }),
@@ -160,5 +169,14 @@ describe('previous and next in the map', () => {
 		expect(map.story()).toBe('closed')
 		map.next()
 		expect(map.story()).toBe('C')
+	})
+
+	it('takes Escape for itself only when it closes a story, so an open timeline card stays', () => {
+		const map = runMap({ phone: true })
+		expect(map.escape()).toBe(false)
+		map.pressButton('A')
+		expect(map.escape()).toBe(true)
+		expect(map.story()).toBe('closed')
+		expect(map.escape()).toBe(false)
 	})
 })

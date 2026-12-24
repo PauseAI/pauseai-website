@@ -27,6 +27,7 @@ const mapStory = (shape: number) =>
 		// 760 pixels again, at two pixels to a point.
 		'(max-width:430px) 380px',
 		`(max-width:640px) ${round(Math.max(100, 56.25 * shape))}vw`,
+		`(max-width:1000px) ${Math.ceil(Math.max(556, 313 * shape))}px`,
 		`${Math.ceil(Math.max(356, 198 * shape))}px`
 	].join(', ')
 // Hovering enlarges these to about twice their size.
