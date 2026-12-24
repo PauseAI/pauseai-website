@@ -19,8 +19,13 @@ it('marks only links to standalone pages on this site for a full load', () => {
 		const setAttribute = vi.fn()
 		// As browsers give them: empty for a link without an address.
 		const { origin, pathname } = href ? new URL(href) : { origin: '', pathname: '' }
-		// As from a link in a web component, such as the search results: text, link, shadow root, document.
-		const path = [{}, { href, origin, pathname, setAttribute }, {}, {}]
+		// As from an icon in a link in a web component: icon, link, shadow root, document.
+		const path = [
+			{ href: { baseVal: '#icon' }, setAttribute: vi.fn() },
+			{ href, origin, pathname, setAttribute },
+			{},
+			{}
+		]
 		reloadStandaloneLinks({ composedPath: () => path } as unknown as Event)
 		return setAttribute.mock.calls
 	}

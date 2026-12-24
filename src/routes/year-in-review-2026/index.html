@@ -887,8 +887,9 @@ els.forEach(function(el){io.observe(el)})})();
   function close(){pop.hidden=true;cur=null;sticky=false;btns.forEach(function(b){b.setAttribute('aria-expanded','false')});relayout()}
   function relayout(){window.dispatchEvent(new Event('resize'))}
   document.addEventListener('click',function(e){if(cur!==null&&!pop.contains(e.target)&&!e.target.closest('.tlx button')){
-    var y=e.target.getBoundingClientRect().top,H=document.documentElement;H.style.overflowAnchor='none';close();
-    var by=e.target.isConnected?e.target.getBoundingClientRect().top-y:0;if(by)window.scrollBy(0,by);setTimeout(function(){H.style.overflowAnchor=''},100)}});
+    // with the card's top out of sight, what follows it stays put; otherwise what was clicked does
+    var el=pop.getBoundingClientRect().top<0&&pop.nextElementSibling||e.target,y=el.getBoundingClientRect().top,H=document.documentElement;H.style.overflowAnchor='none';close();
+    var by=el.isConnected?el.getBoundingClientRect().top-y:0;if(by)window.scrollBy(0,by);setTimeout(function(){H.style.overflowAnchor=''},100)}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!e.defaultPrevented&&cur!==null&&!document.documentElement.classList.contains('wlb-open')){var k=cur;close();if(btns[k])btns[k].focus()}});
 })();
 </script>
@@ -1155,7 +1156,7 @@ section h2 + .h2sub,section h2 + .lede,section h2 + .h2sub + .lede,section .bn-d
 /* chip hover headline */
 @media(hover:hover){
  .mchips .d{position:relative}
- .mchips .d[data-t]:hover::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(calc(-50% + var(--tx,0px)));white-space:nowrap;max-width:none;background:#ff9416;color:#141414;font:700 13px/1.2 Inter,sans-serif;padding:7px 11px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:20;pointer-events:none}
+ .mchips .d[data-t]:hover::after{content:attr(data-t);position:absolute;inset:auto auto calc(100% + 8px) 50%;transform:translateX(calc(-50% + var(--tx,0px)));white-space:nowrap;max-width:none;background:#ff9416;color:#141414;font:700 13px/1.2 Inter,sans-serif;padding:7px 11px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:20;pointer-events:none}
  .mchips .d[data-t]:hover::before{content:"";position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);border:6px solid transparent;border-top-color:#ff9416;z-index:20;pointer-events:none}
 }
 </style>
@@ -1277,6 +1278,8 @@ html.wlb-open{overflow:hidden}
 }
 /* short laptop screens: the whole map and the arrows below it fit in the window */
 @media(min-width:1001px) and (min-height:480px) and (max-height:720px){.mapwrap{max-width:calc((100vh - 112px)*2.1277);margin-inline:auto}}
+/* phones on their side: the headline shows under the photo */
+@media(max-width:1000px) and (max-height:480px){.mpop-in .ms-img{aspect-ratio:auto!important;height:35vh}.mpop-in .ms-img img{object-position:50% 25%}}
 .swipe-hint{margin:0}
 @media(max-width:600px){.hero .hph::after{content:"";position:absolute;left:0;right:0;top:0;height:84px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none;z-index:1}}
 .tlx .tlx-end .tlx-m{box-shadow:0 0 0 1.5px light-dark(transparent,#ff9416)}

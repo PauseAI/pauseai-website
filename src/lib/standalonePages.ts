@@ -14,7 +14,8 @@ export function isStandalonePage(pathname: string): boolean {
  */
 export function reloadStandaloneLinks(event: Event) {
 	for (const element of event.composedPath()) {
-		if (!('href' in element) || !('setAttribute' in element)) continue
+		// An icon's <use> has a href too, but not a string.
+		if (!('href' in element) || typeof element.href !== 'string') continue
 		const link = element as HTMLAnchorElement
 		// Read off the link itself, as Safari before 17 has no URL.canParse, and this runs on every click on the site.
 		if (link.origin === location.origin && isStandalonePage(link.pathname))
