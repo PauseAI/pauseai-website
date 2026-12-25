@@ -43,6 +43,7 @@
 	} from './chapterShare'
 	import {
 		afterRecordGone,
+		resumeChoices,
 		chapterAnswerFor,
 		forgetSignup,
 		heldChapterAnswer,
@@ -282,8 +283,8 @@
 	// A Volunteer or Lead request the row held that a signup picked up again did not
 	// carry over (droppedIntent): step 2 says so above its boxes.
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
-	// The saved signup picked up, while nothing has been sent since (resumed).
-	let pickedUp: SavedSignup | null = null
+	// Keep the pickup through Back from the volunteer step, even after a successful update.
+	let pickedUp = $state.raw<SavedSignup | null>(null)
 	// The country the picked-up request was last applied for on step 2.
 	let appliedFor: string | null = null
 	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
@@ -473,13 +474,18 @@
 			: (heldChapterAnswer(rowChapterAnswer, pickedUpFor, basics.email, basics.country) ??
 					chapterAnswerFor(pendingPickup?.chapterAnswer ?? null, basics.country))
 	)
-	// Asked once a country from the list is picked, as on /subscribe.
-	// Step 2 of /join and the browse form always show the box: every answer there is
-	// given on this form, never carried over from a row picked up again (whose answer
-	// may be version 2's, and whose box the person would not see). The /subscribe
-	// continuation asks only when the server found no answer for the row's country.
+	// Unlike the direct /subscribe continuation, a pickup keeps Back, the
+	// privacy notice and /join's recovery after a 410.
+	const resumedChoices = $derived(
+		mode === 'contact' && pickedUp && pickedUpFor && sameEmail(pickedUpFor, basics.email)
+			? resumeChoices(pickedUp, basics.country, intent)
+			: null
+	)
+	const showEmailChoices = $derived(!isContinuation && !resumedChoices)
+	const emailSubscription = $derived(resumedChoices?.keepInformed ?? keepInformed)
+	const finishWithoutPost = $derived(resumedChoices?.finishWithoutPost)
 	const askChapter = $derived(
-		(isContinuation ? reaskChapter && rowAnswer === null : true) &&
+		(showEmailChoices || (isContinuation && reaskChapter && rowAnswer === null)) &&
 			COUNTRIES.includes(basics.country) &&
 			asksChapterQuestion(basics.country)
 	)
@@ -524,13 +530,10 @@
 	const chapterEmailTicked = $derived(!!chapter && askChapter && answerForCountry === 'yes')
 	let chapterEmailAgreed = $state(false)
 	// Step 2 needs at least one box ticked, never a particular one.
-	// A row picked up again that already holds a Yes for this country shows no box,
-	// and that Yes counts.
 	const anyTicked = $derived(
 		keepInformed ||
 			urgentAlerts ||
 			answerForCountry === 'yes' ||
-			(!askChapter && rowAnswer === 'yes') ||
 			(chapterQ?.kind === 'none' && !!chapterQ.yes && launchNotice) ||
 			volunteerTicked ||
 			leadTicked ||
@@ -633,9 +636,8 @@
 		intentTouched = { volunteer: false, lead: false }
 		dropped = droppedIntent(saved, basics.country)
 		resumed = true
-		// Every box starts unticked, as on a first visit: what step 2 posts is what the
-		// person ticks on it, and the post is stamped as their consent. A row's earlier
-		// tick may be version 2's Keep me informed, which also carried chapter mail.
+		// Fresh choices start unticked. A pickup carries the saved subscription
+		// separately, so a change of country never preselects it.
 		keepInformed = false
 		urgentAlerts = false
 		rowChapterAnswer = saved.chapterAnswer
@@ -670,20 +672,14 @@
 		event.preventDefault()
 		if (startOverUnlessFor(basics.email)) setIntent(null)
 		const saved = recordId ? null : resume(basics.email)
-		// The email boxes start unticked on a signup picked up again. Volunteer or Lead
-		// shows ticked if the row's request was made under today's wording for this
-		// country (kept), so the post sends only what is on screen and the person can
-		// untick it; otherwise unticked (resumedIntentKey). Again on each Continue while
-		// nothing has been sent, so a trip through another country doesn't lose it.
-		// Only on the pick-up and after a change of country, and then only for the boxes
-		// the person hasn't touched (nextIntentBoxes), so their own picks survive Back,
-		// Continue and a change of country.
+		// Restore a request only for its original country and wording. After Back,
+		// keep any boxes the person has changed themselves.
 		if (!isUS && beforeUS) {
 			// Back from the US: the boxes as they were.
 			setBoxes(beforeUS)
 			beforeUS = null
 		}
-		const picked = saved ?? (resumed ? pickedUp : null)
+		const picked = pickedUp
 		if (picked && (saved || appliedFor !== basics.country)) {
 			appliedFor = basics.country
 			dropped = droppedIntent(picked, basics.country)
@@ -717,7 +713,7 @@
 		return ({ formData, cancel }) => {
 			// The disabled button only lands on the next render; a second submit
 			// before then would post without the id the first one is about to return.
-			if (submitting) {
+			if (submitting || (step === 2 && finishWithoutPost)) {
 				cancel()
 				return
 			}
@@ -789,6 +785,11 @@
 						dropped = null
 						if (resumed && pickedUp) beforeUS = null
 						resumed = false
+						if (pickedUp && !browseHeldPost) {
+							pickedUp = resumedChoices
+								? { ...pickedUp, intent: intent ? INTENT_VALUES[intent] : 'None' }
+								: null
+						}
 						if (isConsentVersion(posted(formData, 'consent_version')) && !browseHeldPost) {
 							postedV3 = recordId
 						}
@@ -826,6 +827,7 @@
 						chapterChoice = null
 						launchNoticeFor = null
 						forgetChapterAnswer()
+						pickedUp = null
 						reaskChapter = true
 						if (afterChapterAnswerMissing(mode) === 'step-2') step = 2
 					}
@@ -914,7 +916,7 @@
 	{#if basics.university}
 		<input type="hidden" name="university" value={basics.university} />
 	{/if}
-	{#if basics.newsletter}
+	{#if showEmailChoices && basics.newsletter}
 		<input type="hidden" name="newsletter" value="on" />
 	{/if}
 	<!-- Per-embed attribution. The server writes it to `Source page` on a create
@@ -954,7 +956,7 @@
 {#snippet checkboxConfirmations()}
 	<!-- Not on the /subscribe continuation: those opt-ins were made and confirmed
 	     on the subscribe form. -->
-	{#if !isContinuation && (keepInformed || urgentAlerts || chapterEmailAgreed || basics.newsletter)}
+	{#if showEmailChoices && (keepInformed || urgentAlerts || chapterEmailAgreed || basics.newsletter)}
 		<ul class="signup-confirmations">
 			{#if keepInformed}
 				<li>
@@ -1186,10 +1188,10 @@
 				<!-- The server writes Email subscription from this post every time, so a
 				     post without this input clears the flag. Both forms that can update
 				     the record have to carry it. -->
-				{#if keepInformed}
+				{#if emailSubscription}
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
-				{#if urgentAlerts && !isContinuation}
+				{#if urgentAlerts && showEmailChoices}
 					<input type="hidden" name="urgent_alerts" value="on" />
 				{/if}
 				<input type="hidden" name="consent_version" value={CONSENT_VERSION} />
@@ -1202,7 +1204,9 @@
 						value={intentWording(msgs, { volunteer: volunteerTicked, lead: leadTicked }, contact)}
 					/>
 				{/if}
-				{#if !isContinuation}
+				{#if resumedChoices}
+					<input type="hidden" name="intent_only" value="1" />
+				{:else if showEmailChoices}
 					<!-- This post shows the consent boxes: the server stamps its answers. -->
 					<input type="hidden" name="consent_shown" value="1" />
 				{/if}
@@ -1213,6 +1217,9 @@
 					<input type="hidden" name="privacy_notice_shown" value="1" />
 				{/if}
 				<h2 id="choices-heading">{msgs.onboarding_step2_heading}</h2>
+				{#if resumedChoices}
+					<p class="helper">{msgs.onboarding_saved_choices}</p>
+				{/if}
 				<!-- One unticked box per thing the person can ask for, each independent:
 				     the chapter's email (naming it, and saying it gets their details), PauseAI
 				     Global's email, volunteering, leading, and the Substack
@@ -1220,7 +1227,7 @@
 				<div class="intent-stack" role="group" aria-labelledby="choices-heading">
 					<!-- The chapter's box can appear once the chapter list arrives; announced. -->
 					<div class="chapter-slot" aria-live="polite">
-						{#if !isContinuation && chapterQ?.kind === 'box'}
+						{#if showEmailChoices && chapterQ?.kind === 'box'}
 							{@render choiceBox(
 								'ob-choice-chapter',
 								'📍',
@@ -1234,7 +1241,7 @@
 									})
 							)}
 						{/if}
-						{#if !isContinuation && chapterQ?.kind === 'none' && chapterQ.yes}
+						{#if showEmailChoices && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
 								'ob-choice-launch',
 								'📍',
@@ -1247,7 +1254,7 @@
 							)}
 						{/if}
 					</div>
-					{#if !isContinuation}
+					{#if showEmailChoices}
 						{@render choiceBox(
 							'ob-choice-global',
 							'🔔',
@@ -1332,12 +1339,16 @@
 					<ChapterListUnavailable {msgs} onRetry={() => lookUpChapters(true)} />
 				{:else if chapterAnswerMissing || intentWaitsForList}
 					<p class="helper centered">{msgs.onboarding_chapter_loading}</p>
-				{:else if !isContinuation && !anyTicked}
+				{:else if showEmailChoices && !anyTicked}
 					<p class="helper centered" id="ob-tick-one">{msgs.onboarding_at_least_one}</p>
 				{/if}
 				<!-- A US /subscribe continuation has nothing to send: it only points to
 				     People for a Pause. -->
-				{#if !(isContinuation && isUS)}
+				{#if finishWithoutPost}
+					<button type="button" class="primary" onclick={() => goToStep(3)}>
+						{msgs.onboarding_finish_unchanged}
+					</button>
+				{:else if !(isContinuation && isUS)}
 					{#if onboardingLive && onboardingModeKnown}
 						{#key turnstileNonce}
 							<Turnstile bind:token={turnstileToken} />
@@ -1346,11 +1357,11 @@
 					<button
 						type="submit"
 						class="primary"
-						disabled={(isContinuation ? !intent : !anyTicked) ||
+						disabled={(isContinuation ? !intent : showEmailChoices && !anyTicked) ||
 							chapterAnswerMissing ||
 							intentWaitsForList ||
 							!canSubmit}
-						aria-describedby={!chapterAnswerMissing && !isContinuation && !anyTicked
+						aria-describedby={!chapterAnswerMissing && showEmailChoices && !anyTicked
 							? 'ob-tick-one'
 							: undefined}
 					>
@@ -1553,7 +1564,7 @@
 				<!-- The server writes Email subscription from this post every time, so a
 				     post without this input clears the flag. Both forms that can update
 				     the record have to carry it. -->
-				{#if keepInformed}
+				{#if emailSubscription}
 					<input type="hidden" name="keep_informed" value="on" />
 				{/if}
 				{@render hiddenBasics()}

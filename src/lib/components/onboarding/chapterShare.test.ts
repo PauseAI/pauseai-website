@@ -740,6 +740,27 @@ describe('the chapter list lookup', () => {
 		vi.unstubAllGlobals()
 	})
 
+	it.each(
+		[[], [{ name: '' }], [{ name: 'France' }, null], { error: 'unavailable' }].map((body) => ({
+			body
+		}))
+	)(
+		'retries an unusable directory ($body) instead of offering a launch notice',
+		async ({ body }) => {
+			vi.stubGlobal(
+				'fetch',
+				vi
+					.fn()
+					.mockResolvedValueOnce(Response.json(body))
+					.mockResolvedValueOnce(Response.json([{ name: 'Netherlands' }]))
+			)
+			const { loadChapterLookup, waitsForChapterList } = await fresh()
+			const lookup = await loadChapterLookup()
+			expect(waitsForChapterList('Netherlands', lookup.failed, lookup.countries)).toBe(true)
+			expect((await loadChapterLookup()).countries).toContain('Netherlands')
+		}
+	)
+
 	it('keeps the UK and France when the list cannot be read, and asks again', async () => {
 		const fetchMock = vi
 			.fn()

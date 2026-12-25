@@ -964,6 +964,66 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(createRecord).not.toHaveBeenCalled()
 	})
 
+	it('keeps the original email evidence when a current signup adds Volunteer after a reload', async () => {
+		getRecord.mockResolvedValue({
+			...row('United Kingdom', true, BOX_UK_YES),
+			'Form version': FORM_VERSION,
+			'Email subscription': true,
+			'Urgent alerts': true
+		})
+		const first = await submit({
+			...signup,
+			chapter_share: 'yes',
+			chapter_share_wording: BOX_UK_YES,
+			keep_informed: 'on',
+			consent_shown: '1',
+			urgent_alerts: 'on'
+		})
+		const shown = intentWording(
+			onboardingMessages.en,
+			{ volunteer: true, lead: false },
+			{ chapter: 'PauseAI UK', unknown: false, separate: true }
+		)
+		const pickup = {
+			...update(String(first.recordToken)),
+			resumed: '1',
+			intent_only: '1',
+			privacy_notice_shown: '1',
+			country: 'United Kingdom',
+			keep_informed: 'on',
+			intent: 'Volunteer',
+			intent_wording: shown
+		}
+		expect((await submit(pickup)).status).toBeUndefined()
+		const fields = writtenFields(updateRecord)
+		expect(fields).toMatchObject({
+			Intent: 'Volunteer',
+			'Intent wording': shown,
+			'Privacy notice shown': true,
+			'Email subscription': true
+		})
+		for (const key of [
+			'Consent version',
+			'Consent recorded at',
+			'Urgent alerts',
+			'Chapter launch notice',
+			'GDPR chapter share permission',
+			'GDPR chapter share wording'
+		])
+			expect(fields).not.toHaveProperty(key)
+		const withdrawal = await submit({ ...pickup, intent: 'None', intent_wording: '' })
+		expect(withdrawal.status).toBeUndefined()
+		expect(writtenFields(updateRecord)).toMatchObject({
+			Intent: 'None',
+			'Intent wording': '',
+			'Email subscription': true
+		})
+		expect(writtenFields(updateRecord)).not.toHaveProperty('Consent recorded at')
+		expect((await submit({ ...pickup, country: 'France' })).data?.chapterAnswerMissing).toBe(true)
+		getRecord.mockResolvedValue(UK_ROW)
+		expect((await submit(pickup)).data?.chapterAnswerMissing).toBe(true)
+	})
+
 	it('refuses a resumed version 3 signup without a chapter answer, on either backend', async () => {
 		getRecord.mockResolvedValue({ ...UK_ROW, 'Form version': FORM_VERSION })
 		const first = await submit(signup)
@@ -1901,6 +1961,45 @@ describe('onboarding submit: signups in CiviCRM alone (SIGNUP_BACKEND)', () => {
 		}
 		expect(submitSignup).not.toHaveBeenCalled()
 		expect(createRecord).not.toHaveBeenCalled()
+	})
+
+	it('retries an intent-only pickup on the same CRM key after 502 and reports a 410 on expiry', async () => {
+		const created = await submit(signup)
+		const pickup = {
+			...update(String(created.recordToken)),
+			record_id: String(created.recordId),
+			country: 'United Kingdom',
+			privacy_notice_shown: '1',
+			resumed: '1',
+			intent_only: '1',
+			intent: 'Lead',
+			intent_wording: intentWording(
+				onboardingMessages.en,
+				{ lead: true, volunteer: false },
+				{ chapter: 'PauseAI UK', unknown: false, separate: true }
+			)
+		}
+		submitSignup
+			.mockClear()
+			.mockResolvedValueOnce('not_saved')
+			.mockResolvedValueOnce('session_expired')
+		expect((await submit(pickup)).status).toBe(502)
+		expect((await submit(pickup)).status).toBe(410)
+		expect(submitSignup).toHaveBeenCalledTimes(2)
+		for (const call of [0, 1]) {
+			const { record } = sent(call)
+			expect(record).toMatchObject({
+				id: created.recordId,
+				fields: {
+					Intent: 'Lead',
+					'Email subscription': false,
+					'Intent wording': pickup.intent_wording
+				}
+			})
+			expect(record.fields).not.toHaveProperty('Consent recorded at')
+			expect(record.fields).not.toHaveProperty('Consent version')
+			expect(record.fields).not.toHaveProperty('GDPR chapter share permission')
+		}
 	})
 
 	it('maps refusals of a continuation to the outcomes the form knows', async () => {

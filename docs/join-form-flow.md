@@ -228,8 +228,7 @@ the site's own "Join" link. `signupResume.ts` therefore also keeps the row in
 `sessionStorage` for 24 hours: its id and continuation token, the email it was
 posted with, and what it holds for the two fields every update rewrites from the
 post, `Email subscription` and `Intent`, plus the chapter-sharing answer the row
-holds and the country it was given for, so a resumed form does not ask again for
-that country.
+holds, its country and the consent version used for the signup.
 
 - Both components save it after every successful post that returns an id.
 - `OnboardingFlow` picks it up when step 1 continues (or, for the browse form,
@@ -239,42 +238,41 @@ that country.
   Another email after Back starts a row of its own, and drops the opt-in and
   intent restored for the previous one. An id created in this mount is not
   bound, as before: fixing a typo in the email after Back corrects that row.
-- The email boxes start unticked, as on a first visit, since the post is
-  stamped as the person's consent and the row's earlier tick may be version 2's
-  Keep me informed (see "Email consents"): what the update writes is what is
-  ticked. A Volunteer or Lead request the row holds shows ticked on step 2 if it
-  was ticked under the wording the form shows now (`keptIntent`,
-  `resumedIntentKey`: the saved signup records the `consent_version` it was made
-  under), so the post sends what is on screen, unticking it withdraws it, and a
-  volunteer goes on to the volunteer step. The browse card on a signup that already exists (held, or picked up by
-  its post) sends only PauseAI Global's email choice with the name and email (it doesn't ask for the city, postcode, university or chapter box then; the country it still asks, for the US note, isn't saved either): it shows no
-  chapter box, and the server leaves the row's Intent, chapter answer and launch
-  notice as they are, and never moves a version 2 row to version 3 (no `Form
-version`; the consent stamp only on a row already on version 3). A version 2 row
-  stays so until the full form is used: on a row not known to follow version 3 (an Airtable row below it, or a signup key the form didn't save under it, `held_v3`), the card's post is refused with a 409 `emailChoiceNotSaved` and nothing is saved, and the form says so and points to the join form or the unsubscribe link (not for an older form's post, and not in stub mode, which reads no row). Otherwise it is dropped, as it was made without today's line saying the
-  chapter gets the details. Step 2 says so above the Volunteer and Lead boxes
-  until the matching one is ticked (Lead also hides a dropped Volunteer notice, as
-  it covers volunteering). A saved signup without a
-  recorded `consent_version` came from a form before version 3, so its request
-  is dropped too. A stored `stub-` id is ignored in live mode.
-- Its posts carry `resumed=1` until one succeeds. The action then treats the
-  post as this form's signup: consent is required and a Substack opt-in counts.
-  Step 2 and the browse form always show the chapter box, so the post carries
-  a fresh answer; the server refuses a resumed version 3 signup without one.
-  The `/subscribe` continuation shows the box only when the server finds no
-  answer for the row's country. Where the server asks again, its 400 carries
-  `chapterAnswerMissing` (the form says "Please check your choices again and
-  submit"): the form then drops the answer it holds, in
-  memory and in `sessionStorage` (`forgetChapterAnswer`), and goes back to the
-  question (`afterChapterAnswerMissing`): step 2, the browse form where it is,
-  or the `/subscribe` continuation's step 2, which shows the box only then.
-  Step 1 and the browse form, which pick the row up only when they submit, read
-  the stored row as soon as the email is typed to decide whether to show the
-  box. A picked-up row's answer counts only while the
-  email is the one it was picked up for: after Back and another email, which
-  gets a row of its own, the question shows again. `onSignup`
-  (the embed's `onboarding_signup_complete` message) does not fire again: the row was
-  announced when it was created.
+- On `/join` and the embed, `resumeChoices` checks the saved consent version,
+  country and chapter answer. A current signup for the same country with a
+  Yes or No for that country keeps its email choices. The US needs no chapter
+  answer. This also applies after `/subscribe` followed by the site's Join link
+  and after a reload on the volunteer step.
+- Step 2 then offers only Volunteer and Lead, with a saved request ticked.
+  With neither a saved request nor a new tick, **Finish without changes**
+  goes to confirmation locally. Nothing is sent, including edits to step 1.
+  This is the only finish option in the US. Unticking a saved request and
+  submitting withdraws it and clears its wording.
+- These updates carry `intent_only=1`, the current `consent_version`, the
+  privacy notice marker and any chosen intent wording. Both this step and
+  volunteer details carry the saved `keep_informed` value because the action
+  writes `Email subscription` on every post. They omit `consent_shown`, the
+  chapter answer, launch notice, urgent alerts and Substack. The original
+  consent version and timestamp stay in place. Back, the privacy footer and
+  410 recovery still work as on Join. Only the direct hand-off from
+  `/subscribe` uses `isContinuation`.
+- A changed country, missing or different consent version, or missing required
+  answer brings back the full email choices, initially unticked. A prior
+  Volunteer or Lead request carries over only for the current wording and
+  country. Otherwise step 2 asks the person to choose it again where available.
+  A live form ignores a stored `stub-` id.
+- The browse card on an existing signup collects Global email choices and
+  name and email. It keeps the original country, intent, chapter answer and
+  launch notice, even if the country shown for the US note differs. It cannot
+  upgrade a version 2 row. On an unconfirmed version (Airtable below version 3
+  or a CRM key without `held_v3`) the current card gets 409
+  `emailChoiceNotSaved` and points to Join or the unsubscribe link.
+- A pickup carries `resumed=1` until a post succeeds. A full signup still
+  requires fresh answers. A 400 with `chapterAnswerMissing` clears the saved
+  chapter answer in memory and storage and returns Join to the full choices.
+  The direct subscribe continuation re-asks the chapter question. A held
+  browse card points to Join. The embed's `onboarding_signup_complete`
+  event fires only when a record is created.
 - `SubscribeFlow` saves but never resumes: it always posts `intent=None`, which
   would undo an intent chosen on `/join`.
 - A failed update keeps the stored id, so an outage's retry does not create a
@@ -438,10 +436,8 @@ that note in place of the boxes, with nothing to send.
 The lead path's step 3 says the same as the Lead line: the chapter's organisers
 where there is one, a hedged line where the list could not be read, PauseAI
 Global's organising director elsewhere. When Volunteer was ticked too, it says the
-person is noted as a lead, which covers volunteering. A signup picked up again
-(resumed) starts with the email boxes unticked, so what is stamped is what the
-person ticks then; Volunteer or Lead shows ticked only for a request made under the
-same wording (see "Resuming after a remount").
+person is noted as a lead, which covers volunteering. A current signup picked up for the same country keeps its email choices
+(see "Resuming after a remount").
 
 ### Continuation mode
 
@@ -512,14 +508,14 @@ every post from a form before join-2026-12-17.2; step 2 of a 17.2 form writes
 **The hazard that follows.** An update omitting `keep_informed` writes
 `Email subscription: false`, and nothing on the server preserves it. What
 preserves it is the client reposting it from state, through **two** separate
-`{#if keepInformed}` hidden inputs in `OnboardingFlow`, one on the step-2
+`{#if emailSubscription}` hidden inputs in `OnboardingFlow`, one on the step-2
 intent form and one on the step-3 volunteer form. Dropping either silently
 clears that person's subscription flag, with no error and no other symptom.
-Both inputs carry a comment saying so.
+On a current pickup both inputs use the saved Global email answer. On a
+fresh signup they use the visible box.
 
 Which form posted is carried by `subscribe_form=1`, set only by `/subscribe`.
-The action reads it for one decision: which `Signup source` to stamp on a
-create.
+It identifies the signup source and the form that showed the consent boxes.
 
 ## Data written to Airtable
 
@@ -609,7 +605,7 @@ wording` only with Volunteer or Lead, from a form under today's consent version,
   and only if it is a line a form shows for the country (`possibleIntentWordings`);
   anything else is the 409 of an outdated form. The line must match the options
   ticked. A post that showed the options with neither ticked clears it; one without
-  it (an older form, the volunteer step) leaves the stored one. A continuation
+  it (an older form, the volunteer step) leaves the stored one. The direct `/subscribe` continuation
   storing it is stamped with today's `Consent version` (`/continuation`) and time.
 - **The footer** (instead of "By submitting you agree to our Privacy Policy"): a
   "Privacy policy" link, or on an incorporated chapter's own site, "PauseAI UK and
@@ -647,17 +643,18 @@ What is stored, per organisation:
 | `Form version`                  | 3: the rules the CRM applies (below)                                                                                                                                                                                                                                                                                                                                                                         |
 
 Every form that shows the boxes, and the volunteer step, posts `consent_version`,
-and the forms that show the boxes (step 2 of `/join`, the browse card,
+and the forms that show email boxes (full step 2 of `/join`, the browse card,
 `/subscribe`) post `consent_shown=1`. The action stores `Consent version` and
 `Consent recorded at` on every post that carries `consent_shown`, whatever changed
-on it, and on a `/subscribe` continuation that showed the chapter box again;
-never on the volunteer step, which only reposts what was given. A stamped post
+on it, and on a direct `/subscribe` continuation that posts intent wording or a
+fresh chapter answer. A resumed intent-only update and the volunteer step
+leave both fields alone. A stamped post
 also writes `Form version` 3: CiviCRM moves a version 2 contact to version 3 only
 on a post carrying both (pauseai-civicrm #1559), so the stamp never goes without
 it. The form that showed the boxes is part of the stored `Consent version`, so
 PauseAI Global's email ticked on `/join` can be told apart from the browse card's
 and `/subscribe`'s, whose purpose is that email. The action also refuses every
-version 3 signup with no box ticked (no email, no chapter Yes, no launch notice,
+full version 3 signup with no box ticked (no email, no chapter Yes, no launch notice,
 no Substack, no Volunteer or Lead), as the form does, whether or not the post
 carries `consent_shown`.
 
@@ -706,8 +703,8 @@ answer: an unticked box is a No and is posted as one, with its wording.
 Step 2 renders the box in its list; `ChapterShareQuestion.svelte` renders it on
 the browse card, `/subscribe` and the `/subscribe` continuation; `chapterShare.ts`
 builds the text. An answer belongs to the country it was given for: changing
-the country asks again. The box waits for the chapter list, and a failed
-lookup, or one taking over five seconds, counts as failed (see "Email consents"
+the country asks again. The box waits for the chapter list. A failed request, an empty or malformed
+directory, or a wait over five seconds triggers the retry flow (see "Email consents"
 for the UK and France then); the form asks again after 3 and 10 seconds, and a
 slow answer still counts once it arrives. The forms get
 that list through the CDN, which may serve it up to an hour old (the route's
@@ -729,12 +726,12 @@ row (no answer posted for a non-US country, or no country posted) reads the row
 from Airtable first, after the continuation token check, to know that country
 and whether the row holds an answer for it.
 
-| case                                                                                                                                  | what is written                                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| create outside the United States                                                                                                      | the box from the answer (ticked for Yes) and the wording; a create without an answer is refused with a 400                                                                                                          |
-| any post whose country is United States (create or update)                                                                            | the box unticked and the wording empty: the question is not shown there, as PauseAI US is not a chapter, and a row whose country changed to the US after answering keeps no answer naming another country's chapter |
-| update that carries an answer (Back to step 1 and resubmit, or a resumed row with no answer for this country yet)                     | the box and the wording from the answer                                                                                                                                                                             |
-| update that does not (the volunteer step, the `/subscribe` "do more" step, a resumed row that already has an answer for this country) | neither field, so the earlier answer stands, if the row holds one for this country; otherwise refused with a 400                                                                                                    |
+| case                                                                                                                         | what is written                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| create outside the United States                                                                                             | the box from the answer (ticked for Yes) and the wording; a create without an answer is refused with a 400                                                                                                          |
+| any post whose country is United States (create or update)                                                                   | the box unticked and the wording empty: the question is not shown there, as PauseAI US is not a chapter, and a row whose country changed to the US after answering keeps no answer naming another country's chapter |
+| update that carries an answer (Back to step 1 and resubmit, or a resumed row with no answer for this country yet)            | the box and the wording from the answer                                                                                                                                                                             |
+| update that does not (the volunteer step, the `/subscribe` "do more" step, a current pickup with an answer for this country) | neither field, so the earlier answer stands, if the row holds one for this country; otherwise refused with a 400                                                                                                    |
 
 The row holds an answer for a country when its stored wording is non-empty and
 its stored `Country` is that country (ignoring case). The wording is not checked

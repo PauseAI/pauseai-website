@@ -567,12 +567,26 @@ export const actions: Actions = {
 		if (!namedConsents && storedFormVersion >= FORM_VERSION) {
 			return formOutdated()
 		}
-		// A version 3 signup that picks a row up again (resumed) always shows the
-		// chapter box, so it must carry a fresh answer: the row's own may be version 2's,
-		// which meant sharing only. On either backend, whatever the row's version.
+		// A pickup with current answers posts just the intent and privacy notice.
+		// Airtable must already have a v3 answer for this country (checked above).
+		// CiviCRM checks its own stored version and country on an unstamped update.
+		const intentOnly =
+			data.get('intent_only') === '1' &&
+			!!existingRecordId &&
+			mode === 'contact' &&
+			noticeOnly &&
+			!consentShown &&
+			chapterAnswer === null &&
+			!newsletter &&
+			!isSubscribeForm &&
+			!hasVolunteerDetails &&
+			!!country &&
+			asksChapterQuestion(country)
+		if (intentOnly && storedRow && storedFormVersion < FORM_VERSION) return chapterAnswerMissing()
 		if (
 			namedConsents &&
 			isSignup &&
+			!intentOnly &&
 			existingRecordId &&
 			!browseHeld &&
 			chapterCountry &&
@@ -617,17 +631,18 @@ export const actions: Actions = {
 					return formOutdated()
 				}
 				intentWording = postedIntentWording
-			} else if (!choosesIntent && consentShown) {
+			} else if (!choosesIntent && (consentShown || intentOnly)) {
 				intentWording = ''
 			}
 			if (intentWording !== null) fields['Intent wording'] = intentWording
 		}
-		// Stamped also with a fresh Intent wording (the /subscribe continuation), so the
+		// A pickup preserves the original email evidence. The direct /subscribe
+		// continuation still stamps its fresh Intent wording, so the
 		// stored version and time are those of the wording it holds.
 		if (
 			namedConsents &&
 			rowFollowsNamedConsents &&
-			(consentShown || chapterAnswer !== null || !!intentWording)
+			(consentShown || chapterAnswer !== null || (!!intentWording && !intentOnly))
 		) {
 			// Tagged with the form that showed the boxes, so the record tells PauseAI
 			// Global's email ticked on /join apart from the browse card's and /subscribe's,
@@ -659,6 +674,7 @@ export const actions: Actions = {
 		if (
 			namedConsents &&
 			isSignup &&
+			!intentOnly &&
 			!keepInformed &&
 			// Counted only where it is stored: from a form that shows its box.
 			!(urgentAlerts && consentShown) &&

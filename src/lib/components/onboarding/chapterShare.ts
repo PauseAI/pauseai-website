@@ -387,6 +387,15 @@ function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
 		.then((response) =>
 			response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : null
 		)
+		// The directory never serves an empty list. A malformed response must also
+		// be retried, not cached as evidence that a country has no chapter.
+		.then((groups) =>
+			groups?.length &&
+			Array.isArray(groups) &&
+			groups.every((group) => typeof group?.name === 'string' && group.name.trim())
+				? groups
+				: null
+		)
 		.catch(() => null))
 	void request.then((groups) => {
 		if (!groups && nationalGroupsRequest === request) nationalGroupsRequest = null

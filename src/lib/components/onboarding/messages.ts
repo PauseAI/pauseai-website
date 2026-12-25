@@ -688,6 +688,8 @@ export interface OnboardingMessages extends ChapterShareMessages {
 	// known (CHAPTER_PRIVACY_URLS).
 	onboarding_privacy_notice: string
 	onboarding_joint_privacy: (chapter: string, chapterLink: string) => string
+	onboarding_saved_choices: string
+	onboarding_finish_unchanged: string
 	onboarding_at_least_one: string
 	// Under step 2's boxes, before Submit.
 	onboarding_unsubscribe_any: string
@@ -900,6 +902,8 @@ const en: OnboardingMessages = {
 		'<a target="_blank" rel="noopener noreferrer" href="/privacy">Privacy policy</a>',
 	onboarding_joint_privacy: (chapter, chapterLink) =>
 		`${chapter} and PauseAI Global hold your details together. Privacy: ${chapterLink} · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>`,
+	onboarding_saved_choices: 'Your earlier email choices are saved.',
+	onboarding_finish_unchanged: 'Finish without changes',
 	onboarding_at_least_one: 'Tick at least one box to continue.',
 	onboarding_unsubscribe_any: 'You can unsubscribe from any of these at any time.',
 	onboarding_urgent_alerts_label: 'Email me urgent alerts from PauseAI Global',
@@ -1133,6 +1137,8 @@ const de: OnboardingMessages = {
 		'<a target="_blank" rel="noopener noreferrer" href="/privacy">Datenschutzerklärung</a>',
 	onboarding_joint_privacy: (chapter, chapterLink) =>
 		`${chapter} und PauseAI Global verwalten deine Daten gemeinsam. Datenschutz: ${chapterLink} · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>`,
+	onboarding_saved_choices: 'Deine bisherigen E-Mail-Einstellungen sind gespeichert.',
+	onboarding_finish_unchanged: 'Ohne Änderungen abschließen',
 	onboarding_at_least_one: 'Kreuze mindestens ein Kästchen an, um fortzufahren.',
 	onboarding_unsubscribe_any: 'Du kannst dich jederzeit von jeder dieser Optionen abmelden.',
 	onboarding_urgent_alerts_label:
@@ -1380,6 +1386,8 @@ const fr: OnboardingMessages = {
 		'<a target="_blank" rel="noopener noreferrer" href="/privacy">Politique de confidentialité</a>',
 	onboarding_joint_privacy: (chapter, chapterLink) =>
 		`${chapter} et PauseAI Global détiennent tes données ensemble. Confidentialité : ${chapterLink} · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>`,
+	onboarding_saved_choices: 'Tes choix concernant les e-mails sont enregistrés.',
+	onboarding_finish_unchanged: 'Terminer sans modification',
 	onboarding_at_least_one: 'Coche au moins une case pour continuer.',
 	onboarding_unsubscribe_any: 'Tu peux te désinscrire de chacune de ces options à tout moment.',
 	onboarding_urgent_alerts_label: 'Recevoir par e-mail les alertes urgentes de PauseAI Global',
@@ -1626,6 +1634,8 @@ const es: OnboardingMessages = {
 		'<a target="_blank" rel="noopener noreferrer" href="/privacy">Política de privacidad</a>',
 	onboarding_joint_privacy: (chapter, chapterLink) =>
 		`${chapter} y PauseAI Global guardan tus datos conjuntamente. Privacidad: ${chapterLink} · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>`,
+	onboarding_saved_choices: 'Tus preferencias de correo están guardadas.',
+	onboarding_finish_unchanged: 'Terminar sin cambios',
 	onboarding_at_least_one: 'Marca al menos una casilla para continuar.',
 	onboarding_unsubscribe_any:
 		'Puedes darte de baja de cualquiera de estas opciones en cualquier momento.',
@@ -1868,6 +1878,8 @@ const it: OnboardingMessages = {
 		'<a target="_blank" rel="noopener noreferrer" href="/privacy">Informativa sulla privacy</a>',
 	onboarding_joint_privacy: (chapter, chapterLink) =>
 		`${chapter} e PauseAI Global conservano i tuoi dati insieme. Privacy: ${chapterLink} · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>`,
+	onboarding_saved_choices: 'Le tue preferenze email sono salvate.',
+	onboarding_finish_unchanged: 'Termina senza modifiche',
 	onboarding_at_least_one: 'Seleziona almeno una casella per continuare.',
 	onboarding_unsubscribe_any:
 		"Puoi annullare l'iscrizione a ciascuna di queste opzioni in qualsiasi momento.",

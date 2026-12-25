@@ -43,6 +43,25 @@ export type SavedSignup = {
 	country?: string
 }
 
+// Only a completed set of today's choices for this country can be left alone.
+// The US never had a chapter question. A missing answer elsewhere also covers
+// a server request to ask again (forgetChapterAnswer).
+export function resumeChoices(saved: SavedSignup, country: string, intent: IntentKey | null) {
+	if (
+		saved.consentVersion !== CONSENT_VERSION ||
+		!saved.country ||
+		saved.country.trim().toLowerCase() !== country.trim().toLowerCase() ||
+		(asksChapterQuestion(country) && chapterAnswerFor(saved.chapterAnswer, country) === null)
+	)
+		return null
+	return {
+		keepInformed: saved.keepInformed,
+		// Withdrawing a saved request needs an update. Finishing an email-only
+		// signup (including the US) needs no post at all.
+		finishWithoutPost: !intent && !resumedIntentKey(saved, country)
+	}
+}
+
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
 // left unticked: only one ticked under the wording this form shows
 // (CONSENT_VERSION). Anything else was made without today's line saying who gets
@@ -180,11 +199,13 @@ export function saveSignupFromPost(
 ): SavedChapterAnswer | null {
 	const answer = posted(formData, 'chapter_share')
 	const country = posted(formData, 'country')
-	const chapterAnswer = !asksChapterQuestion(country)
-		? null
-		: isChapterAnswer(answer)
-			? { answer, country }
-			: held
+	const chapterAnswer = keepFrom
+		? keepFrom.chapterAnswer
+		: !asksChapterQuestion(country)
+			? null
+			: isChapterAnswer(answer)
+				? { answer, country }
+				: held
 	saveSignup(posted(formData, 'email'), {
 		recordId,
 		recordToken,

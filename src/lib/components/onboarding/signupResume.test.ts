@@ -12,6 +12,7 @@ import {
 	keptIntent,
 	droppedIntent,
 	resumedIntentKey,
+	resumeChoices,
 	nextIntentBoxes,
 	chapterAnswerFor,
 	heldChapterAnswer,
@@ -39,6 +40,70 @@ function memoryStorage(): Storage {
 describe('signupResume', () => {
 	beforeEach(() => vi.stubGlobal('sessionStorage', memoryStorage()))
 	afterEach(() => vi.unstubAllGlobals())
+
+	it.each(['yes', 'no'])(
+		'resumes /subscribe → Join and a volunteer reload with the chapter answer %s',
+		(answer) => {
+			const data = new FormData()
+			const email = 'ada@example.org'
+			for (const [key, value] of Object.entries({
+				email,
+				country: 'France',
+				subscribe_form: '1',
+				consent_version: CONSENT_VERSION,
+				consent_shown: '1',
+				chapter_share: answer,
+				keep_informed: 'on',
+				intent: 'None'
+			}))
+				data.set(key, value)
+			const held = saveSignupFromPost(data, 'rec1', 'tok1', null)
+			const saved = loadSignup(email)!
+			expect(resumeChoices(saved, 'France', null)).toEqual({
+				keepInformed: true,
+				finishWithoutPost: true
+			})
+			expect(resumeChoices(saved, 'France', 'volunteer')).toEqual({
+				keepInformed: true,
+				finishWithoutPost: false
+			})
+			expect(resumeChoices(saved, 'Germany', null)).toBeNull()
+			expect(resumeChoices({ ...saved, consentVersion: '' }, 'France', null)).toBeNull()
+			expect(
+				resumeChoices({ ...saved, consentVersion: 'join-2026-12-13.1' }, 'France', null)
+			).toBeNull()
+			expect(resumeChoices({ ...saved, chapterAnswer: null }, 'France', null)).toBeNull()
+			for (const key of ['subscribe_form', 'consent_shown', 'chapter_share']) data.delete(key)
+			data.set('intent', 'Volunteer')
+			saveSignupFromPost(data, 'rec1', 'tok2', held)
+			const reloaded = loadSignup(email)!
+			expect(resumedIntentKey(reloaded, 'France')).toBe('volunteer')
+			expect(resumeChoices(reloaded, 'France', 'volunteer')?.keepInformed).toBe(true)
+			// Unticking that request must still be submitted.
+			expect(resumeChoices(reloaded, 'France', null)?.finishWithoutPost).toBe(false)
+			forgetChapterAnswer()
+			expect(resumeChoices(loadSignup(email)!, 'France', null)).toBeNull()
+		}
+	)
+
+	it('finishes a US pickup without a chapter answer or another post', () => {
+		const country = 'United States'
+		expect(
+			resumeChoices(
+				{
+					recordId: 'rec1',
+					recordToken: 'tok1',
+					country,
+					consentVersion: CONSENT_VERSION,
+					chapterAnswer: null,
+					intent: 'None',
+					keepInformed: false
+				},
+				country,
+				null
+			)
+		).toEqual({ keepInformed: false, finishWithoutPost: true })
+	})
 
 	it('returns the saved row for the same address, ignoring case and spaces', () => {
 		saveSignup(
@@ -293,6 +358,7 @@ describe('signupResume', () => {
 		formData.set('email', 'ada@example.org')
 		formData.set('country', 'France')
 		formData.set('intent', 'Volunteer')
+		formData.set('chapter_share', 'yes')
 		formData.set('consent_version', CONSENT_VERSION)
 		saveSignupFromPost(formData, 'rec1', 'tok1', null)
 		formData.set('intent', 'Act now')
@@ -300,11 +366,13 @@ describe('signupResume', () => {
 		// A browse post on the signup leaves its request, and the wording and country it
 		// was made under, as they were.
 		const before = loadSignup('ada@example.org')!
-		formData.set('country', 'Germany')
+		formData.delete('chapter_share')
+		formData.set('country', 'United States')
 		formData.set('consent_version', 'join-2099-01-01.1')
 		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
 		expect(loadSignup('ada@example.org')).toMatchObject({
 			intent: 'Volunteer',
+			chapterAnswer: { answer: 'yes', country: 'France' },
 			consentVersion: CONSENT_VERSION,
 			country: 'France'
 		})
