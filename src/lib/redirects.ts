@@ -91,7 +91,9 @@ const TEMPORARY_REDIRECTS: Record<string, string> = {
  */
 const SECTION_REDIRECTS: Record<string, string> = {
 	// "Collateral" was hard to spell
-	'/tools/collateral': '/tools/materials'
+	'/tools/collateral': '/tools/materials',
+	// Links shared with a ?source= must keep it
+	'/match': '/donate/match'
 }
 
 /**

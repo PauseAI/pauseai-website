@@ -192,8 +192,7 @@ export async function hasMatchingRecord(
 }
 
 /**
- * Reads one record's fields, with the write key (`/api/verify` reads the Members
- * table with it too)
+ * Reads one record's fields, with the write key
  * @returns 'missing' when no record has that id (never existed, or deleted),
  * which a caller can act on, unlike an outage ('failed')
  */

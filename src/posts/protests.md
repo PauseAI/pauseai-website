@@ -7,7 +7,7 @@ description: A list of upcoming and past protests.
 
 **See our [events](/events) for upcoming protests.**
 
-- [10th of April 2027, London](https://pauseai.uk/demonstrations/march-against-ai-extinction-apr-27) (March Against AI Extinction)
+- [13th of March 2027, London](https://pauseai.uk/demonstrations/march-to-freeze-ai-mar-27) (March to Freeze AI)
 
 ## Past Protests
 

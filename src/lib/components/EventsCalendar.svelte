@@ -28,9 +28,20 @@
 		onload?: (events: Event[]) => void
 		/** False while the page is still choosing the country, so the list doesn't jump */
 		ready?: boolean
+		/** List at most this many, with no "Show more" (the homepage); unset lists up to MAX_EVENTS */
+		limit?: number
+		/** The links to /events, Luma and organising an event under the list; off where the host page links on its own */
+		showLinks?: boolean
 	}
 
-	let { onEventsPage = false, country = ALL, onload, ready = true }: Props = $props()
+	let {
+		onEventsPage = false,
+		country = ALL,
+		onload,
+		ready = true,
+		limit,
+		showLinks = true
+	}: Props = $props()
 	let showAll = $state(false)
 
 	// Fetched in the browser, not at build time: pages are prerendered, so a list baked in at build would go stale
@@ -45,8 +56,15 @@
 		) ?? null
 	)
 	let chosen = $derived(selected && (onEventsPage ? upcomingSelection(selected) : selected))
-	let events = $derived(chosen && (showAll ? chosen : chosen.slice(0, MAX_EVENTS)))
-	let hidden = $derived(chosen && events ? chosen.length - events.length : 0)
+	let events = $derived(
+		chosen &&
+			(limit !== undefined
+				? chosen.slice(0, limit)
+				: showAll
+					? chosen
+					: chosen.slice(0, MAX_EVENTS))
+	)
+	let hidden = $derived(chosen && events && limit === undefined ? chosen.length - events.length : 0)
 	let failed = $state(false)
 	let loading = $derived(events === null && !failed)
 
@@ -84,7 +102,7 @@
 
 {#if loading || (events && events.length > 0)}
 	<ul class="events" class:loading aria-hidden={loading ? 'true' : undefined}>
-		{#each events ?? Array.from({ length: SKELETON_EVENTS }, () => null) as event, i (event ? `${event.url}|${String(event.start_at)}|${event.name}` : i)}
+		{#each events ?? Array.from({ length: Math.min(SKELETON_EVENTS, limit ?? SKELETON_EVENTS) }, () => null) as event, i (event ? `${event.url}|${String(event.start_at)}|${event.name}` : i)}
 			<li>
 				<div class="text">
 					<Skeleton {loading} variant="text" width="60%" random seed={i}>
@@ -121,7 +139,9 @@
 	{/if}
 {/if}
 
-{#if onEventsPage}
+{#if !showLinks}
+	<!-- The host page links to the full list itself. -->
+{:else if onEventsPage}
 	<p>
 		See more of our events, and RSVP, on <Link href={LUMA_CALENDAR_URL}>our Luma calendar</Link>.
 	</p>
@@ -133,10 +153,12 @@
 	</p>
 {/if}
 
-<p>
-	If you want to organize an event, please create an event on Luma and press the "submit event"
-	button on <Link href={LUMA_CALENDAR_URL}>our calendar page</Link>.
-</p>
+{#if showLinks}
+	<p>
+		If you want to organize an event, please create an event on Luma and press the "submit event"
+		button on <Link href={LUMA_CALENDAR_URL}>our calendar page</Link>.
+	</p>
+{/if}
 
 <style>
 	.events {

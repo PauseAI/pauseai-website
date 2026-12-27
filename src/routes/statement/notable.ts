@@ -37,5 +37,16 @@ export const notableSignatories: NotableSignatory[] = [
 		country: 'Switzerland',
 		distinction: 'Fields Medal 2014',
 		affiliation: 'EPFL; Imperial College London'
+	},
+	{
+		name: 'Nicola Spaldin',
+		country: 'Switzerland',
+		distinction: 'Vice President, Scientific Council of the European Research Council'
+	},
+	{
+		name: 'Prof. Jacob Tsimerman',
+		country: 'Canada',
+		distinction: 'Fields Medal 2026',
+		affiliation: 'University of Toronto'
 	}
 ]

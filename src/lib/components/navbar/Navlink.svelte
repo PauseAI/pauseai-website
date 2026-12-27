@@ -5,6 +5,7 @@
 	interface Props {
 		href?: string
 		c2a?: boolean
+		button?: boolean
 		ariaLabel?: string
 		inverted?: boolean
 		first?: boolean
@@ -17,6 +18,7 @@
 	let {
 		href,
 		c2a = false,
+		button = false,
 		ariaLabel,
 		inverted = false,
 		first = false,
@@ -28,12 +30,12 @@
 </script>
 
 <span class="wide-navlink">
-	<WideNavlink {href} {c2a} {ariaLabel} {inverted} {first} {narrow} {active} {external}>
+	<WideNavlink {href} {c2a} {button} {ariaLabel} {inverted} {first} {narrow} {active} {external}>
 		{@render children?.()}
 	</WideNavlink>
 </span>
 <span class="narrow-navlink">
-	<NarrowNavlink {href} {c2a} {ariaLabel} {inverted} {first} {narrow} {active} {external}>
+	<NarrowNavlink {href} {c2a} {button} {ariaLabel} {inverted} {first} {narrow} {active} {external}>
 		{@render children?.()}
 	</NarrowNavlink>
 </span>

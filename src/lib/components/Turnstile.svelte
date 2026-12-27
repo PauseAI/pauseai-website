@@ -9,10 +9,12 @@
 
 	// Tokens are single-use and expire after five minutes, so the parent remounts
 	// this component (via a {#key} block) after every submission.
-	let { token = $bindable('') }: { token: string } = $props()
+	let {
+		token = $bindable(''),
+		failed = $bindable(false)
+	}: { token: string; /** Whether the widget could not load or run. */ failed?: boolean } = $props()
 
 	let container = $state<HTMLDivElement | undefined>(undefined)
-	let failed = $state(false)
 
 	let api: TurnstileApi | undefined
 	let widgetId: string | undefined

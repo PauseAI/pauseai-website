@@ -40,7 +40,8 @@
 </script>
 
 <section class="latest-news" data-pagefind-ignore>
-	<h2 class="section-title toc-exclude">Latest</h2>
+	<h2 class="home-heading toc-exclude">Latest articles</h2>
+	<p class="home-subline">News, analysis and open letters from the PauseAI team.</p>
 
 	{#if newsItems.length > 0}
 		<div class="news-grid">
@@ -82,21 +83,18 @@
 		{/if}
 	{/if}
 
-	<p class="all-news"><Link href="/news">All news →</Link></p>
+	<p class="all-news">
+		<Link href="https://pauseai.substack.com">Read all on Substack</Link>
+		<span aria-hidden="true">·</span>
+		<!-- The list mixes posts from this site with Substack posts, so /news stays linked too. -->
+		<Link href="/news">All news →</Link>
+	</p>
 </section>
 
 <style>
 	.latest-news {
 		width: 100%;
 		margin: 0 auto;
-	}
-
-	.section-title {
-		font-family: var(--font-heading);
-		font-weight: 700;
-		font-size: 2.5rem;
-		text-transform: uppercase;
-		margin-bottom: 1.5rem;
 	}
 
 	.news-grid {
@@ -164,10 +162,6 @@
 	@media (max-width: 500px) {
 		.news-grid {
 			grid-template-columns: 1fr;
-		}
-
-		.section-title {
-			font-size: 2rem;
 		}
 	}
 </style>

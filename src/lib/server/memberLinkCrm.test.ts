@@ -8,7 +8,7 @@ const flushReports = vi.fn<() => Promise<void>>()
 vi.mock('$env/dynamic/private', () => ({ env }))
 vi.mock('$lib/server/sentry', () => ({ reportError, flushReports }))
 
-const { memberLinkBackend, verifyMemberLinkInCrm } = await import('./memberLinkCrm.js')
+const { verifyMemberLinkInCrm } = await import('./memberLinkCrm.js')
 
 const KEY = 'AbCdEf12345678'
 const TOKEN = 'v1.1800000000.abc'
@@ -29,18 +29,6 @@ beforeEach(() => {
 	reportError.mockReset().mockResolvedValue()
 	flushReports.mockReset().mockResolvedValue()
 	vi.spyOn(console, 'warn').mockImplementation(() => {})
-})
-
-describe('memberLinkBackend', () => {
-	it.each([
-		[undefined, 'airtable'],
-		['airtable', 'airtable'],
-		['CiviCRM', 'airtable'],
-		['civicrm', 'civicrm']
-	])('reads %s as %s', (value, backend) => {
-		env.MEMBER_LINK_BACKEND = value
-		expect(memberLinkBackend()).toBe(backend)
-	})
 })
 
 describe('verifyMemberLinkInCrm', () => {

@@ -7,15 +7,8 @@ import {
 	verificationNeedsClick,
 	verificationParameter
 } from '$lib/config.js'
-import {
-	getVerificationSecret,
-	normaliseEmail,
-	verifyVerificationToken
-} from '$lib/server/emailVerification'
-import { MEMBERS_BASE_ID, MEMBERS_TABLE_ID, STATEMENT_TABLE_ID } from '$lib/server/members'
-import { memberLinkBackend, verifyMemberLinkInCrm } from '$lib/server/memberLinkCrm'
-import { memberRowToVerify } from '$lib/server/mergedMemberRow'
-import { reportError } from '$lib/server/sentry'
+import { MEMBERS_BASE_ID, STATEMENT_TABLE_ID } from '$lib/server/members'
+import { verifyMemberLinkInCrm } from '$lib/server/memberLinkCrm'
 import { statementBackend, verifyStatementInCrm } from '$lib/server/statementCrm'
 import { isSignupKey, verifySignupInCrm } from '$lib/server/memberCrm'
 import type { CrmVerifyResult } from '$lib/server/crmIntake'
@@ -26,30 +19,8 @@ import type { RequestHandler } from './$types'
 
 const TABLE_PARAMETER = 'table'
 const TOKEN_PARAMETER = 'token'
-const DEFAULT_TABLE = 'join'
-
-const VERIFICATION_TABLES = new Map([
-	[
-		'join',
-		{
-			baseId: MEMBERS_BASE_ID,
-			tableId: MEMBERS_TABLE_ID,
-			keyFieldName: 'Airtable ID',
-			verifiedFieldName: 'Verified email',
-			isMembers: true
-		}
-	],
-	[
-		'statement',
-		{
-			baseId: MEMBERS_BASE_ID,
-			tableId: STATEMENT_TABLE_ID,
-			keyFieldName: 'airtable_id',
-			verifiedFieldName: 'email_verified',
-			isMembers: false
-		}
-	]
-])
+const MEMBERS_TABLE = 'join'
+const STATEMENT_TABLE = 'statement'
 
 // /verify answers this with an explanation of how to get a new link, not an error.
 const linkExpired = () => json({ outcome: 'expired' }, { status: StatusCodes.GONE })
@@ -88,9 +59,6 @@ function crmVerifyResponse(result: CrmVerifyResult, refused: () => Response): Re
 	}
 }
 
-const rowEmail = (fields: Record<string, unknown>) =>
-	typeof fields.Email === 'string' ? fields.Email : ''
-
 // The link's parameters arrive form-encoded in the body, never in this URL, so a live
 // link stays out of request logs and error reports.
 export const POST: RequestHandler = async ({ request }) => {
@@ -107,10 +75,8 @@ export const POST: RequestHandler = async ({ request }) => {
 		})
 	}
 
-	const tableName = params.get(TABLE_PARAMETER) || DEFAULT_TABLE
-	const tableConfig = VERIFICATION_TABLES.get(tableName)
-
-	if (!tableConfig) {
+	const tableName = params.get(TABLE_PARAMETER) || MEMBERS_TABLE
+	if (tableName !== MEMBERS_TABLE && tableName !== STATEMENT_TABLE) {
 		return new Response(`Invalid table name "${tableName}"`, { status: StatusCodes.BAD_REQUEST })
 	}
 
@@ -123,92 +89,25 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const token = params.get(TOKEN_PARAMETER) ?? ''
-	// Set only for a Members link, which must carry a token this secret can check.
-	let memberSecret: string | undefined
-	if (tableConfig.isMembers && isSignupKey(key)) {
-		// A signup key's contact lives in CiviCRM alone, whatever MEMBER_LINK_BACKEND says. As for
-		// a record-id link, a refusal most often means the link went to an address the contact no
-		// longer has, which the expired page explains.
-		if (!token) return linkExpired()
-		return crmVerifyResponse(await verifySignupInCrm(key, token), linkExpired)
-	}
-	if (tableConfig.isMembers && memberLinkBackend() === 'civicrm') {
-		if (!token) return linkExpired()
-		if (!RECORD_ID_KEY.test(key)) return linkNotValid()
+	if (tableName === MEMBERS_TABLE) {
 		// A refused member link most often went to an address the contact no longer has, which
 		// the expired page explains.
+		if (!token) return linkExpired()
+		if (isSignupKey(key)) return crmVerifyResponse(await verifySignupInCrm(key, token), linkExpired)
+		if (!RECORD_ID_KEY.test(key)) return linkNotValid()
 		return crmVerifyResponse(await verifyMemberLinkInCrm(key, token), linkExpired)
 	}
-	if (tableConfig.isMembers) {
-		memberSecret = getVerificationSecret()
-		if (!token || !memberSecret) {
-			console.warn('[verification] refused a link it cannot check', {
-				recordId: `rec${key}`,
-				hasToken: token !== ''
-			})
-			return linkExpired()
-		}
-	} else if (verifiesInCrm(key, token)) {
+	if (verifiesInCrm(key, token)) {
 		return crmVerifyResponse(await verifyStatementInCrm(key, token), linkNotValid)
 	}
 
 	const table = new Airtable({ apiKey: AIRTABLE_WRITE_API_KEY })
-		.base(tableConfig.baseId)
-		.table(tableConfig.tableId)
-
+		.base(MEMBERS_BASE_ID)
+		.table(STATEMENT_TABLE_ID)
 	const records = await table
-		.select({
-			filterByFormula: `{${tableConfig.keyFieldName}} = ${airtableFormulaString(key)}`
-		})
+		.select({ filterByFormula: `{airtable_id} = ${airtableFormulaString(key)}` })
 		.firstPage()
 	if (!records.length) return new Response('Record not found', { status: StatusCodes.NOT_FOUND })
-	const named = records[0]
-
-	let recordId = named.id
-	// For a Members link, the address its token was checked against.
-	let signedEmail: string | undefined
-	if (memberSecret) {
-		// Against the row's address now: a link mailed to an address the row no longer
-		// has must not verify the new one.
-		const email = rowEmail(named.fields)
-		const verdict = await verifyVerificationToken(memberSecret, named.id, email, token, Date.now())
-		if (verdict !== 'valid') {
-			console.warn('[verification] refused a signed link', { recordId: named.id, verdict })
-			return linkExpired()
-		}
-		signedEmail = email
-
-		try {
-			const target = await memberRowToVerify(named, (id) => table.find(id))
-			recordId = target.id
-			if (target.dataError) {
-				await reportError(new Error(`Email verification: ${target.dataError}`), {
-					tableId: tableConfig.tableId,
-					recordId: named.id
-				})
-			}
-		} catch (error) {
-			// The click still verifies the row it named when the surviving row cannot be read.
-			console.error('Error following "Merged into":', error)
-			await reportError(error, {
-				tableId: tableConfig.tableId,
-				recordId: named.id,
-				operation: 'followMergedInto'
-			})
-		}
-	}
-	await table.update(recordId, Object.fromEntries([[tableConfig.verifiedFieldName, true]]))
-
-	// Airtable has no conditional update, and the onboarding form can change a row's address
-	// (clearing its verification) between the read above and this write. So the address is
-	// re-checked after writing, and the tick undone if it is no longer the one the token signed.
-	if (signedEmail !== undefined) {
-		const written = await table.find(recordId)
-		if (normaliseEmail(rowEmail(written.fields)) !== normaliseEmail(signedEmail)) {
-			await table.update(recordId, Object.fromEntries([[tableConfig.verifiedFieldName, false]]))
-			console.warn('[verification] address changed while verifying', { recordId })
-			return linkExpired()
-		}
-	}
+	await table.update(records[0].id, { email_verified: true })
 	return new Response('OK', { status: StatusCodes.OK })
 }
