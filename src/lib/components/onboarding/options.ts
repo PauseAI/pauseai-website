@@ -637,10 +637,13 @@ export function getWeeklyHours(msgs: OnboardingMessages): { value: string; label
 	]
 }
 
+// Leading is not offered in the United States: PauseAI has no chapter there to lead a
+// group in, and founding a national one is not on offer.
 export function getIntentOptions(
-	msgs: OnboardingMessages
+	msgs: OnboardingMessages,
+	country: string
 ): { key: IntentKey; icon: string; label: string; sub: string }[] {
-	return [
+	const options: { key: IntentKey; icon: string; label: string; sub: string }[] = [
 		{
 			key: 'act-now',
 			icon: '✊',
@@ -660,4 +663,5 @@ export function getIntentOptions(
 			sub: msgs.onboarding_intent_lead_sub
 		}
 	]
+	return asksChapterQuestion(country) ? options : options.filter(({ key }) => key !== 'lead')
 }
