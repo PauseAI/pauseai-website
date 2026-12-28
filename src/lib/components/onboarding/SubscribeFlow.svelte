@@ -355,6 +355,12 @@
 				</span>
 			</label>
 
+			{#if countryContact}
+				<!-- Canada's CASL: the sender's contact details and the unsubscribe note, with
+				     the email boxes. -->
+				<CountryContactLine contact={countryContact} />
+			{/if}
+
 			{#if onboardingLive && onboardingModeKnown}
 				{#key turnstileNonce}
 					<Turnstile bind:token={turnstileToken} />
@@ -368,12 +374,8 @@
 				<p class="submit-disclaimer">
 					By signing up you agree to our
 					<LinkWithoutIcon href="/privacy">Privacy Policy</LinkWithoutIcon>, and PauseAI Global will
-					email you its newsletter. You can unsubscribe anytime.
+					email you its newsletter.{countryContact ? '' : ' You can unsubscribe anytime.'}
 				</p>
-				{#if countryContact}
-					<!-- Canada's CASL: the sender's contact details and the unsubscribe note. -->
-					<CountryContactLine contact={countryContact} />
-				{/if}
 			</div>
 		</form>
 	</div>

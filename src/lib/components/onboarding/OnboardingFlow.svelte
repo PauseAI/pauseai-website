@@ -1009,6 +1009,11 @@
 				() => launchNotice, (ticked: boolean) => (launchNoticeFor = ticked ? basics.country : null)
 			}
 		/>
+		<!-- The continuation's re-asked box: PauseAI Global's Canada line is stored with
+		     its wording, so it shows here too (the browse card shows it with its boxes). -->
+		{#if isContinuation && countryContact && chapterQ.kind === 'box'}
+			<CountryContactLine contact={countryContact} />
+		{/if}
 	{/if}
 {/snippet}
 

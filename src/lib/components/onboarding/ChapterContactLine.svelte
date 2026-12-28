@@ -17,3 +17,11 @@
 		{line.privacy}
 	</LinkWithoutIcon>{line.after}
 </p>
+
+<style>
+	.helper {
+		margin: 0 0 0 0.5rem;
+		font-size: 0.85rem;
+		opacity: 0.75;
+	}
+</style>
