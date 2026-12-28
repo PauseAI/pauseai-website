@@ -553,7 +553,8 @@
 			basics.country,
 			chapter,
 			chapterCountries !== null && !chapterLookupFailed,
-			chapterIsOwnEntity(basics.country, chapterLookup)
+			chapterIsOwnEntity(basics.country, chapterLookup),
+			onHostSite(hostCountry, basics.country)
 		)
 	)
 	// Volunteer or Lead ticked while who follows up isn't known (the list loading or

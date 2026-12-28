@@ -1310,7 +1310,13 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		const ukLine = intentWording(
 			msgs,
 			{ volunteer: true, lead: false },
-			{ chapter: 'PauseAI UK', unknown: false, separate: true, country: 'United Kingdom' }
+			{
+				chapter: 'PauseAI UK',
+				unknown: false,
+				separate: true,
+				country: 'United Kingdom',
+				embedded: true
+			}
 		)
 		await submit({
 			...signupNothingTicked,
@@ -1343,7 +1349,7 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			intent_wording: nlLine
 		})
 		expect(created()['Intent wording']).toBe(
-			"[chosen] I want to volunteer\nPauseAI Global's members in the selected country (Netherlands) will contact you about volunteering."
+			"[chosen] I want to volunteer\nPauseAI Global's volunteer organisers in the Netherlands will get the details you give on this form and contact you about volunteering."
 		)
 	})
 

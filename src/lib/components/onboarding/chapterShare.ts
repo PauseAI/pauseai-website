@@ -404,11 +404,14 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
 // name it; a chapter that is part of Stichting PauseAI is "PauseAI Global's members
 // in <country>" (Harry, 17 Dec evening). `country` is the country as posted (Country).
+// `embedded`: on that chapter's own site (onHostSite), where an incorporated chapter
+// just says it will contact the person (Harry, 28 Dec).
 export type FollowUp = {
 	chapter: string | null
 	unknown: boolean
 	separate?: boolean
 	country?: string
+	embedded?: boolean
 }
 
 // Who follows up for `country` (see inTouch): the chapter to name, or none, and
@@ -418,12 +421,14 @@ export function followUp(
 	country: string,
 	chapter: string | null,
 	listKnown: boolean,
-	separate = false
+	separate = false,
+	embedded = false
 ): FollowUp {
 	if (!asksChapterQuestion(country)) return { chapter: null, unknown: false }
 	return {
 		chapter,
 		country: country.trim(),
+		embedded: !!chapter && separate && embedded,
 		unknown: !chapter && !listKnown && country.trim() !== '',
 		separate: !!chapter && separate
 	}
@@ -432,14 +437,14 @@ export function followUp(
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
-	{ chapter, unknown, separate = false, country = '' }: FollowUp
+	{ chapter, unknown, separate = false, country = '', embedded = false }: FollowUp
 ): string {
 	// While the chapter list can't be read, who follows up isn't known, and the form
 	// holds the signup until it is (ChapterListUnavailable): no line.
 	if (unknown) return ''
 	return key === 'lead'
-		? msgs.onboarding_in_touch_lead(chapter, country, separate)
-		: msgs.onboarding_in_touch_volunteer(chapter, country, separate)
+		? msgs.onboarding_in_touch_lead(chapter, country, separate, embedded)
+		: msgs.onboarding_in_touch_volunteer(chapter, country, separate, embedded)
 }
 
 // The national groups list, fetched once per page load while it succeeds. A request
@@ -569,11 +574,17 @@ export function possibleIntentWordings(country: string, intent?: string): string
 		// Whether the chapter is its own legal entity comes from the chapter list, which
 		// the server does not consult: either line, except for the chapters always
 		// their own.
+		// And for one that is, whether the form was on its own site (onHostSite).
 		...(named
-			? (isBuiltInOwnEntity(country) ? [true] : [true, false]).map((separate) => ({
+			? [
+					{ separate: true, embedded: false },
+					{ separate: true, embedded: true },
+					...(isBuiltInOwnEntity(country) ? [] : [{ separate: false, embedded: false }])
+				].map(({ separate, embedded }) => ({
 					chapter: named,
 					unknown: false,
 					separate,
+					embedded,
 					country: country.trim()
 				}))
 			: [])

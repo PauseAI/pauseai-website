@@ -21,6 +21,7 @@ import {
 } from './chapterShare.js'
 import { onboardingMessages, retiredChapterWordings } from './messages.js'
 import { CONSENT_VERSION } from './options.js'
+import { inCountry, IN_COUNTRY_NAMES } from './inCountry.js'
 
 const en = onboardingMessages.en
 
@@ -240,7 +241,7 @@ describe('the chapter email box', () => {
 		// Volunteer and Lead work for Canada as elsewhere.
 		const ca = followUp('Canada', 'PauseAI Canada', true, false)
 		expect(inTouch(en, 'volunteer', ca)).toBe(
-			"PauseAI Global's members in the selected country (Canada) will contact you about volunteering."
+			"PauseAI Global's volunteer organisers in Canada will get the details you give on this form and contact you about volunteering."
 		)
 	})
 
@@ -273,22 +274,32 @@ describe('the chapter email box', () => {
 		expect(possibleWordings(['join'], 'United Kingdom', 'yes')).not.toContain(box[0])
 	})
 
-	it('says who will contact a volunteer or lead, by the chapter type (Harry, 17 Dec evening)', () => {
+	it('says who will contact a volunteer or lead, by the chapter type and site (Harry, 28 Dec)', () => {
 		const uk = { chapter: 'PauseAI UK', unknown: false, separate: true, country: 'United Kingdom' }
+		const ukOwnSite = { ...uk, embedded: true }
 		const se = { chapter: 'PauseAI Sweden', unknown: false, separate: false, country: 'Sweden' }
 		const none = { chapter: null, unknown: false }
 		const unknown = { chapter: null, unknown: true }
-		// Incorporated: the chapter by name.
-		expect(inTouch(en, 'volunteer', uk)).toBe('PauseAI UK will contact you about volunteering.')
+		// Incorporated, on pauseai.info: the details go to it, a separate organisation.
+		expect(inTouch(en, 'volunteer', uk)).toBe(
+			"We'll share the details you give on this form with PauseAI UK, a separate organisation, so it can contact you about volunteering."
+		)
 		expect(inTouch(en, 'lead', uk)).toBe(
+			"We'll share the details you give on this form with PauseAI UK, a separate organisation, so it can contact you about leading or starting a local group."
+		)
+		// On its own site: it just says it will.
+		expect(inTouch(en, 'volunteer', ukOwnSite)).toBe(
+			'PauseAI UK will contact you about volunteering.'
+		)
+		expect(inTouch(en, 'lead', ukOwnSite)).toBe(
 			'PauseAI UK will contact you about leading or starting a local group.'
 		)
-		// Part of Stichting PauseAI: PauseAI Global's members in the country posted.
+		// Part of PauseAI Global, on either site: its volunteer organisers in the country.
 		expect(inTouch(en, 'volunteer', se)).toBe(
-			"PauseAI Global's members in the selected country (Sweden) will contact you about volunteering."
+			"PauseAI Global's volunteer organisers in Sweden will get the details you give on this form and contact you about volunteering."
 		)
-		expect(inTouch(en, 'lead', se)).toBe(
-			"PauseAI Global's members in the selected country (Sweden) will contact you about leading or starting a local group."
+		expect(inTouch(en, 'lead', { ...se, embedded: true })).toBe(
+			"PauseAI Global's volunteer organisers in Sweden will get the details you give on this form and contact you about leading or starting a local group."
 		)
 		expect(inTouch(en, 'volunteer', none)).toBe(
 			'PauseAI Global will contact you about volunteering.'
@@ -298,18 +309,11 @@ describe('the chapter email box', () => {
 			for (const key of ['volunteer', 'lead'] as const) {
 				expect(inTouch(msgs, key, uk), locale).toContain('PauseAI UK')
 				expect(inTouch(msgs, key, se), locale).toContain('PauseAI Global')
-				// The country as a value in brackets, in every language (Harry).
-				expect(inTouch(msgs, key, se), locale).toContain('(Sweden)')
-				// No line says what is passed on, or calls a chapter a separate organisation.
-				for (const line of [
-					inTouch(msgs, key, uk),
-					inTouch(msgs, key, se),
-					inTouch(msgs, key, unknown)
-				]) {
-					expect(line, locale).not.toMatch(
-						/organisation|Organisation|organización|organizzazione|details you give|Angaben|informations que|datos que|dati che/
-					)
-				}
+				// The country as it reads after "in" in each language (inCountry).
+				expect(inTouch(msgs, key, se), locale).toContain(
+					inCountry(locale as 'en' | 'de' | 'fr' | 'es' | 'it', 'Sweden')
+				)
+				expect(inTouch(msgs, key, se), locale).not.toContain('Sweden)')
 			}
 			// While the chapter list can't be read, who follows up isn't known: no line,
 			// and the form holds the signup (Harry, 17 Dec).
@@ -317,7 +321,52 @@ describe('the chapter email box', () => {
 			expect(inTouch(msgs, 'lead', unknown), locale).toBe('')
 		}
 		// followUp carries the country as posted.
-		expect(followUp(' Sweden ', 'PauseAI Sweden', true, false)).toEqual(se)
+		expect(followUp(' Sweden ', 'PauseAI Sweden', true, false)).toEqual({ ...se, embedded: false })
+		// On its own site only for an incorporated chapter.
+		expect(followUp('United Kingdom', 'PauseAI UK', true, true, true).embedded).toBe(true)
+		expect(followUp('Sweden', 'PauseAI Sweden', true, false, true).embedded).toBe(false)
+	})
+
+	it('writes "in <country>" by hand for every chapter country, in every language', () => {
+		expect(inCountry('en', 'Netherlands')).toBe('in the Netherlands')
+		expect(inCountry('de', 'Switzerland')).toBe('in der Schweiz')
+		expect(inCountry('fr', 'Canada')).toBe('au Canada')
+		expect(inCountry('fr', 'Netherlands')).toBe('aux Pays-Bas')
+		expect(inCountry('it', 'Netherlands')).toBe('nei Paesi Bassi')
+		expect(inCountry('es', 'Sweden')).toBe('en Suecia')
+		// A country added later reads as a value until it is written out.
+		expect(inCountry('en', 'Atlantis')).toBe('in the selected country (Atlantis)')
+		expect(inCountry('fr', 'Atlantis')).toBe('dans le pays sélectionné (Atlantis)')
+		// Every chapter country on the live list (28 Dec), but the US (no chapter question).
+		for (const country of [
+			'Australia',
+			'Austria',
+			'Belgium',
+			'Canada',
+			'Czech Republic',
+			'France',
+			'Germany',
+			'Ghana',
+			'India',
+			'Ireland',
+			'Israel',
+			'Italy',
+			'Japan',
+			'Kenya',
+			'Netherlands',
+			'Nigeria',
+			'Poland',
+			'Romania',
+			'Serbia',
+			'South Korea',
+			'Spain',
+			'Sweden',
+			'Switzerland',
+			'Uganda',
+			'United Kingdom'
+		]) {
+			expect(IN_COUNTRY_NAMES, country).toContain(country)
+		}
 	})
 
 	it('treats the US as having no chapter: PauseAI Global follows up, People for a Pause gets nothing', () => {
@@ -354,27 +403,31 @@ describe('the chapter email box', () => {
 			chapter: 'PauseAI Netherlands',
 			country: 'Netherlands',
 			unknown: false,
-			separate: false
+			separate: false,
+			embedded: false
 		})
 		expect(followUp('Portugal', null, true)).toEqual({
 			chapter: null,
 			country: 'Portugal',
 			unknown: false,
-			separate: false
+			separate: false,
+			embedded: false
 		})
 		// Loading or failed: unknown, so the line doesn't promise PauseAI Global alone.
 		expect(followUp('Netherlands', null, false)).toEqual({
 			chapter: null,
 			country: 'Netherlands',
 			unknown: true,
-			separate: false
+			separate: false,
+			embedded: false
 		})
 		// A chapter the form knows without the list is named even then.
 		expect(followUp('France', 'Pause IA', false)).toEqual({
 			chapter: 'Pause IA',
 			country: 'France',
 			unknown: false,
-			separate: false
+			separate: false,
+			embedded: false
 		})
 	})
 
@@ -404,9 +457,11 @@ describe('the chapter email box', () => {
 				chapterQuestion(msgs, 'box', 'France', 'Pause IA', false, true, true)!.body,
 				locale
 			).toBe('')
+			// Volunteer and Lead too, on pauseai.info only (Harry, 28 Dec).
 			const own = { chapter: 'Pause IA', unknown: false, separate: true, country: 'France' }
 			for (const key of ['volunteer', 'lead'] as const) {
-				expect(inTouch(msgs, key, own), locale).not.toContain(phrase)
+				expect(inTouch(msgs, key, own), locale).toContain(`Pause IA, ${phrase},`)
+				expect(inTouch(msgs, key, { ...own, embedded: true }), locale).not.toContain(phrase)
 			}
 		}
 		// followUp says which for a chapter it names.
@@ -435,7 +490,7 @@ describe('the chapter email box', () => {
 	it('stores what Volunteer and Lead said as Intent wording, and accepts only lines a form shows', () => {
 		const uk = { chapter: 'PauseAI UK', unknown: false, separate: true, country: 'United Kingdom' }
 		expect(intentWording(en, { volunteer: true, lead: false }, uk)).toBe(
-			'[chosen] I want to volunteer\nPauseAI UK will contact you about volunteering.'
+			"[chosen] I want to volunteer\nWe'll share the details you give on this form with PauseAI UK, a separate organisation, so it can contact you about volunteering."
 		)
 		// Both ticked: both lines, in the form's order.
 		expect(intentWording(en, { volunteer: true, lead: true }, uk).split('\n')).toEqual([
@@ -447,7 +502,7 @@ describe('the chapter email box', () => {
 		expect(intentWording(en, { volunteer: false, lead: false }, uk)).toBe('')
 		const offered = possibleIntentWordings('United Kingdom')
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
-			for (const contact of [uk, { chapter: null, unknown: false }]) {
+			for (const contact of [uk, { ...uk, embedded: true }, { chapter: null, unknown: false }]) {
 				expect(offered, locale).toContain(
 					intentWording(msgs, { volunteer: true, lead: true }, contact)
 				)
@@ -465,7 +520,7 @@ describe('the chapter email box', () => {
 			)
 		}
 		expect(possibleIntentWordings('Netherlands')).toContain(
-			"[chosen] I want to volunteer\nPauseAI Global's members in the selected country (Netherlands) will contact you about volunteering."
+			"[chosen] I want to volunteer\nPauseAI Global's volunteer organisers in the Netherlands will get the details you give on this form and contact you about volunteering."
 		)
 		// Not another country's.
 		expect(offered).not.toContain(

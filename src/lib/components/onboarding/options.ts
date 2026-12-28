@@ -61,7 +61,14 @@ export const LEGACY_FORM_VERSION = 2
 // Global's contact line with the email boxes (contactLineFor) and PauseAI Canada's own
 // line under its box (chapterContactFor), both stored after the box's text in the
 // chapter wording. 17.2 never shipped to production, so it is not accepted.
-export const CONSENT_VERSION = 'join-2026-12-28.1'
+// join-2026-12-28.2 (Harry, 28 Dec): 28.1, with new lines under Volunteer and Lead:
+// an incorporated chapter on pauseai.info "We'll share the details you give on this
+// form with PauseAI UK, a separate organisation, so it can contact you about …", on
+// its own site "PauseAI UK will contact you about …", and a chapter part of PauseAI
+// Global "PauseAI Global's volunteer organisers in Sweden will get the details you
+// give on this form and contact you about …" (inCountry). 28.1 never shipped, so it
+// is not accepted.
+export const CONSENT_VERSION = 'join-2026-12-28.2'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.
