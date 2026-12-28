@@ -37,7 +37,7 @@ const IN_COUNTRY: Record<string, Record<Locale, string>> = {
 		de: 'in Tschechien',
 		fr: 'en Tchéquie',
 		es: 'en Chequia',
-		it: 'in Repubblica Ceca'
+		it: 'nella Repubblica Ceca'
 	},
 	France: {
 		en: 'in France',

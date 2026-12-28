@@ -75,15 +75,12 @@ interface ChapterShareMessages {
 	// details go to it, a separate organisation, so it can contact the person; on its
 	// own site (`embedded`, onHostSite) it just says it will; a chapter part of PauseAI
 	// Global names PauseAI Global's volunteer organisers in the country (inCountry).
-	// The Volunteer and Lead options' sub-lines: who will contact the person, whatever
-	// the chapter email box says: the chapter by name where it is its own legal entity
-	// (`separate`), else PauseAI Global's members in `country` (the country as posted),
-	// and PauseAI Global where there is no chapter (Harry, 17 Dec evening); none while the
-	// chapter list can't be read, as the form holds the signup then. The tick is
-	// that sender's consent for those emails (Intent wording, pauseai-civicrm #1559).
-	// The lead path still opens PauseAI Global's application form
-	// (OnboardingFlow's LEAD_APPLICATION_URL). No line while the chapter list can't be
-	// read: the form holds the signup then (ChapterListUnavailable).
+	// The Volunteer and Lead options' sub-lines (above): who will contact the person,
+	// whatever the chapter email box says, and PauseAI Global where there is no chapter.
+	// The tick is that sender's consent for those emails (Intent wording,
+	// pauseai-civicrm #1559). No line while the chapter list can't be read: the form
+	// holds the signup then (ChapterListUnavailable). The lead path still opens PauseAI
+	// Global's application form (OnboardingFlow's LEAD_APPLICATION_URL).
 	onboarding_in_touch_volunteer: (
 		chapter: string | null,
 		country: string,
@@ -534,7 +531,7 @@ const chapterShareDe: ChapterShareMessages = {
 				? embedded
 					? `${chapter} meldet sich bei dir wegen der Mitarbeit.`
 					: `Wir geben die Angaben, die du in diesem Formular machst, an ${chapter}, eine eigenständige Organisation, weiter, damit sie sich bei dir wegen der Mitarbeit melden kann.`
-				: `Das Freiwilligen-Team von PauseAI Global ${inCountry('de', country)} bekommt die Angaben, die du in diesem Formular machst, und meldet sich bei dir wegen der Mitarbeit.`
+				: `Die ehrenamtlichen Organisator:innen von PauseAI Global ${inCountry('de', country)} bekommen die Angaben, die du in diesem Formular machst, und melden sich bei dir wegen der Mitarbeit.`
 			: 'PauseAI Global meldet sich bei dir wegen der Mitarbeit.',
 	onboarding_in_touch_lead: (chapter, country, separate, embedded) =>
 		chapter
@@ -542,7 +539,7 @@ const chapterShareDe: ChapterShareMessages = {
 				? embedded
 					? `${chapter} meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
 					: `Wir geben die Angaben, die du in diesem Formular machst, an ${chapter}, eine eigenständige Organisation, weiter, damit sie sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe melden kann.`
-				: `Das Freiwilligen-Team von PauseAI Global ${inCountry('de', country)} bekommt die Angaben, die du in diesem Formular machst, und meldet sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
+				: `Die ehrenamtlichen Organisator:innen von PauseAI Global ${inCountry('de', country)} bekommen die Angaben, die du in diesem Formular machst, und melden sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.`
 			: 'PauseAI Global meldet sich bei dir wegen der Leitung.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Du bekommst Neuigkeiten, Veranstaltungen und Kampagnen von ${chapter}.`
@@ -676,7 +673,7 @@ const chapterShareEs: ChapterShareMessages = {
 				? embedded
 					? `${chapter} se pondrá en contacto contigo sobre el voluntariado.`
 					: `Compartiremos los datos que indiques en este formulario con ${chapter}, una organización independiente, para que pueda ponerse en contacto contigo sobre el voluntariado.`
-				: `Los organizadores de voluntariado de PauseAI Global ${inCountry('es', country)} recibirán los datos que indiques en este formulario y se pondrán en contacto contigo sobre el voluntariado.`
+				: `Los organizadores voluntarios de PauseAI Global ${inCountry('es', country)} recibirán los datos que indiques en este formulario y se pondrán en contacto contigo sobre el voluntariado.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el voluntariado.',
 	onboarding_in_touch_lead: (chapter, country, separate, embedded) =>
 		chapter
@@ -684,7 +681,7 @@ const chapterShareEs: ChapterShareMessages = {
 				? embedded
 					? `${chapter} se pondrá en contacto contigo para dirigir o crear un grupo local.`
 					: `Compartiremos los datos que indiques en este formulario con ${chapter}, una organización independiente, para que pueda ponerse en contacto contigo para dirigir o crear un grupo local.`
-				: `Los organizadores de voluntariado de PauseAI Global ${inCountry('es', country)} recibirán los datos que indiques en este formulario y se pondrán en contacto contigo para dirigir o crear un grupo local.`
+				: `Los organizadores voluntarios de PauseAI Global ${inCountry('es', country)} recibirán los datos que indiques en este formulario y se pondrán en contacto contigo para dirigir o crear un grupo local.`
 			: 'PauseAI Global se pondrá en contacto contigo sobre el liderazgo.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Recibirás noticias, eventos y campañas de ${chapter}.`
@@ -747,7 +744,7 @@ const chapterShareIt: ChapterShareMessages = {
 				? embedded
 					? `${chapter} ti contatterà per il volontariato.`
 					: `Condivideremo i dati che fornisci in questo modulo con ${chapter}, un'organizzazione indipendente, così potrà contattarti per il volontariato.`
-				: `Gli organizzatori dei volontari di PauseAI Global ${inCountry('it', country)} riceveranno i dati che fornisci in questo modulo e ti contatteranno per il volontariato.`
+				: `Gli organizzatori volontari di PauseAI Global ${inCountry('it', country)} riceveranno i dati che fornisci in questo modulo e ti contatteranno per il volontariato.`
 			: 'PauseAI Global ti contatterà per il volontariato.',
 	onboarding_in_touch_lead: (chapter, country, separate, embedded) =>
 		chapter
@@ -755,7 +752,7 @@ const chapterShareIt: ChapterShareMessages = {
 				? embedded
 					? `${chapter} ti contatterà per guidare o avviare un gruppo locale.`
 					: `Condivideremo i dati che fornisci in questo modulo con ${chapter}, un'organizzazione indipendente, così potrà contattarti per guidare o avviare un gruppo locale.`
-				: `Gli organizzatori dei volontari di PauseAI Global ${inCountry('it', country)} riceveranno i dati che fornisci in questo modulo e ti contatteranno per guidare o avviare un gruppo locale.`
+				: `Gli organizzatori volontari di PauseAI Global ${inCountry('it', country)} riceveranno i dati che fornisci in questo modulo e ti contatteranno per guidare o avviare un gruppo locale.`
 			: 'PauseAI Global ti contatterà per il ruolo di responsabile.',
 	onboarding_confirm_chapter_email: (chapter) =>
 		`Riceverai notizie, eventi e campagne di ${chapter}.`

@@ -615,7 +615,7 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   volunteering." (the country as it reads after "in" in each language, written out
   by hand in `inCountry.ts`; a country not listed there reads "in the selected
   country (X)"); and "PauseAI Global will contact you about volunteering." / "…
-  about leading." where there is no chapter. Lead's lines end "about leading or
+  about leading." where there is no chapter. Lead's chapter lines end "about leading or
   starting a local group." The tick is that sender's consent for those emails; the
   chapter's own box stays for everything else. Step 2 and the `/subscribe`
   continuation post what was shown as `intent_wording`: for each option ticked,

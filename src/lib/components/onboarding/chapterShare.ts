@@ -402,8 +402,9 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // `unknown`: the chapter list is not (yet) known, so who follows up is unknown: no
 // line, and the form holds a Volunteer or Lead submit until it is (Harry, 17 Dec).
 // `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
-// name it; a chapter that is part of Stichting PauseAI is "PauseAI Global's members
-// in <country>" (Harry, 17 Dec evening). `country` is the country as posted (Country).
+// name it; for a chapter that is part of PauseAI Global they name "PauseAI Global's
+// volunteer organisers <in country>" (inCountry; Harry, 28 Dec). `country` is the
+// country as posted (Country).
 // `embedded`: on that chapter's own site (onHostSite), where an incorporated chapter
 // just says it will contact the person (Harry, 28 Dec).
 export type FollowUp = {
@@ -544,9 +545,9 @@ export function watchChapterLookup(onLookup: (lookup: ChapterLookup) => void): (
 // What a Volunteer or Lead tick agreed to, stored as `Intent wording` (CONSENT_VERSION
 // join-2026-12-17.2, pauseai-civicrm #1559): for each option ticked, in the form's
 // order, "[chosen] <label>" and its sub-line (inTouch) on the next line. The sub-line
-// says who will contact the person about it (the chapter, or PauseAI Global's members
-// in the country), so the CRM reads the tick as that sender's consent for those
-// emails. Empty when neither is ticked.
+// says who will contact the person about it (the chapter, or PauseAI Global's
+// volunteer organisers in the country), so the CRM reads the tick as that sender's
+// consent for those emails. Empty when neither is ticked.
 export function intentWording(
 	msgs: OnboardingMessages,
 	ticked: { volunteer: boolean; lead: boolean },
