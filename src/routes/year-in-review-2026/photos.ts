@@ -1,5 +1,8 @@
-/** An original's resized files, smallest first ('/a.webp 320w, /b.webp 640w'), and the size of the largest. */
-export type Photo = { srcset: string; w: number; h: number }
+/**
+ * An original's resized files, smallest first ('/a.webp 320w, /b.webp 640w'), and the address and size of the largest.
+ * An original too small for more than one size has no `srcset`.
+ */
+export type Photo = { src: string; srcset?: string; w: number; h: number }
 
 const round = (n: number) => Math.round(n * 10) / 10
 
@@ -32,6 +35,7 @@ const mapStory = (shape: number) =>
 	].join(', ')
 // Hovering enlarges these to about twice their size.
 const wall = () => '(max-width:760px) 23vw, 240px'
+const letterFace = () => '56px'
 const pauseCon = () => '(max-width:760px) 170vw, 1240px'
 const elsewhere = () => '100vw'
 
@@ -44,6 +48,7 @@ const SIZES: [marker: string, sizes: (shape: number) => string][] = [
 	['class="km-media', timelineCard],
 	['class="ms-img', mapStory],
 	['class="wall"', wall],
+	['class="v3-sig"', letterFace],
 	['class="bigpc"', pauseCon],
 	['<section', elsewhere]
 ]
@@ -70,14 +75,12 @@ export function usePhotoSizes(html: string, photos: Record<string, Photo>) {
 			const photo = photos[`./${path}`]
 			if (!photo) return tag
 			const place = placeAt(html, offset)
-			const files = photo.srcset.split(', ').map((file) => file.split(' ')[0])
+			const srcset = photo.srcset ?? `${photo.src} ${photo.w}w`
+			const files = srcset.split(', ').map((file) => file.split(' ')[0])
 			const src = place === timelineCard ? files[0] : files[files.length - 1]
 			const sizes = place(photo.w / photo.h)
 			const lazy = place === hero || /\bloading=/.test(tag) ? '' : ' loading="lazy"'
-			return tag.replace(
-				`src="${path}"`,
-				`src="${src}" srcset="${photo.srcset}" sizes="${sizes}"${lazy}`
-			)
+			return tag.replace(`src="${path}"`, `src="${src}" srcset="${srcset}" sizes="${sizes}"${lazy}`)
 		}
 	)
 }
