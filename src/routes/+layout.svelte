@@ -272,7 +272,7 @@
 			<strong><Link href="https://luma.com/ucnncf7s">Sign up!</Link></strong>
 		</Banner>
 
-		<Banner contrast={hero} id="year-in-review-2026" rules={mainBannerRules}>
+		<Banner contrast={hero} id="year-in-review-2026" rules={mainBannerRules} hideOnceFollowed>
 			<strong>PauseAI 2026 in review</strong>: A year of firsts.
 			<strong>
 				<Link href={`${YEAR_IN_REVIEW_PATH}#no-localize`} data-sveltekit-reload="">
