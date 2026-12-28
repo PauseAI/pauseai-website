@@ -18,7 +18,12 @@ const photos = Object.keys(import.meta.glob('./img/**/*'))
 const resized = Object.fromEntries(
 	photos.map((path) => [
 		path,
-		{ srcset: `/small/${path.slice(2)} 320w, /large/${path.slice(2)} 960w`, w: 960, h: 640 }
+		{
+			src: `/large/${path.slice(2)}`,
+			srcset: `/small/${path.slice(2)} 320w, /large/${path.slice(2)} 960w`,
+			w: 960,
+			h: 640
+		}
 	])
 )
 const html = preparePage(supplied, resized)
@@ -82,6 +87,13 @@ describe('year in review 2026', () => {
 		expect(tags.length).toBe(supplied.match(/<img\b[^>]*src="img\/[^"']*"/g)?.length)
 		for (const tag of tags) expect(tag).toMatch(/ srcset="[^"]+" sizes="[^"]+"/)
 		expect(tags.filter((tag) => !tag.includes('loading="lazy"')).length).toBe(1)
+	})
+
+	it('shows a photo that is too small for more than one size', () => {
+		const small = { './img/face.jpg': { src: '/face.webp', w: 300, h: 300 } }
+		expect(preparePage('<section><img src="img/face.jpg">', small)).toContain(
+			'<img src="/face.webp" srcset="/face.webp 300w" sizes="100vw" loading="lazy">'
+		)
 	})
 
 	it('has originals without metadata, which can hold the place a photo was taken', () => {
