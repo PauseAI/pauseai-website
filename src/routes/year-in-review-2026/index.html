@@ -1554,8 +1554,8 @@ html.wlb-open{overflow:hidden}
 .ea-big li{padding:30px 28px 32px;border-right:1px solid #e6d6c2;display:flex;align-items:center}
 .ea-big li:last-child{border-right:0}
 .ea-big h3{font:400 clamp(22px,2.3vw,30px)/1.2 'DM Serif Display',Georgia,serif;margin:0;color:#141414}
-/* the padding makes the link easier to tap, without moving the text */
-.ea-big a{position:relative;padding-block:10px}
+/* easier to tap, without moving the text; only above, so the focus outline stays off the next line */
+.ea-big a{position:relative;padding-top:15px}
 .ea-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px!important}
 .ea-tags li{border:1px solid #e3d3bf;background:#fff;border-radius:6px;padding:10px 16px;font-size:15px;line-height:1.35;color:#2a2520}
 @media(max-width:760px){.ea-big{grid-template-columns:1fr}.ea-big li{border-right:0;border-bottom:1px solid #e6d6c2;padding:22px 6px}.ea-big li:last-child{border-bottom:0}.ea-tags{justify-content:flex-start}}
