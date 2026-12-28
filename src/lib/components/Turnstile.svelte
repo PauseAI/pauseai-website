@@ -59,7 +59,7 @@
 
 {#if turnstileSiteKey}
 	<div class="turnstile">
-		<div bind:this={container}></div>
+		<div class="widget" bind:this={container}></div>
 		<div role="alert">
 			{#if failed}
 				<p class="turnstile-error">
@@ -79,6 +79,15 @@
 		gap: 0.5rem;
 		/* Reserve the widget's height so the form does not jump as it loads. */
 		min-height: 65px;
+	}
+
+	/* Cloudflare draws a 1px border inside its own frame, which page CSS cannot restyle, so
+	   the frame's edge is clipped away. 2px, not 1px: the frame snaps to whole pixels, and at
+	   a fractional position a 1px clip leaves the bottom border. The frame is inline, so
+	   without line-height 0 this box ends below it and the clip misses the bottom edge. */
+	.widget {
+		clip-path: inset(2px);
+		line-height: 0;
 	}
 
 	.turnstile-error {
