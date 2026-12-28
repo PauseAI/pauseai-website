@@ -574,7 +574,11 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   not be read (a failed or slow lookup), the UK and France still get their box (the
   form knows them without the list); elsewhere the form holds the signup with a
   retryable error until the list loads, on `/join`, the embed, the browse card and
-  `/subscribe` alike. It never posts the "list could not be loaded" note; the server
+  `/subscribe` alike. A list whose rows lack `ownLegalEntity` is an old copy (browsers keep
+  `/api/national-groups` for an hour, so right after a release one may predate the
+  flag): the form reads it once more past the cache (`cache: 'reload'`) and, if that
+  still lacks the flag, holds the signup as for a failed lookup, so it never words a
+  chapter it can't place (pauseai-civicrm #1559). It never posts the "list could not be loaded" note; the server
   refuses it from a `join-2026-12-17.2` form (`chapter_answer_missing`) and accepts it
   only from a page loaded before.
 - **Canada (CASL, Harry, 28 Dec, `join-2026-12-28.1`):** wherever someone who chose

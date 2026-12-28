@@ -456,21 +456,41 @@ export function inTouch(
 const CHAPTER_LOOKUP_TIMEOUT_MS = 5000
 let nationalGroupsRequest: Promise<NationalGroupsApiResponse | null> | null = null
 
+// One read of the list. The directory never serves an empty list. A malformed
+// response must also be retried, not cached as evidence that a country has no chapter.
+// `stale`: the rows lack `ownLegalEntity`, so the list is an old copy (the browser
+// keeps the answer for an hour, so right after a release it may hold one from before
+// the flag), which can't say how to word a chapter.
+async function readNationalGroups(
+	init?: RequestInit
+): Promise<{ groups: NationalGroupsApiResponse; stale: boolean } | null> {
+	const response = await fetch('/api/national-groups', init)
+	if (!response.ok) return null
+	const groups = (await response.json()) as NationalGroupsApiResponse
+	if (
+		!Array.isArray(groups) ||
+		!groups.length ||
+		!groups.every((group) => typeof group?.name === 'string' && group.name.trim())
+	) {
+		return null
+	}
+	return { groups, stale: !groups.every((group) => typeof group.ownLegalEntity === 'boolean') }
+}
+
+// The list, read once more past the browser's cache if the first answer is a stale
+// copy; still stale then, it counts as unreadable, so the form holds the signup
+// (waitsForChapterList) rather than wording a chapter it can't place (pauseai-civicrm
+// #1559).
+async function fetchNationalGroups(): Promise<NationalGroupsApiResponse | null> {
+	const first = await readNationalGroups()
+	if (!first) return null
+	if (!first.stale) return first.groups
+	const fresh = await readNationalGroups({ cache: 'reload' })
+	return fresh && !fresh.stale ? fresh.groups : null
+}
+
 function loadNationalGroups(): Promise<NationalGroupsApiResponse | null> {
-	const request = (nationalGroupsRequest ??= fetch('/api/national-groups')
-		.then((response) =>
-			response.ok ? (response.json() as Promise<NationalGroupsApiResponse>) : null
-		)
-		// The directory never serves an empty list. A malformed response must also
-		// be retried, not cached as evidence that a country has no chapter.
-		.then((groups) =>
-			groups?.length &&
-			Array.isArray(groups) &&
-			groups.every((group) => typeof group?.name === 'string' && group.name.trim())
-				? groups
-				: null
-		)
-		.catch(() => null))
+	const request = (nationalGroupsRequest ??= fetchNationalGroups().catch(() => null))
 	void request.then((groups) => {
 		if (!groups && nationalGroupsRequest === request) nationalGroupsRequest = null
 	})

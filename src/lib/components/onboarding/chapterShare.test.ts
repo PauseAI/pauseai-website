@@ -936,7 +936,7 @@ describe('the chapter list lookup', () => {
 				vi
 					.fn()
 					.mockResolvedValueOnce(Response.json(body))
-					.mockResolvedValueOnce(Response.json([{ name: 'Netherlands' }]))
+					.mockResolvedValueOnce(Response.json([{ name: 'Netherlands', ownLegalEntity: false }]))
 			)
 			const { loadChapterLookup, waitsForChapterList } = await fresh()
 			const lookup = await loadChapterLookup()
@@ -944,6 +944,45 @@ describe('the chapter list lookup', () => {
 			expect((await loadChapterLookup()).countries).toContain('Netherlands')
 		}
 	)
+
+	it('refetches past the cache once when the list lacks ownLegalEntity (a cached old copy)', async () => {
+		// Right after a release the browser may hold the old list for an hour, without
+		// the flag: never word a chapter from it (pauseai-civicrm #1559).
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(Response.json([{ name: 'Canada' }, { name: 'Sweden' }]))
+			.mockResolvedValueOnce(
+				Response.json([
+					{ name: 'Canada', ownLegalEntity: true },
+					{ name: 'Sweden', ownLegalEntity: false }
+				])
+			)
+		vi.stubGlobal('fetch', fetchMock)
+		const { loadChapterLookup } = await fresh()
+		const lookup = await loadChapterLookup()
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+		expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'reload' })
+		expect(lookup.failed).toBe(false)
+		expect(lookup.entities).toEqual(['Canada'])
+	})
+
+	it('holds the signup if the list still lacks ownLegalEntity after the refetch', async () => {
+		const fetchMock = vi
+			.fn()
+			.mockImplementation(() => Promise.resolve(Response.json([{ name: 'Canada' }])))
+		vi.stubGlobal('fetch', fetchMock)
+		const { loadChapterLookup, waitsForChapterList } = await fresh()
+		const lookup = await loadChapterLookup()
+		// One refetch, not a loop.
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+		expect(lookup.failed).toBe(true)
+		expect(waitsForChapterList('Canada', lookup.failed, lookup.countries)).toBe(true)
+		// A row missing the flag among rows with it is a stale list too.
+		fetchMock.mockImplementation(() =>
+			Promise.resolve(Response.json([{ name: 'Canada', ownLegalEntity: true }, { name: 'Sweden' }]))
+		)
+		expect((await loadChapterLookup()).failed).toBe(true)
+	})
 
 	it('keeps the UK and France when the list cannot be read, and asks again', async () => {
 		const fetchMock = vi
@@ -977,7 +1016,7 @@ describe('the chapter list lookup', () => {
 		const fetchMock = vi
 			.fn()
 			.mockResolvedValueOnce(new Response('', { status: 502 }))
-			.mockResolvedValue(Response.json([{ name: 'Netherlands' }]))
+			.mockResolvedValue(Response.json([{ name: 'Netherlands', ownLegalEntity: false }]))
 		vi.stubGlobal('fetch', fetchMock)
 		const { watchChapterLookup } = await fresh()
 		const seen: boolean[] = []
@@ -998,7 +1037,7 @@ describe('the chapter list lookup', () => {
 		await vi.runAllTimersAsync()
 		// Three timed-out lookups (the first and two retries), then the answer arrives.
 		expect(seen).toEqual([true, true, true])
-		answer(Response.json([{ name: 'Netherlands' }]))
+		answer(Response.json([{ name: 'Netherlands', ownLegalEntity: false }]))
 		await vi.runAllTimersAsync()
 		expect(seen).toEqual([true, true, true, false])
 		stop()
@@ -1009,7 +1048,7 @@ describe('the chapter list lookup', () => {
 		const fetchMock = vi
 			.fn()
 			.mockReturnValueOnce(new Promise<Response>(() => {}))
-			.mockResolvedValue(Response.json([{ name: 'Sweden' }]))
+			.mockResolvedValue(Response.json([{ name: 'Sweden', ownLegalEntity: false }]))
 		vi.stubGlobal('fetch', fetchMock)
 		const { watchChapterLookup, forgetChapterLookup } = await fresh()
 		const seen: boolean[] = []
