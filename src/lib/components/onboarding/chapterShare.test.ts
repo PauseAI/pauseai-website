@@ -977,11 +977,16 @@ describe('the chapter list lookup', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(lookup.failed).toBe(true)
 		expect(waitsForChapterList('Canada', lookup.failed, lookup.countries)).toBe(true)
-		// A row missing the flag among rows with it is a stale list too.
+		// A fresh list where one chapter's flag was never set isn't stale: that chapter
+		// is simply not its own legal entity, and the rest still sign up.
+		fetchMock.mockClear()
 		fetchMock.mockImplementation(() =>
 			Promise.resolve(Response.json([{ name: 'Canada', ownLegalEntity: true }, { name: 'Sweden' }]))
 		)
-		expect((await loadChapterLookup()).failed).toBe(true)
+		const current = await loadChapterLookup()
+		expect(current.failed).toBe(false)
+		expect(current.entities).toEqual(['Canada'])
+		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})
 
 	it('keeps the UK and France when the list cannot be read, and asks again', async () => {

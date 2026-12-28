@@ -29,7 +29,7 @@ const STORED_COPY = 'chapters'
 
 // Served in development when the CRM is not configured.
 // Each says whether it is its own legal entity, as the CRM's list does: the form treats
-// a list without that flag as an old cached copy (chapterShare.ts, readNationalGroups).
+// a list in which no row has that flag as an old cached copy (chapterShare.ts, readNationalGroups).
 const FALLBACK_ROWS: Record<string, unknown>[] = [
 	{
 		country: '[FALLBACK DATA] Example Group 1',
@@ -135,7 +135,9 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
 		image: text(row.image) || undefined,
-		// Served once the directory has it (pauseai-civicrm #1503); absent until then.
+		// Served once the directory has it (pauseai-civicrm #1503); absent until then. The
+		// join form reads a list in which no row carries it as a stale cached copy and holds
+		// signups (chapterShare.ts, readNationalGroups), so the CRM must serve it first.
 		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined,
 		countryCodes: countryCodesOf(row.country_codes),
 		...mapPoint(row),

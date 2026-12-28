@@ -458,9 +458,11 @@ let nationalGroupsRequest: Promise<NationalGroupsApiResponse | null> | null = nu
 
 // One read of the list. The directory never serves an empty list. A malformed
 // response must also be retried, not cached as evidence that a country has no chapter.
-// `stale`: the rows lack `ownLegalEntity`, so the list is an old copy (the browser
-// keeps the answer for an hour, so right after a release it may hold one from before
-// the flag), which can't say how to word a chapter.
+// `stale`: no row has `ownLegalEntity`, so the list is an old copy (the browser keeps
+// the answer for an hour, so right after a release it may hold one from before the
+// flag), which can't say how to word a chapter. A fresh list has it on the rows the
+// CRM marks; a row without it there (a chapter whose flag was never set) is simply
+// not its own legal entity, as before, and doesn't hold every signup.
 async function readNationalGroups(
 	init?: RequestInit
 ): Promise<{ groups: NationalGroupsApiResponse; stale: boolean } | null> {
@@ -474,7 +476,7 @@ async function readNationalGroups(
 	) {
 		return null
 	}
-	return { groups, stale: !groups.every((group) => typeof group.ownLegalEntity === 'boolean') }
+	return { groups, stale: !groups.some((group) => typeof group.ownLegalEntity === 'boolean') }
 }
 
 // The list, read once more past the browser's cache if the first answer is a stale

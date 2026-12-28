@@ -574,7 +574,7 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   not be read (a failed or slow lookup), the UK and France still get their box (the
   form knows them without the list); elsewhere the form holds the signup with a
   retryable error until the list loads, on `/join`, the embed, the browse card and
-  `/subscribe` alike. A list whose rows lack `ownLegalEntity` is an old copy (browsers keep
+  `/subscribe` alike. A list in which no row has `ownLegalEntity` is an old copy (browsers keep
   `/api/national-groups` for an hour, so right after a release one may predate the
   flag): the form reads it once more past the cache (`cache: 'reload'`) and, if that
   still lacks the flag, holds the signup as for a failed lookup, so it never words a
