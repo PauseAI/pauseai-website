@@ -187,6 +187,42 @@ describe('the chapter email box', () => {
 		expect(waitsForChapterList('United States', true, null)).toBe(false)
 	})
 
+	it('words PauseAI Canada as its own legal entity: the box, its contact line and Volunteer', () => {
+		// As the chapter list marks it (ownLegalEntity), on pauseai.info.
+		const lookup = { countries: ['Canada'], failed: false, entities: ['Canada'] }
+		const separate = chapterIsOwnEntity('Canada', lookup)
+		expect(separate).toBe(true)
+		const box = chapterQuestion(en, 'box', 'Canada', 'PauseAI Canada', false, separate)!
+		expect(chapterShareWording(box, 'yes').split('\n')).toEqual([
+			'[ticked] Email me news, events and campaigns from PauseAI Canada',
+			"We'll share the details you give on this form with PauseAI Canada, a separate organisation, so they can email you.",
+			"You can unsubscribe at any time. See PauseAI Canada's contact details and Privacy policy.",
+			"You can unsubscribe at any time. PauseAI Global's address and contact details are in our Privacy policy"
+		])
+		const ca = followUp('Canada', 'PauseAI Canada', true, separate)
+		expect(inTouch(en, 'volunteer', ca)).toBe(
+			"We'll share the details you give on this form with PauseAI Canada, a separate organisation, so it can contact you about volunteering."
+		)
+		// The server accepts both, in every language.
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const own = chapterQuestion(msgs, 'box', 'Canada', 'PauseAI Canada', false, true)!
+			expect(possibleWordings(['box'], 'Canada', 'yes', CONSENT_VERSION), locale).toContain(
+				chapterShareWording(own, 'yes')
+			)
+			expect(possibleIntentWordings('Canada', 'Volunteer'), locale).toContain(
+				intentWording(msgs, { volunteer: true, lead: false }, ca)
+			)
+		}
+		// On pauseai.ca's own embed (?country=Canada): no line under the box, the contact
+		// line stays, and Volunteer just says PauseAI Canada will contact them.
+		const onSite = chapterQuestion(en, 'box', 'Canada', 'PauseAI Canada', false, true, true)!
+		expect(onSite.body).toBe('')
+		expect(onSite.chapterContact).toBeDefined()
+		expect(inTouch(en, 'volunteer', followUp('Canada', 'PauseAI Canada', true, true, true))).toBe(
+			'PauseAI Canada will contact you about volunteering.'
+		)
+	})
+
 	it("adds Canada's contact lines (CASL): PauseAI Global's with the email boxes, PauseAI Canada's under its box", () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			const contact = contactLineFor(msgs, 'Canada')!
