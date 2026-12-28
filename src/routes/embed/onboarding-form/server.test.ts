@@ -325,7 +325,8 @@ describe('onboarding submit: chapter sharing', () => {
 			WORDING_UK.replace(/\n/g, '\r\n'),
 			// Shown when the form's own chapter lookup failed.
 			wording('join', 'United Kingdom', null, 'no', 'fr'),
-			wording('join', 'United Kingdom', 'PauseAI UK', 'no', 'it')
+			wording('join', 'United Kingdom', 'PauseAI UK', 'no', 'it'),
+			wording('join', 'United Kingdom', 'PauseAI UK', 'no', 'pt')
 		]) {
 			const created = await submit({
 				...signup,
@@ -341,9 +342,11 @@ describe('onboarding submit: chapter sharing', () => {
 
 	it("accepts the chapter-site checkbox's label, and its earlier one from a form loaded before it changed", async () => {
 		for (const locale of Object.keys(onboardingMessages)) {
+			// A locale added after the label changed has no earlier one.
+			const retired = retiredChapterWordings[locale]?.['chapter-site']?.[0]
 			for (const posted of [
 				wording('chapter-site', 'United Kingdom', 'PauseAI UK', 'yes', locale),
-				`[chosen] ${retiredChapterWordings[locale]['chapter-site']![0]('PauseAI UK').yes}`
+				...(retired ? [`[chosen] ${retired('PauseAI UK').yes}`] : [])
 			]) {
 				const created = await submit({
 					...signup,
