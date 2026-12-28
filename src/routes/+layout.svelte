@@ -274,7 +274,11 @@
 
 		<Banner contrast={hero} id="year-in-review-2026" rules={mainBannerRules}>
 			<strong>PauseAI 2026 in review</strong>: A year of firsts.
-			<strong><Link href={YEAR_IN_REVIEW_PATH}>See what we did</Link></strong>
+			<strong>
+				<Link href={`${YEAR_IN_REVIEW_PATH}#no-localize`} data-sveltekit-reload="">
+					See what we did
+				</Link>
+			</strong>
 		</Banner>
 
 		{#if hero}
