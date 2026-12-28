@@ -1589,5 +1589,9 @@ html.wlb-open{overflow:hidden}
   button.addEventListener('click',function(e){if(!letter.open)return;e.preventDefault();
     var y=button.getBoundingClientRect().top;letter.open=false;window.scrollBy(0,button.getBoundingClientRect().top-y)})})();
 </script>
+<style>
+/* 6 photos across: those at the sides grow inwards */
+@media(hover:hover) and (min-width:761px) and (max-width:900px){.wall figure:nth-child(6n+1) .wz{transform-origin:left center}.wall figure:nth-child(6n) .wz{transform-origin:right center}}
+</style>
 </body>
 </html>
