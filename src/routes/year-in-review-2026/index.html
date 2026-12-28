@@ -1583,5 +1583,11 @@ html.wlb-open{overflow:hidden}
 <style>.tm .t{display:grid!important;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:16px 0 20px!important}.tm .t .tic{margin:0!important;width:40px!important;height:40px!important}.tm .t h3{margin:0!important}.tm .t p{grid-column:1/-1;margin-top:10px!important}#teams .tm{margin-top:24px!important}</style>
 <style>.tm .t{align-content:start;grid-template-rows:auto 1fr}.tm .t p{align-self:start}</style>
 <style>/* the news box clips what sticks out, so its arrows sit inside */#news .segprev{left:6px}#news .segnext{right:6px}</style>
+<script>
+/* "Show less" sits under the letter: closing it keeps the button where it was, instead of leaving the reader further down the page */
+(function(){var letter=document.querySelector('.pres-more'),button=letter&&letter.querySelector('summary');if(!button)return;
+  button.addEventListener('click',function(e){if(!letter.open)return;e.preventDefault();
+    var y=button.getBoundingClientRect().top;letter.open=false;window.scrollBy(0,button.getBoundingClientRect().top-y)})})();
+</script>
 </body>
 </html>
