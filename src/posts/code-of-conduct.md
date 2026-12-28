@@ -13,7 +13,7 @@ For protest-specific conduct guidelines, please also see our [Protesters Code of
 
 - Be welcoming, patient, and considerate, especially toward people who are new.
 - Disagree constructively. Critique ideas, not people, and assume good faith.
-- Respect boundaries. Ask for consent in ambiguous situations and honor a no.
+- Respect boundaries. Ask for consent in ambiguous situations and honour a no.
 - Be an active bystander. Check in if someone seems uncomfortable or you think is being treated poorly.
 - Be considerate of others. What's fine between close friends may not be appropriate in a group setting.
 
@@ -23,20 +23,20 @@ The following are not tolerated in any PauseAI space:
 
 ### Harassment and abuse
 
-- Statements that demean people based on race, gender, sexual orientation, gender identity, disability, religion, or similar characteristics, whether framed as humor or not.
+- Statements that demean people based on characteristics such as (but not limited to) race, ethnicity, nationality, gender, sexual orientation, gender identity, disability, neurotype, age, or religion, whether framed as humour or not.
 - Deliberate intimidation, stalking, unwanted physical contact, or unwelcome sexual attention. Please see our [Sexual Harassment Policy](/sexual-harassment-policy) for more information.
 - Threats, either physical, verbal, or via sharing someone's private information.
 
 ### Exclusionary or harmful conduct
 
-- Statements or jokes that stereotype, mock, or dehumanise people based on race, gender, sexual orientation, gender identity, disability, or religion, regardless of intent.
+- Statements or jokes that stereotype, mock, or dehumanise people based on characteristics such as (but not limited to) race, ethnicity, nationality, gender, sexual orientation, gender identity, disability, neurotype, age, or religion, regardless of intent.
 - Name-calling, singling out individuals for ridicule, or making someone feel they don't belong.
-- Continuing behavior after being asked to stop.
+- Continuing behaviour after being asked to stop.
 
 ### Alcohol, cannabis and illegal drugs
 
 - Do not persuade others to consume alcohol, cannabis or illegal drugs.
-- Intoxication is never an excuse for violating this Code of Conduct. You are entirely responsible for your words and actions, regardless of your level of impairment.
+- **Intoxication is never an excuse for violating this Code of Conduct.** You are entirely responsible for your words and actions, regardless of your level of impairment.
 - The consumption of illegal drugs is not permitted at our events. This policy does not prohibit participants from the lawful use and possession of prescribed medications.
 
 > **Note:** Subtle missteps in conversation are not automatic violations as we all make mistakes. However, repeating behaviour after it has been pointed out, or arguing with someone who raised a concern, is.
@@ -44,12 +44,13 @@ The following are not tolerated in any PauseAI space:
 ## Standards for Events by PauseAI
 
 - People joining need to be informed about and adhere to this Code of Conduct policy.
-- **Inclusion:** Make it easier for people with different backgrounds, neurotypes and disabilities to attend by clear communication about the venue and program.
+- **Inclusion and accommodations:** We want events to be accessible to people with different backgrounds, neurotypes, and disabilities. Organisers will communicate clearly in advance about the venue, program, and accessibility arrangements (including quiet spaces where available).
+- We will make reasonable accommodations for access, health, dietary, sensory, and similar needs wherever we can. If you have needs we should know about, please tell the event organisers or contact [safeguarding@pauseai.info](mailto:safeguarding@pauseai.info) in advance. This information will be handled confidentially and shared only with those who need it to arrange support.
 
 ### Large In-Person Events of More Than 1 Day
 
 - At least one Designated Safeguarding Contact (or deputy) available and clearly identified at the event.
-- Quiet space to retreat to (this can also be their hotel rooms).
+- Quiet space to retreat to (this can also be the participants' hotel rooms).
 - Active communication about the Code of Conduct being enforced at this event.
 
 ## Reporting
@@ -78,7 +79,7 @@ Depending on the severity and circumstances, responses to violations may include
 
 ## Interim Measures
 
-While a concern is being assessed, the DSC may put precautionary measures in place. These are not determinations of fault. They may include:
+While a concern is being assessed, the DSC may put precautionary measures in place. **These are not determinations of fault.** They may include:
 
 - No-contact directions between parties
 - Seating or accommodation changes at events
@@ -95,6 +96,6 @@ PauseAI is committed to supporting anyone affected by a Code of Conduct violatio
 
 ## Anti-Retaliation and Good Faith Reporting
 
-PauseAI prohibits retaliation against anyone who raises a concern in good faith, makes a report, seeks support, or participates in a review or investigation. Retaliation is itself a violation of this policy.
+PauseAI prohibits retaliation against anyone who raises a concern in good faith, makes a report, seeks support, or participates in a review or investigation. **Retaliation is itself a violation of this policy.**
 
 A report made in good faith that turns out to be unsubstantiated is not a false report. However, knowingly making a false or malicious report is a breach of this policy.

@@ -114,13 +114,20 @@
 		}
 	})
 
-	onNavigate(() => {
+	const close = () => {
 		if (modalEl) {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- Can't resolve PagefindModal
 			modalEl.close()
 		}
-	})
+	}
+	onNavigate(close)
+	const closeIfRestored = (event: PageTransitionEvent) => {
+		if (event.persisted) close()
+	}
 </script>
+
+<!-- After a result that loads as a new document, Back can restore this page as it was left, with the modal open. -->
+<svelte:window onpageshow={closeIfRestored} />
 
 {#if ready}
 	<pagefind-modal bind:this={modalEl} reset-on-close data-pf-theme={theme}></pagefind-modal>
