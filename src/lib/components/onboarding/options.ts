@@ -68,7 +68,10 @@ export const LEGACY_FORM_VERSION = 2
 // Global "PauseAI Global's volunteer organisers in Sweden will get the details you
 // give on this form and contact you about …" (inCountry). 28.1 never shipped, so it
 // is not accepted.
-export const CONSENT_VERSION = 'join-2026-12-28.2'
+// join-2026-12-28.3 (Harry, 28 Dec): 28.2, with "volunteer organisers" translated as
+// the people who coordinate PauseAI Global's volunteers (de, fr, es, it); English
+// unchanged. 28.2 never shipped, so it is not accepted.
+export const CONSENT_VERSION = 'join-2026-12-28.3'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.

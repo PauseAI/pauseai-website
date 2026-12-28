@@ -606,7 +606,7 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   after the urgent alerts box. "You can unsubscribe from any of these at any time."
   follows it, above Volunteer and Lead, which aren't subscriptions.
 - **Volunteer and Lead:** each option's line names who will contact the person about
-  it (Harry, 28 Dec, `join-2026-12-28.2`): an incorporated chapter, on pauseai.info,
+  it (Harry, 28 Dec, `join-2026-12-28.3`): an incorporated chapter, on pauseai.info,
   "We'll share the details you give on this form with PauseAI UK, a separate
   organisation, so it can contact you about volunteering." and, on its own site
   (`onHostSite`), "PauseAI UK will contact you about volunteering."; a chapter part

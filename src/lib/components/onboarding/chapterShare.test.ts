@@ -363,6 +363,37 @@ describe('the chapter email box', () => {
 		expect(followUp('Sweden', 'PauseAI Sweden', true, false, true).embedded).toBe(false)
 	})
 
+	it("says the people who coordinate PauseAI Global's volunteers in the country, in every language (Harry, 28 Dec)", () => {
+		const se = { chapter: 'PauseAI Sverige', unknown: false, separate: false, country: 'Sweden' }
+		const lines: Record<string, [string, string]> = {
+			en: [
+				"PauseAI Global's volunteer organisers in Sweden will get the details you give on this form and contact you about volunteering.",
+				"PauseAI Global's volunteer organisers in Sweden will get the details you give on this form and contact you about leading or starting a local group."
+			],
+			de: [
+				'Die Personen, die die Freiwilligen von PauseAI Global in Schweden koordinieren, bekommen die Angaben, die du in diesem Formular machst, und melden sich bei dir wegen der Mitarbeit.',
+				'Die Personen, die die Freiwilligen von PauseAI Global in Schweden koordinieren, bekommen die Angaben, die du in diesem Formular machst, und melden sich bei dir wegen der Leitung oder Gründung einer lokalen Gruppe.'
+			],
+			fr: [
+				'Les personnes qui coordonnent les bénévoles de PauseAI Global en Suède recevront les informations que tu donnes dans ce formulaire et te contacteront au sujet du bénévolat.',
+				"Les personnes qui coordonnent les bénévoles de PauseAI Global en Suède recevront les informations que tu donnes dans ce formulaire et te contacteront au sujet de la direction ou de la création d'un groupe local."
+			],
+			es: [
+				'Las personas que coordinan a los voluntarios de PauseAI Global en Suecia recibirán los datos que indiques en este formulario y se pondrán en contacto contigo sobre el voluntariado.',
+				'Las personas que coordinan a los voluntarios de PauseAI Global en Suecia recibirán los datos que indiques en este formulario y se pondrán en contacto contigo para dirigir o crear un grupo local.'
+			],
+			it: [
+				'Le persone che coordinano i volontari di PauseAI Global in Svezia riceveranno i dati che fornisci in questo modulo e ti contatteranno per il volontariato.',
+				'Le persone che coordinano i volontari di PauseAI Global in Svezia riceveranno i dati che fornisci in questo modulo e ti contatteranno per guidare o avviare un gruppo locale.'
+			]
+		}
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			expect(inTouch(msgs, 'volunteer', se), locale).toBe(lines[locale][0])
+			expect(inTouch(msgs, 'lead', se), locale).toBe(lines[locale][1])
+		}
+		expect(CONSENT_VERSION).toBe('join-2026-12-28.3')
+	})
+
 	it('writes "in <country>" by hand for every chapter country, in every language', () => {
 		expect(inCountry('en', 'Netherlands')).toBe('in the Netherlands')
 		expect(inCountry('de', 'Switzerland')).toBe('in der Schweiz')
