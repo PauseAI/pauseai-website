@@ -48,6 +48,22 @@ interface ChapterShareMessages {
 	// Stored, never shown, where no box was shown because the chapter list could not
 	// be read.
 	onboarding_chapter_box_unavailable: (country: string) => string
+	// The line under a chapter's box where its country's rules ask for the chapter's
+	// contact details (CHAPTER_CONTACT_PAGES: PauseAI Canada, CASL): the text around its
+	// two links, the contact page and the privacy policy (Harry, 28 Dec). Stored with
+	// the box's wording.
+	onboarding_chapter_contact: (chapter: string) => {
+		before: string
+		contact: string
+		between: string
+		privacy: string
+		after: string
+	}
+	// The contact line with the email boxes where a country's rules ask for one
+	// (contactLineFor: Canada, CASL): the text before the policy link, and its name.
+	// Stored as the last line of the chapter wording. Change CONSENT_VERSION with it.
+	onboarding_country_contact_lead: string
+	onboarding_country_contact_policy: string
 	// The box shown in the chapter's place where the country has no chapter yet: a
 	// single email from PauseAI Global when one starts (`Chapter launch notice`).
 	// Change CONSENT_VERSION with it.
@@ -413,6 +429,16 @@ const chapterShareEn: ChapterShareMessages = {
 		`No PauseAI chapter in ${country} yet, so no chapter email box was shown.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`The chapter list could not be loaded, so no chapter email box was shown for ${country}.`,
+	onboarding_chapter_contact: (chapter) => ({
+		before: `You can unsubscribe at any time. See ${chapter}'s `,
+		contact: 'contact details',
+		between: ' and ',
+		privacy: 'Privacy policy',
+		after: '.'
+	}),
+	onboarding_country_contact_lead:
+		"You can unsubscribe at any time. PauseAI Global's address and contact details are in our ",
+	onboarding_country_contact_policy: 'Privacy policy',
 	onboarding_chapter_launch_label: (country) =>
 		`Tell me when a PauseAI chapter starts in ${country}`,
 	onboarding_chapter_launch_body:
@@ -472,6 +498,16 @@ const chapterShareDe: ChapterShareMessages = {
 		`Noch keine PauseAI-Gruppe in ${country}, daher wurde kein Kästchen für E-Mails einer Gruppe angezeigt.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`Die Liste der Gruppen konnte nicht geladen werden, daher wurde für ${country} kein Kästchen für E-Mails einer Gruppe angezeigt.`,
+	onboarding_chapter_contact: (chapter) => ({
+		before: 'Du kannst dich jederzeit abmelden. Siehe die ',
+		contact: 'Kontaktdaten',
+		between: ' und die ',
+		privacy: 'Datenschutzerklärung',
+		after: ` von ${chapter}.`
+	}),
+	onboarding_country_contact_lead:
+		'Du kannst dich jederzeit abmelden. Die Adresse und die Kontaktdaten von PauseAI Global stehen in unserer ',
+	onboarding_country_contact_policy: 'Datenschutzerklärung',
 	onboarding_chapter_launch_label: (country) =>
 		`Sag mir Bescheid, wenn in ${country} eine PauseAI-Gruppe startet`,
 	onboarding_chapter_launch_body:
@@ -529,6 +565,16 @@ const chapterShareFr: ChapterShareMessages = {
 		`Pas encore de groupe PauseAI dans le pays sélectionné (${country}), donc aucune case pour les e-mails d'un groupe n'a été affichée.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`La liste des groupes n'a pas pu être chargée, donc aucune case pour les e-mails d'un groupe n'a été affichée pour ${country}.`,
+	onboarding_chapter_contact: (chapter) => ({
+		before: 'Tu peux te désinscrire à tout moment. Consulte les ',
+		contact: 'coordonnées',
+		between: ' et la ',
+		privacy: 'politique de confidentialité',
+		after: ` de ${chapter}.`
+	}),
+	onboarding_country_contact_lead:
+		"Tu peux te désinscrire à tout moment. L'adresse et les coordonnées de PauseAI Global figurent dans notre ",
+	onboarding_country_contact_policy: 'politique de confidentialité',
 	onboarding_chapter_launch_label: (country) =>
 		`Me prévenir quand un groupe PauseAI démarre dans le pays sélectionné (${country})`,
 	onboarding_chapter_launch_body:
@@ -586,6 +632,16 @@ const chapterShareEs: ChapterShareMessages = {
 		`Aún no hay un grupo de PauseAI en ${country}, así que no se mostró ninguna casilla para correos de un grupo.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`No se pudo cargar la lista de grupos, así que no se mostró ninguna casilla para correos de un grupo para ${country}.`,
+	onboarding_chapter_contact: (chapter) => ({
+		before: 'Puedes darte de baja en cualquier momento. Consulta los ',
+		contact: 'datos de contacto',
+		between: ' y la ',
+		privacy: 'política de privacidad',
+		after: ` de ${chapter}.`
+	}),
+	onboarding_country_contact_lead:
+		'Puedes darte de baja en cualquier momento. La dirección y los datos de contacto de PauseAI Global están en nuestra ',
+	onboarding_country_contact_policy: 'Política de privacidad',
 	onboarding_chapter_launch_label: (country) =>
 		`Avisarme cuando empiece un grupo de PauseAI en ${country}`,
 	onboarding_chapter_launch_body:
@@ -643,6 +699,16 @@ const chapterShareIt: ChapterShareMessages = {
 		`Non c'è ancora un gruppo PauseAI in ${country}, quindi non è stata mostrata alcuna casella per le e-mail di un gruppo.`,
 	onboarding_chapter_box_unavailable: (country) =>
 		`Non è stato possibile caricare l'elenco dei gruppi, quindi non è stata mostrata alcuna casella per le e-mail di un gruppo per ${country}.`,
+	onboarding_chapter_contact: (chapter) => ({
+		before: "Puoi annullare l'iscrizione in qualsiasi momento. Consulta i ",
+		contact: 'recapiti',
+		between: " e l'",
+		privacy: 'informativa sulla privacy',
+		after: ` di ${chapter}.`
+	}),
+	onboarding_country_contact_lead:
+		"Puoi annullare l'iscrizione in qualsiasi momento. L'indirizzo e i recapiti di PauseAI Global si trovano nella nostra ",
+	onboarding_country_contact_policy: 'Informativa sulla privacy',
 	onboarding_chapter_launch_label: (country) =>
 		`Avvisami quando nasce un gruppo PauseAI in ${country}`,
 	onboarding_chapter_launch_body:

@@ -39,14 +39,77 @@ export type ChapterQuestion = {
 	body: string
 	yes: string
 	no: string
-	// A retired box text's contact line under it, stored as its last line (contactText).
-	// Today's forms show none (Harry, 17 Dec evening).
+	// The chapter's own contact line under its box (chapterContactFor: PauseAI Canada),
+	// stored after the line under the box.
+	chapterContact?: ChapterContact
+	// The contact line stored as its last line (contactText): PauseAI Global's for the
+	// country (contactLineFor, shown with the email boxes), or a retired box text's.
 	contact?: BoxContact
 }
 
-// A retired box text's contact line (retiredBoxWordings): the text before the policy
-// and the policy's name. Forms no longer show one (Harry, 17 Dec evening).
+// A contact line: the text before the policy and the policy's name, which the form
+// links to /privacy. A country's (contactLineFor), or a retired box text's
+// (retiredBoxWordings).
 export type BoxContact = { before: string; policy: string }
+
+// Countries whose rules want the sender's contact details and an unsubscribe note
+// wherever someone is asked for permission to email them: Canada's CASL (Harry, 28
+// Dec). Others keep the form as it is.
+const CONTACT_LINE_COUNTRIES = ['Canada']
+
+// The contact line for `country`, or none: shown with the email boxes
+// (CountryContactLine) and stored with the chapter wording.
+export function contactLineFor(msgs: OnboardingMessages, country: string): BoxContact | undefined {
+	if (!CONTACT_LINE_COUNTRIES.some((name) => sameCountry(name, country))) return undefined
+	return {
+		before: msgs.onboarding_country_contact_lead,
+		policy: msgs.onboarding_country_contact_policy
+	}
+}
+
+// Chapters whose country's rules want their own contact details under their box
+// (Canada's CASL), keyed by country: their contact page (postal address) and privacy
+// policy (email address), English and, where it exists, French (Harry, 28 Dec).
+// PauseAI Canada has been asked to put its postal address on its privacy page; once
+// it has, the line can become one link: drop `contact` here and in
+// onboarding_chapter_contact.
+const CHAPTER_CONTACT_PAGES: Record<
+	string,
+	{ contact: Record<string, string>; privacy: Record<string, string> }
+> = {
+	Canada: {
+		contact: { en: 'https://pauseai.ca/en/about', fr: 'https://pauseai.ca/fr/a-propos' },
+		privacy: { en: 'https://pauseai.ca/en/privacy', fr: 'https://pauseai.ca/fr/confidentialite' }
+	}
+}
+
+// A chapter's contact line: its text in parts, and the two pages it links.
+export type ChapterContact = ReturnType<OnboardingMessages['onboarding_chapter_contact']> & {
+	contactUrl: string
+	privacyUrl: string
+}
+
+// The line under `chapter`'s box, or none where its country needs none.
+export function chapterContactFor(
+	msgs: OnboardingMessages,
+	country: string,
+	chapter: string
+): ChapterContact | undefined {
+	const pages = Object.entries(CHAPTER_CONTACT_PAGES).find(([name]) =>
+		sameCountry(name, country)
+	)?.[1]
+	if (!pages) return undefined
+	const locale = msgs === onboardingMessages.fr ? 'fr' : 'en'
+	return {
+		...msgs.onboarding_chapter_contact(chapter),
+		contactUrl: pages.contact[locale] ?? pages.contact.en,
+		privacyUrl: pages.privacy[locale] ?? pages.privacy.en
+	}
+}
+
+// The chapter's contact line as stored.
+export const chapterContactText = (line: ChapterContact | undefined): string =>
+	line ? `${line.before}${line.contact}${line.between}${line.privacy}${line.after}` : ''
 
 // A retired box text's contact line, stored whole: as a BoxContact whose text is
 // all `before`, so contactText gives it back unchanged.
@@ -124,13 +187,17 @@ export function chapterQuestion(
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
 	if (form === 'box') {
+		const contact = contactLineFor(msgs, country)
+		const chapterContact = chapter ? chapterContactFor(msgs, country, chapter) : undefined
 		return chapter
 			? {
 					kind: 'box',
 					heading: '',
 					body: separate && !embedded ? msgs.onboarding_chapter_box_body(chapter) : '',
 					yes: msgs.onboarding_chapter_box_label(chapter),
-					no: msgs.onboarding_chapter_box_label(chapter)
+					no: msgs.onboarding_chapter_box_label(chapter),
+					...(chapterContact ? { chapterContact } : {}),
+					...(contact ? { contact } : {})
 				}
 			: {
 					kind: 'none',
@@ -216,6 +283,7 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 		return [
 			`${answer === 'yes' ? TICKED_PREFIX : NOT_TICKED_PREFIX}${question.yes}`,
 			question.body,
+			chapterContactText(question.chapterContact),
 			contactText(question.contact)
 		]
 			.filter(Boolean)

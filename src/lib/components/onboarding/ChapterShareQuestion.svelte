@@ -8,6 +8,7 @@
 	Rules: docs/join-form-flow.md, "Email consents" and "Chapter sharing".
 -->
 <script lang="ts">
+	import ChapterContactLine from './ChapterContactLine.svelte'
 	import { chapterShareWording, shownAnswer, type ChapterQuestion } from './chapterShare'
 	import type { ChapterAnswer } from './options'
 
@@ -82,6 +83,9 @@
 					{/if}
 				</span>
 			</button>
+			{#if question.chapterContact}
+				<ChapterContactLine line={question.chapterContact} />
+			{/if}
 		</div>
 	{/key}
 {:else if question.kind === 'none' && question.yes}

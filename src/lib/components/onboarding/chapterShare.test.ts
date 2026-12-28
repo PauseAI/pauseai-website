@@ -3,6 +3,10 @@ import {
 	followUp,
 	chapterName,
 	onHostSite,
+	contactLineFor,
+	chapterContactFor,
+	chapterContactText,
+	contactText,
 	waitsForChapterList,
 	KNOWN_CHAPTERS,
 	privacyFooter,
@@ -180,6 +184,64 @@ describe('the chapter email box', () => {
 		expect(waitsForChapterList('France', true, null)).toBe(false)
 		// The US is never asked.
 		expect(waitsForChapterList('United States', true, null)).toBe(false)
+	})
+
+	it("adds Canada's contact lines (CASL): PauseAI Global's with the email boxes, PauseAI Canada's under its box", () => {
+		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+			const contact = contactLineFor(msgs, 'Canada')!
+			expect(contact.before, locale).not.toBe('')
+			expect(contact.policy, locale).not.toBe('')
+			// Only Canada: other countries keep the form as it is.
+			expect(contactLineFor(msgs, 'United Kingdom'), locale).toBeUndefined()
+			expect(contactLineFor(msgs, 'Portugal'), locale).toBeUndefined()
+			// PauseAI Canada's box shows, with its own line under it; both lines stored.
+			const canada = chapterQuestion(msgs, 'box', 'Canada', 'PauseAI Canada', false, false)!
+			expect(canada.kind, locale).toBe('box')
+			const line = canada.chapterContact!
+			expect(chapterContactText(line), locale).toContain('PauseAI Canada')
+			for (const answer of ['yes', 'no'] as const) {
+				const stored = chapterShareWording(canada, answer)
+				expect(stored.split('\n'), locale).toEqual([
+					`${answer === 'yes' ? '[ticked]' : '[not ticked]'} ${msgs.onboarding_chapter_box_label('PauseAI Canada')}`,
+					chapterContactText(line),
+					contactText(contact)
+				])
+				expect(possibleWordings(['box'], 'Canada', answer, CONSENT_VERSION), locale).toContain(
+					stored
+				)
+			}
+			// The UK's box has neither line, nor a no-chapter country's note.
+			const uk = chapterQuestion(msgs, 'box', 'United Kingdom', 'PauseAI UK')!
+			expect(uk.contact, locale).toBeUndefined()
+			expect(uk.chapterContact, locale).toBeUndefined()
+			expect(chapterQuestion(msgs, 'box', 'Portugal', null)!.contact).toBeUndefined()
+		}
+		// English, and the French pages for the French form (links checked by hand).
+		const enLine = chapterContactFor(en, 'Canada', 'PauseAI Canada')!
+		expect(chapterContactText(enLine)).toBe(
+			"You can unsubscribe at any time. See PauseAI Canada's contact details and Privacy policy."
+		)
+		expect([enLine.contactUrl, enLine.privacyUrl]).toEqual([
+			'https://pauseai.ca/en/about',
+			'https://pauseai.ca/en/privacy'
+		])
+		const frLine = chapterContactFor(onboardingMessages.fr, 'Canada', 'PauseAI Canada')!
+		expect([frLine.contactUrl, frLine.privacyUrl]).toEqual([
+			'https://pauseai.ca/fr/a-propos',
+			'https://pauseai.ca/fr/confidentialite'
+		])
+		// Other languages link the English pages.
+		expect(chapterContactFor(onboardingMessages.de, 'Canada', 'PauseAI Canada')!.contactUrl).toBe(
+			'https://pauseai.ca/en/about'
+		)
+		expect(contactText(contactLineFor(en, 'Canada'))).toBe(
+			"You can unsubscribe at any time. PauseAI Global's address and contact details are in our Privacy policy"
+		)
+		// Volunteer and Lead work for Canada as elsewhere.
+		const ca = followUp('Canada', 'PauseAI Canada', true, false)
+		expect(inTouch(en, 'volunteer', ca)).toBe(
+			"PauseAI Global's members in the selected country (Canada) will contact you about volunteering."
+		)
 	})
 
 	it('reads an untouched box as a No, never a Yes', () => {

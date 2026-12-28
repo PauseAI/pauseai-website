@@ -577,6 +577,18 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   `/subscribe` alike. It never posts the "list could not be loaded" note; the server
   refuses it from a `join-2026-12-17.2` form (`chapter_answer_missing`) and accepts it
   only from a page loaded before.
+- **Canada (CASL, Harry, 28 Dec, `join-2026-12-28.1`):** wherever someone who chose
+  Canada is asked for permission to be emailed (step 2, the browse card,
+  `/subscribe`), PauseAI Global's line "You can unsubscribe at any time. PauseAI
+  Global's address and contact details are in our Privacy policy" (linked to
+  `/privacy`, which has the postal address and privacy@pauseai.info) shows with the
+  email boxes, in place of "You can unsubscribe from any of these at any time."
+  (`contactLineFor`). PauseAI Canada's box has its own line under it: "You can
+  unsubscribe at any time. See PauseAI Canada's contact details and Privacy policy.",
+  linking pauseai.ca's About page (postal address) and privacy policy (email), the
+  French pages on the French form (`chapterContactFor`, `CHAPTER_CONTACT_PAGES`;
+  one link once its privacy page has the address). Both lines are stored after the
+  box's text in `GDPR chapter share wording`; CiviCRM matches on the first line.
 - **PauseAI Global's email:** "Email me news, events and campaigns from PauseAI Global" on step 2
   (`keep_informed`). The browse signup card is titled with the same words and
   always posts it, as signing up there is that request; `/subscribe` exists to

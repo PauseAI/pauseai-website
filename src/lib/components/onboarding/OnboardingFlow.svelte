@@ -20,6 +20,8 @@
 	import ActionCards from './ActionCards.svelte'
 	import ChapterShareQuestion from './ChapterShareQuestion.svelte'
 	import ChapterListUnavailable from './ChapterListUnavailable.svelte'
+	import CountryContactLine from './CountryContactLine.svelte'
+	import ChapterContactLine from './ChapterContactLine.svelte'
 	import SaveError from './SaveError.svelte'
 	import Stepper from './Stepper.svelte'
 	import CheckInbox from './CheckInbox.svelte'
@@ -32,6 +34,7 @@
 		intentWording,
 		onHostSite,
 		waitsForChapterList,
+		contactLineFor,
 		forgetChapterLookup,
 		privacyFooter,
 		watchChapterLookup,
@@ -495,6 +498,8 @@
 	// The list couldn't be read and the country's chapter isn't one the form knows
 	// without it: no box, no answer and no Volunteer or Lead line, and the signup waits
 	// for the list (ChapterListUnavailable; Harry, 17 Dec).
+	// The contact line with the email boxes where the country's rules ask for one (Canada).
+	const countryContact = $derived(contactLineFor(msgs, basics.country))
 	const chapterUnavailable = $derived(
 		askChapter && waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries)
 	)
@@ -1240,6 +1245,9 @@
 										answer: answerForCountry === 'yes' ? 'no' : 'yes'
 									})
 							)}
+							{#if chapterQ.chapterContact}
+								<ChapterContactLine line={chapterQ.chapterContact} />
+							{/if}
 						{/if}
 						{#if showEmailChoices && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
@@ -1280,7 +1288,12 @@
 							() => (basics.newsletter = !basics.newsletter)
 						)}
 						<!-- Under the email boxes, not Volunteer and Lead, which aren't subscriptions. -->
-						<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
+						{#if countryContact}
+							<!-- Canada's CASL: the sender's contact details and the unsubscribe note. -->
+							<CountryContactLine contact={countryContact} />
+						{:else}
+							<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
+						{/if}
 					{/if}
 					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
 						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
@@ -1508,6 +1521,9 @@
 										<small>{msgs.onboarding_urgent_alerts_sub}</small>
 									</span>
 								</label>
+								{#if countryContact}
+									<CountryContactLine contact={countryContact} />
+								{/if}
 								{@render gdprConsentField()}
 								{#if onboardingLive && onboardingModeKnown}
 									{#key turnstileNonce}

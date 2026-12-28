@@ -57,7 +57,11 @@ export const LEGACY_FORM_VERSION = 2
 // not be loaded" note, as the form holds the signup until the list loads. Final from
 // abf499f9's follow-up; join-2026-12-17.1 and earlier drafts of 17.2 never shipped
 // to production, so only the final text is accepted under it.
-export const CONSENT_VERSION = 'join-2026-12-17.2'
+// join-2026-12-28.1 (Harry, 28 Dec): 17.2's wording, plus for Canada (CASL) the
+// contact line with the email boxes, stored with the chapter wording, and PauseAI
+// Canada's box not shown yet (CHAPTERS_WITHOUT_EMAIL_BOX). 17.2 never shipped to
+// production, so it is not accepted.
+export const CONSENT_VERSION = 'join-2026-12-28.1'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.

@@ -19,6 +19,7 @@
 	import Turnstile from '$lib/components/Turnstile.svelte'
 	import ChapterShareQuestion from './ChapterShareQuestion.svelte'
 	import ChapterListUnavailable from './ChapterListUnavailable.svelte'
+	import CountryContactLine from './CountryContactLine.svelte'
 	import CheckInbox from './CheckInbox.svelte'
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
@@ -27,6 +28,7 @@
 		chapterQuestion,
 		watchChapterLookup,
 		waitsForChapterList,
+		contactLineFor,
 		forgetChapterLookup,
 		shownAnswer,
 		chapterIsOwnEntity,
@@ -108,6 +110,7 @@
 			COUNTRIES.includes(fields.country) &&
 			waitsForChapterList(fields.country, chapterLookupFailed, chapterCountries)
 	)
+	const countryContact = $derived(contactLineFor(msgs, fields.country))
 	const chapterQ = $derived(
 		fields.country &&
 			COUNTRIES.includes(fields.country) &&
@@ -367,6 +370,10 @@
 					<LinkWithoutIcon href="/privacy">Privacy Policy</LinkWithoutIcon>, and PauseAI Global will
 					email you its newsletter. You can unsubscribe anytime.
 				</p>
+				{#if countryContact}
+					<!-- Canada's CASL: the sender's contact details and the unsubscribe note. -->
+					<CountryContactLine contact={countryContact} />
+				{/if}
 			</div>
 		</form>
 	</div>
