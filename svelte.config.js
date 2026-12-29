@@ -58,10 +58,11 @@ const config = {
 			$api: 'src/routes/api'
 		},
 		prerender: {
-			// Allows dead links to be rendered. The build fails only once getNationalGroupsForBuild
-			// (src/lib/server/nationalGroups.ts) has set its reason: a production build with no
-			// chapter list to bake in.
-			handleHttpError: ({ message }) => {
+			// Allows dead links to be rendered: a page that fails is logged and left out. The build fails only
+			// without the year in review, or once getNationalGroupsForBuild (src/lib/server/nationalGroups.ts)
+			// has set its reason: a production build with no chapter list to bake in.
+			handleHttpError: ({ path, message }) => {
+				if (path === '/year-in-review-2026') throw new Error(`Could not build a page: ${message}`)
 				if (Reflect.has(globalThis, BUILD_FAILURE))
 					throw new Error(`${String(Reflect.get(globalThis, BUILD_FAILURE))} (${message})`)
 				console.error(message)

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isValidUKPostcode, normaliseUKPostcode } from './options.js'
+import { onboardingMessages } from './messages.js'
+import {
+	INTENTS,
+	getIntentOptions,
+	intentKey,
+	isValidUKPostcode,
+	normaliseUKPostcode
+} from './options.js'
 
 describe('isValidUKPostcode', () => {
 	it('accepts a full postcode, with or without the inner space', () => {
@@ -42,5 +49,25 @@ describe('normaliseUKPostcode', () => {
 
 	it('leaves a too-short value compacted for validation to reject', () => {
 		expect(normaliseUKPostcode(' m1 ')).toBe('M1')
+	})
+})
+
+describe('step 2 intents', () => {
+	it('offers Volunteer and Lead only', () => {
+		expect(getIntentOptions(onboardingMessages.en).map((option) => option.key)).toEqual([
+			'volunteer',
+			'lead'
+		])
+	})
+
+	it('still accepts Act now, which the browse signup and cached forms post', () => {
+		expect(INTENTS).toContain('Act now')
+	})
+
+	it('preselects nothing for a row that holds an intent step 2 does not offer', () => {
+		expect(intentKey('Act now')).toBeNull()
+		expect(intentKey('None')).toBeNull()
+		expect(intentKey('Volunteer')).toBe('volunteer')
+		expect(intentKey('Lead')).toBe('lead')
 	})
 })

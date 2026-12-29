@@ -28,9 +28,12 @@ const STORED_COPY_TIMEOUT_MS = 1000
 const STORED_COPY = 'chapters'
 
 // Served in development when the CRM is not configured.
+// Each says whether it is its own legal entity, as the CRM's list does: the form treats
+// a list in which no row has that flag as an old cached copy (chapterShare.ts, readNationalGroups).
 const FALLBACK_ROWS: Record<string, unknown>[] = [
 	{
 		country: '[FALLBACK DATA] Example Group 1',
+		own_legal_entity: false,
 		website_email: 'fall.mcback@example.com',
 		website: 'http://example.com',
 		country_codes: ['NL'],
@@ -39,9 +42,16 @@ const FALLBACK_ROWS: Record<string, unknown>[] = [
 		country_local: 'Voorbeeldland',
 		luma_calendar_id: null
 	},
-	{ country: '[FALLBACK DATA] Example Group 2', country_codes: ['DE'], lat: 51.16, lon: 10.45 },
+	{
+		country: '[FALLBACK DATA] Example Group 2',
+		own_legal_entity: false,
+		country_codes: ['DE'],
+		lat: 51.16,
+		lon: 10.45
+	},
 	{
 		country: '[FALLBACK DATA] Example Group 3',
+		own_legal_entity: false,
 		website_email: 'example3@example.com',
 		kakaotalk_ko: 'https://example.com/chat-ko',
 		kakaotalk_en: 'https://example.com/chat-en',
@@ -52,6 +62,7 @@ const FALLBACK_ROWS: Record<string, unknown>[] = [
 	},
 	{
 		country: '[FALLBACK DATA] Example Group 4 (not on the map)',
+		own_legal_entity: false,
 		discord: 'https://discord.gg/example',
 		country_codes: ['CA'],
 		lat: null,
@@ -59,6 +70,7 @@ const FALLBACK_ROWS: Record<string, unknown>[] = [
 	},
 	{
 		country: '[FALLBACK DATA] Example Group 5 (left out, US)',
+		own_legal_entity: false,
 		website: 'https://example.com/us',
 		country_codes: ['US'],
 		lat: 39.78,
@@ -123,6 +135,10 @@ function rowToNationalGroup(row: Record<string, unknown>): NationalGroup {
 		kakaotalkEnLink: text(row.kakaotalk_en),
 		public: true,
 		image: text(row.image) || undefined,
+		// Served once the directory has it (pauseai-civicrm #1503); absent until then. The
+		// join form reads a list in which no row carries it as a stale cached copy and holds
+		// signups (chapterShare.ts, readNationalGroups), so the CRM must serve it first.
+		ownLegalEntity: typeof row.own_legal_entity === 'boolean' ? row.own_legal_entity : undefined,
 		countryCodes: countryCodesOf(row.country_codes),
 		...mapPoint(row),
 		countryLocal: text(row.country_local) || undefined,
