@@ -8,6 +8,7 @@ description: A list of upcoming and past protests.
 **See our [events](/events) for upcoming protests.**
 
 - [13th of March 2027, London](https://pauseai.uk/demonstrations/march-to-freeze-ai-mar-27) (March to Freeze AI)
+- [13th of March 2027, San Francisco](https://marchtofreeze.ai/) (March to Freeze AI)
 
 ## Past Protests
 
