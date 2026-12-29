@@ -9,11 +9,13 @@ export const ONLINE = 'online'
 /** For an online event open to all: listed under every country, and under Online */
 export const EVERYWHERE = '*'
 
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+let regionNames: Intl.DisplayNames | undefined
 
 /** "United Kingdom" for "GB"; the code itself if Intl doesn't know it */
 export function countryName(code: string): string {
 	try {
+		// Not at import: Safari before 14.1 has no Intl.DisplayNames, and the join form imports this file
+		regionNames ??= new Intl.DisplayNames(['en'], { type: 'region' })
 		return regionNames.of(code.toUpperCase()) ?? code
 	} catch {
 		return code
