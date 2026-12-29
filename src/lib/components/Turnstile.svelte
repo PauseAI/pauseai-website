@@ -81,13 +81,23 @@
 		min-height: 65px;
 	}
 
-	/* Cloudflare draws a 1px border inside its own frame, which page CSS cannot restyle, so
-	   the frame's edge is clipped away. 2px, not 1px: the frame snaps to whole pixels, and at
-	   a fractional position a 1px clip leaves the bottom border. The frame is inline, so
-	   without line-height 0 this box ends below it and the clip misses the bottom edge. */
+	/* Cloudflare draws a 1px border inside its own frame, out of reach of page CSS, so this
+	   box is smaller than the frame and cuts its edge off. Not clip-path: it would also cut
+	   off the full-page feedback dialog Cloudflare appends to this element, and Firefox
+	   antialiases its edge, so the border shows faintly. overflow: hidden is only the
+	   fallback where clip is unsupported (Safari before 16): focus entering the frame can
+	   scroll a hidden box and bring the border back. line-height 0 because the frame is
+	   inline: otherwise this box ends below it and the bottom border stays. */
 	.widget {
-		clip-path: inset(2px);
+		overflow: hidden;
+		overflow: clip;
 		line-height: 0;
+	}
+
+	/* 2px, not 1px: the frame snaps to whole pixels, and at a fractional position 1px leaves
+	   one edge of the border. :first-child, so the feedback dialog keeps its place. */
+	.widget > :global(:first-child) {
+		margin: -2px;
 	}
 
 	.turnstile-error {
