@@ -66,7 +66,7 @@
 		type SavedChapterAnswer,
 		type SavedSignup
 	} from './signupResume'
-	import { countryFlag } from './countryFlag'
+	import { chapterIcon, countryFlag, loadFlagFont } from './countryFlag'
 	import { turnstileSiteKey } from '$lib/turnstile'
 	import { hasUniversities, isKnownUniversity, universityOptions } from '$lib/data/universities'
 	import {
@@ -176,6 +176,7 @@
 		})
 	}
 	onMount(() => {
+		loadFlagFont()
 		lookUpChapters()
 		return () => stopChapterLookup?.()
 	})
@@ -1042,7 +1043,7 @@
 		<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
 		<span class="intent-text">
 			<span class="intent-label">
-				<span aria-hidden="true">{icon}</span>
+				<span class="intent-icon" aria-hidden="true">{icon}</span>
 				<span id="{id}-label">{label}</span>
 			</span>
 			{#if sub}
@@ -1244,7 +1245,7 @@
 						{#if showEmailChoices && chapterQ?.kind === 'box'}
 							{@render choiceBox(
 								'ob-choice-chapter',
-								countryFlag(basics.country, navigator.userAgent),
+								chapterIcon(basics.country, chapter),
 								chapterQ.yes,
 								chapterQ.body,
 								answerForCountry === 'yes',
@@ -1261,7 +1262,7 @@
 						{#if showEmailChoices && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
 								'ob-choice-launch',
-								countryFlag(basics.country, navigator.userAgent),
+								countryFlag(basics.country),
 								chapterQ.yes,
 								chapterQ.body,
 								launchNotice,
@@ -2261,6 +2262,11 @@
 	.agreement input:focus-visible + .checkbox-box {
 		outline: 2px solid var(--brand);
 		outline-offset: 1px;
+	}
+
+	/* The flag font is only there on browsers without flag emoji (loadFlagFont). */
+	.intent-icon {
+		font-family: 'Twemoji Country Flags', var(--font-body);
 	}
 
 	.intent-label {
