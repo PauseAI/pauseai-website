@@ -92,7 +92,7 @@ Example — a French-speaking regional chapter embed:
 ></iframe>
 ```
 
-A colour that would make the form hard to read is ignored, and the default shows instead. If yours doesn't appear, make it darker (`accent`) or lighter (`card`): the accent needs a contrast of at least 4.5:1 against the card, and so does the form's lightest text (`embedColors.ts`).
+An `accent` or `card` that would make the form hard to read is ignored, and the default shows instead. If yours doesn't appear, make the accent darker (it needs a contrast of at least 4.5:1 against the card) or the card lighter (it has to be at least as light as the default `ffe7cc`). `bg` isn't checked: keep it light, because the step names on it are black.
 
 There is no way to add your own CSS. The form records consent, so what each box looks like has to be the same everywhere we check it, and custom CSS would break when the form changes.
 

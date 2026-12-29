@@ -4,9 +4,6 @@ import { contrastOf, hexToRgb, luminance, type Rgb } from '$lib/materials/contra
 const DEFAULT_CARD: Rgb = [255, 231, 204]
 /** WCAG AA for text. */
 const MIN_CONTRAST = 4.5
-/** Opacity of the faintest text on the card, which is black (OnboardingFlow.svelte). Lower
-    this if any text there gets fainter. */
-const FADED_TEXT_OPACITY = 0.7
 
 /** The param as #rrggbb, or null. */
 function hexParam(params: URLSearchParams, name: string): string | null {
@@ -41,12 +38,10 @@ export function embedColors(params: URLSearchParams): string {
 	let onCard = DEFAULT_CARD
 	const card = hexParam(params, 'card')
 	const cardRgb = card && hexToRgb(card)
-	if (cardRgb) {
-		const fadedText = cardRgb.map((c) => c * (1 - FADED_TEXT_OPACITY)) as Rgb
-		if (contrast(fadedText, cardRgb) >= MIN_CONTRAST) {
-			declarations.push(`--bg-subtle:${card}`)
-			onCard = cardRgb
-		}
+	// At least as light as the default card, so that nothing on it gets harder to read.
+	if (cardRgb && luminance(cardRgb) >= luminance(DEFAULT_CARD)) {
+		declarations.push(`--bg-subtle:${card}`)
+		onCard = cardRgb
 	}
 
 	// Text and borders on the card, and the button behind its white text. The card is never

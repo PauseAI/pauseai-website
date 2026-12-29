@@ -24,9 +24,12 @@ describe('embedColors', () => {
 		}
 	})
 
-	it('ignores a card that text is hard to read on, and nothing else', () => {
+	it('ignores a card darker than the default one, and nothing else', () => {
 		expect(colors('card=222222&bg=eeeeee')).toBe('background-color:#eeeeee')
-		expect(colors('card=808080')).toBe('')
+		// The form's own orange, which its step number would vanish on.
+		expect(colors('card=f68b1e')).toBe('')
+		expect(colors('card=ffe6cb')).toBe('')
+		expect(colors('card=ffe7cc')).toBe('--bg-subtle:#ffe7cc')
 		expect(colors('card=e8f0ff')).toBe('--bg-subtle:#e8f0ff')
 	})
 

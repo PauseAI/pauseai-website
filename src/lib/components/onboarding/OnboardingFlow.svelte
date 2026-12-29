@@ -1944,8 +1944,10 @@
 		opacity: 0.75;
 	}
 
-	/* The site's link colour is too light on the card at this size and opacity. */
-	.helper :global(a) {
+	/* The site's link colour is too light on the card at this size and opacity. The same rule
+	   is in ChapterContactLine and CountryContactLine. */
+	.helper :global(a),
+	.agreement-sub :global(a) {
 		color: inherit;
 	}
 
