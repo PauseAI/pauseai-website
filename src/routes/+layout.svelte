@@ -20,7 +20,11 @@
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
 	import { isEmbedPath } from '$lib/embed'
-	import { isStandalonePage, reloadStandaloneLinks } from '$lib/standalonePages'
+	import {
+		isStandalonePage,
+		reloadStandaloneLinks,
+		YEAR_IN_REVIEW_PATH
+	} from '$lib/standalonePages'
 	import '@fontsource/roboto-slab/400.css'
 	import '@fontsource/roboto-slab/500.css'
 	import '@fontsource/roboto-slab/700.css'
@@ -79,6 +83,12 @@
 			id: 'dc-protest-2026-09-19',
 			countries: null,
 			dateRange: [null, '2026-09-19']
+		},
+		// The first match shows, so banners for events and deadlines go above this one.
+		{
+			id: 'year-in-review-2026',
+			countries: null,
+			dateRange: [null, '2027-01-17']
 		}
 	]
 	const campaignBannerRules: BannerRule[] = []
@@ -260,6 +270,15 @@
 			<LinkWithoutIcon href="https://peopleforapause.org/">People for a Pause</LinkWithoutIcon>:
 			tell Trump and Xi to make an AI pause deal. Bring friends, or forward to someone in DC.
 			<strong><Link href="https://luma.com/ucnncf7s">Sign up!</Link></strong>
+		</Banner>
+
+		<Banner contrast={hero} id="year-in-review-2026" rules={mainBannerRules} hideOnceFollowed>
+			<strong>PauseAI 2026 in review</strong>: A year of firsts.
+			<strong>
+				<Link href={`${YEAR_IN_REVIEW_PATH}#no-localize`} data-sveltekit-reload="">
+					See what we did
+				</Link>
+			</strong>
 		</Banner>
 
 		{#if hero}
