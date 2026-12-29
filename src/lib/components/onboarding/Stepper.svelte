@@ -2,7 +2,7 @@
 	let { labels, current }: { labels: string[]; current: number } = $props()
 </script>
 
-<ol class="stepper">
+<ol class="stepper" class:many={labels.length > 3}>
 	{#each labels as label, i (label)}
 		<li class:active={i === current} class:done={i < current}>
 			<span class="dot">{i < current ? '✓' : i + 1}</span>
@@ -19,7 +19,6 @@
 		list-style: none;
 		padding: 0;
 		margin: 0 0 1.5rem 0;
-		flex-wrap: wrap;
 	}
 
 	li {
@@ -31,7 +30,6 @@
 
 	li:not(:first-child)::before {
 		content: '';
-		display: inline-block;
 		width: 1.5rem;
 		height: 2px;
 		background-color: var(--brand-subtle);
@@ -70,15 +68,40 @@
 
 	.step-label {
 		font-size: 0.85rem;
+		white-space: nowrap;
 	}
 
+	/* The bar stays on one row: ticking Volunteer adds a fourth step, and a second row would
+	   push the boxes down under the pointer. Four labels don't fit the form's width in most
+	   languages, so only the current one shows. */
+	.many li:not(.active) .step-label {
+		display: none;
+	}
+
+	/* On a phone the current label gets its own line under the circles: beside four of them it
+	   doesn't fit. */
 	@media (max-width: 600px) {
+		.stepper {
+			position: relative;
+			padding-bottom: 1.75rem;
+		}
+
+		/* Lets the lines between the circles shrink on the narrowest phones. */
+		li {
+			min-width: 0;
+		}
+
 		.step-label {
 			display: none;
 		}
 
 		li.active .step-label {
-			display: inline;
+			display: block;
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			text-align: center;
 		}
 	}
 </style>
