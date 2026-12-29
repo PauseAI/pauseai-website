@@ -15,6 +15,8 @@
 		id?: string | null
 		type?: 'main' | 'campaign' | 'nearby_event'
 		rules?: BannerRule[] | null
+		/** Following a link in the banner hides it for good, as closing it does */
+		hideOnceFollowed?: boolean
 		children?: import('svelte').Snippet
 	}
 
@@ -24,7 +26,8 @@
 		href = null,
 		id = null,
 		type = 'main',
-		rules = null
+		rules = null,
+		hideOnceFollowed = false
 	}: Props = $props()
 
 	// Skip rendering on the server when this banner's rule is outside its
@@ -63,13 +66,17 @@
 		}
 	}
 
-	function close(ev: MouseEvent) {
-		ev.stopPropagation()
+	function hideForGood() {
 		dismissed = true
 		if (id) {
 			const prefix = type === 'campaign' ? 'campaign_banner' : 'banner'
 			setItem(`${prefix}_${id}_hidden`, 'true')
 		}
+	}
+
+	function close(ev: MouseEvent) {
+		ev.stopPropagation()
+		hideForGood()
 		pushGtmEvent({
 			event: 'banner_dismiss',
 			banner_id: id,
@@ -87,6 +94,7 @@
 				banner_type: type,
 				link_url: link.href
 			})
+			if (hideOnceFollowed) hideForGood()
 		}
 	}
 
@@ -170,12 +178,17 @@
 		justify-content: center;
 		width: 100%;
 		background-color: var(--brand);
+		/* The orange is much the same in both themes, so its text is too */
+		color: black;
+		--link-hover: hsl(32, 20%, 30%);
 		padding: 0.5em;
 		box-sizing: border-box;
 	}
 
 	.banner.campaign {
 		flex-direction: column;
+		color: var(--text);
+		--link-hover: var(--brand-subtle);
 		padding: 0;
 		background: linear-gradient(135deg, var(--banner-dark-1) 0%, var(--banner-dark-2) 100%);
 		overflow: hidden;
@@ -193,6 +206,7 @@
 
 	.banner.contrast {
 		color: white;
+		--link-hover: var(--brand-subtle);
 		background-color: black;
 	}
 
@@ -211,7 +225,7 @@
 
 	.banner :global(a:hover),
 	.close:hover {
-		color: var(--brand-subtle);
+		color: var(--link-hover);
 	}
 
 	.content {
