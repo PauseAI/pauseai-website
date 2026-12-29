@@ -74,9 +74,10 @@ The embed wrapper does six things the `/join` route does not:
    `src/lib/components/onboarding/i18n.svelte.ts` so partner sites can render
    the form in a supported language (`en`, `de`, `fr`, `es`, `it`; anything
    else shows English).
-1. **Background color** — reads `?bg=` (hex with or without `#`, or a CSS color
-   name) and applies it as `style:background-color` on the wrapper so the embed
-   blends into the host page.
+1. **Colours**: reads `?bg=`, `?accent=` and `?card=` so the embed blends into the
+   host page, and sets them on `body` (`embedColors.ts`). An accent or card that
+   would make the form hard to read is ignored. See "Colours" in
+   `docs/ONBOARDING_EMBED.md`.
 1. **Height reporting** — when `window.self !== window.top` (i.e. iframed), a
    `ResizeObserver` posts `{ height: number }` to the parent via `postMessage`
    on every layout change so the host can resize the iframe. The wrapper also
@@ -971,6 +972,6 @@ shown as a fallback. The Stripe success URL must be configured to
 ## Related documents
 
 - [`docs/ONBOARDING_EMBED.md`](./ONBOARDING_EMBED.md) — embed-specific details:
-  the full query-param table (`country`, `city`, `languages`, `bg`), the
+  the full query-param table (`country`, `city`, `languages`, `bg`, `accent`, `card`), the
   `postMessage` height-resize contract for host pages, and the rationale for
   which fields are intentionally not prefillable via URL.

@@ -47,7 +47,7 @@
 		align-items: center;
 		gap: min(0.4rem, 2 * var(--cq));
 		min-width: 0;
-		opacity: 0.5;
+		opacity: 0.7;
 	}
 
 	li:not(:first-child)::before {

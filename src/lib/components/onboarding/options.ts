@@ -729,11 +729,9 @@ export function getWeeklyHours(msgs: OnboardingMessages): { value: string; label
 
 // Step 2's Volunteer and Lead boxes (/join and the /subscribe continuation). Each
 // option's sub-line is who follows up (chapterShare.ts, inTouch).
-export function getIntentOptions(
-	msgs: OnboardingMessages
-): { key: IntentKey; icon: string; label: string }[] {
+export function getIntentOptions(msgs: OnboardingMessages): { key: IntentKey; label: string }[] {
 	return [
-		{ key: 'volunteer', icon: '🤝', label: msgs.onboarding_intent_volunteer_label },
-		{ key: 'lead', icon: '🚀', label: msgs.onboarding_intent_lead_label }
+		{ key: 'volunteer', label: msgs.onboarding_intent_volunteer_label },
+		{ key: 'lead', label: msgs.onboarding_intent_lead_label }
 	]
 }

@@ -1019,15 +1019,8 @@
 {/snippet}
 
 <!-- Named by its label alone and described by the line under it, so a screen reader
-     reads the label, then the notice once, and not the emoji. -->
-{#snippet choiceBox(
-	id: string,
-	icon: string,
-	label: string,
-	sub: string,
-	checked: boolean,
-	toggle: () => void
-)}
+     reads the label, then the notice once. -->
+{#snippet choiceBox(id: string, label: string, sub: string, checked: boolean, toggle: () => void)}
 	<button
 		type="button"
 		class="intent-option"
@@ -1038,14 +1031,13 @@
 		aria-describedby={sub ? `${id}-sub` : undefined}
 		onclick={toggle}
 	>
-		<span class="intent-icon" aria-hidden="true">
-			<span class="checkbox-box">{checked ? '✓' : ''}</span>
-			{icon}
+		<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
+		<span class="intent-text">
+			<span class="intent-label" id="{id}-label">{label}</span>
+			{#if sub}
+				<span class="intent-sub" id="{id}-sub">{sub}</span>
+			{/if}
 		</span>
-		<span class="intent-label" id="{id}-label">{label}</span>
-		{#if sub}
-			<span class="intent-sub" id="{id}-sub">{sub}</span>
-		{/if}
 	</button>
 {/snippet}
 
@@ -1241,7 +1233,6 @@
 						{#if showEmailChoices && chapterQ?.kind === 'box'}
 							{@render choiceBox(
 								'ob-choice-chapter',
-								'📍',
 								chapterQ.yes,
 								chapterQ.body,
 								answerForCountry === 'yes',
@@ -1258,7 +1249,6 @@
 						{#if showEmailChoices && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
 								'ob-choice-launch',
-								'📍',
 								chapterQ.yes,
 								chapterQ.body,
 								launchNotice,
@@ -1271,7 +1261,6 @@
 					{#if showEmailChoices}
 						{@render choiceBox(
 							'ob-choice-global',
-							'🔔',
 							msgs.onboarding_intent_keep_informed_label,
 							'',
 							keepInformed,
@@ -1279,7 +1268,6 @@
 						)}
 						{@render choiceBox(
 							'ob-choice-urgent',
-							'🚨',
 							msgs.onboarding_urgent_alerts_label,
 							msgs.onboarding_urgent_alerts_sub,
 							urgentAlerts,
@@ -1287,7 +1275,6 @@
 						)}
 						{@render choiceBox(
 							'ob-choice-newsletter',
-							'📰',
 							msgs.onboarding_intent_newsletter_label,
 							msgs.onboarding_intent_newsletter_sub,
 							basics.newsletter,
@@ -1314,7 +1301,6 @@
 					{#each isUS ? [] : intentOptions as option (option.key)}
 						{@render choiceBox(
 							`ob-choice-${option.key}`,
-							option.icon,
 							option.label,
 							inTouch(msgs, option.key, contact),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
@@ -1894,6 +1880,7 @@
 		box-shadow: 0 4px 20px rgba(var(--black-rgb), 0.1);
 		width: 100%;
 		box-sizing: border-box;
+		overflow-wrap: anywhere;
 	}
 
 	form {
@@ -1955,6 +1942,11 @@
 		margin: 0 0 0 0.5rem;
 		font-size: 0.85rem;
 		opacity: 0.75;
+	}
+
+	/* The site's link colour is too light on the card at this size and opacity. */
+	.helper :global(a) {
+		color: inherit;
 	}
 
 	.helper.centered {
@@ -2048,22 +2040,22 @@
 	.intent-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 0.6rem;
 	}
 
 	/* Kept in the page for aria-live, without a gap when it holds no box. */
 	.chapter-slot:empty {
-		margin-bottom: -1rem;
+		margin-bottom: -0.6rem;
 	}
 
 	.intent-option {
 		display: flex;
-		flex-direction: column;
+		align-items: flex-start;
 		width: 100%;
-		gap: 0.4rem;
-		padding: 1.25rem;
+		gap: 0.75rem;
+		padding: 1rem;
 		background-color: var(--bg);
-		border: 2px solid var(--brand-subtle);
+		border: 1px solid var(--brand-subtle);
 		border-radius: 16px;
 		cursor: pointer;
 		text-align: left;
@@ -2081,15 +2073,15 @@
 		outline: 2px solid var(--brand);
 	}
 
-	.intent-icon {
+	.intent-text {
 		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 1.5rem;
+		flex-direction: column;
+		gap: 0.25rem;
 	}
 
 	.checkbox-box {
 		display: inline-flex;
+		flex-shrink: 0;
 		align-items: center;
 		justify-content: center;
 		width: 1.3rem;
@@ -2156,7 +2148,7 @@
 		gap: 0.5rem;
 		padding: 0.5rem 0.75rem;
 		background-color: var(--bg);
-		border: 2px solid var(--brand-subtle);
+		border: 1px solid var(--brand-subtle);
 		border-radius: 12px;
 		cursor: pointer;
 		text-align: left;
@@ -2172,10 +2164,10 @@
 
 	.select-card.selected {
 		border-color: var(--brand);
+		box-shadow: inset 0 0 0 1px var(--brand);
 	}
 
 	.select-card .checkbox-box {
-		flex-shrink: 0;
 		width: 1.1rem;
 		height: 1.1rem;
 		font-size: 0.8rem;
@@ -2194,6 +2186,7 @@
 
 	.phone-row .phone-number {
 		flex: 1;
+		min-width: 0;
 	}
 
 	.agreement {
@@ -2232,7 +2225,6 @@
 	}
 
 	.agreement .checkbox-box {
-		flex-shrink: 0;
 		width: 1.1rem;
 		height: 1.1rem;
 		font-size: 0.8rem;
@@ -2457,12 +2449,34 @@
 
 	@media (max-width: 600px) {
 		.form-card {
-			padding: 1.5rem;
+			padding: 1.25rem 1rem;
+			border-radius: 20px;
+		}
+
+		.intent-label {
+			font-size: 0.95rem;
+		}
+
+		.intent-sub {
+			font-size: 0.8rem;
 		}
 
 		.intent-grid,
 		.select-card-grid {
 			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.intent-option {
+			gap: 0.5rem;
+			padding: 0.75rem 0.625rem;
+		}
+	}
+
+	@media (max-width: 330px) {
+		.form-card {
+			padding-inline: 0.5rem;
 		}
 	}
 </style>

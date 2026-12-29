@@ -65,7 +65,16 @@ export const prerender = false
 // Every query param +page.svelte reads. They change the server-rendered HTML,
 // so each one must be in the CDN cache key below; keep the two lists in sync.
 // Any other param is ignored by the page and must not fragment the cache.
-const CACHE_VARY_PARAMS = ['locale', 'country', 'city', 'source', 'languages', 'bg']
+const CACHE_VARY_PARAMS = [
+	'locale',
+	'country',
+	'city',
+	'source',
+	'languages',
+	'bg',
+	'accent',
+	'card'
+]
 
 // The embed is rendered on demand (a Netlify function), so an uncached hit pays
 // a cold start (~4s seen). The HTML holds nothing per-visitor (mode, Turnstile

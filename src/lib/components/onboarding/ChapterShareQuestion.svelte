@@ -229,7 +229,7 @@
 		gap: 0.6rem;
 		padding: 0.8rem 1rem;
 		background-color: var(--bg);
-		border: 2px solid var(--brand-subtle);
+		border: 1px solid var(--brand-subtle);
 		border-radius: 16px;
 		cursor: pointer;
 		text-align: left;

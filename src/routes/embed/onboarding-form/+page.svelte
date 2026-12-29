@@ -3,13 +3,14 @@
 	import { page } from '$app/state'
 	import OnboardingFlow from '$lib/components/onboarding/OnboardingFlow.svelte'
 	import PostMeta from '$lib/components/PostMeta.svelte'
+	import { embedColors } from './embedColors'
 	import {
 		isOnboardingLocale,
 		setOnboardingLocale,
 		getMessages
 	} from '$lib/components/onboarding/i18n.svelte'
 
-	// Query params read here (locale, country, city, source, languages, bg) are
+	// Query params read here (locale, country, city, source, languages, bg, accent, card) are
 	// listed in CACHE_VARY_PARAMS in +page.server.ts for the CDN cache key. Add
 	// any new one there too.
 	$effect(() => {
@@ -79,26 +80,16 @@
 		}
 	}
 
-	// Optional ?bg= so the embed blends into the host page — hex (with or
-	// without #) or a CSS color name. Anything else is ignored, which also
-	// keeps arbitrary CSS out of the inline style.
-	const background = $derived.by(() => {
-		const value = page.url.searchParams.get('bg')?.trim() ?? ''
-		if (/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) {
-			return value.startsWith('#') ? value : `#${value}`
-		}
-		if (/^[a-z]{1,30}$/i.test(value)) return value
-		return ''
-	})
+	const colors = $derived(embedColors(page.url.searchParams))
 </script>
 
 <PostMeta {title} {description} />
 
 <svelte:head>
-	{#if background}
-		<!-- On body only: html keeps the opaque site background, so a translucent colour composites once, as before. -->
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -- `background` is a hex value or a bare colour name -->
-		{@html `<${'style'}>:root body{background-color:${background}}</style>`}
+	{#if colors}
+		<!-- On body only: html keeps the opaque site background, so a translucent bg composites once. -->
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- embedColors lets only hex values and bare colour names through -->
+		{@html `<${'style'}>:root body{${colors}}</style>`}
 	{/if}
 </svelte:head>
 
