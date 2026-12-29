@@ -66,6 +66,7 @@
 		type SavedChapterAnswer,
 		type SavedSignup
 	} from './signupResume'
+	import { countryFlag } from './countryFlag'
 	import { turnstileSiteKey } from '$lib/turnstile'
 	import { hasUniversities, isKnownUniversity, universityOptions } from '$lib/data/universities'
 	import {
@@ -1019,8 +1020,15 @@
 {/snippet}
 
 <!-- Named by its label alone and described by the line under it, so a screen reader
-     reads the label, then the notice once. -->
-{#snippet choiceBox(id: string, label: string, sub: string, checked: boolean, toggle: () => void)}
+     reads the label, then the notice once, and not the emoji. -->
+{#snippet choiceBox(
+	id: string,
+	icon: string,
+	label: string,
+	sub: string,
+	checked: boolean,
+	toggle: () => void
+)}
 	<button
 		type="button"
 		class="intent-option"
@@ -1033,7 +1041,10 @@
 	>
 		<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
 		<span class="intent-text">
-			<span class="intent-label" id="{id}-label">{label}</span>
+			<span class="intent-label">
+				<span aria-hidden="true">{icon}</span>
+				<span id="{id}-label">{label}</span>
+			</span>
 			{#if sub}
 				<span class="intent-sub" id="{id}-sub">{sub}</span>
 			{/if}
@@ -1233,6 +1244,7 @@
 						{#if showEmailChoices && chapterQ?.kind === 'box'}
 							{@render choiceBox(
 								'ob-choice-chapter',
+								countryFlag(basics.country, navigator.userAgent),
 								chapterQ.yes,
 								chapterQ.body,
 								answerForCountry === 'yes',
@@ -1249,6 +1261,7 @@
 						{#if showEmailChoices && chapterQ?.kind === 'none' && chapterQ.yes}
 							{@render choiceBox(
 								'ob-choice-launch',
+								countryFlag(basics.country, navigator.userAgent),
 								chapterQ.yes,
 								chapterQ.body,
 								launchNotice,
@@ -1261,6 +1274,7 @@
 					{#if showEmailChoices}
 						{@render choiceBox(
 							'ob-choice-global',
+							'🔔',
 							msgs.onboarding_intent_keep_informed_label,
 							'',
 							keepInformed,
@@ -1268,6 +1282,7 @@
 						)}
 						{@render choiceBox(
 							'ob-choice-urgent',
+							'🚨',
 							msgs.onboarding_urgent_alerts_label,
 							msgs.onboarding_urgent_alerts_sub,
 							urgentAlerts,
@@ -1275,6 +1290,7 @@
 						)}
 						{@render choiceBox(
 							'ob-choice-newsletter',
+							'📰',
 							msgs.onboarding_intent_newsletter_label,
 							msgs.onboarding_intent_newsletter_sub,
 							basics.newsletter,
@@ -1301,6 +1317,7 @@
 					{#each isUS ? [] : intentOptions as option (option.key)}
 						{@render choiceBox(
 							`ob-choice-${option.key}`,
+							option.icon,
 							option.label,
 							inTouch(msgs, option.key, contact),
 							option.key === 'volunteer' ? volunteerTicked : leadTicked,
