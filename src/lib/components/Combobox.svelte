@@ -317,6 +317,7 @@
 
 	.chip-remove:hover {
 		background-color: var(--brand-subtle);
+		color: var(--bg);
 	}
 
 	.panel {

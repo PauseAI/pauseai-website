@@ -107,6 +107,7 @@
 		"axios": "^1.22.0",
 		"clipboard-polyfill": "^4.1.1",
 		"clsx": "^2.1.1",
+		"country-flag-emoji-polyfill": "0.1.10",
 		"escape-html": "^1.0.3",
 		"github-slugger": "^2.0.0",
 		"html-to-image": "^1.11.13",

@@ -130,6 +130,10 @@
 		document.documentElement.removeAttribute('data-waiting')
 		document.documentElement.setAttribute('data-hydrated', 'true')
 
+		// Only banners and the US modal use the visitor's country, and embeds show neither. Chapters'
+		// privacy policies say the embedded form sets no cookie but the spam check's.
+		if (embed) return
+
 		const searchString = window.location.search
 		const response = await fetch('/api/geo' + searchString)
 		if (!response.ok) return

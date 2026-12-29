@@ -9,11 +9,13 @@ export const ONLINE = 'online'
 /** For an online event open to all: listed under every country, and under Online */
 export const EVERYWHERE = '*'
 
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+let regionNames: Intl.DisplayNames | undefined
 
 /** "United Kingdom" for "GB"; the code itself if Intl doesn't know it */
 export function countryName(code: string): string {
 	try {
+		// Not at import: Safari before 14.1 has no Intl.DisplayNames, and the join form imports this file
+		regionNames ??= new Intl.DisplayNames(['en'], { type: 'region' })
 		return regionNames.of(code.toUpperCase()) ?? code
 	} catch {
 		return code
@@ -40,7 +42,7 @@ export function countryCode(name: string): string | undefined {
 		codesByName.set('usa', 'US')
 		codesByName.set('united states of america', 'US')
 		codesByName.set('uk', 'GB')
-		// Names that differ between ICU versions or from Luma's spelling
+		// Names that differ between ICU versions, or from the spelling in Luma or the join form
 		for (const [name, code] of [
 			['turkey', 'TR'],
 			['türkiye', 'TR'],
@@ -51,7 +53,16 @@ export function countryCode(name: string): string | undefined {
 			['democratic republic of the congo', 'CD'],
 			['republic of the congo', 'CG'],
 			['south korea', 'KR'],
-			['the netherlands', 'NL']
+			['the netherlands', 'NL'],
+			['cabo verde', 'CV'],
+			['congo', 'CG'],
+			["côte d'ivoire", 'CI'],
+			['dr congo', 'CD'],
+			['myanmar', 'MM'],
+			['palestine', 'PS'],
+			['saint kitts & nevis', 'KN'],
+			['saint lucia', 'LC'],
+			['sao tome & principe', 'ST']
 		])
 			codesByName.set(name, code)
 	}

@@ -23,4 +23,8 @@
 		font-size: 0.85rem;
 		opacity: 0.75;
 	}
+
+	.helper :global(a) {
+		color: inherit;
+	}
 </style>

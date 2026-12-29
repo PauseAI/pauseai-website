@@ -69,6 +69,8 @@ Call `resizePauseAIEmbed` once for each embed on the page. The onboarding form a
 | `city`      | Prefills city / town of residence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `languages` | Prefills the volunteer form's language selector. Comma-separated, matched against the stored language values in `src/lib/components/onboarding/options.ts` (unmatched values are silently ignored)                                                                                                                                                                                                                                                                                                                                                                                      |
 | `bg`        | Sets the embed's background color, so it blends into the host page. Accepts a hex value (`bg=fff` or `bg=%23fff`) or a CSS color name (`bg=white`). Anything else is ignored                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `accent`    | Colour of the button, borders, ticks and step bar, as a hex value (`accent=7A5E12`, 3 or 6 digits, with or without `%23`). See [Colours](#colours)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `card`      | Colour of the card the form sits on, as a hex value (`card=ffffff`). See [Colours](#colours)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `source`    | Overrides the auto-detected attribution. Sanitised server-side (word chars, spaces, dashes, dots, slashes; max 80 — e.g. `pauseai.uk/join`) and written to the `Source page` field on new records. `Signup source` is unaffected — it stays the stable flow literal. Applies to new signups only, not updates. **Usually unneeded**: an embed already self-attributes from the host page URL (`document.referrer`), and first-party pages from the request `Referer`. Pass it only to force a specific label, or when the host sends `Referrer-Policy: no-referrer` (which blanks both) |
 | `sentry`    | Set `sentry=off` to turn off our error reporting (Sentry) for your visitors: their browsers then send nothing to Sentry, though they still download its code as part of our JavaScript. Default is on. Google Tag Manager and analytics are never loaded on embeds                                                                                                                                                                                                                                                                                                                      |
 
@@ -79,6 +81,20 @@ Example — a French-speaking regional chapter embed:
 	src="https://pauseai.info/embed/onboarding-form?locale=fr&country=France&city=Paris&languages=French,English&bg=fff&source=pauseai.fr/join"
 ></iframe>
 ```
+
+### Colours
+
+`bg`, `accent` and `card` make the form match the site around it. Without them it has PauseAI's orange. Set `bg` to your page's background, `card` to white or a light tint, and `accent` to a dark colour from your site:
+
+```html
+<iframe
+	src="https://pauseai.info/embed/onboarding-form?locale=de&country=Austria&bg=F7F5F0&accent=7A5E12&card=ffffff"
+></iframe>
+```
+
+An `accent` or `card` that would make the form hard to read is ignored, and the default shows instead. If yours doesn't appear, make the accent darker (it needs a contrast of at least 4.5:1 against the card) or the card lighter (it has to be at least as light as the default `ffe7cc`). `bg` isn't checked: keep it light, because the step names on it are black.
+
+There is no way to add your own CSS. The form records consent, so what each box looks like has to be the same everywhere we check it, and custom CSS would break when the form changes.
 
 ### Why only these params
 

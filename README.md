@@ -293,6 +293,8 @@ This registration ensures your route is included in:
 
 The `/embed/onboarding-form` route is an iframe-embeddable signup form for chapters/regional groups to prefill with country, city, and languages. See [ONBOARDING_EMBED.md](./docs/ONBOARDING_EMBED.md).
 
+The country flags that visitors on Windows see in the form are from [Twemoji](https://github.com/jdecked/twemoji), licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Deployment
 
 The contents of the repository are continuously deployed to Netlify when code is pushed.
