@@ -3,7 +3,7 @@ title: PauseAI Protests
 description: A list of upcoming and past protests.
 ---
 
-## Upcoming protest
+## Upcoming protests
 
 **See our [events](/events) for upcoming protests.**
 
