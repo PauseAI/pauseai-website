@@ -53,9 +53,9 @@
 		</p>
 	{/if}
 {:else if userHasUid && !subscribeEmail}
-	<Banner id="join-error">
-		<strong>Sorry!</strong> We couldn't complete your subscription automatically. Please enter your email
-		below to subscribe.
+	<!-- Also what a reload or Back shows: the address keeps the UID but not the email. -->
+	<Banner id="join-enter-email">
+		<strong>Welcome collage member!</strong> Enter your email below to join the newsletter.
 	</Banner>
 	<NewsletterSignup />
 {/if}

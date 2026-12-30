@@ -4,7 +4,7 @@ export const SENTRY_RELEASE = import.meta.env.SENTRY_RELEASE as string | undefin
 export const SENTRY_ENVIRONMENT = import.meta.env.SENTRY_ENVIRONMENT as string
 
 // A query with a verification link's credentials or an email address is reported redacted.
-const LINK_CREDENTIAL = /[?&](?:verificationKey|token|subscribe-email)=/
+const LINK_CREDENTIAL = /[?&](?:verificationKey|token|subscribe(?:-|%2D)email)=/i
 
 export function redactLinkCredentials(href: string): string
 export function redactLinkCredentials(href: string | undefined): string | undefined
