@@ -353,10 +353,9 @@
 	// itself, so strip the leading ^ and trailing $.
 	const ukPostcodeInputPattern = UK_POSTCODE_PATTERN.source.replace(/^\^/, '').replace(/\$$/, '')
 
-	// A newsletter signup elsewhere (e.g. the homepage box) can hand off here
-	// via ?subscribe-email=...; that email arrives after mount. Apply it once into
-	// an empty field, then never again — so it neither clobbers typed input nor
-	// snaps back when the visitor clears it to fix a typo.
+	// A link can carry the visitor's email (takeSubscribeEmail); it arrives after
+	// mount. Apply it once into an empty field, then never again — so it neither
+	// clobbers typed input nor snaps back when the visitor clears it to fix a typo.
 	let prefillApplied = $state(false)
 	$effect(() => {
 		if (prefillApplied || !initialEmail) return

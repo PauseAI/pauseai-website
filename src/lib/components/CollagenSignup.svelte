@@ -5,6 +5,7 @@
 	import Banner from '$lib/components/Banner.svelte'
 	import Link from '$lib/components/Link.svelte'
 	import { detectAndStoreCollagenUid } from '$lib/collagen'
+	import { takeSubscribeEmail } from '$lib/subscribeEmail'
 
 	const campaign = 'sayno'
 
@@ -25,7 +26,7 @@
 	onMount(() => {
 		userHasUid = detectAndStoreCollagenUid(campaign, page.url.searchParams)
 		hideSharing = page.url.searchParams.has('x002')
-		subscribeEmail = page.url.searchParams.get('subscribe-email') || ''
+		subscribeEmail = takeSubscribeEmail()
 		if (userHasUid && subscribeEmail) {
 			newsletterEmail = subscribeEmail
 		}

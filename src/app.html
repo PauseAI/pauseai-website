@@ -2,6 +2,19 @@
 <html lang="%lang%">
 	<head>
 		<meta charset="utf-8" />
+		<script>
+			// Links can prefill our signup forms with ?subscribe-email=. This takes the email out of the
+			// address, and has to stay the first script so that nothing on the page reads or records it
+			// there. The form gets it from takeSubscribeEmail in $lib/subscribeEmail.ts.
+			;(function () {
+				var url = new URL(window.location.href)
+				var email = url.searchParams.get('subscribe-email')
+				if (email === null) return
+				url.searchParams.delete('subscribe-email')
+				window.history.replaceState(window.history.state, '', url.href)
+				window.subscribeEmail = email
+			})()
+		</script>
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
 		<link rel="alternate" type="application/atom+xml" href="/rss.xml" />

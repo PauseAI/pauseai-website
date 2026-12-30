@@ -7,12 +7,12 @@ showTitle: false
 
 <script>
 	import { onMount } from 'svelte'
-	import { page } from '$app/state'
 	import SubscribeFlow from '$lib/components/onboarding/SubscribeFlow.svelte'
+	import { takeSubscribeEmail } from '$lib/subscribeEmail'
 
 	let subscribeEmail = ''
 	onMount(() => {
-		subscribeEmail = page.url.searchParams.get('subscribe-email') ?? ''
+		subscribeEmail = takeSubscribeEmail()
 	})
 </script>
 
