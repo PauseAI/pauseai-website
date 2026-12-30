@@ -991,6 +991,11 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 			expect(createRecord).not.toHaveBeenCalled()
 		})
 
+		it('still takes a chapter the last good list has while reads fail, as the form shows it', async () => {
+			readFailing = true
+			expect(await submit(mexico('yes', 'PauseAI en Español'))).toMatchObject({ success: true })
+		})
+
 		it("reads a newer list before refusing, as the form's may be newer than the server's", async () => {
 			nationalGroups = CHAPTERS
 			newerNationalGroups = [...CHAPTERS, EN_ESPANOL]
@@ -2431,8 +2436,12 @@ describe('onboarding submit: stub mode', () => {
 		const result = await submit(signup)
 		const meta = (result.submission as { meta: { chapterMatch: unknown } }).meta
 		expect(meta.chapterMatch).toEqual({ name: 'United Kingdom' })
-		nationalGroups = [{ name: 'Spain', countryCodes: ['ES', 'GB'] }]
-		const covered = await submit({ ...signup, country: 'United Kingdom' })
+		nationalGroups = [{ name: 'Spain', countryCodes: ['ES', 'MX'] }]
+		const covered = await submit({
+			...signup,
+			country: 'Mexico',
+			chapter_share_wording: wording('box', 'Mexico', null, 'no')
+		})
 		expect((covered.submission as { meta: { chapterMatch: unknown } }).meta.chapterMatch).toEqual({
 			name: 'Spain'
 		})
