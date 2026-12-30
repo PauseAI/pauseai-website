@@ -11,7 +11,7 @@
 	import Treaty from './actions/treaty.svelte'
 	import Acknowledge from './actions/acknowledge.svelte'
 	import { meta } from './meta'
-	import * as clipboard from 'clipboard-polyfill'
+	import { copyLetter } from './copyLetter'
 	import toast from 'svelte-french-toast'
 	import Link from '$lib/components/Link.svelte'
 	import Card from '$lib/components/Card.svelte'
@@ -21,25 +21,15 @@
 
 	const letterId = 'letter'
 
-	function copyHTMLWithoutStyles() {
-		var element = document.getElementById(letterId)
-		var clonedElement = element?.cloneNode(true) as HTMLElement
+	function copy() {
+		const letter = document.getElementById(letterId)
+		if (!letter) return
 
-		// Check for unreplaced placeholders
-		const content = element?.textContent || ''
-		const placeholders = content.match(/__[A-Z\s]+__/g)
-
-		clipboard
-			.write([
-				new clipboard.ClipboardItem({
-					'text/html': new Blob([clonedElement?.outerHTML], { type: 'text/html' })
-				})
-			])
-			.then(() => {
-				if (placeholders && placeholders.length > 0) {
-					const uniquePlaceholders = [...new Set(placeholders)]
+		copyLetter(letter, { concern: selectedConcern.name, action: selectedAction.name })
+			.then((placeholders) => {
+				if (placeholders.length > 0) {
 					toast.error(
-						`Letter copied, but ${uniquePlaceholders.length} placeholder(s) still need to be replaced: ${uniquePlaceholders.join(', ')}`,
+						`Letter copied, but ${placeholders.length} placeholder(s) still need to be replaced: ${placeholders.join(', ')}`,
 						{
 							duration: 5000
 						}
@@ -322,7 +312,7 @@
 </div>
 
 <div class="actionBar">
-	<Button onclick={() => copyHTMLWithoutStyles()}>Copy</Button>
+	<Button onclick={copy}>Copy</Button>
 </div>
 
 <style>
