@@ -61,7 +61,7 @@
 		"knip": "^6.59.0",
 		"lefthook": "^2.3.3",
 		"mdsvex": "^0.12.8",
-		"minimatch": "^11.0.13",
+		"minimatch": "^11.0.31",
 		"minimist": "^1.2.8",
 		"npm-run-all2": "^9.1.0",
 		"p-queue": "^9.3.5",
