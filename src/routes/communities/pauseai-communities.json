@@ -566,6 +566,20 @@
 			"lat": 48.7758,
 			"lon": 9.1829,
 			"parent_name": "Germany"
+		},
+		{
+			"name": "Friesland",
+			"lat": 53.574,
+			"lon": 7.901,
+			"link": "https://www.pause-ai.de/friesland",
+			"parent_name": "Germany"
+		},
+		{
+			"name": "Lüneburg",
+			"lat": 53.2464,
+			"lon": 10.4115,
+			"link": "https://www.pause-ai.de/lueneburg",
+			"parent_name": "Germany"
 		}
 	]
 }
