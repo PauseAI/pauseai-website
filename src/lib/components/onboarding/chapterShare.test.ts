@@ -1,29 +1,43 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	followUp,
-	chapterName,
+	chapterFor,
 	onHostSite,
 	contactLineFor,
 	chapterContactFor,
 	chapterContactText,
 	contactText,
 	waitsForChapterList,
-	KNOWN_CHAPTERS,
 	privacyFooter,
 	chapterQuestion,
 	chapterShareWording,
 	inTouch,
 	intentWording,
 	possibleIntentWordings,
-	chapterIsOwnEntity,
 	possibleWordings,
-	shownAnswer
+	shownAnswer,
+	type ChapterLookup,
+	type ListedChapter
 } from './chapterShare.js'
 import { onboardingMessages, retiredChapterWordings } from './messages.js'
 import { CONSENT_VERSION } from './options.js'
 import { inCountry, IN_COUNTRY_NAMES } from './inCountry.js'
 
 const en = onboardingMessages.en
+
+// A chapter list, by the names on it: each row covers the one country it is named after.
+const listing = (chapters: ListedChapter[], failed = false): ChapterLookup => ({ chapters, failed })
+const listOf = (...names: string[]) =>
+	listing(names.map((name) => ({ name, countryCodes: [], ownLegalEntity: false })))
+const chapterName = (country: string, names: string[]) =>
+	chapterFor(country, listOf(...names))?.name ?? null
+const chapterIsOwnEntity = (country: string, lookup: ChapterLookup | null) =>
+	chapterFor(country, lookup)?.separate ?? false
+// While the list can't be read: the chapters the form knows without it.
+const FAILED = listing(
+	['United Kingdom', 'France'].map((name) => ({ name, countryCodes: [] })),
+	true
+)
 
 describe('the chapter email box', () => {
 	it('is one box naming the chapter as the sender, saying the details are passed to it', () => {
@@ -67,11 +81,11 @@ describe('the chapter email box', () => {
 		expect(chapterIsOwnEntity('france', null)).toBe(true)
 		expect(chapterIsOwnEntity('Germany', null)).toBe(false)
 		// Others by the list, each country on its own: Germany marked, the UK not.
-		const lookup = {
-			countries: ['Germany', 'United Kingdom', 'France'],
-			failed: false,
-			entities: ['Germany']
-		}
+		const lookup = listing([
+			{ name: 'Germany', countryCodes: ['DE'], ownLegalEntity: true },
+			{ name: 'United Kingdom', countryCodes: ['GB'], ownLegalEntity: false },
+			{ name: 'France', countryCodes: ['FR'], ownLegalEntity: false }
+		])
 		expect(chapterIsOwnEntity('Germany', lookup)).toBe(true)
 		expect(chapterIsOwnEntity('Netherlands', lookup)).toBe(false)
 		expect(chapterIsOwnEntity('United Kingdom', lookup)).toBe(true)
@@ -175,21 +189,20 @@ describe('the chapter email box', () => {
 	it('holds the signup while the chapter list cannot be read, on /join and on a chapter site', () => {
 		// Sweden (?country=Sweden on its own site, or picked on /join): the list failed,
 		// so the form waits, whatever the host.
-		expect(waitsForChapterList('Sweden', true, [...KNOWN_CHAPTERS])).toBe(true)
-		expect(waitsForChapterList('Sweden', true, null)).toBe(true)
+		expect(waitsForChapterList('Sweden', FAILED)).toBe(true)
 		// Loaded: no wait, whether Sweden has a chapter or not.
-		expect(waitsForChapterList('Sweden', false, ['Sweden'])).toBe(false)
-		expect(waitsForChapterList('Portugal', false, ['Sweden'])).toBe(false)
+		expect(waitsForChapterList('Sweden', listOf('Sweden'))).toBe(false)
+		expect(waitsForChapterList('Portugal', listOf('Sweden'))).toBe(false)
 		// The UK and France are known without the list, so their box still shows.
-		expect(waitsForChapterList('United Kingdom', true, [...KNOWN_CHAPTERS])).toBe(false)
-		expect(waitsForChapterList('France', true, null)).toBe(false)
+		expect(waitsForChapterList('United Kingdom', FAILED)).toBe(false)
+		expect(waitsForChapterList('France', FAILED)).toBe(false)
 		// The US is never asked.
-		expect(waitsForChapterList('United States', true, null)).toBe(false)
+		expect(waitsForChapterList('United States', FAILED)).toBe(false)
 	})
 
 	it('words PauseAI Canada as its own legal entity: the box, its contact line and Volunteer', () => {
 		// As the chapter list marks it (ownLegalEntity), on pauseai.info.
-		const lookup = { countries: ['Canada'], failed: false, entities: ['Canada'] }
+		const lookup = listing([{ name: 'Canada', countryCodes: ['CA'], ownLegalEntity: true }])
 		const separate = chapterIsOwnEntity('Canada', lookup)
 		expect(separate).toBe(true)
 		const box = chapterQuestion(en, 'box', 'Canada', 'PauseAI Canada', false, separate)!
@@ -254,7 +267,7 @@ describe('the chapter email box', () => {
 			expect(chapterQuestion(msgs, 'box', 'Portugal', null)!.contact).toBeUndefined()
 		}
 		// English, and the French pages for the French form (links checked by hand).
-		const enLine = chapterContactFor(en, 'Canada', 'PauseAI Canada')!
+		const enLine = chapterContactFor(en, 'PauseAI Canada')!
 		expect(chapterContactText(enLine)).toBe(
 			"You can unsubscribe at any time. See PauseAI Canada's contact details and Privacy policy."
 		)
@@ -262,13 +275,13 @@ describe('the chapter email box', () => {
 			'https://pauseai.ca/en/about',
 			'https://pauseai.ca/en/privacy'
 		])
-		const frLine = chapterContactFor(onboardingMessages.fr, 'Canada', 'PauseAI Canada')!
+		const frLine = chapterContactFor(onboardingMessages.fr, 'PauseAI Canada')!
 		expect([frLine.contactUrl, frLine.privacyUrl]).toEqual([
 			'https://pauseai.ca/fr/a-propos',
 			'https://pauseai.ca/fr/confidentialite'
 		])
 		// Other languages link the English pages.
-		expect(chapterContactFor(onboardingMessages.de, 'Canada', 'PauseAI Canada')!.contactUrl).toBe(
+		expect(chapterContactFor(onboardingMessages.de, 'PauseAI Canada')!.contactUrl).toBe(
 			'https://pauseai.ca/en/about'
 		)
 		expect(contactText(contactLineFor(en, 'Canada'))).toBe(
@@ -598,7 +611,7 @@ describe('the chapter email box', () => {
 	it("shows the joint privacy footer only on an incorporated chapter's own site", () => {
 		for (const [locale, msgs] of Object.entries(onboardingMessages)) {
 			// pauseai.uk embedding with ?country=United Kingdom, UK picked.
-			const joint = privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, true, true)
+			const joint = privacyFooter(msgs, 'PauseAI UK', true, true, true)
 			expect(joint, locale).toBe(
 				msgs.onboarding_joint_privacy(
 					'PauseAI UK',
@@ -608,25 +621,25 @@ describe('the chapter email box', () => {
 			expect(joint, locale).toContain('href="/privacy">PauseAI Global</a>')
 			// pauseai.info, a Stichting chapter's own site, or no chapter: the policy link.
 			for (const footer of [
-				privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, false, true),
-				privacyFooter(msgs, 'Sweden', 'PauseAI Sweden', false, true, true),
-				privacyFooter(msgs, 'Portugal', null, false, true, true),
+				privacyFooter(msgs, 'PauseAI UK', true, false, true),
+				privacyFooter(msgs, 'PauseAI Sweden', false, true, true),
+				privacyFooter(msgs, null, false, true, true),
 				// The UK's own site, but nothing ticked that goes to PauseAI UK (Harry).
-				privacyFooter(msgs, 'United Kingdom', 'PauseAI UK', true, true, false)
+				privacyFooter(msgs, 'PauseAI UK', true, true, false)
 			]) {
 				expect(footer, locale).toBe(msgs.onboarding_privacy_notice)
 				expect(footer, locale).toContain('href="/privacy"')
 				expect(footer, locale).not.toMatch(/agree|stimmst|acceptes|aceptas|accetti/)
 			}
 		}
-		expect(privacyFooter(en, 'United Kingdom', 'PauseAI UK', true, true, true)).toBe(
+		expect(privacyFooter(en, 'PauseAI UK', true, true, true)).toBe(
 			'PauseAI UK and PauseAI Global hold your details together. Privacy: <a target="_blank" rel="noopener noreferrer" href="https://pauseai.uk/privacy">PauseAI UK</a> · <a target="_blank" rel="noopener noreferrer" href="/privacy">PauseAI Global</a>'
 		)
-		expect(privacyFooter(en, 'Spain', 'PauseAI en Español', true, true, true)).toContain(
+		expect(privacyFooter(en, 'PauseAI en Español', true, true, true)).toContain(
 			'href="https://pauseai.es/privacy">PauseAI en Español</a>'
 		)
 		// An incorporated chapter without a known policy is named without a link.
-		expect(privacyFooter(en, 'Germany', 'PauseAI Deutschland', true, true, true)).toContain(
+		expect(privacyFooter(en, 'PauseAI Deutschland', true, true, true)).toContain(
 			'Privacy: PauseAI Deutschland · '
 		)
 	})
@@ -640,17 +653,17 @@ describe('the chapter email box', () => {
 				chapterName(country, [country]),
 				false,
 				true,
-				onHostSite(host, country)
+				onHostSite(host, country, null)
 			)!.body
 		// Embed on pauseai.uk (?country=United Kingdom), UK picked: no line.
-		expect(onHostSite('United Kingdom', 'United Kingdom')).toBe(true)
-		expect(onHostSite(' united kingdom ', 'United Kingdom')).toBe(true)
+		expect(onHostSite('United Kingdom', 'United Kingdom', null)).toBe(true)
+		expect(onHostSite(' united kingdom ', 'United Kingdom', null)).toBe(true)
 		expect(box('United Kingdom', 'United Kingdom')).toBe('')
 		// The same embed, France picked: the notice stays.
-		expect(onHostSite('United Kingdom', 'France')).toBe(false)
+		expect(onHostSite('United Kingdom', 'France', null)).toBe(false)
 		expect(box('United Kingdom', 'France')).toContain('Pause IA, a separate organisation')
 		// An embed without ?country=, and pauseai.info (no host): the notice stays.
-		expect(onHostSite('', 'United Kingdom')).toBe(false)
+		expect(onHostSite('', 'United Kingdom', null)).toBe(false)
 		expect(box('', 'United Kingdom')).toContain('PauseAI UK, a separate organisation')
 	})
 
@@ -746,6 +759,122 @@ describe('the chapter email box', () => {
 			expect(msgs.onboarding_browse_keep_informed_title, locale).toContain('PauseAI Global')
 			expect(msgs.onboarding_intent_newsletter_label, locale).toContain('PauseAI Global')
 		}
+	})
+})
+
+describe('a chapter covering several countries', () => {
+	const lookup = listing([
+		{ name: 'Canada', countryCodes: ['CA'], ownLegalEntity: true },
+		{ name: 'Germany', countryCodes: ['DE', 'AT'], ownLegalEntity: false },
+		{ name: 'Spain', countryCodes: ['ES', 'MX', 'AR', 'CL'], ownLegalEntity: true },
+		{ name: 'Chile', countryCodes: ['CL'], ownLegalEntity: false },
+		{ name: 'United Kingdom', countryCodes: ['GB'], ownLegalEntity: true }
+	])
+	const enEspanol = { name: 'PauseAI en Español', separate: true, several: true }
+
+	it('is the chapter of every country it covers, under its own name', () => {
+		expect(chapterFor('Spain', lookup)).toEqual({ ...enEspanol, national: true })
+		expect(chapterFor('Mexico', lookup)).toEqual({ ...enEspanol, national: false })
+		expect(chapterFor('Argentina', lookup)).toEqual({ ...enEspanol, national: false })
+		expect(chapterFor('Austria', lookup)).toMatchObject({
+			name: 'PauseAI Deutschland',
+			separate: false,
+			national: false
+		})
+	})
+
+	it('leaves every other country as it was', () => {
+		// One with a chapter named after it has that one, whatever else covers it.
+		expect(chapterFor('Chile', lookup)).toEqual({
+			name: 'PauseAI Chile',
+			separate: false,
+			national: true,
+			several: false
+		})
+		expect(chapterFor('Canada', lookup)?.name).toBe('PauseAI Canada')
+		expect(chapterFor('United Kingdom', lookup)?.name).toBe('PauseAI UK')
+		expect(chapterFor('Portugal', lookup)).toBeNull()
+		expect(chapterFor('', lookup)).toBeNull()
+		// The US is asked nothing, even where a chapter covers it.
+		const withUs = listing([{ name: 'Spain', countryCodes: ['ES', 'US'], ownLegalEntity: true }])
+		const chapter = chapterFor('United States', withUs)!
+		expect(chapterQuestion(en, 'box', 'United States', chapter.name)).toBeNull()
+		expect(followUp('United States', chapter.name, false).chapter).toBeNull()
+	})
+
+	it('is found under another spelling of the country it is named after', () => {
+		const czech = listing([{ name: 'Czech Republic', countryCodes: ['CZ'] }])
+		expect(chapterFor('Czechia', czech)).toMatchObject({ national: true, several: false })
+	})
+
+	it('is not known for the countries it only covers from a list without codes, or none', () => {
+		const old = listing(lookup.chapters.map((chapter) => ({ ...chapter, countryCodes: [] })))
+		expect(chapterFor('Spain', old)).toEqual({ ...enEspanol, national: true, several: false })
+		expect(chapterFor('Mexico', old)).toBeNull()
+		expect(waitsForChapterList('Mexico', old)).toBe(false)
+		// Not read: the form holds the signup rather than say there is no chapter.
+		expect(chapterFor('Mexico', FAILED)).toBeNull()
+		expect(waitsForChapterList('Mexico', FAILED)).toBe(true)
+		// A stale list that has it is as good as a fresh one.
+		expect(waitsForChapterList('Mexico', { ...lookup, failed: true })).toBe(false)
+	})
+
+	it("is on its own site for each of its countries, whichever the site's embed names", () => {
+		expect(onHostSite('Spain', 'Mexico', lookup)).toBe(true)
+		expect(onHostSite('Mexico', 'Spain', lookup)).toBe(true)
+		expect(onHostSite('Mexico', 'Argentina', lookup)).toBe(true)
+		// Chile has its own chapter, and Portugal none.
+		expect(onHostSite('Spain', 'Chile', lookup)).toBe(false)
+		expect(onHostSite('Spain', 'Portugal', lookup)).toBe(false)
+		expect(onHostSite('Portugal', 'Bolivia', lookup)).toBe(false)
+		expect(onHostSite('', 'Mexico', lookup)).toBe(false)
+		expect(onHostSite('Spain', 'Mexico', null)).toBe(false)
+	})
+
+	it('has its wordings accepted only for the countries the list gives it', () => {
+		const { chapters } = lookup
+		const box = (country: string, name: string, separate = true) =>
+			chapterShareWording(chapterQuestion(en, 'box', country, name, false, separate)!, 'yes')
+		const boxes = (country: string, list?: readonly ListedChapter[]) =>
+			possibleWordings(['box'], country, 'yes', CONSENT_VERSION, list)
+		const line = (country: string, name: string, separate = true) =>
+			intentWording(
+				en,
+				{ volunteer: false, lead: true },
+				{ chapter: name, unknown: false, separate, country }
+			)
+		const lines = (country: string, list?: readonly ListedChapter[]) =>
+			possibleIntentWordings(country, 'Lead', list)
+
+		expect(boxes('Mexico', chapters)).toContain(box('Mexico', 'PauseAI en Español'))
+		expect(lines('Mexico', chapters)).toContain(line('Mexico', 'PauseAI en Español'))
+		// Without the list, only a chapter named after the country can be told.
+		expect(boxes('Mexico')).not.toContain(box('Mexico', 'PauseAI en Español'))
+		expect(lines('Mexico')).not.toContain(line('Mexico', 'PauseAI en Español'))
+		for (const name of ['PauseAI UK', 'PauseAI Mexico', 'PauseAI Spain', 'PauseAI Deutschland']) {
+			expect(boxes('Mexico', chapters), name).not.toContain(box('Mexico', name))
+			expect(lines('Mexico', chapters), name).not.toContain(line('Mexico', name))
+		}
+		for (const country of ['Chile', 'Portugal']) {
+			expect(boxes(country, chapters)).not.toContain(box(country, 'PauseAI en Español'))
+			expect(lines(country, chapters)).not.toContain(line(country, 'PauseAI en Español'))
+		}
+		// The UK chapter is always its own legal entity, for another country it covers too.
+		const uk = [{ name: 'United Kingdom', countryCodes: ['GB', 'IE'], ownLegalEntity: false }]
+		expect(chapterFor('Ireland', listing(uk))?.separate).toBe(true)
+		expect(boxes('Ireland', uk)).toContain(box('Ireland', 'PauseAI UK'))
+		expect(lines('Ireland', uk)).toContain(line('Ireland', 'PauseAI UK'))
+		expect(lines('Ireland', uk)).not.toContain(line('Ireland', 'PauseAI UK', false))
+	})
+
+	it("keeps Canada's contact line by the person's country, and the chapter's by the chapter", () => {
+		const canada = listing([
+			{ name: 'Canada', countryCodes: ['CA', 'JM'], ownLegalEntity: true },
+			{ name: 'France', countryCodes: ['FR'], ownLegalEntity: true }
+		])
+		const jamaica = chapterQuestion(en, 'box', 'Jamaica', chapterFor('Jamaica', canada)!.name)!
+		expect(jamaica.contact).toBeUndefined()
+		expect(jamaica.chapterContact?.contactUrl).toBe('https://pauseai.ca/en/about')
 	})
 })
 
@@ -914,6 +1043,8 @@ describe('chapterShareWording', () => {
 })
 
 describe('the chapter list lookup', () => {
+	const entities = ({ chapters }: ChapterLookup) =>
+		chapters.filter(({ ownLegalEntity }) => ownLegalEntity).map(({ name }) => name)
 	// A fresh module each time: it keeps the list for the page load.
 	const fresh = async () => {
 		vi.resetModules()
@@ -940,8 +1071,8 @@ describe('the chapter list lookup', () => {
 			)
 			const { loadChapterLookup, waitsForChapterList } = await fresh()
 			const lookup = await loadChapterLookup()
-			expect(waitsForChapterList('Netherlands', lookup.failed, lookup.countries)).toBe(true)
-			expect((await loadChapterLookup()).countries).toContain('Netherlands')
+			expect(waitsForChapterList('Netherlands', lookup)).toBe(true)
+			expect(chapterFor('Netherlands', await loadChapterLookup())).not.toBeNull()
 		}
 	)
 
@@ -963,7 +1094,7 @@ describe('the chapter list lookup', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'reload' })
 		expect(lookup.failed).toBe(false)
-		expect(lookup.entities).toEqual(['Canada'])
+		expect(entities(lookup)).toEqual(['Canada'])
 	})
 
 	it('holds the signup if the list still lacks ownLegalEntity after the refetch', async () => {
@@ -976,7 +1107,7 @@ describe('the chapter list lookup', () => {
 		// One refetch, not a loop.
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(lookup.failed).toBe(true)
-		expect(waitsForChapterList('Canada', lookup.failed, lookup.countries)).toBe(true)
+		expect(waitsForChapterList('Canada', lookup)).toBe(true)
 		// A fresh list where one chapter's flag was never set isn't stale: that chapter
 		// is simply not its own legal entity, and the rest still sign up.
 		fetchMock.mockClear()
@@ -985,7 +1116,7 @@ describe('the chapter list lookup', () => {
 		)
 		const current = await loadChapterLookup()
 		expect(current.failed).toBe(false)
-		expect(current.entities).toEqual(['Canada'])
+		expect(entities(current)).toEqual(['Canada'])
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})
 
@@ -1003,17 +1134,35 @@ describe('the chapter list lookup', () => {
 		const { loadChapterLookup } = await fresh()
 		const failed = await loadChapterLookup()
 		expect(failed.failed).toBe(true)
-		expect(chapterName('France', failed.countries)).toBe('Pause IA')
-		expect(chapterName('United Kingdom', failed.countries)).toBe('PauseAI UK')
-		expect(chapterName('Netherlands', failed.countries)).toBeNull()
+		expect(chapterFor('France', failed)?.name).toBe('Pause IA')
+		expect(chapterFor('United Kingdom', failed)?.name).toBe('PauseAI UK')
+		expect(chapterFor('Netherlands', failed)).toBeNull()
 		// A failed request is not kept: the next lookup asks again.
 		const next = await loadChapterLookup()
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(next.failed).toBe(false)
-		expect(next.countries).toEqual(
+		expect(next.chapters.map(({ name }) => name)).toEqual(
 			expect.arrayContaining(['Netherlands', 'France', 'United Kingdom'])
 		)
-		expect(next.entities).toEqual(['France'])
+		expect(entities(next)).toEqual(['France'])
+	})
+
+	it('keeps the countries each chapter covers, and takes a row without them', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() =>
+				Promise.resolve(
+					Response.json([
+						{ name: 'Spain', countryCodes: ['ES', 'MX'], ownLegalEntity: true },
+						{ name: 'Sweden', ownLegalEntity: false }
+					])
+				)
+			)
+		)
+		const { loadChapterLookup } = await fresh()
+		const lookup = await loadChapterLookup()
+		expect(chapterFor('Mexico', lookup)?.name).toBe('PauseAI en Español')
+		expect(chapterFor('Sweden', lookup)?.name).toBe('PauseAI Sverige')
 	})
 
 	it('retries a failed lookup and reports the list when it arrives', async () => {

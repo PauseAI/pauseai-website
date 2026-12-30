@@ -27,7 +27,7 @@
 	import CheckInbox from './CheckInbox.svelte'
 	import { getMessages } from './i18n.svelte'
 	import {
-		chapterName,
+		chapterFor,
 		chapterQuestion,
 		chapterShareWording,
 		inTouch,
@@ -39,8 +39,6 @@
 		privacyFooter,
 		watchChapterLookup,
 		followUp,
-		KNOWN_CHAPTERS,
-		chapterIsOwnEntity,
 		type ChapterLookup,
 		shownAnswer as answerShownFor
 	} from './chapterShare'
@@ -167,13 +165,8 @@
 		stopChapterLookup?.()
 		if (fresh) forgetChapterLookup()
 		// Loading again: no box and no answer until the list arrives.
-		chapterCountries = null
-		chapterLookupFailed = false
-		stopChapterLookup = watchChapterLookup((lookup) => {
-			chapterCountries = lookup.countries
-			chapterLookupFailed = lookup.failed
-			chapterLookup = lookup
-		})
+		chapterLookup = null
+		stopChapterLookup = watchChapterLookup((lookup) => (chapterLookup = lookup))
 	}
 	onMount(() => {
 		loadFlagFont()
@@ -276,10 +269,8 @@
 	// Set when the server finds no answer for the row's country, so a /subscribe
 	// continuation, which otherwise never asks, shows the question.
 	let reaskChapter = $state(false)
-	// Countries with a chapter; null until loaded, and the question waits for it.
-	let chapterCountries = $state<string[] | null>(null)
-	let chapterLookupFailed = $state(false)
-	let chapterLookup = $state<ChapterLookup | null>(null)
+	// The chapter list; null until loaded, and the question waits for it.
+	let chapterLookup = $state.raw<ChapterLookup | null>(null)
 	// The launch notice box (a country with no chapter yet), with the country it was
 	// ticked for: another country starts unticked.
 	let launchNoticeFor = $state<string | null>(null)
@@ -465,7 +456,10 @@
 
 	// Before the list arrives, the chapters the form knows without it are named, so
 	// the UK and France never see the hedged lines first.
-	const chapter = $derived(chapterName(basics.country, chapterCountries ?? KNOWN_CHAPTERS))
+	const countryChapter = $derived(chapterFor(basics.country, chapterLookup))
+	const chapter = $derived(countryChapter?.name ?? null)
+	const separate = $derived(countryChapter?.separate ?? false)
+	const onChapterSite = $derived(onHostSite(hostCountry, basics.country, chapterLookup))
 	const launchNotice = $derived(launchNoticeFor === basics.country)
 
 	// Step 1 and the browse form pick a saved row up only when they submit, but the
@@ -502,18 +496,18 @@
 	// The contact line with the email boxes where the country's rules ask for one (Canada).
 	const countryContact = $derived(contactLineFor(msgs, basics.country))
 	const chapterUnavailable = $derived(
-		askChapter && waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries)
+		askChapter && waitsForChapterList(basics.country, chapterLookup)
 	)
 	const chapterQ = $derived(
-		askChapter && chapterCountries !== null && !chapterUnavailable
+		askChapter && chapterLookup && !chapterUnavailable
 			? chapterQuestion(
 					msgs,
 					'box',
 					basics.country,
 					chapter,
-					chapterLookupFailed,
-					chapterIsOwnEntity(basics.country, chapterLookup),
-					onHostSite(hostCountry, basics.country)
+					chapterLookup.failed,
+					separate,
+					onChapterSite
 				)
 			: null
 	)
@@ -553,9 +547,9 @@
 		followUp(
 			basics.country,
 			chapter,
-			chapterCountries !== null && !chapterLookupFailed,
-			chapterIsOwnEntity(basics.country, chapterLookup),
-			onHostSite(hostCountry, basics.country)
+			chapterLookup !== null && !chapterLookup.failed,
+			separate,
+			onChapterSite
 		)
 	)
 	// Volunteer or Lead ticked while who follows up isn't known (the list loading or
@@ -573,22 +567,20 @@
 		asksChapterQuestion(basics.country) && contact.unknown && (volunteerTicked || leadTicked)
 	)
 	const listUnreadable = $derived(
-		chapterUnavailable ||
-			(intentWaitsForList &&
-				waitsForChapterList(basics.country, chapterLookupFailed, chapterCountries))
+		chapterUnavailable || (intentWaitsForList && waitsForChapterList(basics.country, chapterLookup))
 	)
-	// Lead path: if the country already has a chapter, offer regional/city
-	// leadership instead of founding a national group, and say the chapter follows
-	// up, as the Lead line did. Where that is unknown, neither is claimed.
-	const countryHasChapter = $derived(contact.chapter !== null)
+	// Lead path: if the country already has a chapter of its own, offer regional/city
+	// leadership instead of founding a national group. Where that is unknown, or the
+	// country is one of several its chapter covers, neither is claimed.
+	const hasNationalChapter = $derived(contact.chapter !== null && !!countryChapter?.national)
 	// The US: no chapter, no Volunteer or Lead boxes; the form points to People for a
 	// Pause instead (onboarding_us_note), on step 1 and on a /subscribe continuation.
 	const isUS = $derived(!asksChapterQuestion(basics.country))
 
 	const leadRole = $derived(
-		countryHasChapter
+		hasNationalChapter
 			? 'Regional Group Lead'
-			: contact.unknown
+			: contact.chapter || contact.unknown
 				? 'Local Group Lead'
 				: 'National Group Lead'
 	)
@@ -1244,7 +1236,7 @@
 						{#if showEmailChoices && chapterQ?.kind === 'box'}
 							{@render choiceBox(
 								'ob-choice-chapter',
-								chapterIcon(basics.country, chapter),
+								chapterIcon(basics.country, countryChapter),
 								chapterQ.yes,
 								chapterQ.body,
 								answerForCountry === 'yes',
@@ -1343,14 +1335,7 @@
 					{/if}
 					<p class="helper">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html privacyFooter(
-							msgs,
-							basics.country,
-							chapter,
-							chapterIsOwnEntity(basics.country, chapterLookup),
-							onHostSite(hostCountry, basics.country),
-							sharesWithChapter
-						)}
+						{@html privacyFooter(msgs, chapter, separate, onChapterSite, sharesWithChapter)}
 					</p>
 				{:else}
 					<!-- Only after the server found no answer for the row's country. -->
@@ -1796,10 +1781,10 @@
 			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
-				{#if countryHasChapter}
+				{#if hasNationalChapter}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_has_chapter(basics.country)}</p>
-				{:else}
+				{:else if !contact.chapter}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_check_chapter}</p>
 				{/if}

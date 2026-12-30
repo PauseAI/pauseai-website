@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { chapterName } from './chapterShare.js'
+import { chapterFor } from './chapterShare.js'
 import { chapterIcon, countryFlag } from './countryFlag.js'
 import { COUNTRIES } from './options.js'
 
@@ -28,7 +28,8 @@ describe('countryFlag', () => {
 })
 
 describe('chapterIcon', () => {
-	const icon = (country: string) => chapterIcon(country, chapterName(country, [country]))
+	const icon = (country: string, name = country, countryCodes: string[] = []) =>
+		chapterIcon(country, chapterFor(country, { chapters: [{ name, countryCodes }], failed: false }))
 
 	it("gives a chapter its country's flag", () => {
 		expect(icon('Austria')).toBe('🇦🇹')
@@ -37,5 +38,7 @@ describe('chapterIcon', () => {
 
 	it('gives a chapter that covers several countries a pin', () => {
 		expect(icon('Spain')).toBe('📍')
+		expect(icon('Austria', 'Germany', ['AT', 'DE'])).toBe('📍')
+		expect(icon('Germany', 'Germany', ['AT', 'DE'])).toBe('📍')
 	})
 })

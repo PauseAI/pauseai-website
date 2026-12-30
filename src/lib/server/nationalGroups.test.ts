@@ -182,6 +182,20 @@ describe('getNationalGroups', () => {
 		expect(callCrmRows).toHaveBeenCalledTimes(2)
 	})
 
+	it('reads the CRM again for a caller that needs a newer list than the one held', async () => {
+		callCrmRows.mockResolvedValue(rows('Spain'))
+		await getNationalGroups()
+		vi.advanceTimersByTime(60_000 - 1)
+		await getNationalGroups(60_000)
+		expect(callCrmRows).toHaveBeenCalledTimes(1)
+		vi.advanceTimersByTime(1)
+		callCrmRows.mockResolvedValue(rows('Spain', 'Sweden'))
+		await getNationalGroups()
+		expect(callCrmRows).toHaveBeenCalledTimes(1)
+		expect(names(await getNationalGroups(60_000))).toEqual(['Spain', 'Sweden'])
+		expect(callCrmRows).toHaveBeenCalledTimes(2)
+	})
+
 	it('serves the last good list when a read fails, and null when there was none', async () => {
 		callCrmRows.mockResolvedValueOnce(down)
 		expect(await getNationalGroups()).toBeNull()

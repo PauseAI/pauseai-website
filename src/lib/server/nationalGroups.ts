@@ -254,9 +254,11 @@ async function refresh(): Promise<NationalGroup[] | null> {
 // Null only when no read has ever succeeded on this instance. The first caller after
 // the TTL waits for the read (up to TIMEOUT_MS) rather than refreshing in the
 // background, since Edge Functions may not keep a promise alive past the response.
-export async function getNationalGroups(): Promise<NationalGroup[] | null> {
+// `maxAgeMs`: a caller that needs a newer list than the TTL allows. It must still allow
+// some age, or each such call reads the CRM.
+export async function getNationalGroups(maxAgeMs = TTL_MS): Promise<NationalGroup[] | null> {
 	const now = Date.now()
-	if (cached && now - cached.readAt < TTL_MS) return cached.groups
+	if (cached && now - cached.readAt < maxAgeMs) return cached.groups
 	// Before the retry shortcut: a refresh records the outage before its stored-copy read.
 	if (pending) return pending
 	if (outage && now - outage.lastFailedAt < RETRY_AFTER_FAILURE_MS) return cached?.groups ?? null
