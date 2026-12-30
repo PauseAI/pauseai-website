@@ -105,11 +105,21 @@ function openAt(href: string) {
 	const script = appHtml.split('<script>')[1].split('</script>')[0]
 	const state = { kept: true }
 	const replaceState = vi.fn()
-	const referrerPolicy = { content: 'origin' }
+	// The policy tags, and what the address was when the default policy came back.
+	let policies = [{ name: 'referrer', content: 'origin' }]
+	let addressAtReset: string | undefined
+	const address = () =>
+		replaceState.mock.calls.length ? String((replaceState.mock.calls[0] as unknown[])[2]) : href
 	const window: Record<string, unknown> & { subscribeEmail?: string } = {
 		document: {
-			querySelector: (selector: string) =>
-				selector === 'meta[name="referrer"]' ? referrerPolicy : null
+			querySelector: () => ({ remove: () => (policies = []) }),
+			createElement: () => ({}),
+			head: {
+				appendChild: (tag: { name: string; content: string }) => {
+					policies.push(tag)
+					addressAtReset = address()
+				}
+			}
 		},
 		location: { href },
 		history: { state, replaceState },
@@ -117,10 +127,14 @@ function openAt(href: string) {
 	}
 	window.window = window
 	runInNewContext(script, window)
-	const address = replaceState.mock.calls.length
-		? String((replaceState.mock.calls[0] as unknown[])[2])
-		: href
-	return { address, email: window.subscribeEmail, replaceState, state, referrerPolicy }
+	return {
+		address: address(),
+		email: window.subscribeEmail,
+		replaceState,
+		state,
+		policies,
+		addressAtReset
+	}
 }
 
 describe("app.html's subscribe-email script", () => {
@@ -136,8 +150,9 @@ describe("app.html's subscribe-email script", () => {
 		expect(policy).toBeGreaterThan(-1)
 		expect(policy).toBeLessThan(appHtml.search(/<script|<link|%sveltekit\.head%/))
 		for (const path of ['/subscribe?subscribe-email=ada%40example.org', '/donate']) {
-			const { referrerPolicy } = openAt(`https://pauseai.info${path}`)
-			expect(referrerPolicy.content).toBe('strict-origin-when-cross-origin')
+			const { policies, addressAtReset } = openAt(`https://pauseai.info${path}`)
+			expect(policies).toEqual([{ name: 'referrer', content: 'strict-origin-when-cross-origin' }])
+			expect(addressAtReset).toBe(`https://pauseai.info${path.split('?')[0]}`)
 		}
 	})
 
@@ -150,12 +165,39 @@ describe("app.html's subscribe-email script", () => {
 		expect(replaceState.mock.calls[0][0]).toBe(state)
 	})
 
-	it('removes every copy, and leaves no question mark behind', () => {
+	it('removes every copy in any spelling, and leaves no question mark behind', () => {
 		const { address, email } = openAt(
-			'https://pauseai.info/de/subscribe?subscribe-email=ada%40example.org&subscribe%2Demail=b%40example.org'
+			'https://pauseai.info/de/subscribe?subscribe-email=ada%40example.org&subscribe%2Demail=b%40example.org&Subscribe-Email=c%40example.org'
 		)
 		expect(address).toBe('https://pauseai.info/de/subscribe')
 		expect(email).toBe('ada@example.org')
+	})
+
+	it('takes a capitalised name too', () => {
+		const { address, email } = openAt(
+			'https://pauseai.info/subscribe?Subscribe-Email=ada%40example.org'
+		)
+		expect(address).toBe('https://pauseai.info/subscribe')
+		expect(email).toBe('ada@example.org')
+	})
+
+	it('leaves the strict policy in place if the address cannot be cleaned', () => {
+		const script = appHtml.split('<script>')[1].split('</script>')[0]
+		const appendChild = vi.fn()
+		const replaceState = () => {
+			throw new Error('SecurityError')
+		}
+		const window: Record<string, unknown> = {
+			document: { head: { appendChild } },
+			location: { href: 'https://pauseai.info/subscribe?subscribe-email=ada%40example.org' },
+			history: { state: null, replaceState },
+			URL
+		}
+		window.window = window
+		expect(() => {
+			runInNewContext(script, window)
+		}).toThrow('SecurityError')
+		expect(appendChild).not.toHaveBeenCalled()
 	})
 
 	it('leaves other addresses alone', () => {
