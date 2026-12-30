@@ -37,8 +37,7 @@ export const init = () => {
 				release,
 				environment: SENTRY_ENVIRONMENT,
 				tracesSampleRate: 0,
-				// /verify takes its link out of the address bar, which the history breadcrumb
-				// records as `from`.
+				// A history breadcrumb records the addresses before and after a change.
 				beforeBreadcrumb(breadcrumb) {
 					const data = breadcrumb.data
 					if (data) {

@@ -133,7 +133,7 @@ describe('beforeSend', () => {
 		expect(event.request.url).toBe('https://pauseai.info/verify?[redacted]')
 	})
 
-	it.each(['subscribe-email', 'subscribe%2Demail'])(
+	it.each(['subscribe-email', 'subscribe%2Demail', 'prefilled_email'])(
 		'redacts an email address in %s',
 		async (name) => {
 			const hooks = await import('./hooks.client')

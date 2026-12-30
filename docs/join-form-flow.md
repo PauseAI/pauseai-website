@@ -27,7 +27,7 @@ Flow on `/join`:
 
 1. `CollagenSignup` runs `detectAndStoreCollagenUid('sayno', page.url.searchParams)`
    on mount. If a UID is present it sets `userHasUid = true` and reads
-   `subscribeEmail` with `takeSubscribeEmail()`. When both are set it shows a
+   `subscribeEmail` with `takeFromAddress()`. When both are set it shows a
    "Welcome collage member!" banner with a `NewsletterSignup` form.
 2. `OnboardingFlow` is rendered immediately below, regardless of Collagen state,
    so every `/join` visitor sees the full onboarding form. The Collagen banner
@@ -121,9 +121,11 @@ previous person's details.
 **Email addresses stay out of page addresses.** Links to `/join` and `/subscribe`
 can carry `?subscribe-email=…` to prefill the form. The first script in
 `src/app.html` takes it out of the address before anything else on the page runs,
-and `takeSubscribeEmail()` in `src/lib/subscribeEmail.ts` gives it to the form
-once. Don't make new links or forms that put an email in an address: the request
-for the page still carries it.
+and `takeFromAddress()` in `src/lib/takenFromAddress.ts` gives it to the form
+once. The same script covers `prefilled_email` (`/submitted`) and a verification
+link's key and token (`/verify`). It lists the pages that read each one: only
+there is a detail kept for the page. Don't make new links or forms that put an
+email in an address: the request for the page still carries it.
 
 ### The shared submit endpoint
 
@@ -211,7 +213,7 @@ The token is `v1.<expiry>.<signature>`, the continuation token's shape with its 
 
 **Minting.** CiviCRM renders and sends the welcome, and signs its link over the address it is mailing. The website has no welcome render.
 
-**Checking.** `/verify` takes the link's query out of the address bar and posts it to `/api/verify` in the request body, keeping it out of the API's request URLs (`redactLinkCredentials` in `src/lib/sentry.ts` also strips such a query from client and server Sentry reports). `/api/verify` sends every Members link (`table=join`, also the default when `table` is missing) to CiviCRM's `PauseaiMemberIntake.verify` (`src/lib/server/memberLinkCrm.ts`) with `CRM_URL` and `CRM_KEY`. CiviCRM finds the contact imported from the row and checks the token against that contact's primary email. A link without a token answers 410 without calling CiviCRM. A signup key goes to CiviCRM's signup check ("Verification" below); any other key of letters and digits that is not 14 long answers 404, also without calling CiviCRM (a key with any other character is refused with 400 before this, as for every link). CiviCRM's `ok` answers 200, `expired` and `invalid` the 410 refusal below, and a failed call 502.
+**Checking.** The first script in `src/app.html` takes the key and token out of the address before anything else on the page runs, and `/verify` posts them with the rest of the link's query to `/api/verify` in the request body, keeping it out of the API's request URLs (`redactLinkCredentials` in `src/lib/sentry.ts` also strips such a query from client and server Sentry reports). `/api/verify` sends every Members link (`table=join`, also the default when `table` is missing) to CiviCRM's `PauseaiMemberIntake.verify` (`src/lib/server/memberLinkCrm.ts`) with `CRM_URL` and `CRM_KEY`. CiviCRM finds the contact imported from the row and checks the token against that contact's primary email. A link without a token answers 410 without calling CiviCRM. A signup key goes to CiviCRM's signup check ("Verification" below); any other key of letters and digits that is not 14 long answers 404, also without calling CiviCRM (a key with any other character is refused with 400 before this, as for every link). CiviCRM's `ok` answers 200, `expired` and `invalid` the 410 refusal below, and a failed call 502.
 
 Refused answers 410 `{ outcome: 'expired' }`, and `/verify` explains that links last 90 days and only for the address they were sent to, with a mailto to info@pauseai.info for a new link. A "send me a new link" button needs a sender that can mail one (CiviCRM, pauseai-civicrm#668) and is a later step.
 

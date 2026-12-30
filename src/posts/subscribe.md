@@ -8,11 +8,11 @@ showTitle: false
 <script>
 	import { onMount } from 'svelte'
 	import SubscribeFlow from '$lib/components/onboarding/SubscribeFlow.svelte'
-	import { takeSubscribeEmail } from '$lib/subscribeEmail'
+	import { takeFromAddress } from '$lib/takenFromAddress'
 
 	let subscribeEmail = ''
 	onMount(() => {
-		subscribeEmail = takeSubscribeEmail()
+		subscribeEmail = takeFromAddress().get('subscribe-email') ?? ''
 	})
 </script>
 

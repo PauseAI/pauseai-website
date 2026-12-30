@@ -1,3 +1,20 @@
+<script lang="ts" module>
+	type Status =
+		| 'processing'
+		| 'awaitingClick'
+		| 'linkMissing'
+		| 'notFound'
+		| 'expired'
+		| 'failed'
+		| 'signatureConfirmed'
+		| 'signupConfirmed'
+
+	// For a visitor who leaves this page and comes Back, when neither the address nor takeFromAddress
+	// has the link any more. In memory only. A member link is posted once, and Back shows its result.
+	let openedLink = ''
+	let memberResult: Promise<Status> | undefined
+</script>
+
 <script lang="ts">
 	import * as Sentry from '@sentry/svelte'
 	import { afterNavigate, replaceState } from '$app/navigation'
@@ -7,6 +24,7 @@
 		verificationNeedsClick,
 		verificationParameter
 	} from '$lib/config'
+	import { takeFromAddress } from '$lib/takenFromAddress'
 	import { StatusCodes } from 'http-status-codes'
 	import Button from '$lib/components/Button.svelte'
 	import Link from '$lib/components/Link.svelte'
@@ -27,15 +45,6 @@
 	const FAILED_MESSAGE =
 		'Verification failed. Check your connection, then open the link from your email again.'
 
-	type Status =
-		| 'processing'
-		| 'awaitingClick'
-		| 'linkMissing'
-		| 'notFound'
-		| 'expired'
-		| 'failed'
-		| 'signatureConfirmed'
-		| 'signupConfirmed'
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
@@ -45,8 +54,7 @@
 	// crashes on `root.$set`), and the first afterNavigate runs just before
 	// SvelteKit marks the router started, so wait one microtask after it.
 	// afterNavigate also fires on every later navigation that keeps this page
-	// mounted, but verification must run once: by then the link parameters are
-	// gone from the URL, so a re-run would find no link.
+	// mounted, but verification must run once.
 	afterNavigate(() => {
 		if (verificationStarted) return
 		verificationStarted = true
@@ -54,61 +62,65 @@
 	})
 
 	async function start() {
-		// Take the link's query out of the address bar, and so out of history and of
-		// anything an error report reads from the page's URL.
-		linkParameters = page.url.search.slice(1)
+		// app.html has already taken the key and token out of the address. Join them with the rest of
+		// the link's query, and take that out of the address bar too.
+		const link = new URLSearchParams([...page.url.searchParams, ...takeFromAddress()])
+		if (link.has(verificationParameter)) {
+			openedLink = link.toString()
+			memberResult = undefined
+		}
+		linkParameters = openedLink
 		await Promise.resolve()
 		// The strip is only hygiene: if it fails (say a SvelteKit upgrade changes
 		// the router timing this relies on), report it and carry on with the
-		// verification, which is the point of the page. redactLinkCredentials in
-		// hooks.client.ts keeps the leftover credentials out of the error report.
+		// verification, which is the point of the page.
 		try {
 			replaceState(page.url.pathname, {})
 		} catch (error) {
-			console.error('Failed to remove the verification link from the address bar:', error)
+			console.error('Failed to clear the address bar:', error)
 			Sentry.captureException(error)
 		}
-		// The strip above means a reload, a restored tab or Back lands here with no query.
+		// A reload or a restored tab lands here with no link: it was used, and only Back finds it again.
 		const params = new URLSearchParams(linkParameters)
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params)) status = 'awaitingClick'
-		else if (await verify(linkParameters)) status = 'signupConfirmed'
+		else {
+			memberResult ??= verify(linkParameters, 'signupConfirmed')
+			status = await memberResult
+		}
 	}
 
 	async function confirm() {
 		status = 'processing'
-		if (await verify(`${linkParameters}&${verificationConfirmedParameter}=true`))
-			status = 'signatureConfirmed'
+		status = await verify(
+			`${linkParameters}&${verificationConfirmedParameter}=true`,
+			'signatureConfirmed'
+		)
 	}
 
 	// Never throws: start() and confirm() leave rejections unhandled.
-	async function verify(body: string): Promise<boolean> {
+	async function verify(body: string, confirmed: Status): Promise<Status> {
 		try {
 			const response = await fetch('/api/verify', {
 				method: 'POST',
 				headers: { 'content-type': 'application/x-www-form-urlencoded' },
 				body
 			})
-			if (response.ok) return true
+			if (response.ok) return confirmed
 			const code: StatusCodes = response.status
-			if (code === StatusCodes.GONE) status = 'expired'
-			else if (code === StatusCodes.BAD_REQUEST || code === StatusCodes.NOT_FOUND)
-				status = 'notFound'
-			else {
-				// A gateway error from Netlify never reached the function, so nothing
-				// server-side reports it.
-				if (code >= StatusCodes.INTERNAL_SERVER_ERROR)
-					Sentry.captureMessage(`Verification failed with HTTP ${code}`, {
-						level: 'error',
-						fingerprint: ['verify', 'http', String(code)]
-					})
-				status = 'failed'
-			}
+			if (code === StatusCodes.GONE) return 'expired'
+			if (code === StatusCodes.BAD_REQUEST || code === StatusCodes.NOT_FOUND) return 'notFound'
+			// A gateway error from Netlify never reached the function, so nothing
+			// server-side reports it.
+			if (code >= StatusCodes.INTERNAL_SERVER_ERROR)
+				Sentry.captureMessage(`Verification failed with HTTP ${code}`, {
+					level: 'error',
+					fingerprint: ['verify', 'http', String(code)]
+				})
 		} catch (error) {
 			Sentry.captureException(error)
-			status = 'failed'
 		}
-		return false
+		return 'failed'
 	}
 </script>
 
