@@ -105,7 +105,12 @@ function openAt(href: string) {
 	const script = appHtml.split('<script>')[1].split('</script>')[0]
 	const state = { kept: true }
 	const replaceState = vi.fn()
+	const referrerPolicy = { content: 'origin' }
 	const window: Record<string, unknown> & { subscribeEmail?: string } = {
+		document: {
+			querySelector: (selector: string) =>
+				selector === 'meta[name="referrer"]' ? referrerPolicy : null
+		},
 		location: { href },
 		history: { state, replaceState },
 		URL
@@ -115,7 +120,7 @@ function openAt(href: string) {
 	const address = replaceState.mock.calls.length
 		? String((replaceState.mock.calls[0] as unknown[])[2])
 		: href
-	return { address, email: window.subscribeEmail, replaceState, state }
+	return { address, email: window.subscribeEmail, replaceState, state, referrerPolicy }
 }
 
 describe("app.html's subscribe-email script", () => {
@@ -124,6 +129,16 @@ describe("app.html's subscribe-email script", () => {
 		expect(appHtml.slice(first).startsWith('<script>')).toBe(true)
 		expect(appHtml.indexOf('subscribe-email')).toBeGreaterThan(first)
 		expect(appHtml.indexOf('subscribe-email')).toBeLessThan(appHtml.indexOf('</script>'))
+	})
+
+	it('keeps the address out of the Referer until it is clean, on every page', () => {
+		const policy = appHtml.indexOf('<meta name="referrer" content="origin" />')
+		expect(policy).toBeGreaterThan(-1)
+		expect(policy).toBeLessThan(appHtml.search(/<script|<link|%sveltekit\.head%/))
+		for (const path of ['/subscribe?subscribe-email=ada%40example.org', '/donate']) {
+			const { referrerPolicy } = openAt(`https://pauseai.info${path}`)
+			expect(referrerPolicy.content).toBe('strict-origin-when-cross-origin')
+		}
 	})
 
 	it('takes the email out of the address and keeps it for the form', () => {

@@ -2,7 +2,14 @@
 <html lang="%lang%">
 	<head>
 		<meta charset="utf-8" />
+		<!-- The browser starts fetching the page's scripts and styles before the script below runs. Until
+		     then this keeps the address, with any email in it, out of those requests' Referer. -->
+		<meta name="referrer" content="origin" />
 		<script>
+			// The address is about to be clean, so go back to the browser's default policy: signups record
+			// the page they came from by its Referer.
+			document.querySelector('meta[name="referrer"]').content = 'strict-origin-when-cross-origin'
+
 			// Links can prefill our signup forms with ?subscribe-email=. This takes the email out of the
 			// address, and has to stay the first script so that nothing on the page reads or records it
 			// there. The form gets it from takeSubscribeEmail in $lib/subscribeEmail.ts.
