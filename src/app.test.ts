@@ -102,7 +102,7 @@ describe("app.html's Google Tag Manager loader", () => {
 
 // app.html's first script, run as the browser would for a page opened at `href`.
 function openAt(href: string) {
-	const script = /<script>([\s\S]*?)<\/script>/.exec(appHtml)![1]
+	const script = appHtml.split('<script>')[1].split('</script>')[0]
 	const state = { kept: true }
 	const replaceState = vi.fn()
 	const window: Record<string, unknown> & { subscribeEmail?: string } = {
