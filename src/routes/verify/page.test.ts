@@ -1,5 +1,5 @@
 import { render } from 'svelte/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const page = vi.hoisted(() => ({ url: new URL('https://pauseai.info/verify') }))
 const afterNavigate = vi.hoisted(() => vi.fn<(callback: () => void) => void>())
@@ -23,7 +23,10 @@ async function openPage(search: string) {
 	page.url = new URL(`https://pauseai.info/verify${search}`)
 	// render is lazy: reading body runs the component, which registers its afterNavigate.
 	afterNavigate.mockClear()
-	void render(Page).body
+	// Imported here because the tests below reset modules, the renderer's included.
+	const server = await import('svelte/server')
+	const { default: OpenedPage } = await import('./+page.svelte')
+	void server.render(OpenedPage).body
 	const [start] = afterNavigate.mock.calls[0]
 	start()
 	// A timer runs only once the microtasks of the mocked fetch chain have drained.
@@ -79,6 +82,12 @@ describe('/verify', () => {
 
 // Vitest fails the run on an unhandled rejection, so every test here also checks there is none.
 describe('/verify start-up', () => {
+	beforeEach(() => {
+		// Each test is a newly opened tab: the page keeps its link in module state.
+		vi.resetModules()
+		vi.stubGlobal('window', {})
+	})
+
 	afterEach(() => {
 		vi.unstubAllGlobals()
 		sentry.captureException.mockClear()
@@ -94,6 +103,34 @@ describe('/verify start-up', () => {
 			expect(fetch).not.toHaveBeenCalled()
 		}
 	)
+
+	it('posts the key and token that app.html took out of the address', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('OK'))
+		vi.stubGlobal('fetch', fetch)
+		vi.stubGlobal('window', { takenFromAddress: 'verificationKey=abc&token=v1.2.sig' })
+		await openPage('?table=join')
+		expect(fetch).toHaveBeenCalledOnce()
+		const [address, init] = fetch.mock.calls[0] as [string, RequestInit]
+		expect(address).toBe('/api/verify')
+		expect(init.body).toBe('table=join&verificationKey=abc&token=v1.2.sig')
+	})
+
+	it('posts a member link once, even when the visitor comes back to the page', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('OK'))
+		vi.stubGlobal('fetch', fetch)
+		vi.stubGlobal('window', { takenFromAddress: 'verificationKey=abc' })
+		await openPage('?table=join')
+		await openPage('?table=join')
+		expect(fetch).toHaveBeenCalledOnce()
+	})
+
+	it('posts a second member link opened in the same tab', async () => {
+		const fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response('OK')))
+		vi.stubGlobal('fetch', fetch)
+		await openPage('?verificationKey=abc')
+		await openPage('?verificationKey=def')
+		expect(fetch).toHaveBeenCalledTimes(2)
+	})
 
 	it.each([400, 404])(
 		'handles a %i without an unhandled rejection or a Sentry report',

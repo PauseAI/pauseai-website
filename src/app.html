@@ -3,23 +3,57 @@
 	<head>
 		<meta charset="utf-8" />
 		<!-- The browser starts fetching the page's scripts and styles before the script below runs. Until
-		     then this keeps the address, with any email in it, out of those requests' Referer. -->
+		     then this keeps the address, with any details in it, out of those requests' Referer. -->
 		<meta name="referrer" content="origin" />
 		<script>
-			// Links can prefill our signup forms with ?subscribe-email=. This takes the email out of the
-			// address, and has to stay the first script so that nothing on the page reads or records it
-			// there. The form gets it from takeSubscribeEmail in $lib/subscribeEmail.ts.
+			// Some links carry personal details or codes: an email that prefills a form, or a verification
+			// link's key and token. This takes them out of the address, and has to stay the first script so
+			// that nothing on the page reads or records them there. The page that reads a detail gets it
+			// from takeFromAddress in $lib/takenFromAddress.ts. Until then it is also in this tab's
+			// sessionStorage, so that a reload before the page has used it doesn't lose it.
 			;(function () {
+				// The last part of the path of the pages that read each one, whatever the language.
+				var readers = {
+					'subscribe-email': ['subscribe', 'join'],
+					prefilled_email: ['submitted'],
+					verificationKey: ['verify'],
+					token: ['verify']
+				}
 				var url = new URL(window.location.href)
-				var email = null
-				Array.from(url.searchParams.keys()).forEach(function (name) {
-					if (name.toLowerCase() !== 'subscribe-email') return
-					if (email === null) email = url.searchParams.get(name)
-					url.searchParams.delete(name)
+				var page = url.pathname.replace(/\/$/, '').split('/').pop()
+				var taken = new URLSearchParams()
+				Array.from(url.searchParams.keys()).forEach(function (spelling) {
+					var name = Object.keys(readers).find(function (known) {
+						return known.toLowerCase() === spelling.toLowerCase()
+					})
+					if (!name) return
+					var read = readers[name].indexOf(page) !== -1
+					// Elsewhere an email is dropped, but a key or token is some other link's.
+					if (!read && !/email$/.test(name)) return
+					if (read && !taken.has(name)) taken.set(name, url.searchParams.get(spelling) || '')
+					url.searchParams.delete(spelling)
 				})
-				if (email !== null) {
+				if (url.href !== window.location.href) {
 					window.history.replaceState(window.history.state, '', url.href)
-					window.subscribeEmail = email
+				}
+				var details = taken.toString()
+				if (details) window.takenFromAddress = details
+				try {
+					var key = 'taken-from-address'
+					var prefix = url.pathname + '?'
+					if (details) {
+						window.sessionStorage.setItem(key, prefix + details)
+					} else {
+						var kept = window.sessionStorage.getItem(key)
+						var visit = window.performance.getEntriesByType('navigation')[0]
+						// Opening the page anew must not bring back what someone left behind in this tab.
+						var anew = !visit || visit.type === 'navigate'
+						if (kept && !anew && kept.indexOf(prefix) === 0)
+							window.takenFromAddress = kept.slice(prefix.length)
+						else if (kept) window.sessionStorage.removeItem(key)
+					}
+				} catch (e) {
+					// Storage blocked: a reload loses them.
 				}
 
 				// The address is clean, so go back to the browser's default policy: signups record the page

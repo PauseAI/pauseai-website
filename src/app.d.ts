@@ -29,8 +29,8 @@ declare global {
 		twttr?: Twttr
 		selectBanners(): void
 		applyTheme(): void
-		// Set by app.html; read it with takeSubscribeEmail
-		subscribeEmail?: string
+		// Set by app.html; read it with takeFromAddress
+		takenFromAddress?: string
 		dataLayer?: unknown[]
 		// Defined by app.html, except on embed pages
 		gtag?: (...args: unknown[]) => void
