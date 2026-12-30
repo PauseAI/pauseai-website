@@ -2,6 +2,35 @@
 <html lang="%lang%">
 	<head>
 		<meta charset="utf-8" />
+		<!-- The browser starts fetching the page's scripts and styles before the script below runs. Until
+		     then this keeps the address, with any email in it, out of those requests' Referer. -->
+		<meta name="referrer" content="origin" />
+		<script>
+			// Links can prefill our signup forms with ?subscribe-email=. This takes the email out of the
+			// address, and has to stay the first script so that nothing on the page reads or records it
+			// there. The form gets it from takeSubscribeEmail in $lib/subscribeEmail.ts.
+			;(function () {
+				var url = new URL(window.location.href)
+				var email = null
+				Array.from(url.searchParams.keys()).forEach(function (name) {
+					if (name.toLowerCase() !== 'subscribe-email') return
+					if (email === null) email = url.searchParams.get(name)
+					url.searchParams.delete(name)
+				})
+				if (email !== null) {
+					window.history.replaceState(window.history.state, '', url.href)
+					window.subscribeEmail = email
+				}
+
+				// The address is clean, so go back to the browser's default policy: signups record the page
+				// they came from by its Referer. A new tag, as browsers need not notice an edited one.
+				var policy = document.createElement('meta')
+				policy.name = 'referrer'
+				policy.content = 'strict-origin-when-cross-origin'
+				document.querySelector('meta[name="referrer"]').remove()
+				document.head.appendChild(policy)
+			})()
+		</script>
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
 		<link rel="alternate" type="application/atom+xml" href="/rss.xml" />

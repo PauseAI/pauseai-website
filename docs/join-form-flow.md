@@ -17,17 +17,17 @@ one place.
 
 ### Route 1 — `/join` (standalone page)
 
-| File                                                  | Role                                                                                                                                                            |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/posts/join.md`                                   | Markdown post rendered by the generic `src/routes/[slug]/+page.svelte` route. Holds the page's `<script>` and mounts the two components.                        |
-| `src/lib/components/CollagenSignup.svelte`            | Detects a Collagen campaign UID from the URL (`?collagen_uid_sayno=…`) and reads `?subscribe-email=`. Binds `userHasUid` and `subscribeEmail` back to the post. |
-| `src/lib/components/onboarding/OnboardingFlow.svelte` | The multi-step form itself. Mounted with `initialEmail={subscribeEmail}` so a returning Collagen visitor's email is pre-filled.                                 |
+| File                                                  | Role                                                                                                                                                                   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/posts/join.md`                                   | Markdown post rendered by the generic `src/routes/[slug]/+page.svelte` route. Holds the page's `<script>` and mounts the two components.                               |
+| `src/lib/components/CollagenSignup.svelte`            | Detects a Collagen campaign UID from the URL (`?collagen_uid_sayno=…`) and takes the email the link carried. Binds `userHasUid` and `subscribeEmail` back to the post. |
+| `src/lib/components/onboarding/OnboardingFlow.svelte` | The multi-step form itself. Mounted with `initialEmail={subscribeEmail}` so a returning Collagen visitor's email is pre-filled.                                        |
 
 Flow on `/join`:
 
 1. `CollagenSignup` runs `detectAndStoreCollagenUid('sayno', page.url.searchParams)`
    on mount. If a UID is present it sets `userHasUid = true` and reads
-   `subscribeEmail` from `?subscribe-email=`. When both are set it shows a
+   `subscribeEmail` with `takeSubscribeEmail()`. When both are set it shows a
    "Welcome collage member!" banner with a `NewsletterSignup` form.
 2. `OnboardingFlow` is rendered immediately below, regardless of Collagen state,
    so every `/join` visitor sees the full onboarding form. The Collagen banner
@@ -88,10 +88,10 @@ The embed wrapper does six things the `/join` route does not:
 
 ### Route 3 — `/subscribe` (newsletter-only signup)
 
-| File                                                 | Role                                                                                                                                 |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/posts/subscribe.md`                             | Markdown post, `showTitle: false` so `SubscribeFlow` can own the heading. Reads `?subscribe-email=` and passes it as `initialEmail`. |
-| `src/lib/components/onboarding/SubscribeFlow.svelte` | The single-page signup form, its thanks screen, and the hand-off into `OnboardingFlow`.                                              |
+| File                                                 | Role                                                                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/posts/subscribe.md`                             | Markdown post, `showTitle: false` so `SubscribeFlow` can own the heading. Passes the email the link carried as `initialEmail`. |
+| `src/lib/components/onboarding/SubscribeFlow.svelte` | The single-page signup form, its thanks screen, and the hand-off into `OnboardingFlow`.                                        |
 
 This route exists so someone who only wants the newsletter can finish in one
 screen instead of walking the multi-step join flow. It asks for the same four
@@ -118,13 +118,12 @@ Navigating to `/subscribe` while already on it resets the machine to `form` and
 clears every field, so a second visitor on a shared device does not see the
 previous person's details.
 
-**Entry points into this route.** `handoffHref` is the switch: given that prop,
-`NewsletterSignup` stops posting to Substack and instead navigates to
-`/subscribe?subscribe-email=…`, in both its hydrated `goto()` and its native
-form `action`, so the hand-off survives without JavaScript. No caller sets it
-at the moment (the homepage used to, before it switched to the join form, see
-Route 1); the Collagen banner on `/join` does not, which is why that one still
-posts to Substack.
+**Email addresses stay out of page addresses.** Links to `/join` and `/subscribe`
+can carry `?subscribe-email=…` to prefill the form. The first script in
+`src/app.html` takes it out of the address before anything else on the page runs,
+and `takeSubscribeEmail()` in `src/lib/subscribeEmail.ts` gives it to the form
+once. Don't make new links or forms that put an email in an address: the request
+for the page still carries it.
 
 ### The shared submit endpoint
 
@@ -137,9 +136,8 @@ action="/embed/onboarding-form?/submit"
 This is intentional: the `submit` action in
 `src/routes/embed/onboarding-form/+page.server.ts` is the single source of
 truth for validation, Airtable writes, and stub capture. The one exception
-worth knowing: a `NewsletterSignup` rendered without `handoffHref`, as the
-Collagen banner on `/join` does, posts straight to Substack and never reaches
-this action.
+worth knowing: `NewsletterSignup`, on `/learn` and in the Collagen banner on
+`/join`, posts straight to Substack and never reaches this action.
 
 The `/join` route has **no** `+page.server.ts` with a `submit` action of its
 own. SvelteKit's form actions are addressed by URL, so a form rendered on

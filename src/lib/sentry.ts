@@ -3,8 +3,8 @@ export const SENTRY_RELEASE = import.meta.env.SENTRY_RELEASE as string | undefin
 // eslint-disable-next-line no-restricted-syntax
 export const SENTRY_ENVIRONMENT = import.meta.env.SENTRY_ENVIRONMENT as string
 
-// A verification link's query is reported redacted.
-const LINK_CREDENTIAL = /[?&](?:verificationKey|token)=/
+// A query with a verification link's credentials or an email address is reported redacted.
+const LINK_CREDENTIAL = /[?&](?:verificationKey|token|subscribe(?:-|%2D)email)=/i
 
 export function redactLinkCredentials(href: string): string
 export function redactLinkCredentials(href: string | undefined): string | undefined

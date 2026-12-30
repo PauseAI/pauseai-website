@@ -132,4 +132,18 @@ describe('beforeSend', () => {
 		expect(event.user).toEqual({ id: 'abc', geo: {} })
 		expect(event.request.url).toBe('https://pauseai.info/verify?[redacted]')
 	})
+
+	it.each(['subscribe-email', 'subscribe%2Demail'])(
+		'redacts an email address in %s',
+		async (name) => {
+			const hooks = await import('./hooks.client')
+			hooks.init()
+			type Event = { request: { url: string } }
+			const { beforeSend } = sentryInit.mock.calls[0][0] as { beforeSend: (event: Event) => Event }
+			const event = beforeSend({
+				request: { url: `https://pauseai.info/subscribe?${name}=ada%40example.org` }
+			})
+			expect(event.request.url).toBe('https://pauseai.info/subscribe?[redacted]')
+		}
+	)
 })

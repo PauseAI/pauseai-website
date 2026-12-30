@@ -19,6 +19,7 @@
 	import { searchOpen } from '$lib/stores/searchModal'
 	import { deLocalizeHref } from '$lib/paraglide/runtime'
 	import type { BannerRule } from '$lib/types'
+	import { forgetSubscribeEmailOnNavigate } from '$lib/subscribeEmail'
 	import { isEmbedPath } from '$lib/embed'
 	import {
 		isStandalonePage,
@@ -112,6 +113,7 @@
 		document.addEventListener('click', reloadStandaloneLinks, true)
 		return () => document.removeEventListener('click', reloadStandaloneLinks, true)
 	})
+	forgetSubscribeEmailOnNavigate()
 	beforeNavigate(({ type, to, willUnload, cancel }) => {
 		// Links are full loads already (see above); this is for a goto.
 		if (to && !willUnload && isStandalonePage(to.url.pathname)) {

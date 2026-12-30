@@ -143,7 +143,7 @@
 	// look like a dead link. Start over instead, cleared, so a second signup is a
 	// deliberate act rather than one click away from duplicating the last one.
 	// Only same-path navigations: arriving from elsewhere mounts this fresh, and
-	// resetting there would wipe the ?subscribe-email hand-off.
+	// resetting there would wipe the email the link carried.
 	afterNavigate((nav) => {
 		if (!nav.from || nav.from.url.pathname !== nav.to?.url.pathname) return
 		phase = 'form'
@@ -155,10 +155,9 @@
 		launchNoticeFor = null
 	})
 
-	// A newsletter signup elsewhere (NewsletterSignup's handoffHref) hands off here via
-	// ?subscribe-email=...; that email arrives after mount. Apply it once into an
-	// empty field, then never again — so it neither clobbers typed input nor
-	// snaps back when the visitor clears it to fix a typo.
+	// A link can carry the visitor's email (takeSubscribeEmail); it arrives after
+	// mount. Apply it once into an empty field, then never again — so it neither
+	// clobbers typed input nor snaps back when the visitor clears it to fix a typo.
 	let prefillApplied = $state(false)
 	$effect(() => {
 		if (prefillApplied || !initialEmail) return
