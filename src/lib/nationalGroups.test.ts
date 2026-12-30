@@ -34,6 +34,7 @@ describe('chapterForCountry', () => {
 		const czech = chapter('Czech Republic', [])
 		const groups = [spain, chile, czech]
 		expect(chapterForCountry(groups, 'Mexico')).toBe(spain)
+		expect(chapterForCountry([spain, chapter('Benelux', ['MX'])], 'Mexico')).toBe(spain)
 		expect(chapterForCountry(groups, ' chile ')).toBe(chile)
 		expect(chapterForCountry(groups, 'Czechia')).toBe(czech)
 		expect(chapterForCountry(groups, 'Portugal')).toBeUndefined()

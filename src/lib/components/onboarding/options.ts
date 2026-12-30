@@ -75,6 +75,16 @@ export const CONSENT_VERSION = 'join-2026-12-28.3'
 // A bump also drops any Volunteer or Lead request a signup in progress made under
 // the old id, if it is picked up again (keptIntent): the person is asked to tick it
 // again under the new wording.
+
+// Forms under these ids found a chapter only by the name of the person's country. A closed
+// list: later ids go in PAST_CONSENT_VERSIONS alone.
+const NAME_ONLY_CONSENT_VERSIONS: readonly string[] = [
+	'join-2026-12-13.1',
+	'join-2026-12-14.1',
+	'join-2026-12-15.1',
+	'join-2026-12-15.2'
+]
+
 // Ids a form loaded before the last change may still post; each stays valid.
 // join-2026-12-13.1: every email box read "Email me updates from <sender>": the
 // chapter box's text is in retiredBoxWordings (messages.ts), and PauseAI Global's
@@ -85,12 +95,11 @@ export const CONSENT_VERSION = 'join-2026-12-28.3'
 // PauseAI Global may send a critical alert even if nothing is ticked.
 // join-2026-12-15.2: the urgent alerts box, before the 17 Dec rewording. Its chapter box
 // text, the same as 15.1's, is in retiredBoxWordings.
-const PAST_CONSENT_VERSIONS: readonly string[] = [
-	'join-2026-12-13.1',
-	'join-2026-12-14.1',
-	'join-2026-12-15.1',
-	'join-2026-12-15.2'
-]
+const PAST_CONSENT_VERSIONS: readonly string[] = [...NAME_ONLY_CONSENT_VERSIONS]
+
+/** Whether a form posting this id may name a chapter the list says covers the country */
+export const findsCoveringChapter = (consentVersion: string): boolean =>
+	isConsentVersion(consentVersion) && !NAME_ONLY_CONSENT_VERSIONS.includes(consentVersion)
 
 export function isConsentVersion(value: unknown): value is string {
 	return value === CONSENT_VERSION || PAST_CONSENT_VERSIONS.includes(value as string)

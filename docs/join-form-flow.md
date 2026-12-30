@@ -858,10 +858,12 @@ an update is in "Create versus update" above.
   chapter list is not consulted for these, so the action and a form holding different
   copies of it cannot disagree. A version 3 wording that is none of them is checked
   against the list, for a chapter named after another country that covers this one, and
-  against a newer read of it where the server's copy is over a minute old. Where the
-  list can't be read, the wording may be right, so the answer is a 502 asking to try
-  again and nothing is written. `Intent wording` is checked the same way
-  (`possibleIntentWordings`). For the United States any posted answer is
+  against a newer read of it where the server's copy is over a minute old. That applies to
+  ids whose forms look a chapter up by its countries (`findsCoveringChapter` in
+  `options.ts`). Where the list can't be read, or the last read of it failed, the
+  wording may be right, so the answer is a 502 asking to try again and nothing is
+  written. `Intent wording`, accepted only under today's id, is
+  checked against the list the same way (`possibleIntentWordings`). For the United States any posted answer is
   ignored and both fields are cleared. See "Chapter sharing".
 - GDPR consent (`agree_gdpr`) required **only on the create path** — step-3
   volunteer updates are exempt because consent was captured at step 2.

@@ -26,6 +26,7 @@ const {
 	getNationalGroups,
 	getNationalGroupsForBuild,
 	nationalGroupsBackgroundWork,
+	nationalGroupsReadFailing,
 	resetNationalGroupsCacheForTests
 } = await import('./nationalGroups')
 const crm = await vi.importActual<typeof import('$lib/server/crmIntake')>('$lib/server/crmIntake')
@@ -194,6 +195,20 @@ describe('getNationalGroups', () => {
 		expect(callCrmRows).toHaveBeenCalledTimes(1)
 		expect(names(await getNationalGroups(60_000))).toEqual(['Spain', 'Sweden'])
 		expect(callCrmRows).toHaveBeenCalledTimes(2)
+	})
+
+	it('says whether the last read failed, until one succeeds', async () => {
+		callCrmRows.mockResolvedValue(rows('Spain'))
+		await getNationalGroups()
+		expect(nationalGroupsReadFailing()).toBe(false)
+		vi.advanceTimersByTime(60_000)
+		callCrmRows.mockResolvedValue(down)
+		await getNationalGroups(60_000)
+		expect(nationalGroupsReadFailing()).toBe(true)
+		vi.advanceTimersByTime(60_000)
+		callCrmRows.mockResolvedValue(rows('Spain'))
+		await getNationalGroups(60_000)
+		expect(nationalGroupsReadFailing()).toBe(false)
 	})
 
 	it('serves the last good list when a read fails, and null when there was none', async () => {

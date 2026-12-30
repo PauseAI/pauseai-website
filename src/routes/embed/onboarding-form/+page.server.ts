@@ -15,7 +15,11 @@ import type { FieldSet } from 'airtable'
 import type { Actions, PageServerLoad } from './$types'
 import { createRecord, getRecord, updateRecord } from '$lib/airtable'
 import { afterResponse, queueCrmIntake, reportCrmProblem } from '$lib/server/crmIntake'
-import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
+import {
+	getNationalGroups,
+	nationalGroupsBackgroundWork,
+	nationalGroupsReadFailing
+} from '$lib/server/nationalGroups'
 import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { isOnboardingLive } from '$lib/server/onboarding'
 import {
@@ -40,6 +44,7 @@ import { chapterForCountry } from '$lib/nationalGroups'
 import { onboardingMessages } from '$lib/components/onboarding/messages'
 import {
 	CONSENT_VERSION,
+	findsCoveringChapter,
 	consentVersionFor,
 	type ConsentForm
 } from '$lib/components/onboarding/options'
@@ -169,9 +174,9 @@ const RECHECK_LIST_AFTER_MS = 60_000
 // Whether a posted wording is one a form shows for the country (`wordings`:
 // possibleWordings or possibleIntentWordings for it). First without the chapter list, as
 // most name no chapter or one named after the country, and those signups must not depend
-// on reading it; then with the chapter the list gives the country. Null where the
-// list can't be read: the wording may be right, so the person is asked to try again, and
-// it is not stored unchecked.
+// on reading it; then with the chapter the list gives the country. Null where the list
+// can't be read, or only an old copy can: the wording may be right, so the person is
+// asked to try again, and it is not stored unchecked.
 async function isOffered(
 	wording: string,
 	wordings: (chapters?: readonly ListedChapter[]) => string[],
@@ -185,7 +190,7 @@ async function isOffered(
 		if (!groups) return null
 		if (wordings(groups).includes(wording)) return true
 	}
-	return false
+	return nationalGroupsReadFailing() ? null : false
 }
 
 function getString(formData: FormData, field: string): string {
@@ -561,7 +566,7 @@ export const actions: Actions = {
 					postedConsentVersion,
 					chapters
 				)
-			const offered = namedConsents
+			const offered = findsCoveringChapter(postedConsentVersion)
 				? await isOffered(chapterWording, wordings, platform)
 				: wordings().includes(chapterWording)
 			if (offered === null) return fail(502, { message: NOT_WRITTEN })

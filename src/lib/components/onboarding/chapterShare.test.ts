@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	followUp,
+	leadOffer,
 	chapterFor,
 	onHostSite,
 	contactLineFor,
@@ -815,8 +816,21 @@ describe('a chapter covering several countries', () => {
 		// Not read: the form holds the signup rather than say there is no chapter.
 		expect(chapterFor('Mexico', FAILED)).toBeNull()
 		expect(waitsForChapterList('Mexico', FAILED)).toBe(true)
-		// A stale list that has it is as good as a fresh one.
-		expect(waitsForChapterList('Mexico', { ...lookup, failed: true })).toBe(false)
+	})
+
+	it('offers a lead in a country it only covers a local group, claiming no national chapter', () => {
+		const offer = (country: string, list: ChapterLookup | null) => {
+			const chapter = chapterFor(country, list)
+			const known = !!list && !list.failed
+			return leadOffer(followUp(country, chapter?.name ?? null, known), chapter)
+		}
+		expect(offer('Mexico', lookup)).toEqual({ role: 'Local Group Lead', note: null })
+		expect(offer('Spain', lookup)).toEqual({ role: 'Regional Group Lead', note: 'has-chapter' })
+		expect(offer('Portugal', lookup)).toEqual({
+			role: 'National Group Lead',
+			note: 'check-chapter'
+		})
+		expect(offer('Mexico', FAILED)).toEqual({ role: 'Local Group Lead', note: 'check-chapter' })
 	})
 
 	it("is on its own site for each of its countries, whichever the site's embed names", () => {
@@ -859,10 +873,21 @@ describe('a chapter covering several countries', () => {
 			expect(boxes(country, chapters)).not.toContain(box(country, 'PauseAI en Español'))
 			expect(lines(country, chapters)).not.toContain(line(country, 'PauseAI en Español'))
 		}
+		// The form knows the UK chapter even where the list lacks it, and so does the check.
+		const noUk = [{ name: 'Spain', countryCodes: ['ES', 'GB'], ownLegalEntity: true }]
+		expect(boxes('United Kingdom', noUk)).toContain(box('United Kingdom', 'PauseAI UK'))
+		expect(boxes('United Kingdom', noUk)).not.toContain(box('United Kingdom', 'PauseAI en Español'))
+		expect(lines('United Kingdom', noUk)).not.toContain(
+			line('United Kingdom', 'PauseAI en Español')
+		)
 		// The UK chapter is always its own legal entity, for another country it covers too.
 		const uk = [{ name: 'United Kingdom', countryCodes: ['GB', 'IE'], ownLegalEntity: false }]
 		expect(chapterFor('Ireland', listing(uk))?.separate).toBe(true)
 		expect(boxes('Ireland', uk)).toContain(box('Ireland', 'PauseAI UK'))
+		const retired = (country: string, list: readonly ListedChapter[]) =>
+			possibleWordings(['box'], country, 'yes', undefined, list).join('\n')
+		expect(retired('Austria', chapters)).toContain("is PauseAI's local chapter")
+		expect(retired('Ireland', uk)).not.toContain("is PauseAI's local chapter")
 		expect(lines('Ireland', uk)).toContain(line('Ireland', 'PauseAI UK'))
 		expect(lines('Ireland', uk)).not.toContain(line('Ireland', 'PauseAI UK', false))
 	})

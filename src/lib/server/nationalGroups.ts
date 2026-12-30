@@ -266,6 +266,9 @@ export async function getNationalGroups(maxAgeMs = TTL_MS): Promise<NationalGrou
 	return pending
 }
 
+/** Whether the last read failed, so the list getNationalGroups gives may be out of date */
+export const nationalGroupsReadFailing = (): boolean => outage !== null
+
 const LIVE_LIST_URL = 'https://pauseai.info/api/national-groups'
 const LIVE_LIST_TIMEOUT_MS = 10_000
 

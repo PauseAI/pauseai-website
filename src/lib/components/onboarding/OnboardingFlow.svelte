@@ -39,6 +39,7 @@
 		privacyFooter,
 		watchChapterLookup,
 		followUp,
+		leadOffer,
 		type ChapterLookup,
 		shownAnswer as answerShownFor
 	} from './chapterShare'
@@ -569,21 +570,10 @@
 	const listUnreadable = $derived(
 		chapterUnavailable || (intentWaitsForList && waitsForChapterList(basics.country, chapterLookup))
 	)
-	// Lead path: if the country already has a chapter of its own, offer regional/city
-	// leadership instead of founding a national group. Where that is unknown, or the
-	// country is one of several its chapter covers, neither is claimed.
-	const hasNationalChapter = $derived(contact.chapter !== null && !!countryChapter?.national)
+	const lead = $derived(leadOffer(contact, countryChapter))
 	// The US: no chapter, no Volunteer or Lead boxes; the form points to People for a
 	// Pause instead (onboarding_us_note), on step 1 and on a /subscribe continuation.
 	const isUS = $derived(!asksChapterQuestion(basics.country))
-
-	const leadRole = $derived(
-		hasNationalChapter
-			? 'Regional Group Lead'
-			: contact.chapter || contact.unknown
-				? 'Local Group Lead'
-				: 'National Group Lead'
-	)
 
 	// Irina's Notion application form, which asks for more than an email did, to
 	// filter out unserious requests.
@@ -1773,7 +1763,7 @@
 			<div class="lead-check-inbox">
 				<CheckInbox {msgs} />
 			</div>
-			<h2>{msgs.onboarding_lead_title(leadRole)}</h2>
+			<h2>{msgs.onboarding_lead_title(lead.role)}</h2>
 			<p class="role-meta"><em>{msgs.onboarding_lead_meta}</em></p>
 			{@render checkboxConfirmations()}
 			{#if volunteerTicked}
@@ -1781,10 +1771,10 @@
 			{/if}
 			<div class="role-description">
 				<p>{msgs.onboarding_lead_intro}</p>
-				{#if hasNationalChapter}
+				{#if lead.note === 'has-chapter'}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_has_chapter(basics.country)}</p>
-				{:else if !contact.chapter}
+				{:else if lead.note === 'check-chapter'}
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<p>{@html msgs.onboarding_lead_check_chapter}</p>
 				{/if}

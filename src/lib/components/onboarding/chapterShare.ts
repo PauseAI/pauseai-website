@@ -147,6 +147,13 @@ export type ListedChapter = Pick<NationalGroup, 'name' | 'countryCodes' | 'ownLe
 const chapterNamed = (name: string): ListedChapter => ({ name, countryCodes: [] })
 const KNOWN_CHAPTERS: readonly ListedChapter[] = OWN_ENTITY_CHAPTERS.map(chapterNamed)
 
+// A chapter the form always knows of stays known, even if the list leaves it out. For the
+// form and the server's check alike, or the two give its country different chapters.
+const withKnownChapters = (chapters: readonly ListedChapter[]): readonly ListedChapter[] => [
+	...chapters,
+	...KNOWN_CHAPTERS.filter((known) => !chapters.some((c) => sameCountry(c.name, known.name)))
+]
+
 const isBuiltInOwnEntity = ({ name }: ListedChapter) =>
 	OWN_ENTITY_CHAPTERS.some((entity) => sameCountry(entity, name))
 
@@ -331,7 +338,7 @@ export function possibleWordings(
 	chapters: readonly ListedChapter[] = [chapterNamed(country)]
 ): string[] {
 	const retiredBoxes = consentVersion !== CONSENT_VERSION
-	const chapter = chapterForCountry(chapters, country)
+	const chapter = chapterForCountry(withKnownChapters(chapters), country)
 	const named = chapter ? displayName(chapter, country) : null
 	const builtInOwnEntity = !!chapter && isBuiltInOwnEntity(chapter)
 	// A legacy form named a chapter missing from CHAPTER_DISPLAY_NAMES at the time
@@ -460,6 +467,23 @@ export function followUp(
 	}
 }
 
+// The role the Lead page offers, and what it says about a chapter in the country. Where the
+// list is unknown, or the chapter is named after another country, it claims neither that a
+// national group exists nor that one can be founded.
+export function leadOffer(
+	contact: FollowUp,
+	chapter: CountryChapter | null
+): { role: string; note: 'has-chapter' | 'check-chapter' | null } {
+	if (contact.chapter)
+		return chapter?.national
+			? { role: 'Regional Group Lead', note: 'has-chapter' }
+			: { role: 'Local Group Lead', note: null }
+	return {
+		role: contact.unknown ? 'Local Group Lead' : 'National Group Lead',
+		note: 'check-chapter'
+	}
+}
+
 export function inTouch(
 	msgs: OnboardingMessages,
 	key: 'volunteer' | 'lead',
@@ -546,14 +570,7 @@ function lookupFrom(groups: NationalGroupsApiResponse | null): ChapterLookup {
 		countryCodes: Array.isArray(countryCodes) ? countryCodes : [],
 		ownLegalEntity
 	}))
-	return {
-		// A chapter the form always knows of stays known, even if the list leaves it out.
-		chapters: [
-			...chapters,
-			...KNOWN_CHAPTERS.filter((known) => !chapters.some((c) => sameCountry(c.name, known.name)))
-		],
-		failed: false
-	}
+	return { chapters: withKnownChapters(chapters), failed: false }
 }
 
 export function loadChapterLookup(): Promise<ChapterLookup> {
@@ -623,7 +640,7 @@ export function possibleIntentWordings(
 	intent?: string,
 	chapters: readonly ListedChapter[] = [chapterNamed(country)]
 ): string[] {
-	const chapter = chapterForCountry(chapters, country)
+	const chapter = chapterForCountry(withKnownChapters(chapters), country)
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
 		// Whether the chapter is its own legal entity comes from the form's copy of the
