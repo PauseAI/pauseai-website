@@ -95,24 +95,28 @@ describe('signupResume', () => {
 		}
 	)
 
-	it('finishes a US pickup without a chapter answer or another post', () => {
-		const country = 'United States'
-		expect(
-			resumeChoices(
-				{
-					recordId: 'rec1',
-					recordToken: 'tok1',
+	// It has no Volunteer or Lead box, so a request saved there could not be withdrawn.
+	it.each(['None', 'Volunteer'] as const)(
+		'finishes a US pickup holding %s without another post',
+		(intent) => {
+			const country = 'United States'
+			expect(
+				resumeChoices(
+					{
+						recordId: 'rec1',
+						recordToken: 'tok1',
+						country,
+						consentVersion: CONSENT_VERSION,
+						chapterAnswer: null,
+						intent,
+						keepInformed: false
+					},
 					country,
-					consentVersion: CONSENT_VERSION,
-					chapterAnswer: null,
-					intent: 'None',
-					keepInformed: false
-				},
-				country,
-				null
-			)
-		).toEqual({ keepInformed: false, finishWithoutPost: true })
-	})
+					null
+				)
+			).toEqual({ keepInformed: false, finishWithoutPost: true })
+		}
+	)
 
 	it('returns the saved row for the same address, ignoring case and spaces', () => {
 		saveSignup(
