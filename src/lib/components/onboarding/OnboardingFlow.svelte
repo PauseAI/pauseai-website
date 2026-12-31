@@ -278,7 +278,9 @@
 	// ticked for: another country starts unticked.
 	let launchNoticeFor = $state<string | null>(null)
 	let submitting = $state(false)
-	let browseSignedUp = $state(false)
+	// What the browse card's post sent, once it succeeds. The confirmation reads this, as the
+	// card stays editable while it submits.
+	let browseSent = $state.raw<{ urgentAlerts: boolean; chapter: string | null } | null>(null)
 	// A Volunteer or Lead request that was not carried over, from a signup picked up again
 	// (droppedIntent) or from another country: step 2 says so above its boxes.
 	let dropped = $state<IntentKey | null>(null)
@@ -700,7 +702,8 @@
 
 	function submitWith<T>(
 		onStart: () => T,
-		onSuccess: (data: Record<string, unknown> | undefined, startValue: T) => void
+		onSuccess: (data: Record<string, unknown> | undefined, startValue: T) => void,
+		onFailure?: (startValue: T) => void
 	): SubmitFunction {
 		return ({ formData, cancel }) => {
 			// The disabled button only lands on the next render; a second submit
@@ -746,8 +749,9 @@
 			// Run the start callback synchronously, inside the user gesture,
 			// so callers can do things that require a gesture (e.g. opening a
 			// popup window before an async fetch resolves). The returned value
-			// is passed to onSuccess so it can act on it (e.g. navigate the
-			// already-opened popup to its final URL once the record id is known).
+			// is passed to onSuccess or onFailure so it can act on it (e.g. navigate
+			// the already-opened popup to its final URL once the record id is known,
+			// or close it).
 			const startValue = onStart()
 			return ({ result }) => {
 				submitting = false
@@ -851,6 +855,7 @@
 				} else {
 					saveError = msgs.onboarding_error_unexpected
 				}
+				if (result.type !== 'success') onFailure?.(startValue)
 				if (saveError) toast.error(saveError)
 			}
 		}
@@ -1075,7 +1080,7 @@
 {/snippet}
 
 <div class="onboarding-flow" bind:this={flowEl}>
-	{#if mode === 'browse' && !browseSignedUp}
+	{#if mode === 'browse' && !browseSent}
 		<div class="browse-banner">
 			{msgs.onboarding_browse_banner}
 		</div>
@@ -1400,15 +1405,15 @@
 						{msgs.onboarding_browse_header_sub}
 					</p>
 				</div>
-				{#if browseSignedUp}
+				{#if browseSent}
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
-						{#if urgentAlerts}
+						{#if browseSent.urgentAlerts}
 							<p>{msgs.onboarding_confirm_urgent_alerts}</p>
 						{/if}
-						{#if chapterEmailAgreed && chapter}
-							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
+						{#if browseSent.chapter}
+							<p>{msgs.onboarding_confirm_chapter_email(browseSent.chapter)}</p>
 						{/if}
 					</div>
 				{:else}
@@ -1418,8 +1423,11 @@
 							method="POST"
 							action="/embed/onboarding-form?/submit"
 							use:enhance={submitWith(
-								() => (chapterEmailAgreed = confirmsChapterEmail(browseHeld, chapterEmailTicked)),
-								() => (browseSignedUp = true)
+								() => ({
+									urgentAlerts,
+									chapter: confirmsChapterEmail(browseHeld, chapterEmailTicked) ? chapter : null
+								}),
+								(_, sent) => (browseSent = sent)
 							)}
 						>
 							{@render honeypotField('ob-nickname-3')}
@@ -1553,7 +1561,7 @@
 				use:enhance={submitWith(
 					() => (becomePayingMember ? window.open('', '_blank') : null),
 					(_, popup) => {
-						if (becomePayingMember && popup) {
+						if (popup) {
 							const params = new URLSearchParams({
 								prefilled_email: basics.email,
 								client_reference_id: recordId
@@ -1561,7 +1569,8 @@
 							popup.location.href = `${STRIPE_PAYMENT_LINK}?${params.toString()}`
 						}
 						step = 4
-					}
+					},
+					(popup) => popup?.close()
 				)}
 			>
 				{@render honeypotField('ob-nickname-4')}
