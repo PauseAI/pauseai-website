@@ -74,7 +74,7 @@ const namesSameOrganisation = (saved: SavedSignup, contact: FollowUp): boolean =
 	)
 
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
-// left untouched: only one whose line, as this form shows it, still says who gets the
+// left untouched: only one whose line would still name the same recipient of the
 // person's details. So the same wording set (a version 2 row has none) and country,
 // never the US, which has no Volunteer or Lead, and the same organisation named: a
 // chapter can start covering a country, or become its own legal entity, in between.
