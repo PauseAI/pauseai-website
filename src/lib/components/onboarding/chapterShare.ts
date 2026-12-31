@@ -661,6 +661,11 @@ export function possibleIntentWordings(
 				}))
 			: [])
 	]
+	return contacts.flatMap((contact) => intentWordingsNaming(contact, intent))
+}
+
+// Every Intent wording that names `contact`, in each locale, for `intent` where given.
+export function intentWordingsNaming(contact: FollowUp, intent?: string): string[] {
 	// Volunteer is the volunteer line alone; Lead the lead line, with the volunteer
 	// line too where both were ticked. Without an intent, any of them.
 	const ticks = [
@@ -669,7 +674,7 @@ export function possibleIntentWordings(
 		{ volunteer: true, lead: true }
 	].filter(({ lead }) => intent === undefined || lead === (intent === 'Lead'))
 	return Object.values(onboardingMessages).flatMap((msgs) =>
-		contacts.flatMap((contact) => ticks.map((ticked) => intentWording(msgs, ticked, contact)))
+		ticks.map((ticked) => intentWording(msgs, ticked, contact))
 	)
 }
 

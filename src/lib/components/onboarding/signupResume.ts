@@ -16,6 +16,7 @@ import {
 	type ChapterAnswer,
 	type Intent
 } from './options'
+import { intentWordingsNaming, type FollowUp } from './chapterShare'
 import type { OnboardingMessages } from './messages'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge'
 
@@ -41,6 +42,9 @@ export type SavedSignup = {
 	// The country the post that saved it was for: a Volunteer or Lead request is for
 	// that country's chapter (keptIntent). '' when unknown.
 	country?: string
+	// The Intent wording its Volunteer or Lead was ticked under, which names who gets the
+	// person's details (keptIntent). '' when unknown.
+	intentWording?: string
 }
 
 // Only a completed set of today's choices for this country can be left alone.
@@ -58,23 +62,29 @@ export function resumeChoices(saved: SavedSignup, country: string, intent: Inten
 		keepInformed: saved.keepInformed,
 		// Withdrawing a saved request needs an update. Finishing an email-only
 		// signup (including the US) needs no post at all.
-		finishWithoutPost: !intent && !resumedIntentKey(saved, country)
+		finishWithoutPost: !intent && !(asksChapterQuestion(country) && intentKey(saved.intent))
 	}
 }
 
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
-// left unticked: only one ticked under the wording this form shows
-// (CONSENT_VERSION). Anything else was made without today's line saying who gets
-// the person's details: a version 2 row's, which the post that picks it up moves
-// to version 3 (where a volunteer or lead goes to the chapter whatever its box
-// says), or one ticked under an earlier wording. It is not carried over; the
-// person ticks it again on step 2 if they still want it (droppedIntent). Also only
-// for the country it was made for (its line named that country's chapter), and never
-// in the US, which has no Volunteer or Lead.
-export function keptIntent(saved: SavedSignup, country: string): Intent | null {
+// left untouched: only one whose line, as this form shows it, still says who gets the
+// person's details. So the same wording set (a version 2 row has none) and country,
+// never the US, which has no Volunteer or Lead, and the same organisation named: a
+// chapter can start covering a country, or become its own legal entity, in between.
+// Any other is not carried over; the person ticks it again if they still want it
+// (droppedIntent). While `contact.unknown` the organisation can't be compared: the
+// request is kept, and the caller must judge it again once the chapter list is known.
+export function keptIntent(saved: SavedSignup, country: string, contact: FollowUp): Intent | null {
 	if (saved.consentVersion !== CONSENT_VERSION) return null
 	const sameCountry = saved.country?.trim().toLowerCase() === country.trim().toLowerCase()
 	if (!asksChapterQuestion(country) || !saved.country || !sameCountry) {
+		return null
+	}
+	if (
+		intentKey(saved.intent) &&
+		!contact.unknown &&
+		!intentWordingsNaming(contact, saved.intent).includes(saved.intentWording ?? '')
+	) {
 		return null
 	}
 	return saved.intent
@@ -84,8 +94,12 @@ export function keptIntent(saved: SavedSignup, country: string): Intent | null {
 // request it keeps (keptIntent), so the screen matches what the post sends, the
 // person can untick it to withdraw it, and a volunteer goes on to the volunteer step.
 // None where it is dropped, or in the US, which has neither box.
-export function resumedIntentKey(saved: SavedSignup, country: string): IntentKey | null {
-	const kept = keptIntent(saved, country)
+export function resumedIntentKey(
+	saved: SavedSignup,
+	country: string,
+	contact: FollowUp
+): IntentKey | null {
+	const kept = keptIntent(saved, country, contact)
 	return kept ? intentKey(kept) : null
 }
 
@@ -109,8 +123,12 @@ export function nextIntentBoxes(
 
 // The Volunteer or Lead request keptIntent drops, for the form to say so; none in the
 // US, which offers neither (the form shows its note instead).
-export function droppedIntent(saved: SavedSignup, country: string): 'Volunteer' | 'Lead' | null {
-	if (!asksChapterQuestion(country) || keptIntent(saved, country) !== null) return null
+export function droppedIntent(
+	saved: SavedSignup,
+	country: string,
+	contact: FollowUp
+): 'Volunteer' | 'Lead' | null {
+	if (!asksChapterQuestion(country) || keptIntent(saved, country, contact) !== null) return null
 	return saved.intent === 'Volunteer' || saved.intent === 'Lead' ? saved.intent : null
 }
 
@@ -177,6 +195,15 @@ export function saveSignup(email: string, signup: SavedSignup, now = Date.now())
 	}
 }
 
+// The Intent wording a row holds after a post, given the one it held before. The
+// volunteer step reposts the request without its wording, and the server then leaves the
+// stored one.
+export function intentWordingAfter(formData: FormData, before: string | undefined): string {
+	if (!intentKey(postedIntent(formData))) return ''
+	// Some browsers turn a hidden input's line breaks into CRLF in its FormData.
+	return posted(formData, 'intent_wording').replace(/\r\n?/g, '\n') || (before ?? '')
+}
+
 function postedIntent(formData: FormData): Intent {
 	const intent = posted(formData, 'intent')
 	return isIntent(intent) ? intent : 'None'
@@ -215,7 +242,10 @@ export function saveSignupFromPost(
 		consentVersion: keepFrom
 			? (keepFrom.consentVersion ?? '')
 			: posted(formData, 'consent_version'),
-		country: keepFrom ? (keepFrom.country ?? '') : country
+		country: keepFrom ? (keepFrom.country ?? '') : country,
+		intentWording: keepFrom
+			? (keepFrom.intentWording ?? '')
+			: intentWordingAfter(formData, loadSignupFor(recordId)?.intentWording)
 	})
 	return chapterAnswer
 }
@@ -320,7 +350,8 @@ export function loadSignup(email: string, now = Date.now()): SavedSignup | null 
 		intent: isIntent(stored.intent) ? stored.intent : 'None',
 		chapterAnswer: isSavedChapterAnswer(stored.chapterAnswer) ? stored.chapterAnswer : null,
 		consentVersion: typeof stored.consentVersion === 'string' ? stored.consentVersion : '',
-		country: typeof stored.country === 'string' ? stored.country : ''
+		country: typeof stored.country === 'string' ? stored.country : '',
+		intentWording: typeof stored.intentWording === 'string' ? stored.intentWording : ''
 	}
 }
 

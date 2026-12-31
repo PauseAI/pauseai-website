@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { followUp, intentWording, type FollowUp } from './chapterShare.js'
 import { onboardingMessages } from './messages.js'
 import { CONSENT_VERSION } from './options.js'
 import { SIGNUP_MAX_AGE_MS } from './signupMaxAge.js'
@@ -36,6 +37,13 @@ function memoryStorage(): Storage {
 		setItem: (key, value) => void items.set(key, value)
 	}
 }
+
+// Who follows up in `country`: PauseAI France in France, PauseAI Global elsewhere.
+const contactIn = (country: string): FollowUp =>
+	followUp(country, country === 'France' ? 'PauseAI France' : null, true, country === 'France')
+
+const volunteerWording = (contact: FollowUp, msgs = onboardingMessages.en) =>
+	intentWording(msgs, { volunteer: true, lead: false }, contact)
 
 describe('signupResume', () => {
 	beforeEach(() => vi.stubGlobal('sessionStorage', memoryStorage()))
@@ -75,9 +83,10 @@ describe('signupResume', () => {
 			expect(resumeChoices({ ...saved, chapterAnswer: null }, 'France', null)).toBeNull()
 			for (const key of ['subscribe_form', 'consent_shown', 'chapter_share']) data.delete(key)
 			data.set('intent', 'Volunteer')
+			data.set('intent_wording', volunteerWording(contactIn('France')))
 			saveSignupFromPost(data, 'rec1', 'tok2', held)
 			const reloaded = loadSignup(email)!
-			expect(resumedIntentKey(reloaded, 'France')).toBe('volunteer')
+			expect(resumedIntentKey(reloaded, 'France', contactIn('France'))).toBe('volunteer')
 			expect(resumeChoices(reloaded, 'France', 'volunteer')?.keepInformed).toBe(true)
 			// Unticking that request must still be submitted.
 			expect(resumeChoices(reloaded, 'France', null)?.finishWithoutPost).toBe(false)
@@ -124,7 +133,8 @@ describe('signupResume', () => {
 			intent: 'Act now',
 			chapterAnswer: { answer: 'yes', country: 'Germany' },
 			consentVersion: '',
-			country: ''
+			country: '',
+			intentWording: ''
 		})
 	})
 
@@ -259,38 +269,57 @@ describe('signupResume', () => {
 			formData.set('email', 'ada@example.org')
 			formData.set('country', 'France')
 			formData.set('intent', 'Volunteer')
+			formData.set('intent_wording', volunteerWording(contactIn('France')))
 			if (consentVersion) formData.set('consent_version', consentVersion)
 			return formData
 		}
 		// Ticked under the line saying the chapter gets the details: kept, and step 2
 		// shows it ticked, so the screen matches the post and it can be unticked.
 		saveSignupFromPost(post(CONSENT_VERSION), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
-		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
+			'Volunteer'
+		)
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
+			'volunteer'
+		)
 		// Never in the US, which has no Volunteer or Lead box.
-		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'United States')).toBeNull()
+		expect(
+			resumedIntentKey(loadSignup('ada@example.org')!, 'United States', contactIn('United States'))
+		).toBeNull()
 		// Nor for another country: its line named France's chapter, not Germany's. It is
 		// dropped there and asked again.
-		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'Germany')).toBeNull()
-		expect(droppedIntent(loadSignup('ada@example.org')!, 'Germany')).toBe('Volunteer')
+		expect(
+			resumedIntentKey(loadSignup('ada@example.org')!, 'Germany', contactIn('Germany'))
+		).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'Germany', contactIn('Germany'))).toBe(
+			'Volunteer'
+		)
 		// Back in France it is kept again, so a trip through another country loses nothing.
-		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBe('volunteer')
-		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
+			'volunteer'
+		)
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
 		// Ticked under the previous wording set (join-2026-12-13.1, before the label
 		// change): dropped, and asked again under today's.
 		saveSignupFromPost(post('join-2026-12-13.1'), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
-		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
+			'Volunteer'
+		)
 		// Ticked under another wording set: not carried into a post stamped with this one.
 		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
 		// From a version 2 form (no consent_version): the request was made without that
 		// line, and picking it up moves the row to version 3, so it isn't carried over.
 		saveSignupFromPost(post(), 'rec1', 'tok1', null)
-		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
-		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
+		expect(
+			resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))
+		).toBeNull()
 		// The browse card, which has no box for it, says it was dropped.
-		expect(droppedIntent(loadSignup('ada@example.org')!, 'France')).toBe('Volunteer')
+		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
+			'Volunteer'
+		)
 		// Saved by a form from before this was recorded: the same.
 		sessionStorage.setItem(
 			'pauseai-onboarding-signup',
@@ -301,7 +330,86 @@ describe('signupResume', () => {
 				savedAt: Date.now()
 			})
 		)
-		expect(keptIntent(loadSignup('ada@example.org')!, 'France')).toBeNull()
+		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
+	})
+
+	describe('a picked-up request whose line may now name another organisation', () => {
+		const country = 'Mexico'
+		const chapter = 'PauseAI en Español'
+		const global = followUp(country, null, true)
+		const separateChapter = followUp(country, chapter, true, true)
+		const chapterOfGlobal = followUp(country, chapter, true, false)
+		const unknown = followUp(country, null, false)
+
+		const post = (intent: 'Volunteer' | 'Lead' | 'None', wording?: string) => {
+			const formData = new FormData()
+			formData.set('email', 'ada@example.org')
+			formData.set('country', country)
+			formData.set('intent', intent)
+			formData.set('chapter_share', 'no')
+			formData.set('consent_version', CONSENT_VERSION)
+			if (wording) formData.set('intent_wording', wording)
+			return formData
+		}
+		const savedAfter = (...posts: FormData[]) => {
+			for (const formData of posts) saveSignupFromPost(formData, 'rec1', 'tok1', null)
+			return loadSignup('ada@example.org')!
+		}
+
+		it.each([
+			['a chapter now covers the country', global, separateChapter],
+			['the chapter no longer covers it', separateChapter, global],
+			['the chapter became its own legal entity', chapterOfGlobal, separateChapter]
+		])('is dropped when %s', (_, before, now) => {
+			const saved = savedAfter(post('Volunteer', volunteerWording(before)))
+			expect(resumedIntentKey(saved, country, before)).toBe('volunteer')
+			expect(droppedIntent(saved, country, before)).toBeNull()
+			expect(resumedIntentKey(saved, country, now)).toBeNull()
+			expect(droppedIntent(saved, country, now)).toBe('Volunteer')
+			// The row still holds the request, so leaving it unticked has to be posted.
+			expect(resumeChoices(saved, country, null)?.finishWithoutPost).toBe(false)
+		})
+
+		it('is kept while the chapter list is unknown', () => {
+			const saved = savedAfter(post('Volunteer', volunteerWording(global)))
+			expect(resumedIntentKey(saved, country, unknown)).toBe('volunteer')
+			expect(droppedIntent(saved, country, unknown)).toBeNull()
+		})
+
+		it('is kept in another language', () => {
+			for (const [locale, msgs] of Object.entries(onboardingMessages)) {
+				const saved = savedAfter(post('Volunteer', volunteerWording(separateChapter, msgs)))
+				expect(resumedIntentKey(saved, country, separateChapter), locale).toBe('volunteer')
+			}
+		})
+
+		it('is judged by both lines where Lead was ticked with Volunteer', () => {
+			const both = { volunteer: true, lead: true }
+			const saved = savedAfter(post('Lead', intentWording(onboardingMessages.en, both, global)))
+			expect(resumedIntentKey(saved, country, global)).toBe('lead')
+			expect(droppedIntent(saved, country, separateChapter)).toBe('Lead')
+		})
+
+		it('keeps its wording through the volunteer step, which posts none', () => {
+			const saved = savedAfter(post('Volunteer', volunteerWording(global)), post('Volunteer'))
+			expect(saved.intentWording).toBe(volunteerWording(global))
+			expect(savedAfter(post('None')).intentWording).toBe('')
+		})
+
+		it("never takes another row's wording", () => {
+			saveSignupFromPost(post('Volunteer', volunteerWording(global)), 'rec0', 'tok0', null)
+			expect(savedAfter(post('Volunteer')).intentWording).toBe('')
+		})
+
+		it('reads a wording posted with CRLF line breaks', () => {
+			const crlf = volunteerWording(global).replaceAll('\n', '\r\n')
+			expect(savedAfter(post('Volunteer', crlf)).intentWording).toBe(volunteerWording(global))
+		})
+
+		it('is dropped where its wording was never saved, but no request is not', () => {
+			expect(droppedIntent(savedAfter(post('Volunteer')), country, global)).toBe('Volunteer')
+			expect(keptIntent(savedAfter(post('None')), country, separateChapter)).toBe('None')
+		})
 	})
 
 	it("sets the boxes for a picked-up request per box, never over the person's own", () => {
@@ -358,6 +466,7 @@ describe('signupResume', () => {
 		formData.set('email', 'ada@example.org')
 		formData.set('country', 'France')
 		formData.set('intent', 'Volunteer')
+		formData.set('intent_wording', volunteerWording(contactIn('France')))
 		formData.set('chapter_share', 'yes')
 		formData.set('consent_version', CONSENT_VERSION)
 		saveSignupFromPost(formData, 'rec1', 'tok1', null)
@@ -367,6 +476,7 @@ describe('signupResume', () => {
 		// was made under, as they were.
 		const before = loadSignup('ada@example.org')!
 		formData.delete('chapter_share')
+		formData.delete('intent_wording')
 		formData.set('country', 'United States')
 		formData.set('consent_version', 'join-2099-01-01.1')
 		saveSignupFromPost(formData, 'rec1', 'tok1', null, before)
@@ -374,7 +484,8 @@ describe('signupResume', () => {
 			intent: 'Volunteer',
 			chapterAnswer: { answer: 'yes', country: 'France' },
 			consentVersion: CONSENT_VERSION,
-			country: 'France'
+			country: 'France',
+			intentWording: volunteerWording(contactIn('France'))
 		})
 	})
 
@@ -400,7 +511,8 @@ describe('signupResume', () => {
 			...saved,
 			chapterAnswer: null,
 			consentVersion: '',
-			country: ''
+			country: '',
+			intentWording: ''
 		})
 		forgetSignup()
 		forgetChapterAnswer()
@@ -425,7 +537,8 @@ describe('signupResume', () => {
 			intent: 'Lead',
 			chapterAnswer: null,
 			consentVersion: '',
-			country: ''
+			country: '',
+			intentWording: ''
 		})
 		formData.set('intent', 'Overlord')
 		formData.delete('keep_informed')
@@ -437,7 +550,8 @@ describe('signupResume', () => {
 			intent: 'None',
 			chapterAnswer: null,
 			consentVersion: '',
-			country: ''
+			country: '',
+			intentWording: ''
 		})
 	})
 

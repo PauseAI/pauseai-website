@@ -53,6 +53,7 @@
 		posted,
 		sameEmail,
 		saveSignupFromPost,
+		intentWordingAfter,
 		resumedIntentKey,
 		nextIntentBoxes,
 		type IntentBoxes,
@@ -282,7 +283,8 @@
 	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
 	// Keep the pickup through Back from the volunteer step, even after a successful update.
 	let pickedUp = $state.raw<SavedSignup | null>(null)
-	// The country the picked-up request was last applied for on step 2.
+	// The country the picked-up request was last judged for on step 2; null while the
+	// chapter list is unknown, so it is judged again once it is known.
 	let appliedFor: string | null = null
 	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
 	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
@@ -623,7 +625,6 @@
 		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
 		intentTouched = { volunteer: false, lead: false }
-		dropped = droppedIntent(saved, basics.country)
 		resumed = true
 		// Fresh choices start unticked. A pickup carries the saved subscription
 		// separately, so a change of country never preselects it.
@@ -657,6 +658,20 @@
 		rowChapterAnswer = null
 	}
 
+	// Step 2's boxes for the picked-up request, in the country now chosen.
+	function applyPickup(picked: SavedSignup) {
+		appliedFor = contact.unknown ? null : basics.country
+		dropped = droppedIntent(picked, basics.country, contact)
+		if (isUS) return
+		const kept = resumedIntentKey(picked, basics.country, contact)
+		setBoxes(nextIntentBoxes({ volunteer: volunteerTicked, lead: leadTicked }, intentTouched, kept))
+	}
+
+	$effect(() => {
+		// `appliedFor` isn't reactive, so the others have to be read before it.
+		if (step === 2 && pickedUp && !contact.unknown && appliedFor === null) applyPickup(pickedUp)
+	})
+
 	function continueToIntent(event: SubmitEvent) {
 		event.preventDefault()
 		if (startOverUnlessFor(basics.email)) setIntent(null)
@@ -668,17 +683,7 @@
 			setBoxes(beforeUS)
 			beforeUS = null
 		}
-		const picked = pickedUp
-		if (picked && (saved || appliedFor !== basics.country)) {
-			appliedFor = basics.country
-			dropped = droppedIntent(picked, basics.country)
-			if (!isUS) {
-				const kept = resumedIntentKey(picked, basics.country)
-				setBoxes(
-					nextIntentBoxes({ volunteer: volunteerTicked, lead: leadTicked }, intentTouched, kept)
-				)
-			}
-		}
+		if (pickedUp && (saved || appliedFor !== basics.country)) applyPickup(pickedUp)
 		// No Volunteer or Lead in the US: the boxes are cleared, and kept for leaving it.
 		if (isUS && (volunteerTicked || leadTicked)) {
 			beforeUS = { volunteer: volunteerTicked, lead: leadTicked }
@@ -776,7 +781,11 @@
 						resumed = false
 						if (pickedUp && !browseHeldPost) {
 							pickedUp = resumedChoices
-								? { ...pickedUp, intent: intent ? INTENT_VALUES[intent] : 'None' }
+								? {
+										...pickedUp,
+										intent: intent ? INTENT_VALUES[intent] : 'None',
+										intentWording: intentWordingAfter(formData, pickedUp.intentWording)
+									}
 								: null
 						}
 						if (isConsentVersion(posted(formData, 'consent_version')) && !browseHeldPost) {
@@ -1287,7 +1296,7 @@
 						{/if}
 					{/if}
 					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
-						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
+						<!-- A picked-up request that isn't carried over (droppedIntent). -->
 						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
 					{/if}
 					{#if isUS}
