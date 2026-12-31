@@ -49,6 +49,8 @@
 	let open = $state(false)
 	let highlighted = $state(0)
 	let inputEl: HTMLInputElement | undefined = $state()
+	// Where the pointer last was, anywhere on the page.
+	let pointerPosition = ''
 
 	// Initial text for single select with a prefilled value.
 	$effect.pre(() => {
@@ -97,6 +99,22 @@
 			query = option.label
 			open = false
 		}
+	}
+
+	// Browsers also report the pointer over a row when the list opens or scrolls under it.
+	// Only a pointer that really moved may take the highlight, or Enter picks that row.
+	// Compared by position, as movementX and movementY can be 0 for a real move. The window's
+	// handler, which stores the position, runs after this one.
+	function highlightIfMoved(event: PointerEvent, index: number) {
+		if (pointerPosition && positionOf(event) !== pointerPosition) highlighted = index
+	}
+
+	function storePosition(event: PointerEvent) {
+		pointerPosition = positionOf(event)
+	}
+
+	function positionOf(event: PointerEvent) {
+		return `${event.clientX},${event.clientY}`
 	}
 
 	function remove(optionValue: string) {
@@ -164,6 +182,8 @@
 	}
 </script>
 
+<svelte:window onpointermove={storePosition} />
+
 <div class="combobox">
 	<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 	<div class="control" class:invalid onclick={() => inputEl?.focus()}>
@@ -228,7 +248,7 @@
 					class:selected={selected.includes(option.value)}
 					role="option"
 					aria-selected={selected.includes(option.value)}
-					onmouseenter={() => (highlighted = index)}
+					onpointermove={(e) => highlightIfMoved(e, index)}
 					onclick={() => pick(option)}
 				>
 					{option.label}
