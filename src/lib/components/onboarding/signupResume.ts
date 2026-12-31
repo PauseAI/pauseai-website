@@ -108,32 +108,10 @@ export function resumedIntentKey(
 
 export type IntentBoxes = { volunteer: boolean; lead: boolean }
 
-type CountryBoxes = { boxes: IntentBoxes; touched: IntentBoxes }
-export type LeftBoxes = Partial<Record<string, CountryBoxes>>
-
-// Step 2's Volunteer and Lead boxes on coming to `country` from the one they were shown
-// for (`from`, already in `leftBoxes`; null when there was none). A tick agrees to a line naming who gets the
-// person's details in that country, so another country starts unticked; one they come
-// back to has its boxes as they left them. `dropped`: the request left behind, for the
-// form to say so.
-export function boxesInCountry(
-	leftBoxes: LeftBoxes,
-	from: string | null,
-	country: string
-): CountryBoxes & { dropped: 'Volunteer' | 'Lead' | null } {
-	const back = leftBoxes[country]
-	if (back) return { ...back, dropped: null }
-	const left = from === null ? undefined : leftBoxes[from]?.boxes
-	return {
-		boxes: { volunteer: false, lead: false },
-		touched: { volunteer: false, lead: false },
-		dropped: left?.lead ? 'Lead' : left?.volunteer ? 'Volunteer' : null
-	}
-}
-
-// Those boxes for a picked-up request: a box the person has touched in this country keeps
-// their choice; any other follows the request kept for it (`kept`, resumedIntentKey), so
-// an untouched request is never left ticked under another organisation's line.
+// Step 2's Volunteer and Lead boxes for a picked-up request: a box the person has touched
+// keeps its state; any other follows the request kept for the country (`kept`,
+// resumedIntentKey), so an untouched request is never left ticked under another
+// organisation's line.
 export function nextIntentBoxes(
 	current: IntentBoxes,
 	touched: IntentBoxes,
@@ -151,9 +129,9 @@ export function droppedIntent(
 	saved: SavedSignup,
 	country: string,
 	contact: FollowUp
-): 'Volunteer' | 'Lead' | null {
+): IntentKey | null {
 	if (!asksChapterQuestion(country) || keptIntent(saved, country, contact) !== null) return null
-	return saved.intent === 'Volunteer' || saved.intent === 'Lead' ? saved.intent : null
+	return intentKey(saved.intent)
 }
 
 export type SavedChapterAnswer = { answer: ChapterAnswer; country: string }

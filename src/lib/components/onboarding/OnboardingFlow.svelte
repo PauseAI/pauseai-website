@@ -56,9 +56,7 @@
 		intentWordingAfter,
 		resumedIntentKey,
 		nextIntentBoxes,
-		boxesInCountry,
 		type IntentBoxes,
-		type LeftBoxes,
 		droppedIntent,
 		afterChapterAnswerMissing,
 		failureMessage,
@@ -282,18 +280,18 @@
 	let submitting = $state(false)
 	let browseSignedUp = $state(false)
 	// A Volunteer or Lead request that was not carried over, from a signup picked up again
-	// (droppedIntent) or from another country (boxesInCountry): step 2 says so above its boxes.
-	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
+	// (droppedIntent) or from another country: step 2 says so above its boxes.
+	let dropped = $state<IntentKey | null>(null)
 	// Keep the pickup through Back from the volunteer step, even after a successful update.
 	let pickedUp = $state.raw<SavedSignup | null>(null)
 	// The picked-up request was put on step 2 while the chapter list was unknown, so it is
 	// judged again once the list is known.
 	let pickupUnjudged = false
-	// The country step 2's Volunteer and Lead boxes are for, which of them the person has
-	// changed there, and the boxes of the countries they have left.
+	// The country step 2's Volunteer and Lead boxes were last shown for. Their lines name who
+	// gets the person's details there, so another country starts unticked.
 	let boxesFor: string | null = null
+	// Which of the two the person has ticked or unticked since the pick-up, in any country.
 	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
-	let leftBoxes: LeftBoxes = {}
 
 	let honeypot = $state('')
 	let turnstileToken = $state('')
@@ -626,7 +624,7 @@
 		pickedUpFor = email
 		pickedUp = saved
 		boxesFor = null
-		leftBoxes = {}
+		intentTouched = { volunteer: false, lead: false }
 		resumed = true
 		// Fresh choices start unticked. A pickup carries the saved subscription
 		// separately, so a change of country never preselects it.
@@ -653,7 +651,6 @@
 		pickedUp = null
 		pickupUnjudged = false
 		// Not boxesFor: a 410 leaves the boxes ticked, and they are still for that country.
-		leftBoxes = {}
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
@@ -662,9 +659,14 @@
 	// Step 2's boxes for the picked-up request, in the country now chosen.
 	function applyPickup(picked: SavedSignup) {
 		pickupUnjudged = contact.unknown
-		dropped = droppedIntent(picked, basics.country, contact) ?? dropped
 		const kept = resumedIntentKey(picked, basics.country, contact)
 		setBoxes(nextIntentBoxes(intentBoxes, intentTouched, kept))
+		// A tick just lost to a change of country is the later request, so it stays the one
+		// named; a box the person set themselves is not lost.
+		const lost = droppedIntent(picked, basics.country, contact)
+		if (lost && !intentTouched[lost]) dropped ??= lost
+		// Ticked here, so there is nothing to tick again.
+		if (dropped === intent) dropped = null
 	}
 
 	$effect(() => {
@@ -677,12 +679,9 @@
 		if (startOverUnlessFor(basics.email)) setIntent(null)
 		if (!recordId) resume(basics.email)
 		if (boxesFor !== basics.country) {
-			if (boxesFor !== null) leftBoxes[boxesFor] = { boxes: intentBoxes, touched: intentTouched }
-			const now = boxesInCountry(leftBoxes, boxesFor, basics.country)
 			boxesFor = basics.country
-			intentTouched = now.touched
-			dropped = now.dropped
-			setBoxes(now.boxes)
+			dropped = intent ?? dropped
+			setIntent(null)
 			if (pickedUp) applyPickup(pickedUp)
 		}
 		goToStep(2)
@@ -769,11 +768,8 @@
 						const token: unknown = result.data.recordToken
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
-						// The row now holds what this post wrote. A picked-up signup has nothing
-						// left to restore or re-judge; a fresh signup's ticks in the countries left
-						// stay for coming back to them.
+						// The row now holds what this post wrote, so there is no request to tick again.
 						dropped = null
-						if (resumed && pickedUp) leftBoxes = {}
 						resumed = false
 						if (pickedUp && !browseHeldPost) {
 							pickedUp = resumedChoices
@@ -1291,8 +1287,10 @@
 							<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
 						{/if}
 					{/if}
-					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
-						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
+					{#if dropped && !isUS && !leadTicked && (dropped === 'lead' || !volunteerTicked)}
+						<p class="helper">
+							{msgs.onboarding_request_tick_again(dropped === 'lead' ? 'Lead' : 'Volunteer')}
+						</p>
 					{/if}
 					{#if isUS}
 						<!-- No Volunteer or Lead boxes in the US: People for a Pause organises
@@ -1374,7 +1372,9 @@
 					</button>
 				{/if}
 				{#if !isContinuation}
-					<button type="button" class="back" onclick={() => goToStep(1)}>
+					<!-- Not while submitting: the response sets the step itself, without
+					     continueToIntent's check of the country. -->
+					<button type="button" class="back" disabled={submitting} onclick={() => goToStep(1)}>
 						{msgs.onboarding_btn_back}
 					</button>
 				{/if}
@@ -2011,7 +2011,11 @@
 		align-self: center;
 	}
 
-	button.back:hover {
+	button.back:disabled {
+		cursor: not-allowed;
+	}
+
+	button.back:hover:not(:disabled) {
 		opacity: 1;
 		text-decoration: underline;
 	}

@@ -14,11 +14,9 @@ import {
 	droppedIntent,
 	resumedIntentKey,
 	resumeChoices,
-	boxesInCountry,
 	nextIntentBoxes,
 	chapterAnswerFor,
 	heldChapterAnswer,
-	type LeftBoxes,
 	forgetSignup,
 	loadSignup,
 	sameEmail,
@@ -298,7 +296,7 @@ describe('signupResume', () => {
 			resumedIntentKey(loadSignup('ada@example.org')!, 'Germany', contactIn('Germany'))
 		).toBeNull()
 		expect(droppedIntent(loadSignup('ada@example.org')!, 'Germany', contactIn('Germany'))).toBe(
-			'Volunteer'
+			'volunteer'
 		)
 		// Back in France it is kept again, so a trip through another country loses nothing.
 		expect(resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
@@ -310,7 +308,7 @@ describe('signupResume', () => {
 		saveSignupFromPost(post('join-2026-12-13.1'), 'rec1', 'tok1', null)
 		expect(keptIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBeNull()
 		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
-			'Volunteer'
+			'volunteer'
 		)
 		// Ticked under another wording set: not carried into a post stamped with this one.
 		saveSignupFromPost(post('join-2099-01-01.1'), 'rec1', 'tok1', null)
@@ -323,7 +321,7 @@ describe('signupResume', () => {
 			resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))
 		).toBeNull()
 		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
-			'Volunteer'
+			'volunteer'
 		)
 		// Saved by a form from before this was recorded: the same.
 		sessionStorage.setItem(
@@ -370,9 +368,17 @@ describe('signupResume', () => {
 			expect(resumedIntentKey(saved, country, before)).toBe('volunteer')
 			expect(droppedIntent(saved, country, before)).toBeNull()
 			expect(resumedIntentKey(saved, country, now)).toBeNull()
-			expect(droppedIntent(saved, country, now)).toBe('Volunteer')
+			expect(droppedIntent(saved, country, now)).toBe('volunteer')
 			// The row still holds the request, so leaving it unticked has to be posted.
 			expect(resumeChoices(saved, country, null)?.finishWithoutPost).toBe(false)
+		})
+
+		it('is dropped for another country where the line is the same', () => {
+			const saved = savedAfter(post('Volunteer', volunteerWording(global)))
+			const elsewhere = followUp('Ukraine', null, true)
+			expect(volunteerWording(elsewhere)).toBe(volunteerWording(global))
+			expect(resumedIntentKey(saved, 'Ukraine', elsewhere)).toBeNull()
+			expect(droppedIntent(saved, 'Ukraine', elsewhere)).toBe('volunteer')
 		})
 
 		it('is kept while the chapter list is unknown', () => {
@@ -400,7 +406,7 @@ describe('signupResume', () => {
 			const both = { volunteer: true, lead: true }
 			const saved = savedAfter(post('Lead', intentWording(onboardingMessages.en, both, global)))
 			expect(resumedIntentKey(saved, country, global)).toBe('lead')
-			expect(droppedIntent(saved, country, separateChapter)).toBe('Lead')
+			expect(droppedIntent(saved, country, separateChapter)).toBe('lead')
 		})
 
 		it('keeps its wording through the volunteer step, which posts none', () => {
@@ -420,37 +426,16 @@ describe('signupResume', () => {
 		})
 
 		it('is dropped where its wording was never saved, but no request is not', () => {
-			expect(droppedIntent(savedAfter(post('Volunteer')), country, global)).toBe('Volunteer')
+			expect(droppedIntent(savedAfter(post('Volunteer')), country, global)).toBe('volunteer')
 			expect(keptIntent(savedAfter(post('None')), country, separateChapter)).toBe('None')
 		})
-	})
-
-	it('keeps Volunteer and Lead ticks to the country they were made in', () => {
-		const none = { volunteer: false, lead: false }
-		const volunteer = { volunteer: true, lead: false }
-		const both = { volunteer: true, lead: true }
-		const left: LeftBoxes = {
-			Germany: { boxes: volunteer, touched: volunteer },
-			France: { boxes: both, touched: both },
-			Sweden: { boxes: none, touched: volunteer }
-		}
-		const unticked = { boxes: none, touched: none }
-		// Step 2 for the first time.
-		expect(boxesInCountry(left, null, 'Mexico')).toEqual({ ...unticked, dropped: null })
-		// From a country with a tick, which the form says; Lead where both were ticked.
-		expect(boxesInCountry(left, 'Germany', 'Mexico')).toEqual({ ...unticked, dropped: 'Volunteer' })
-		expect(boxesInCountry(left, 'France', 'Mexico')).toEqual({ ...unticked, dropped: 'Lead' })
-		// From one with none.
-		expect(boxesInCountry(left, 'Sweden', 'Mexico')).toEqual({ ...unticked, dropped: null })
-		// Back in a country: as they were left, ticked or unticked by the person.
-		expect(boxesInCountry(left, 'France', 'Germany')).toEqual({ ...left.Germany, dropped: null })
-		expect(boxesInCountry(left, 'France', 'Sweden')).toEqual({ ...left.Sweden, dropped: null })
 	})
 
 	it("sets the boxes for a picked-up request per box, never over the person's own", () => {
 		const none = { volunteer: false, lead: false }
 		// The pick-up, untouched: the kept request.
 		expect(nextIntentBoxes(none, none, 'volunteer')).toEqual({ volunteer: true, lead: false })
+		expect(nextIntentBoxes(none, none, 'lead')).toEqual({ volunteer: false, lead: true })
 		// Another country, untouched: a request kept for France isn't left ticked for
 		// Germany (kept is null there).
 		expect(nextIntentBoxes({ volunteer: true, lead: false }, none, null)).toEqual(none)
