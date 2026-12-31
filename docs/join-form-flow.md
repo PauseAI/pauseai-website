@@ -272,9 +272,10 @@ Volunteer or Lead request was ticked under.
   A live form ignores a stored `stub-` id.
 - A Volunteer or Lead tick made on this visit is also only for the country it was
   made in, since its line names who gets the person's details there. After Back
-  and another country, step 2 starts with both unticked and says so, back in the
-  first country too. Only a picked-up request the person has not changed is ticked
-  again in the country it was made for.
+  and another country, step 2 starts with both unticked, back in the first country
+  too, and says so if one was ticked (not in the US, which offers neither). Only a
+  picked-up request the person has not changed is ticked again in the country it was
+  made for.
 - The browse card on an existing signup collects Global email choices and
   name and email. It keeps the original country, intent, chapter answer and
   launch notice, even if the country shown for the US note differs. It cannot

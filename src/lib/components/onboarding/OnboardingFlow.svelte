@@ -290,7 +290,8 @@
 	// The country step 2's Volunteer and Lead boxes were last shown for. Their lines name who
 	// gets the person's details there, so another country starts unticked.
 	let boxesFor: string | null = null
-	// Which of the two the person has ticked or unticked since the pick-up, in any country.
+	// Which of the two the person has ticked or unticked since the pick-up, in any country and
+	// through later posts.
 	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
 
 	let honeypot = $state('')
@@ -680,7 +681,9 @@
 		if (!recordId) resume(basics.email)
 		if (boxesFor !== basics.country) {
 			boxesFor = basics.country
-			dropped = intent ?? dropped
+			// A request ticked again from the pick-up is older than a tick already lost.
+			if (intent && intentTouched[intent]) dropped = intent
+			else dropped ??= intent
 			setIntent(null)
 			if (pickedUp) applyPickup(pickedUp)
 		}
@@ -1003,7 +1006,9 @@
 {/snippet}
 
 <!-- Named by its label alone and described by the line under it, so a screen reader
-     reads the label, then the notice once, and not the emoji. -->
+     reads the label, then the notice once, and not the emoji.
+     Disabled while submitting: the response picks the next step from the ticks, which
+     have to be the ones that were posted. -->
 {#snippet choiceBox(
 	id: string,
 	icon: string,
@@ -1020,6 +1025,7 @@
 		aria-checked={checked}
 		aria-labelledby="{id}-label"
 		aria-describedby={sub ? `${id}-sub` : undefined}
+		disabled={submitting}
 		onclick={toggle}
 	>
 		<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
@@ -1758,7 +1764,9 @@
 						<p class="submit-disclaimer">{msgs.onboarding_become_paying_member_disclaimer}</p>
 					{/if}
 				</div>
-				<button type="button" class="back" onclick={() => goToStep(2)}>
+				<!-- Not while submitting: the confirmation this post leads to needs Volunteer
+				     still ticked. -->
+				<button type="button" class="back" disabled={submitting} onclick={() => goToStep(2)}>
 					{msgs.onboarding_btn_back}
 				</button>
 			</form>
@@ -2011,7 +2019,8 @@
 		align-self: center;
 	}
 
-	button.back:disabled {
+	button.back:disabled,
+	.intent-option:disabled {
 		cursor: not-allowed;
 	}
 
@@ -2066,7 +2075,7 @@
 		transition: border-color 0.15s;
 	}
 
-	.intent-option:hover {
+	.intent-option:hover:not(:disabled) {
 		border-color: var(--brand);
 	}
 
