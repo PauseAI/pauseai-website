@@ -38,8 +38,14 @@ export async function fetchNationalGroups(): Promise<NationalGroupsApiResponse |
  */
 const UNLISTED_COUNTRIES = new Set(['US'])
 
+export const sameCountry = (a: string, b: string) =>
+	a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** What tells which countries a chapter covers */
+type Covering = Pick<NationalGroup, 'name' | 'countryCodes'>
+
 /** A chapter's countries: its codes, else the country its name is, if it is one */
-export function chapterCountryCodes(group: NationalGroup): string[] {
+export function chapterCountryCodes(group: Covering): string[] {
 	if (group.countryCodes.length) return group.countryCodes
 	const code = countryCode(group.name)
 	return code ? [code] : []
@@ -68,13 +74,15 @@ export function chapterCalendarIds(groups: NationalGroup[]): string[] {
 }
 
 /**
- * The chapter covering a country, by its name in any spelling the country list knows ("Czechia" finds
- * the CRM's "Czech Republic").
+ * A country's chapter: the one named after it, else the first covering it. Takes any spelling the
+ * country list knows ("Czechia" finds the CRM's "Czech Republic").
  */
-export function chapterForCountry(
-	groups: NationalGroup[],
+export function chapterForCountry<Group extends Covering>(
+	groups: readonly Group[],
 	country: string
-): NationalGroup | undefined {
+): Group | undefined {
+	const named = groups.find((group) => sameCountry(group.name, country))
+	if (named) return named
 	const code = countryCode(country)
 	return code ? groups.find((group) => chapterCountryCodes(group).includes(code)) : undefined
 }

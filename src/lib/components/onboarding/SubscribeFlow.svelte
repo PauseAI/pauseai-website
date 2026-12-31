@@ -24,14 +24,13 @@
 	import SaveError from './SaveError.svelte'
 	import OnboardingFlow from './OnboardingFlow.svelte'
 	import {
-		chapterName,
+		chapterFor,
 		chapterQuestion,
 		watchChapterLookup,
 		waitsForChapterList,
 		contactLineFor,
 		forgetChapterLookup,
 		shownAnswer,
-		chapterIsOwnEntity,
 		type ChapterLookup
 	} from './chapterShare'
 	import { getMessages } from './i18n.svelte'
@@ -59,13 +58,8 @@
 	function lookUpChapters(fresh = false) {
 		stopChapterLookup?.()
 		if (fresh) forgetChapterLookup()
-		chapterCountries = null
-		chapterLookupFailed = false
-		stopChapterLookup = watchChapterLookup((lookup) => {
-			chapterCountries = lookup.countries
-			chapterLookupFailed = lookup.failed
-			chapterLookup = lookup
-		})
+		chapterLookup = null
+		stopChapterLookup = watchChapterLookup((lookup) => (chapterLookup = lookup))
 	}
 	onMount(() => {
 		lookUpChapters()
@@ -98,9 +92,7 @@
 	// The chapter email box's answer with the country it was given for, as on /join:
 	// another country is another box.
 	let chapterChoice = $state<{ country: string; answer: ChapterAnswer } | null>(null)
-	let chapterCountries = $state<string[] | null>(null)
-	let chapterLookupFailed = $state(false)
-	let chapterLookup = $state<ChapterLookup | null>(null)
+	let chapterLookup = $state.raw<ChapterLookup | null>(null)
 	let launchNoticeFor = $state<string | null>(null)
 	const msgs = $derived(getMessages())
 	// As on /join: the list couldn't be read and the chapter isn't one the form knows
@@ -108,21 +100,19 @@
 	const chapterUnavailable = $derived(
 		!!fields.country &&
 			COUNTRIES.includes(fields.country) &&
-			waitsForChapterList(fields.country, chapterLookupFailed, chapterCountries)
+			waitsForChapterList(fields.country, chapterLookup)
 	)
 	const countryContact = $derived(contactLineFor(msgs, fields.country))
+	const countryChapter = $derived(chapterFor(fields.country, chapterLookup))
 	const chapterQ = $derived(
-		fields.country &&
-			COUNTRIES.includes(fields.country) &&
-			chapterCountries !== null &&
-			!chapterUnavailable
+		fields.country && COUNTRIES.includes(fields.country) && chapterLookup && !chapterUnavailable
 			? chapterQuestion(
 					msgs,
 					'box',
 					fields.country,
-					chapterName(fields.country, chapterCountries),
-					chapterLookupFailed,
-					chapterIsOwnEntity(fields.country, chapterLookup)
+					countryChapter?.name ?? null,
+					chapterLookup.failed,
+					countryChapter?.separate
 				)
 			: null
 	)

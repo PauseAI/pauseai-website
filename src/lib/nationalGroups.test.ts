@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NATIONAL_GROUPS } from '$lib/nationalGroups.fixture'
 import type { NationalGroup } from '$lib/types'
-import { chapterCalendarIds, chapterCountryCode, fetchNationalGroups } from './nationalGroups'
+import {
+	chapterCalendarIds,
+	chapterCountryCode,
+	chapterForCountry,
+	fetchNationalGroups
+} from './nationalGroups'
 
 const chapter = (name: string, countryCodes: string[]) => ({
 	...NATIONAL_GROUPS[0],
@@ -19,6 +24,21 @@ describe('chapterCountryCode', () => {
 	it('of a chapter covering several countries is the one it is named after, else the first by code', () => {
 		expect(chapterCountryCode(chapter('Netherlands', ['BE', 'NL', 'LU']))).toBe('NL')
 		expect(chapterCountryCode(chapter('Benelux', ['NL', 'LU', 'BE']))).toBe('BE')
+	})
+})
+
+describe('chapterForCountry', () => {
+	it('is the chapter named after the country, else the first covering it', () => {
+		const spain = chapter('Spain', ['ES', 'MX', 'CL'])
+		const chile = chapter('Chile', ['CL'])
+		const czech = chapter('Czech Republic', [])
+		const groups = [spain, chile, czech]
+		expect(chapterForCountry(groups, 'Mexico')).toBe(spain)
+		expect(chapterForCountry([spain, chapter('Benelux', ['MX'])], 'Mexico')).toBe(spain)
+		expect(chapterForCountry(groups, ' chile ')).toBe(chile)
+		expect(chapterForCountry(groups, 'Czechia')).toBe(czech)
+		expect(chapterForCountry(groups, 'Portugal')).toBeUndefined()
+		expect(chapterForCountry(groups, '')).toBeUndefined()
 	})
 })
 

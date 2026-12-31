@@ -1,16 +1,19 @@
 import { countryCode } from '$lib/eventCountries'
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
 import flagFont from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2'
+import type { CountryChapter } from './chapterShare'
 
 const PIN = '📍'
 
-// Chapters that cover several countries, by the name chapterName gives them: one country's flag
-// would be wrong. Add one when a chapter starts to cover more than its own country.
+// Chapters that work across countries though the chapter list gives them one country's code, by the
+// name the form gives them: one country's flag would be wrong.
 const MULTI_COUNTRY_CHAPTERS = ['PauseAI en Español']
 
-/** The emoji for the box about a country's chapter. */
-export function chapterIcon(country: string, chapter: string | null): string {
-	return chapter && MULTI_COUNTRY_CHAPTERS.includes(chapter) ? PIN : countryFlag(country)
+/** The emoji for the box about a country's chapter: its flag, or a pin for one covering several. */
+export function chapterIcon(country: string, chapter: CountryChapter | null): string {
+	return chapter && (chapter.several || MULTI_COUNTRY_CHAPTERS.includes(chapter.name))
+		? PIN
+		: countryFlag(country)
 }
 
 /** The flag emoji for a country name from COUNTRIES, or a pin where there is none to show. */

@@ -2,6 +2,9 @@
 // that depends on it. Rules: docs/join-form-flow.md, "Email consents" and "Chapter
 // sharing".
 import type { NationalGroupsApiResponse } from '$api/national-groups/+server.js'
+import { countryCode } from '$lib/eventCountries'
+import { chapterCountryCodes, chapterForCountry, sameCountry } from '$lib/nationalGroups'
+import type { NationalGroup } from '$lib/types'
 import {
 	onboardingMessages,
 	retiredBoxWordings,
@@ -54,7 +57,8 @@ export type BoxContact = { before: string; policy: string }
 
 // Countries whose rules want the sender's contact details and an unsubscribe note
 // wherever someone is asked for permission to email them: Canada's CASL (Harry, 28
-// Dec). Others keep the form as it is.
+// Dec). Others keep the form as it is. The person's own country, not their chapter's:
+// it is the law where they are.
 const CONTACT_LINE_COUNTRIES = ['Canada']
 
 // The contact line for `country`, or none: shown with the email boxes
@@ -68,16 +72,15 @@ export function contactLineFor(msgs: OnboardingMessages, country: string): BoxCo
 }
 
 // Chapters whose country's rules want their own contact details under their box
-// (Canada's CASL), keyed by country: their contact page (postal address) and privacy
-// policy (email address), English and, where it exists, French (Harry, 28 Dec).
+// (Canada's CASL), by the name the form gives them: their contact page (postal address)
+// and privacy policy (email address), English and, where it exists, French (Harry, 28 Dec).
 // PauseAI Canada has been asked to put its postal address on its privacy page; once
 // it has, the line can become one link: drop `contact` here and in
 // onboarding_chapter_contact.
-const CHAPTER_CONTACT_PAGES: Record<
-	string,
-	{ contact: Record<string, string>; privacy: Record<string, string> }
+const CHAPTER_CONTACT_PAGES: Partial<
+	Record<string, { contact: Record<string, string>; privacy: Record<string, string> }>
 > = {
-	Canada: {
+	'PauseAI Canada': {
 		contact: { en: 'https://pauseai.ca/en/about', fr: 'https://pauseai.ca/fr/a-propos' },
 		privacy: { en: 'https://pauseai.ca/en/privacy', fr: 'https://pauseai.ca/fr/confidentialite' }
 	}
@@ -89,15 +92,12 @@ export type ChapterContact = ReturnType<OnboardingMessages['onboarding_chapter_c
 	privacyUrl: string
 }
 
-// The line under `chapter`'s box, or none where its country needs none.
+// The line under `chapter`'s box, or none for a chapter that needs none.
 export function chapterContactFor(
 	msgs: OnboardingMessages,
-	country: string,
 	chapter: string
 ): ChapterContact | undefined {
-	const pages = Object.entries(CHAPTER_CONTACT_PAGES).find(([name]) =>
-		sameCountry(name, country)
-	)?.[1]
+	const pages = CHAPTER_CONTACT_PAGES[chapter]
 	if (!pages) return undefined
 	const locale = msgs === onboardingMessages.fr ? 'fr' : 'en'
 	return {
@@ -119,8 +119,8 @@ const retiredContact = (text: string): BoxContact => ({ before: text, policy: ''
 export const contactText = (contact: BoxContact | undefined): string =>
 	contact ? `${contact.before}${contact.policy}` : ''
 
-// The chapter list names a chapter only by its country, so a chapter
-// whose own name is not "PauseAI <country>" is listed here, keyed by that country.
+// The chapter list names a chapter only by one country, whatever others it covers, so a
+// chapter whose own name is not "PauseAI <country>" is listed here, keyed by that country.
 // Add one when a chapter goes by another name: the name is part of the wording
 // stored on each record, so it must be the one the chapter uses. It is also the
 // sender the chapter email box names, so for a separately incorporated chapter it
@@ -133,44 +133,68 @@ const CHAPTER_DISPLAY_NAMES: Record<string, string> = {
 	'United Kingdom': 'PauseAI UK'
 }
 
-// Chapters that are their own legal entity whatever the chapter list says (legal-pack
-// #28): the box never calls them PauseAI's local chapter, only names them, and the
-// server refuses the local wording for them (possibleWordings).
+// Chapters, by the list's name for them, that are their own legal entity whatever the
+// list says (legal-pack #28): the box never calls them PauseAI's local chapter, only
+// names them, and the server refuses the local wording for them (possibleWordings).
 // They are also the chapters the form knows of when the chapter list can't be read,
 // so their box is offered even then.
 const OWN_ENTITY_CHAPTERS = ['United Kingdom', 'France']
-export const KNOWN_CHAPTERS: readonly string[] = OWN_ENTITY_CHAPTERS
 
-const sameCountry = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+// What the form reads of a chapter on the list. `name` is the country the list names it
+// by ("Spain"), one of those it covers; without `countryCodes` it covers that one alone.
+export type ListedChapter = Pick<NationalGroup, 'name' | 'countryCodes' | 'ownLegalEntity'>
 
-const isBuiltInOwnEntity = (country: string) =>
-	OWN_ENTITY_CHAPTERS.some((name) => sameCountry(name, country))
+const chapterNamed = (name: string): ListedChapter => ({ name, countryCodes: [] })
+const KNOWN_CHAPTERS: readonly ListedChapter[] = OWN_ENTITY_CHAPTERS.map(chapterNamed)
 
-// Whether `country`'s chapter is its own legal entity: always for OWN_ENTITY_CHAPTERS,
-// otherwise the chapter list's `ownLegalEntity` for that country (CiviCRM's "Own legal
-// entity", pauseai-civicrm #1503), each country on its own.
-export function chapterIsOwnEntity(country: string, lookup: ChapterLookup | null): boolean {
-	if (isBuiltInOwnEntity(country)) return true
-	return lookup?.entities.some((name) => sameCountry(name, country)) ?? false
+// A chapter the form always knows of stays known, even if the list leaves it out. For the
+// form and the server's check alike, or the two give its country different chapters.
+const withKnownChapters = (chapters: readonly ListedChapter[]): readonly ListedChapter[] => [
+	...chapters,
+	...KNOWN_CHAPTERS.filter((known) => !chapters.some((c) => sameCountry(c.name, known.name)))
+]
+
+const isBuiltInOwnEntity = ({ name }: ListedChapter) =>
+	OWN_ENTITY_CHAPTERS.some((entity) => sameCountry(entity, name))
+
+// The name the form gives a chapter for someone in `country`: the sender its box names.
+// Matched without regard to case, and a chapter named after `country` spelled as that is,
+// so the list's spelling cannot change the sender.
+function displayName(chapter: ListedChapter, country: string): string {
+	const name = sameCountry(chapter.name, country) ? country : chapter.name
+	const key = Object.keys(CHAPTER_DISPLAY_NAMES).find((entry) => sameCountry(entry, name))
+	return key ? CHAPTER_DISPLAY_NAMES[key] : `PauseAI ${name.trim()}`
 }
 
-// `chapter` is the chapter's name where the country has one, or null where it has
-// none yet.
-export function chapterName(country: string, chapterCountries: readonly string[]): string | null {
-	const trimmed = country.trim()
-	const match = chapterCountries.find((name) => name.toLowerCase() === trimmed.toLowerCase())
-	if (!match) return null
-	// Matched without regard to case, so the list's spelling cannot change the sender.
-	const displayKey = Object.keys(CHAPTER_DISPLAY_NAMES).find(
-		(key) => key.toLowerCase() === trimmed.toLowerCase()
-	)
-	return displayKey ? CHAPTER_DISPLAY_NAMES[displayKey] : `PauseAI ${trimmed}`
+// `separate`: its own legal entity, always for OWN_ENTITY_CHAPTERS, otherwise by the
+// chapter list's `ownLegalEntity` (CiviCRM's "Own legal entity", pauseai-civicrm #1503).
+// `national`: named after the person's country, rather than after another one it covers.
+// `several`: it covers more than one country.
+export type CountryChapter = {
+	name: string
+	separate: boolean
+	national: boolean
+	several: boolean
+}
+
+// The chapter for someone in `country`, or null where it has none yet. Until the list is
+// read (`lookup` null), only the chapters the form knows without it.
+export function chapterFor(country: string, lookup: ChapterLookup | null): CountryChapter | null {
+	const chapter = chapterForCountry(lookup?.chapters ?? KNOWN_CHAPTERS, country)
+	if (!chapter) return null
+	return {
+		name: displayName(chapter, country),
+		separate: isBuiltInOwnEntity(chapter) || chapter.ownLegalEntity === true,
+		national:
+			sameCountry(chapter.name, country) || countryCode(chapter.name) === countryCode(country),
+		several: chapterCountryCodes(chapter).length > 1
+	}
 }
 
 // `lookupFailed`: the chapter list could not be read, so whether the country has a
 // chapter is unknown. No box is shown then either, and the stored note says why
 // rather than claiming there is no chapter.
-// `separate`: whether the chapter is its own legal entity (chapterIsOwnEntity). Only
+// `separate`: whether the chapter is its own legal entity (CountryChapter). Only
 // then is there a line under the box, saying the details go to it, a separate
 // organisation, and not on its own site (`embedded`). A chapter that is part of
 // Stichting PauseAI has no line under its box (Harry, 17 Dec evening).
@@ -181,14 +205,14 @@ export function chapterQuestion(
 	chapter: string | null,
 	lookupFailed = false,
 	separate = true,
-	// onHostSite(hostCountry, country): the visitor picked the host chapter's country on
-	// its own embed, so the box has no line under it (Harry, 17 Dec).
+	// onHostSite: the visitor picked a country the host chapter covers on its own embed,
+	// so the box has no line under it (Harry, 17 Dec).
 	embedded = false
 ): ChapterQuestion | null {
 	if (!asksChapterQuestion(country)) return null
 	if (form === 'box') {
 		const contact = contactLineFor(msgs, country)
-		const chapterContact = chapter ? chapterContactFor(msgs, country, chapter) : undefined
+		const chapterContact = chapter ? chapterContactFor(msgs, chapter) : undefined
 		return chapter
 			? {
 					kind: 'box',
@@ -294,11 +318,14 @@ export function chapterShareWording(question: ChapterQuestion, answer: ChapterAn
 }
 
 // Every wording a form can show for `country` and store with `answer`, in each
-// locale: naming the chapter as the form would if its list has one for `country`,
-// or as the none-yet variant, plus, for the legacy forms, their retired wordings
-// (retiredChapterWordings). Independent of any chapter list, so a form and the
-// server holding different copies of it cannot disagree. The server stores a posted
-// wording only if it is one of these.
+// locale: naming the chapter as the form would, or as the none-yet variant, plus, for
+// the legacy forms, their retired wordings (retiredChapterWordings). The server stores a
+// posted wording only if it is one of these.
+// `chapters`: the list to find the chapter on. Left out, the chapter is one named after
+// `country`, whether or not there is one, so a form and the server holding different
+// copies of the list cannot disagree on it. A chapter named after another country is
+// offered only from a list that says it covers `country`, and only for the 'box' form:
+// the legacy forms found a chapter by its name alone.
 // `consentVersion`: the id the post carried. The chapter box's retired texts
 // (retiredBoxWordings) are offered only for that id, never for CONSENT_VERSION, so
 // the text stored always matches the id stored with it. Left out, every retired text
@@ -307,13 +334,18 @@ export function possibleWordings(
 	forms: readonly ChapterForm[],
 	country: string,
 	answer: ChapterAnswer,
-	consentVersion?: string
+	consentVersion?: string,
+	chapters: readonly ListedChapter[] = [chapterNamed(country)]
 ): string[] {
 	const retiredBoxes = consentVersion !== CONSENT_VERSION
-	const named = chapterName(country, [country])
+	const chapter = chapterForCountry(withKnownChapters(chapters), country)
+	const named = chapter ? displayName(chapter, country) : null
+	const builtInOwnEntity = !!chapter && isBuiltInOwnEntity(chapter)
 	// A legacy form named a chapter missing from CHAPTER_DISPLAY_NAMES at the time
 	// by the default "PauseAI <country>", which a form loaded then still posts.
-	const legacyNames = [...new Set([named, `PauseAI ${country.trim()}`])]
+	const legacyNames = [
+		...new Set([displayName(chapterNamed(country), country), `PauseAI ${country.trim()}`])
+	]
 	return Object.entries(onboardingMessages).flatMap(([locale, msgs]) =>
 		forms.flatMap((form) =>
 			[...(form === 'box' ? [named] : legacyNames), null].flatMap((name) => {
@@ -321,11 +353,11 @@ export function possibleWordings(
 				if (form === 'chapter-site' && answer === 'no') return []
 				const question = chapterQuestion(msgs, form, country, name)
 				if (!question) return []
-				// Whether the chapter is its own legal entity comes from the chapter list,
-				// which the server does not consult: either variant may have been shown,
-				// except for the chapters always shown as separate organisations.
+				// Whether the chapter is its own legal entity comes from the form's copy of
+				// the chapter list, which the server's may differ from: either variant may have
+				// been shown, except for the chapters always shown as separate organisations.
 				const local =
-					form === 'box' && name && !isBuiltInOwnEntity(country)
+					form === 'box' && name && !builtInOwnEntity
 						? [chapterQuestion(msgs, form, country, name, false, false)!]
 						: []
 				// Nor whether the form was on a chapter's own site, which drops "a separate
@@ -347,7 +379,7 @@ export function possibleWordings(
 					? []
 					: form === 'box'
 						? (retiredBoxWordings[locale] ?? []).flatMap((wording) =>
-								(isBuiltInOwnEntity(country) ? [true] : [true, false]).flatMap((separate) => {
+								(builtInOwnEntity ? [true] : [true, false]).flatMap((separate) => {
 									const { id, yes, body, contact } = wording(name, country, separate)
 									// Only the text of the id the post carries (all of them where it's
 									// not given), never today's id.
@@ -401,7 +433,7 @@ export function offersLaunchNotice(country: string, wording: string): boolean {
 // there instead, onboarding_us_note), whatever the chapter list holds for it.
 // `unknown`: the chapter list is not (yet) known, so who follows up is unknown: no
 // line, and the form holds a Volunteer or Lead submit until it is (Harry, 17 Dec).
-// `separate`: the chapter is its own legal entity (chapterIsOwnEntity), so its lines
+// `separate`: the chapter is its own legal entity (CountryChapter), so its lines
 // name it; for a chapter that is part of PauseAI Global they name "PauseAI Global's
 // volunteer organisers <in country>" (inCountry; Harry, 28 Dec). `country` is the
 // country as posted (Country).
@@ -432,6 +464,23 @@ export function followUp(
 		embedded: !!chapter && separate && embedded,
 		unknown: !chapter && !listKnown && country.trim() !== '',
 		separate: !!chapter && separate
+	}
+}
+
+// The role the Lead page offers, and what it says about a chapter in the country. Where the
+// list is unknown, or the chapter is named after another country, it claims neither that a
+// national group exists nor that one can be founded.
+export function leadOffer(
+	contact: FollowUp,
+	chapter: CountryChapter | null
+): { role: string; note: 'has-chapter' | 'check-chapter' | null } {
+	if (contact.chapter)
+		return chapter?.national
+			? { role: 'Regional Group Lead', note: 'has-chapter' }
+			: { role: 'Local Group Lead', note: null }
+	return {
+		role: contact.unknown ? 'Local Group Lead' : 'National Group Lead',
+		note: 'check-chapter'
 	}
 }
 
@@ -509,23 +558,19 @@ export function forgetChapterLookup(): void {
 	nationalGroupsRequest = null
 }
 
-// `failed`: the list could not be read (yet). `countries` is then the chapters the
-// form knows of without it (OWN_ENTITY_CHAPTERS), so the UK and France keep their box.
-// `entities`: the countries the list marks as their own legal entity.
-export type ChapterLookup = { countries: string[]; failed: boolean; entities: string[] }
+// `failed`: the list could not be read (yet). `chapters` is then those the form knows of
+// without it (OWN_ENTITY_CHAPTERS), so the UK and France keep their box.
+export type ChapterLookup = { chapters: readonly ListedChapter[]; failed: boolean }
 
 function lookupFrom(groups: NationalGroupsApiResponse | null): ChapterLookup {
-	if (!groups) return { countries: [...OWN_ENTITY_CHAPTERS], failed: true, entities: [] }
-	const countries = groups.map((group) => group.name)
-	return {
-		// A chapter the form always knows of stays known, even if the list leaves it out.
-		countries: [
-			...countries,
-			...OWN_ENTITY_CHAPTERS.filter((name) => !countries.some((c) => sameCountry(c, name)))
-		],
-		failed: false,
-		entities: groups.filter((group) => group.ownLegalEntity === true).map((group) => group.name)
-	}
+	if (!groups) return { chapters: KNOWN_CHAPTERS, failed: true }
+	const chapters = groups.map(({ name, countryCodes, ownLegalEntity }) => ({
+		name,
+		// Unchecked JSON: a row without them still covers the country it is named after.
+		countryCodes: Array.isArray(countryCodes) ? countryCodes : [],
+		ownLegalEntity
+	}))
+	return { chapters: withKnownChapters(chapters), failed: false }
 }
 
 export function loadChapterLookup(): Promise<ChapterLookup> {
@@ -589,22 +634,26 @@ export function intentWording(
 // possibleWordings does for the chapter box: the chapter named as the form names it,
 // as its own legal entity or not, and
 // PauseAI Global's, for `intent` where given. The server stores a posted Intent
-// wording only if it is one of these.
-export function possibleIntentWordings(country: string, intent?: string): string[] {
-	const named = chapterName(country, [country])
+// wording only if it is one of these. `chapters` as for possibleWordings.
+export function possibleIntentWordings(
+	country: string,
+	intent?: string,
+	chapters: readonly ListedChapter[] = [chapterNamed(country)]
+): string[] {
+	const chapter = chapterForCountry(withKnownChapters(chapters), country)
 	const contacts: FollowUp[] = [
 		{ chapter: null, unknown: false },
-		// Whether the chapter is its own legal entity comes from the chapter list, which
-		// the server does not consult: either line, except for the chapters always
-		// their own.
+		// Whether the chapter is its own legal entity comes from the form's copy of the
+		// chapter list, which the server's may differ from: either line, except for the
+		// chapters always their own.
 		// And for one that is, whether the form was on its own site (onHostSite).
-		...(named
+		...(chapter
 			? [
 					{ separate: true, embedded: false },
 					{ separate: true, embedded: true },
-					...(isBuiltInOwnEntity(country) ? [] : [{ separate: false, embedded: false }])
+					...(isBuiltInOwnEntity(chapter) ? [] : [{ separate: false, embedded: false }])
 				].map(({ separate, embedded }) => ({
-					chapter: named,
+					chapter: displayName(chapter, country),
 					unknown: false,
 					separate,
 					embedded,
@@ -625,20 +674,28 @@ export function possibleIntentWordings(country: string, intent?: string): string
 }
 
 // Whether the form is on the chapter's own site for `country`: embedded by the host
-// chapter, which says its country in the embed's ?country= (`hostCountry`), and the
-// visitor picked that country. Only then does the chapter's box have no line under
-// it, and the footer name both organisations for an incorporated chapter (Harry, 17
-// Dec). Off the embed, or for another country, neither.
-export function onHostSite(hostCountry: string, country: string): boolean {
-	return hostCountry.trim() !== '' && sameCountry(hostCountry, country)
+// chapter, which says a country of its own in the embed's ?country= (`hostCountry`), and
+// the visitor picked that country or another the same chapter covers. Only then does the
+// chapter's box have no line under it, and the footer name both organisations for an
+// incorporated chapter (Harry, 17 Dec). Off the embed, or for another chapter's country,
+// neither.
+export function onHostSite(
+	hostCountry: string,
+	country: string,
+	lookup: ChapterLookup | null
+): boolean {
+	const chapters = lookup?.chapters ?? KNOWN_CHAPTERS
+	const host = chapterForCountry(chapters, hostCountry)
+	return !!host && host === chapterForCountry(chapters, country)
 }
 
-// Each incorporated chapter's privacy policy, for the footer on its own site
-// (onboarding_joint_privacy). A chapter missing here is named without a link.
-export const CHAPTER_PRIVACY_URLS: Readonly<Record<string, string>> = {
-	'United Kingdom': 'https://pauseai.uk/privacy',
-	France: 'https://pauseia.fr/politique-de-confidentialite',
-	Spain: 'https://pauseai.es/privacy'
+// Each incorporated chapter's privacy policy, by the name the form gives it, for the
+// footer on its own site (onboarding_joint_privacy). A chapter missing here is named
+// without a link.
+export const CHAPTER_PRIVACY_URLS: Readonly<Partial<Record<string, string>>> = {
+	'PauseAI UK': 'https://pauseai.uk/privacy',
+	'Pause IA': 'https://pauseia.fr/politique-de-confidentialite',
+	'PauseAI en Español': 'https://pauseai.es/privacy'
 }
 
 // The footer's privacy line (HTML): on the host chapter's own site, for a chapter
@@ -648,7 +705,6 @@ export const CHAPTER_PRIVACY_URLS: Readonly<Record<string, string>> = {
 // Global's (Harry, 17 Dec evening).
 export function privacyFooter(
 	msgs: OnboardingMessages,
-	country: string,
 	chapter: string | null,
 	separate: boolean,
 	embedded: boolean,
@@ -656,7 +712,7 @@ export function privacyFooter(
 ): string {
 	if (!chapter || !separate || !embedded || !sharesWithChapter)
 		return msgs.onboarding_privacy_notice
-	const url = Object.entries(CHAPTER_PRIVACY_URLS).find(([name]) => sameCountry(name, country))?.[1]
+	const url = CHAPTER_PRIVACY_URLS[chapter]
 	const link = url
 		? `<a target="_blank" rel="noopener noreferrer" href="${url}">${chapter}</a>`
 		: chapter
@@ -669,14 +725,6 @@ export function privacyFooter(
 // no chapter box, no Volunteer or Lead line, and a retryable error, and never posts
 // the "list could not be loaded" note as a No (Harry, 17 Dec, pauseai-civicrm #1559).
 // The same on pauseai.info and on a chapter's own site.
-export function waitsForChapterList(
-	country: string,
-	lookupFailed: boolean,
-	chapterCountries: readonly string[] | null
-): boolean {
-	return (
-		asksChapterQuestion(country) &&
-		lookupFailed &&
-		!chapterName(country, chapterCountries ?? OWN_ENTITY_CHAPTERS)
-	)
+export function waitsForChapterList(country: string, lookup: ChapterLookup | null): boolean {
+	return asksChapterQuestion(country) && !!lookup?.failed && !chapterFor(country, lookup)
 }

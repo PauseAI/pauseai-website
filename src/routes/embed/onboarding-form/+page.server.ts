@@ -15,7 +15,11 @@ import type { FieldSet } from 'airtable'
 import type { Actions, PageServerLoad } from './$types'
 import { createRecord, getRecord, updateRecord } from '$lib/airtable'
 import { afterResponse, queueCrmIntake, reportCrmProblem } from '$lib/server/crmIntake'
-import { getNationalGroups, nationalGroupsBackgroundWork } from '$lib/server/nationalGroups'
+import {
+	getNationalGroups,
+	nationalGroupsBackgroundWork,
+	nationalGroupsReadFailing
+} from '$lib/server/nationalGroups'
 import { platformWaitUntil } from '$lib/server/platformWaitUntil'
 import { isOnboardingLive } from '$lib/server/onboarding'
 import {
@@ -33,11 +37,14 @@ import { hasUniversities, isKnownUniversity } from '$lib/data/universities'
 import {
 	offersLaunchNotice,
 	possibleIntentWordings,
-	possibleWordings
+	possibleWordings,
+	type ListedChapter
 } from '$lib/components/onboarding/chapterShare'
+import { chapterForCountry } from '$lib/nationalGroups'
 import { onboardingMessages } from '$lib/components/onboarding/messages'
 import {
 	CONSENT_VERSION,
+	findsCoveringChapter,
 	consentVersionFor,
 	type ConsentForm
 } from '$lib/components/onboarding/options'
@@ -155,6 +162,35 @@ function holdsChapterNo(row: FieldSet, country: string): boolean {
 	if (typeof rowCountry !== 'string') return false
 	if (rowCountry.trim().toLowerCase() !== country.trim().toLowerCase()) return false
 	return wording.startsWith('[ticked] ') || /(^|\n)\[chosen\] /.test(wording)
+}
+
+const NOT_WRITTEN = 'Sorry, we could not save your details. Please try again.'
+
+// A form's copy of the chapter list may be newer than this instance's (getNationalGroups
+// caches it): before a wording is refused for the list, one older than this is
+// read again. A minute, so posts with made-up wordings can't have the CRM read each time.
+const RECHECK_LIST_AFTER_MS = 60_000
+
+// Whether a posted wording is one a form shows for the country (`wordings`:
+// possibleWordings or possibleIntentWordings for it). First without the chapter list, as
+// most name no chapter or one named after the country, and those signups must not depend
+// on reading it; then with the chapter the list gives the country. Null where the list
+// can't be read, or only an old copy can: the wording may be right, so the person is
+// asked to try again, and it is not stored unchecked.
+async function isOffered(
+	wording: string,
+	wordings: (chapters?: readonly ListedChapter[]) => string[],
+	platform: Readonly<App.Platform> | undefined
+): Promise<boolean | null> {
+	if (wording.length > MAX_WORDING_LENGTH) return false
+	if (wordings().includes(wording)) return true
+	for (const maxAgeMs of [undefined, RECHECK_LIST_AFTER_MS]) {
+		const groups = await getNationalGroups(maxAgeMs)
+		platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
+		if (!groups) return null
+		if (wordings(groups).includes(wording)) return true
+	}
+	return nationalGroupsReadFailing() ? null : false
 }
 
 function getString(formData: FormData, field: string): string {
@@ -491,7 +527,7 @@ export const actions: Actions = {
 			const row = await getRecord(MEMBERS_BASE_ID, MEMBERS_TABLE_ID, existingRecordId)
 			if (row === 'missing') return rowGone(ROW_MISSING)
 			if (row === 'failed') {
-				return fail(502, { message: 'Sorry, we could not save your details. Please try again.' })
+				return fail(502, { message: NOT_WRITTEN })
 			}
 			storedRow = row
 		}
@@ -522,15 +558,19 @@ export const actions: Actions = {
 			// question, where 'chapter-site' was 'join' with the wording shown while
 			// embedded on that chapter's own site (chapterShare.ts), and the post
 			// doesn't say which.
-			const offered = possibleWordings(
-				namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
-				chapterCountry,
-				chapterAnswer,
-				postedConsentVersion
-			)
-			if (chapterWording.length > MAX_WORDING_LENGTH || !offered.includes(chapterWording)) {
-				return chapterAnswerMissing()
-			}
+			const wordings = (chapters?: readonly ListedChapter[]) =>
+				possibleWordings(
+					namedConsents ? ['box'] : isSubscribeForm ? ['subscribe'] : ['join', 'chapter-site'],
+					chapterCountry,
+					chapterAnswer,
+					postedConsentVersion,
+					chapters
+				)
+			const offered = findsCoveringChapter(postedConsentVersion)
+				? await isOffered(chapterWording, wordings, platform)
+				: wordings().includes(chapterWording)
+			if (offered === null) return fail(502, { message: NOT_WRITTEN })
+			if (!offered) return chapterAnswerMissing()
 			// A tick over a No CiviCRM keeps (chapter_answer_held there): a version 2 No, or
 			// an objection, whose wording isn't the version 3 box left unticked. On an Airtable
 			// row the action checks it itself, as CiviCRM only hears of the row after the
@@ -632,13 +672,15 @@ export const actions: Actions = {
 		let intentWording: string | null = null
 		if (namedConsents && rowFollowsNamedConsents && !browseHeld) {
 			if (choosesIntent && postedIntentWording !== '') {
-				if (
-					postedConsentVersion !== CONSENT_VERSION ||
-					postedIntentWording.length > MAX_WORDING_LENGTH ||
-					!possibleIntentWordings(chapterCountry, intent).includes(postedIntentWording)
-				) {
-					return formOutdated()
-				}
+				const offered =
+					postedConsentVersion === CONSENT_VERSION &&
+					(await isOffered(
+						postedIntentWording,
+						(chapters) => possibleIntentWordings(chapterCountry, intent, chapters),
+						platform
+					))
+				if (offered === null) return fail(502, { message: NOT_WRITTEN })
+				if (!offered) return formOutdated()
 				intentWording = postedIntentWording
 			} else if (!choosesIntent && (consentShown || intentOnly)) {
 				intentWording = ''
@@ -751,7 +793,7 @@ export const actions: Actions = {
 			// A failed write; surface it instead of telling the user they're signed up
 			// when no record was written.
 			if (!written || written === 'failed') {
-				return fail(502, { message: 'Sorry, we could not save your details. Please try again.' })
+				return fail(502, { message: NOT_WRITTEN })
 			}
 			const recordId = written.id
 			// Only after Airtable has the row, since the CRM keys the contact on its id.
@@ -777,7 +819,7 @@ export const actions: Actions = {
 		// to a chapter itself.
 		const groups = await getNationalGroups()
 		platformWaitUntil(platform)?.(nationalGroupsBackgroundWork())
-		const chapterMatch = groups?.find((group) => group.name.toLowerCase() === country.toLowerCase())
+		const chapterMatch = chapterForCountry(groups ?? [], country)
 		const chapter = chapterMatch ? { name: chapterMatch.name } : null
 		const submission = recordStubSubmission({
 			airtable: {

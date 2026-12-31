@@ -2,11 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { onboardingMessages } from './messages.js'
 import {
 	INTENTS,
+	findsCoveringChapter,
 	getIntentOptions,
 	intentKey,
 	isValidUKPostcode,
 	normaliseUKPostcode
 } from './options.js'
+
+describe('findsCoveringChapter', () => {
+	it('is so for the first consent version whose forms do, retired or not, and none before', () => {
+		expect(findsCoveringChapter('join-2026-12-28.3')).toBe(true)
+		expect(findsCoveringChapter('join-2026-12-15.2')).toBe(false)
+		expect(findsCoveringChapter('join-2026-12-28.1')).toBe(false)
+		expect(findsCoveringChapter('')).toBe(false)
+	})
+})
 
 describe('isValidUKPostcode', () => {
 	it('accepts a full postcode, with or without the inner space', () => {

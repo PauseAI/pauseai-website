@@ -332,10 +332,10 @@ isn't available at render time.
 
 ### Supporting API routes
 
-| Route                      | File                                        | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/onboarding-mode` | `src/routes/api/onboarding-mode/+server.ts` | Returns `{ live: boolean }` so the prerendered form can discover the runtime mode.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `GET /api/national-groups` | `src/routes/api/national-groups/+server.ts` | Returns the list of national groups. Used by the components (whether the country has a chapter, for the chapter question and the lead-role copy) and the submit action (stub inspection only). Both read a cache in `src/lib/server/nationalGroups.ts`: one read of CiviCRM's chapter directory (`PauseaiChapterDetails.publicList`, with the intake key) per server instance every 10 minutes, given up after 5 seconds, and after a failed read (reported to Sentry) the last good list for a minute before trying again. |
+| Route                      | File                                        | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/onboarding-mode` | `src/routes/api/onboarding-mode/+server.ts` | Returns `{ live: boolean }` so the prerendered form can discover the runtime mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `GET /api/national-groups` | `src/routes/api/national-groups/+server.ts` | Returns the list of national groups. Used by the components (whether the country has a chapter, for the chapter question and the lead-role copy) and the submit action (to check a wording naming a chapter after another country, and for stub inspection). Both read a cache in `src/lib/server/nationalGroups.ts`: one read of CiviCRM's chapter directory (`PauseaiChapterDetails.publicList`, with the intake key) per server instance every 10 minutes, given up after 5 seconds, and after a failed read (reported to Sentry) the last good list for a minute before trying again. |
 
 ### How a submission travels
 
@@ -559,8 +559,9 @@ CASL (Harry, 14 Dec, legal-pack #28). The boxes:
   own site; for a chapter that is part of Stichting PauseAI, nothing. No contact
   line under it. A chapter's own site is the `/embed` form whose `?country=` names
   the host chapter's country (pauseai.uk embeds with `?country=United+Kingdom`),
-  when the visitor picks that country (`onHostSite`); an embed without `?country=`,
-  another country picked, or pauseai.info are not. The server accepts the box with
+  when the visitor picks that country or another the same chapter covers
+  (`onHostSite`); an embed without `?country=`, any other country picked, or
+  pauseai.info are not. The server accepts the box with
   or without its line for every chapter, as it can't tell where the form was or
   (but for the UK and France) whether the chapter is its own legal entity.
   One box, one answer, covering both
@@ -643,13 +644,23 @@ wording` only with Volunteer or Lead, from a form under today's consent version,
   still record agreement; older pages' `agree_gdpr` stays accepted, and a later step
   of a join-2026-12-17.2 form sends neither.
 
-The chapter is named by `chapterName`: "PauseAI <country>", or its own name from
-`CHAPTER_DISPLAY_NAMES` in `chapterShare.ts`. For a separately incorporated
+A person's chapter is the one the chapter list names after their country, else the
+first whose `countryCodes` include it (`chapterForCountry` in `src/lib/nationalGroups.ts`). The
+list names a chapter by one country only, so one that covers several (PauseAI en
+Español, listed as Spain) is found by its codes for the others. Everything about the
+chapter then follows the chapter, not the person's country: its name, whether it is its
+own legal entity, its contact and privacy links, its icon (a pin where it covers
+several countries). What follows the person's country is PauseAI Global's contact line
+(Canada's law), "in <country>" and the stored `Country`. A row without codes covers the
+country it is named after.
+
+The chapter is named "PauseAI <country>", after the country the list names it by, or
+by its own name from `CHAPTER_DISPLAY_NAMES`. For a separately incorporated
 chapter that must be the organisation's own name, as it is the legal sender
 (legal-pack #28: PauseAI UK, and Pause IA in France). Whether a chapter is its
 own legal entity is CiviCRM's "Own legal entity", read from the chapter list's
-`ownLegalEntity` for each country (`chapterIsOwnEntity`), except that the UK and
-France always are, whatever the list says (`OWN_ENTITY_CHAPTERS`): their box
+`ownLegalEntity` for each chapter, except that the UK's and
+France's always are, whatever the list says (`OWN_ENTITY_CHAPTERS`): their box
 never calls them PauseAI's local chapter, and the server refuses that wording for
 them.
 
@@ -733,10 +744,12 @@ directory, or a wait over five seconds triggers the retry flow (see "Email conse
 for the UK and France then); the form asks again after 3 and 10 seconds, and a
 slow answer still counts once it arrives. The forms get
 that list through the CDN, which may serve it up to an hour old (the route's
-`max-age`). The action does not use the list to check a wording (see
-"Validation rules"), so a form on an older list is never refused for it; for up
-to that hour after a chapter is deactivated, a form may still name it, and the
-stored wording records that faithfully.
+`max-age`). The action checks a wording naming a chapter after the person's own
+country without the list (see "Validation rules"), so a form on an older list is not
+refused for it; for up to that hour after a chapter is deactivated, a form may still
+name it, and the stored wording records that faithfully. A chapter named after another
+country is checked against the list, so for up to that hour after a country is taken
+off such a chapter, a form still naming it there is refused.
 
 The embed shows the same form on a chapter's own site as anywhere else, except that
 the host chapter's box has no line under it there, and the footer names both
@@ -834,16 +847,23 @@ an update is in "Create versus update" above.
   to LF, must be exactly one the posting form renders for that country and answer
   (`possibleWordings` in `chapterShare.ts`), else the same 400: `/subscribe`'s
   variant when `subscribe_form=1`, `/join`'s otherwise, in any locale, either
-  naming the chapter as the forms do when their list has one for the country
-  (`chapterName`, so "PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry)
+  naming the chapter as the forms do when their list has one named after the country
+  ("PauseAI <country>" or the `CHAPTER_DISPLAY_NAMES` entry)
   or as the no-chapter variant. Which set depends on `consent_version` (see
   "Email consents"): with a known one, only the chapter box's wordings; without,
   version 2's question, plus its retired wordings naming the chapter
   (`retiredChapterWordings`), `/join`'s including the chapter-site checkbox's,
   and the default "PauseAI <country>" for a chapter that has since gained a
   display name. The
-  chapter list is not consulted, so the action and a form holding different
-  copies of it cannot disagree. For the United States any posted answer is
+  chapter list is not consulted for these, so the action and a form holding different
+  copies of it cannot disagree. A version 3 wording that is none of them is checked
+  against the list, for a chapter named after another country that covers this one, and
+  against a newer read of it where the server's copy is over a minute old. That applies to
+  ids whose forms look a chapter up by its countries (`findsCoveringChapter` in
+  `options.ts`). Where the list can't be read, or the last read of it failed, the
+  wording may be right, so the answer is a 502 asking to try again and nothing is
+  written. `Intent wording`, accepted only under today's id, is
+  checked against the list the same way (`possibleIntentWordings`). For the United States any posted answer is
   ignored and both fields are cleared. See "Chapter sharing".
 - GDPR consent (`agree_gdpr`) required **only on the create path** — step-3
   volunteer updates are exempt because consent was captured at step 2.
@@ -936,7 +956,9 @@ When `intent = 'lead'`, step 2's submit stores the signup with `Intent` Lead, an
 step 3 renders a role description and a link to PauseAI Global's application
 form (`LEAD_APPLICATION_URL`, a Notion form). The country is checked against
 `/api/national-groups` to decide between "National Group Lead" (no existing
-chapter) and "Regional Group Lead" (chapter exists); where there is a chapter,
+chapter), "Regional Group Lead" (a chapter named after the country exists) and "Local
+Group Lead" (one named after another country covers it, or the list could not be
+read); where there is a chapter,
 the next steps say its organisers will be in touch. Step 3 posts nothing; the
 application's answers stay in the Notion form.
 

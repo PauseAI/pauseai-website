@@ -1,4 +1,5 @@
 import type { WrittenRecord as Written } from '$lib/airtable'
+import type { ListedChapter } from '$lib/components/onboarding/chapterShare'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const env: Record<string, string | undefined> = {}
@@ -25,16 +26,24 @@ vi.mock('$lib/server/memberCrm', async (original) => ({
 const flushReports = vi.fn(() => Promise.resolve())
 vi.mock('$lib/server/sentry', () => ({ reportError, flushReports }))
 // The National Chapters list the action reads (null: never read on this instance).
-let nationalGroups: { name: string }[] | null
+let nationalGroups: ListedChapter[] | null
+// What a read for a list newer than LIST_AGE_MS answers, where that differs.
+let newerNationalGroups: ListedChapter[] | null = null
+const LIST_AGE_MS = 5 * 60_000
+const getNationalGroups = vi.fn((maxAgeMs = Infinity) =>
+	Promise.resolve((maxAgeMs <= LIST_AGE_MS && newerNationalGroups) || nationalGroups)
+)
+let readFailing = false
 const nationalGroupsWork = Promise.resolve()
 vi.mock('$lib/server/nationalGroups', () => ({
-	getNationalGroups: () => Promise.resolve(nationalGroups),
-	nationalGroupsBackgroundWork: () => nationalGroupsWork
+	getNationalGroups,
+	nationalGroupsBackgroundWork: () => nationalGroupsWork,
+	nationalGroupsReadFailing: () => readFailing
 }))
 
 const { actions } = await import('./+page.server.js')
 const { TOKEN_TTL_SECONDS } = await import('$lib/server/onboardingContinuation')
-const { chapterQuestion, chapterShareWording, intentWording } =
+const { chapterQuestion, chapterShareWording, intentWording, possibleWordings } =
 	await import('$lib/components/onboarding/chapterShare')
 const { CONSENT_VERSION, FORM_VERSION, LEGACY_FORM_VERSION, signupSource } =
 	await import('$lib/components/onboarding/options')
@@ -64,7 +73,10 @@ const mockWrites = () => {
 type Result = { status?: number; data?: Record<string, unknown> } & Record<string, unknown>
 
 // What /api/national-groups answers, which both the forms and the action read.
-const CHAPTERS = ['France', 'Germany', 'United Kingdom'].map((name) => ({ name }))
+const CHAPTERS = ['France', 'Germany', 'United Kingdom'].map((name) => ({
+	name,
+	countryCodes: [] as string[]
+}))
 
 async function submit(fields: Record<string, string>, platform?: unknown): Promise<Result> {
 	const body = new FormData()
@@ -848,6 +860,201 @@ describe('onboarding submit: named email consents (Form version 3)', () => {
 		expect(created()['GDPR chapter share wording']).toBe(note)
 		const refused = await submit({ ...portugal, chapter_share: 'yes' })
 		expect(refused.status).toBe(400)
+	})
+
+	describe('for a country covered by a chapter named after another', () => {
+		const EN_ESPANOL: ListedChapter = {
+			name: 'Spain',
+			countryCodes: ['ES', 'MX'],
+			ownLegalEntity: true
+		}
+		const mexico = (answer: 'yes' | 'no', chapter: string | null) => ({
+			...signup,
+			country: 'Mexico',
+			city: 'Oaxaca',
+			chapter_share: answer,
+			chapter_share_wording: wording('box', 'Mexico', chapter, answer)
+		})
+		const volunteer = (country: string, chapter: string | null, separate = true) => ({
+			...signup,
+			country,
+			chapter_share_wording: wording('box', country, chapter, 'no'),
+			keep_informed: 'on',
+			intent: 'Volunteer',
+			intent_wording: intentWording(
+				onboardingMessages.en,
+				{ volunteer: true, lead: false },
+				{ chapter, unknown: false, separate, country }
+			)
+		})
+		// With a box that is always accepted, so only the Volunteer line can be refused.
+		const volunteerLineOnly = (country: string, chapter: string) => ({
+			...volunteer(country, chapter),
+			chapter_share_wording: wording('box', country, null, 'no')
+		})
+
+		beforeEach(() => {
+			nationalGroups = [...CHAPTERS, EN_ESPANOL]
+			newerNationalGroups = null
+			getNationalGroups.mockClear()
+			createRecord.mockClear()
+		})
+		afterEach(() => {
+			newerNationalGroups = null
+			readFailing = false
+		})
+
+		it("stores the chapter's box, in its own name, with a Yes or a No", async () => {
+			for (const answer of ['yes', 'no'] as const) {
+				const posted = mexico(answer, 'PauseAI en Español')
+				expect(posted.chapter_share_wording).toContain('from PauseAI en Español\n')
+				expect(await submit(posted)).toMatchObject({ success: true })
+				expect(created()).toMatchObject({
+					Country: 'Mexico',
+					'GDPR chapter share permission': answer === 'yes',
+					'GDPR chapter share wording': posted.chapter_share_wording
+				})
+			}
+		})
+
+		it("stores the chapter's Volunteer line", async () => {
+			const posted = volunteer('Mexico', 'PauseAI en Español')
+			expect(posted.intent_wording).toContain('PauseAI en Español')
+			expect(await submit(posted)).toMatchObject({ success: true })
+			expect(created()['Intent wording']).toBe(posted.intent_wording)
+		})
+
+		it("stores the chapter's box on an update of the row", async () => {
+			const first = await submit(mexico('no', null))
+			getRecord.mockResolvedValue({
+				...row('Mexico', false, wording('box', 'Mexico', null, 'no')),
+				'Form version': FORM_VERSION
+			})
+			const { chapter_share, chapter_share_wording } = mexico('yes', 'PauseAI en Español')
+			const updated = await submit({
+				...update(String(first.recordToken)),
+				chapter_share,
+				chapter_share_wording
+			})
+			expect(updated).toMatchObject({ success: true })
+			expect(writtenFields(updateRecord)['GDPR chapter share wording']).toBe(chapter_share_wording)
+		})
+
+		it('refuses a chapter that does not cover the country, writing nothing', async () => {
+			for (const name of [
+				'PauseAI UK',
+				'Pause IA',
+				'PauseAI Deutschland',
+				'PauseAI Spain',
+				'Evil'
+			]) {
+				const box = await submit(mexico('yes', name))
+				expect(box.status, name).toBe(400)
+				expect(box.data?.chapterAnswerMissing, name).toBe(true)
+				const line = await submit(volunteerLineOnly('Mexico', name))
+				expect(line.status, name).toBe(409)
+			}
+			// Covered countries only: the same chapter, for a country it doesn't cover.
+			const portugal = wording('box', 'Portugal', 'PauseAI en Español', 'yes')
+			const refused = await submit({
+				...signup,
+				country: 'Portugal',
+				chapter_share: 'yes',
+				chapter_share_wording: portugal
+			})
+			expect(refused.status).toBe(400)
+			const line = await submit(volunteerLineOnly('Portugal', 'PauseAI en Español'))
+			expect(line.status).toBe(409)
+			// A list from before chapters had country codes.
+			nationalGroups = [{ name: 'Spain', countryCodes: [], ownLegalEntity: true }]
+			expect((await submit(mexico('yes', 'PauseAI en Español'))).status).toBe(400)
+			expect(createRecord).not.toHaveBeenCalled()
+		})
+
+		it.each([
+			['cannot be read', null, false],
+			['is an old copy, as reads fail', CHAPTERS, true]
+		])('asks to try again where the list %s, writing nothing', async (_, groups, failing) => {
+			nationalGroups = groups
+			readFailing = failing
+			for (const posted of [
+				mexico('yes', 'PauseAI en Español'),
+				volunteerLineOnly('Mexico', 'PauseAI en Español')
+			]) {
+				const refused = await submit(posted)
+				expect(refused.status).toBe(502)
+				expect(refused.data?.message).toBe(
+					'Sorry, we could not save your details. Please try again.'
+				)
+				expect(refused.data?.chapterAnswerMissing).toBeUndefined()
+			}
+			expect(createRecord).not.toHaveBeenCalled()
+		})
+
+		it('still takes a chapter the last good list has while reads fail, as the form shows it', async () => {
+			readFailing = true
+			expect(await submit(mexico('yes', 'PauseAI en Español'))).toMatchObject({ success: true })
+		})
+
+		it("reads a newer list before refusing, as the form's may be newer than the server's", async () => {
+			nationalGroups = CHAPTERS
+			newerNationalGroups = [...CHAPTERS, EN_ESPANOL]
+			const waitUntil = vi.fn<(promise: Promise<unknown>) => void>()
+			const posted = mexico('yes', 'PauseAI en Español')
+			expect(await submit(posted, { context: { waitUntil } })).toMatchObject({ success: true })
+			// Never one younger than a minute, or every refused post reads the CRM.
+			for (const [maxAgeMs = Infinity] of getNationalGroups.mock.calls)
+				expect(maxAgeMs).toBeGreaterThanOrEqual(60_000)
+			expect(waitUntil).toHaveBeenCalledWith(nationalGroupsWork)
+		})
+
+		it('does not read the list for a chapter named after the country, or for none', async () => {
+			for (const posted of [
+				{ ...signup, chapter_share: 'yes', chapter_share_wording: BOX_UK_YES },
+				mexico('no', null),
+				volunteer('Mexico', null, false)
+			]) {
+				expect(await submit(posted)).toMatchObject({ success: true })
+			}
+			expect(getNationalGroups).not.toHaveBeenCalled()
+		})
+
+		it('refuses an overlong wording without reading the list', async () => {
+			const refused = await submit({
+				...mexico('yes', 'PauseAI en Español'),
+				chapter_share_wording: 'x'.repeat(100_000)
+			})
+			expect(refused.status).toBe(400)
+			expect(getNationalGroups).not.toHaveBeenCalled()
+		})
+
+		it('does not take the chapter from a form under an earlier consent version', async () => {
+			for (const consent_version of ['join-2026-12-13.1', 'join-2026-12-15.2']) {
+				const [posted] = possibleWordings(['box'], 'Mexico', 'yes', consent_version, [
+					EN_ESPANOL
+				]).filter((text) => text.includes('PauseAI en Español'))
+				const refused = await submit({
+					...mexico('yes', 'PauseAI en Español'),
+					consent_version,
+					chapter_share_wording: posted
+				})
+				expect(refused.status, consent_version).toBe(400)
+			}
+			expect(getNationalGroups).not.toHaveBeenCalled()
+			expect(createRecord).not.toHaveBeenCalled()
+		})
+
+		it('does not take the chapter from a version 2 form, which found one by its name alone', async () => {
+			const refused = await submit({
+				...legacySignup,
+				country: 'Mexico',
+				chapter_share: 'yes',
+				chapter_share_wording: wording('join', 'Mexico', 'PauseAI en Español', 'yes')
+			})
+			expect(refused.status).toBe(400)
+			expect(getNationalGroups).not.toHaveBeenCalled()
+			expect(createRecord).not.toHaveBeenCalled()
+		})
 	})
 
 	it('writes the consent time on the signup and a post that showed the box again, not on later steps', async () => {
@@ -2223,9 +2430,20 @@ describe('onboarding submit: stub mode', () => {
 		for (const key of Object.keys(env)) delete env[key]
 		env.ONBOARDING_CONTINUATION_SECRET = 'test-secret'
 		// A group carrying an extra field, as an older list might.
-		nationalGroups = [{ name: 'United Kingdom', leader: 'Grace Hopper' } as { name: string }]
+		nationalGroups = [
+			{ name: 'United Kingdom', countryCodes: ['GB'], leader: 'Grace Hopper' } as ListedChapter
+		]
 		const result = await submit(signup)
 		const meta = (result.submission as { meta: { chapterMatch: unknown } }).meta
 		expect(meta.chapterMatch).toEqual({ name: 'United Kingdom' })
+		nationalGroups = [{ name: 'Spain', countryCodes: ['ES', 'MX'] }]
+		const covered = await submit({
+			...signup,
+			country: 'Mexico',
+			chapter_share_wording: wording('box', 'Mexico', null, 'no')
+		})
+		expect((covered.submission as { meta: { chapterMatch: unknown } }).meta.chapterMatch).toEqual({
+			name: 'Spain'
+		})
 	})
 })
