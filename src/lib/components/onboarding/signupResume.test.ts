@@ -320,7 +320,6 @@ describe('signupResume', () => {
 		expect(
 			resumedIntentKey(loadSignup('ada@example.org')!, 'France', contactIn('France'))
 		).toBeNull()
-		// The browse card, which has no box for it, says it was dropped.
 		expect(droppedIntent(loadSignup('ada@example.org')!, 'France', contactIn('France'))).toBe(
 			'Volunteer'
 		)
@@ -385,6 +384,14 @@ describe('signupResume', () => {
 				const saved = savedAfter(post('Volunteer', volunteerWording(separateChapter, msgs)))
 				expect(resumedIntentKey(saved, country, separateChapter), locale).toBe('volunteer')
 			}
+		})
+
+		it("is kept on and off the chapter's own site", () => {
+			const onItsSite = followUp(country, chapter, true, true, true)
+			expect(volunteerWording(onItsSite)).not.toBe(volunteerWording(separateChapter))
+			const saved = savedAfter(post('Volunteer', volunteerWording(onItsSite)))
+			expect(resumedIntentKey(saved, country, separateChapter)).toBe('volunteer')
+			expect(resumedIntentKey(saved, country, global)).toBeNull()
 		})
 
 		it('is judged by both lines where Lead was ticked with Volunteer', () => {

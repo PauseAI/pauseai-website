@@ -66,6 +66,13 @@ export function resumeChoices(saved: SavedSignup, country: string, intent: Inten
 	}
 }
 
+// A chapter's line is worded differently on its own site (`embedded`), but names the
+// same organisation.
+const namesSameOrganisation = (saved: SavedSignup, contact: FollowUp): boolean =>
+	[true, false].some((embedded) =>
+		intentWordingsNaming({ ...contact, embedded }, saved.intent).includes(saved.intentWording ?? '')
+	)
+
 // The Volunteer or Lead request a signup picked up again keeps when its boxes are
 // left untouched: only one whose line, as this form shows it, still says who gets the
 // person's details. So the same wording set (a version 2 row has none) and country,
@@ -80,11 +87,7 @@ export function keptIntent(saved: SavedSignup, country: string, contact: FollowU
 	if (!asksChapterQuestion(country) || !saved.country || !sameCountry) {
 		return null
 	}
-	if (
-		intentKey(saved.intent) &&
-		!contact.unknown &&
-		!intentWordingsNaming(contact, saved.intent).includes(saved.intentWording ?? '')
-	) {
+	if (intentKey(saved.intent) && !contact.unknown && !namesSameOrganisation(saved, contact)) {
 		return null
 	}
 	return saved.intent
@@ -105,11 +108,10 @@ export function resumedIntentKey(
 
 export type IntentBoxes = { volunteer: boolean; lead: boolean }
 
-// Step 2's Volunteer and Lead boxes after a picked-up request is applied for a country
-// (on the pick-up, and after each change of country): a box the person has touched
-// keeps their choice; any other follows the request kept for that country (`kept`,
-// resumedIntentKey), so a request made for one country is never left ticked under
-// another's line.
+// Step 2's Volunteer and Lead boxes for a picked-up request: a box the person has touched
+// keeps their choice, whatever the country; any other follows the request kept for that
+// country (`kept`, resumedIntentKey), so an untouched request is never left ticked under
+// another organisation's line.
 export function nextIntentBoxes(
 	current: IntentBoxes,
 	touched: IntentBoxes,

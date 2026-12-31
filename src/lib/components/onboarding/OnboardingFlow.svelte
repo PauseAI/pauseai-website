@@ -621,8 +621,6 @@
 		recordId = saved.recordId
 		recordToken = saved.recordToken
 		pickedUpFor = email
-		// Only a request made on a version 3 form is kept (keptIntent): a version 2
-		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
 		intentTouched = { volunteer: false, lead: false }
 		resumed = true
