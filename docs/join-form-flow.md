@@ -231,7 +231,8 @@ the site's own "Join" link. `signupResume.ts` therefore also keeps the row in
 `sessionStorage` for 24 hours: its id and continuation token, the email it was
 posted with, and what it holds for the two fields every update rewrites from the
 post, `Email subscription` and `Intent`, plus the chapter-sharing answer the row
-holds, its country and the consent version used for the signup.
+holds, its country, the consent version used for the signup and the wording the
+Volunteer or Lead request was ticked under.
 
 - Both components save it after every successful post that returns an id.
 - `OnboardingFlow` picks it up when step 1 continues (or, for the browse form,
@@ -262,8 +263,19 @@ holds, its country and the consent version used for the signup.
 - A changed country, missing or different consent version, or missing required
   answer brings back the full email choices, initially unticked. A prior
   Volunteer or Lead request carries over only for the current wording and
-  country. Otherwise step 2 asks the person to choose it again where available.
+  country, and only while its line would still name the same organisation: a
+  chapter can start covering the country, or become its own legal entity, in
+  between. Otherwise step 2 asks the person to choose it again where available,
+  and posting with it unticked withdraws it. While the chapter list is unknown
+  the request stays ticked, the submit waits for the list, and the request is
+  judged again when the list arrives.
   A live form ignores a stored `stub-` id.
+- A Volunteer or Lead tick made on this visit is also only for the country it was
+  made in, since its line names who gets the person's details there. After Back
+  and another country, step 2 starts with both unticked, back in the first country
+  too, and says so if one was ticked (not in the US, which offers neither). Only a
+  picked-up request the person has not changed is ticked again in the country it was
+  made for.
 - The browse card on an existing signup collects Global email choices and
   name and email. It keeps the original country, intent, chapter answer and
   launch notice, even if the country shown for the US note differs. It cannot

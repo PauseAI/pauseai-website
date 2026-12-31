@@ -53,6 +53,7 @@
 		posted,
 		sameEmail,
 		saveSignupFromPost,
+		intentWordingAfter,
 		resumedIntentKey,
 		nextIntentBoxes,
 		type IntentBoxes,
@@ -215,6 +216,7 @@
 	// Intent, so Lead wins when both are ticked: its application covers volunteering.
 	let volunteerTicked = $state(false)
 	let leadTicked = $state(false)
+	const intentBoxes: IntentBoxes = $derived({ volunteer: volunteerTicked, lead: leadTicked })
 	function syncIntent() {
 		intent = leadTicked ? 'lead' : volunteerTicked ? 'volunteer' : null
 	}
@@ -276,19 +278,23 @@
 	// ticked for: another country starts unticked.
 	let launchNoticeFor = $state<string | null>(null)
 	let submitting = $state(false)
-	let browseSignedUp = $state(false)
-	// A Volunteer or Lead request the row held that a signup picked up again did not
-	// carry over (droppedIntent): step 2 says so above its boxes.
-	let dropped = $state<'Volunteer' | 'Lead' | null>(null)
+	// What the browse card's post sent, once it succeeds. The confirmation reads this, as the
+	// card stays editable while it submits.
+	let browseSent = $state.raw<{ urgentAlerts: boolean; chapter: string | null } | null>(null)
+	// A Volunteer or Lead request that was not carried over, from a signup picked up again
+	// (droppedIntent) or from another country: step 2 says so above its boxes.
+	let dropped = $state<IntentKey | null>(null)
 	// Keep the pickup through Back from the volunteer step, even after a successful update.
 	let pickedUp = $state.raw<SavedSignup | null>(null)
-	// The country the picked-up request was last applied for on step 2.
-	let appliedFor: string | null = null
-	// Which of Volunteer and Lead the person has ticked or unticked since the pick-up.
+	// The picked-up request was put on step 2 while the chapter list was unknown, so it is
+	// judged again once the list is known.
+	let pickupUnjudged = false
+	// The country step 2's Volunteer and Lead boxes were last shown for. Their lines name who
+	// gets the person's details there, so another country starts unticked.
+	let boxesFor: string | null = null
+	// Which of the two the person has ticked or unticked since the pick-up, in any country and
+	// through later posts.
 	let intentTouched: IntentBoxes = { volunteer: false, lead: false }
-	// The boxes as they were when the country became the US, which clears them, to
-	// put back on leaving it.
-	let beforeUS: IntentBoxes | null = null
 
 	let honeypot = $state('')
 	let turnstileToken = $state('')
@@ -613,24 +619,21 @@
 		return saved
 	}
 
-	function resume(email: string): SavedSignup | null {
+	function resume(email: string) {
 		const saved = savedFor(email)
-		if (!saved) return null
+		if (!saved) return
 		recordId = saved.recordId
 		recordToken = saved.recordToken
 		pickedUpFor = email
-		// Only a request made on a version 3 form is kept (keptIntent): a version 2
-		// row's would reach the chapter under version 3 without its line being shown.
 		pickedUp = saved
+		boxesFor = null
 		intentTouched = { volunteer: false, lead: false }
-		dropped = droppedIntent(saved, basics.country)
 		resumed = true
 		// Fresh choices start unticked. A pickup carries the saved subscription
 		// separately, so a change of country never preselects it.
 		keepInformed = false
 		urgentAlerts = false
 		rowChapterAnswer = saved.chapterAnswer
-		return saved
 	}
 
 	// Another address starts a signup of its own: nothing kept for the previous
@@ -649,40 +652,42 @@
 		pickedUpFor = null
 		dropped = null
 		pickedUp = null
-		appliedFor = null
-		intentTouched = { volunteer: false, lead: false }
-		beforeUS = null
+		pickupUnjudged = false
+		// Not boxesFor: a 410 leaves the boxes ticked, and they are still for that country.
 		resumed = false
 		unconfirmedCreate = false
 		rowChapterAnswer = null
 	}
 
+	// Step 2's boxes for the picked-up request, in the country now chosen.
+	function applyPickup(picked: SavedSignup) {
+		pickupUnjudged = contact.unknown
+		const kept = resumedIntentKey(picked, basics.country, contact)
+		setBoxes(nextIntentBoxes(intentBoxes, intentTouched, kept))
+		// A tick just lost to a change of country is the later request, so it stays the one
+		// named; a box the person set themselves is not lost.
+		const lost = droppedIntent(picked, basics.country, contact)
+		if (lost && !intentTouched[lost]) dropped ??= lost
+		// Ticked here, so there is nothing to tick again.
+		if (dropped === intent) dropped = null
+	}
+
+	$effect(() => {
+		// `pickupUnjudged` isn't reactive, so the others have to be read before it.
+		if (step === 2 && pickedUp && !contact.unknown && pickupUnjudged) applyPickup(pickedUp)
+	})
+
 	function continueToIntent(event: SubmitEvent) {
 		event.preventDefault()
 		if (startOverUnlessFor(basics.email)) setIntent(null)
-		const saved = recordId ? null : resume(basics.email)
-		// Restore a request only for its original country and wording. After Back,
-		// keep any boxes the person has changed themselves.
-		if (!isUS && beforeUS) {
-			// Back from the US: the boxes as they were.
-			setBoxes(beforeUS)
-			beforeUS = null
-		}
-		const picked = pickedUp
-		if (picked && (saved || appliedFor !== basics.country)) {
-			appliedFor = basics.country
-			dropped = droppedIntent(picked, basics.country)
-			if (!isUS) {
-				const kept = resumedIntentKey(picked, basics.country)
-				setBoxes(
-					nextIntentBoxes({ volunteer: volunteerTicked, lead: leadTicked }, intentTouched, kept)
-				)
-			}
-		}
-		// No Volunteer or Lead in the US: the boxes are cleared, and kept for leaving it.
-		if (isUS && (volunteerTicked || leadTicked)) {
-			beforeUS = { volunteer: volunteerTicked, lead: leadTicked }
+		if (!recordId) resume(basics.email)
+		if (boxesFor !== basics.country) {
+			boxesFor = basics.country
+			// A request ticked again from the pick-up is older than a tick already lost.
+			if (intent && intentTouched[intent]) dropped = intent
+			else dropped ??= intent
 			setIntent(null)
+			if (pickedUp) applyPickup(pickedUp)
 		}
 		goToStep(2)
 	}
@@ -697,7 +702,8 @@
 
 	function submitWith<T>(
 		onStart: () => T,
-		onSuccess: (data: Record<string, unknown> | undefined, startValue: T) => void
+		onSuccess: (data: Record<string, unknown> | undefined, startValue: T) => void,
+		onFailure?: (startValue: T) => void
 	): SubmitFunction {
 		return ({ formData, cancel }) => {
 			// The disabled button only lands on the next render; a second submit
@@ -743,8 +749,9 @@
 			// Run the start callback synchronously, inside the user gesture,
 			// so callers can do things that require a gesture (e.g. opening a
 			// popup window before an async fetch resolves). The returned value
-			// is passed to onSuccess so it can act on it (e.g. navigate the
-			// already-opened popup to its final URL once the record id is known).
+			// is passed to onSuccess or onFailure so it can act on it (e.g. navigate
+			// the already-opened popup to its final URL once the record id is known,
+			// or close it).
 			const startValue = onStart()
 			return ({ result }) => {
 				submitting = false
@@ -768,15 +775,16 @@
 						const token: unknown = result.data.recordToken
 						if (typeof token === 'string') recordToken = token
 						else if (created) recordToken = ''
-						// The row now holds what this post wrote. A picked-up signup has nothing
-						// left to restore or re-judge; the person's own ticks parked for the US in
-						// a fresh signup stay for leaving it.
+						// The row now holds what this post wrote, so there is no request to tick again.
 						dropped = null
-						if (resumed && pickedUp) beforeUS = null
 						resumed = false
 						if (pickedUp && !browseHeldPost) {
 							pickedUp = resumedChoices
-								? { ...pickedUp, intent: intent ? INTENT_VALUES[intent] : 'None' }
+								? {
+										...pickedUp,
+										intent: intent ? INTENT_VALUES[intent] : 'None',
+										intentWording: intentWordingAfter(formData, pickedUp.intentWording)
+									}
 								: null
 						}
 						if (isConsentVersion(posted(formData, 'consent_version')) && !browseHeldPost) {
@@ -847,6 +855,7 @@
 				} else {
 					saveError = msgs.onboarding_error_unexpected
 				}
+				if (result.type !== 'success') onFailure?.(startValue)
 				if (saveError) toast.error(saveError)
 			}
 		}
@@ -1002,7 +1011,9 @@
 {/snippet}
 
 <!-- Named by its label alone and described by the line under it, so a screen reader
-     reads the label, then the notice once, and not the emoji. -->
+     reads the label, then the notice once, and not the emoji.
+     Disabled while submitting: the response picks the next step from the ticks, which
+     have to be the ones that were posted. -->
 {#snippet choiceBox(
 	id: string,
 	icon: string,
@@ -1019,6 +1030,7 @@
 		aria-checked={checked}
 		aria-labelledby="{id}-label"
 		aria-describedby={sub ? `${id}-sub` : undefined}
+		disabled={submitting}
 		onclick={toggle}
 	>
 		<span class="checkbox-box" aria-hidden="true">{checked ? '✓' : ''}</span>
@@ -1068,7 +1080,7 @@
 {/snippet}
 
 <div class="onboarding-flow" bind:this={flowEl}>
-	{#if mode === 'browse' && !browseSignedUp}
+	{#if mode === 'browse' && !browseSent}
 		<div class="browse-banner">
 			{msgs.onboarding_browse_banner}
 		</div>
@@ -1197,7 +1209,7 @@
 					<input
 						type="hidden"
 						name="intent_wording"
-						value={intentWording(msgs, { volunteer: volunteerTicked, lead: leadTicked }, contact)}
+						value={intentWording(msgs, intentBoxes, contact)}
 					/>
 				{/if}
 				{#if resumedChoices}
@@ -1286,9 +1298,10 @@
 							<p class="helper">{msgs.onboarding_unsubscribe_any}</p>
 						{/if}
 					{/if}
-					{#if dropped && !isUS && !leadTicked && (dropped === 'Lead' || !volunteerTicked)}
-						<!-- A request picked up from a row made under earlier wording (droppedIntent). -->
-						<p class="helper">{msgs.onboarding_request_tick_again(dropped)}</p>
+					{#if dropped && !isUS && !leadTicked && (dropped === 'lead' || !volunteerTicked)}
+						<p class="helper">
+							{msgs.onboarding_request_tick_again(dropped === 'lead' ? 'Lead' : 'Volunteer')}
+						</p>
 					{/if}
 					{#if isUS}
 						<!-- No Volunteer or Lead boxes in the US: People for a Pause organises
@@ -1370,7 +1383,9 @@
 					</button>
 				{/if}
 				{#if !isContinuation}
-					<button type="button" class="back" onclick={() => goToStep(1)}>
+					<!-- Not while submitting: the response sets the step itself, without
+					     continueToIntent's check of the country. -->
+					<button type="button" class="back" disabled={submitting} onclick={() => goToStep(1)}>
 						{msgs.onboarding_btn_back}
 					</button>
 				{/if}
@@ -1390,15 +1405,15 @@
 						{msgs.onboarding_browse_header_sub}
 					</p>
 				</div>
-				{#if browseSignedUp}
+				{#if browseSent}
 					<div class="inline-confirmation">
 						<CheckInbox {msgs} />
 						<p>{msgs.onboarding_confirm_keep_informed}</p>
-						{#if urgentAlerts}
+						{#if browseSent.urgentAlerts}
 							<p>{msgs.onboarding_confirm_urgent_alerts}</p>
 						{/if}
-						{#if chapterEmailAgreed && chapter}
-							<p>{msgs.onboarding_confirm_chapter_email(chapter)}</p>
+						{#if browseSent.chapter}
+							<p>{msgs.onboarding_confirm_chapter_email(browseSent.chapter)}</p>
 						{/if}
 					</div>
 				{:else}
@@ -1408,8 +1423,11 @@
 							method="POST"
 							action="/embed/onboarding-form?/submit"
 							use:enhance={submitWith(
-								() => (chapterEmailAgreed = confirmsChapterEmail(browseHeld, chapterEmailTicked)),
-								() => (browseSignedUp = true)
+								() => ({
+									urgentAlerts,
+									chapter: confirmsChapterEmail(browseHeld, chapterEmailTicked) ? chapter : null
+								}),
+								(_, sent) => (browseSent = sent)
 							)}
 						>
 							{@render honeypotField('ob-nickname-3')}
@@ -1543,7 +1561,7 @@
 				use:enhance={submitWith(
 					() => (becomePayingMember ? window.open('', '_blank') : null),
 					(_, popup) => {
-						if (becomePayingMember && popup) {
+						if (popup) {
 							const params = new URLSearchParams({
 								prefilled_email: basics.email,
 								client_reference_id: recordId
@@ -1551,7 +1569,8 @@
 							popup.location.href = `${STRIPE_PAYMENT_LINK}?${params.toString()}`
 						}
 						step = 4
-					}
+					},
+					(popup) => popup?.close()
 				)}
 			>
 				{@render honeypotField('ob-nickname-4')}
@@ -1754,7 +1773,9 @@
 						<p class="submit-disclaimer">{msgs.onboarding_become_paying_member_disclaimer}</p>
 					{/if}
 				</div>
-				<button type="button" class="back" onclick={() => goToStep(2)}>
+				<!-- Not while submitting: the confirmation this post leads to needs Volunteer
+				     still ticked. -->
+				<button type="button" class="back" disabled={submitting} onclick={() => goToStep(2)}>
 					{msgs.onboarding_btn_back}
 				</button>
 			</form>
@@ -2007,7 +2028,12 @@
 		align-self: center;
 	}
 
-	button.back:hover {
+	button.back:disabled,
+	.intent-option:disabled {
+		cursor: not-allowed;
+	}
+
+	button.back:hover:not(:disabled) {
 		opacity: 1;
 		text-decoration: underline;
 	}
@@ -2058,7 +2084,7 @@
 		transition: border-color 0.15s;
 	}
 
-	.intent-option:hover {
+	.intent-option:hover:not(:disabled) {
 		border-color: var(--brand);
 	}
 
