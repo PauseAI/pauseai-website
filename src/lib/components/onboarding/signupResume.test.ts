@@ -14,9 +14,11 @@ import {
 	droppedIntent,
 	resumedIntentKey,
 	resumeChoices,
+	boxesInCountry,
 	nextIntentBoxes,
 	chapterAnswerFor,
 	heldChapterAnswer,
+	type LeftBoxes,
 	forgetSignup,
 	loadSignup,
 	sameEmail,
@@ -421,6 +423,28 @@ describe('signupResume', () => {
 			expect(droppedIntent(savedAfter(post('Volunteer')), country, global)).toBe('Volunteer')
 			expect(keptIntent(savedAfter(post('None')), country, separateChapter)).toBe('None')
 		})
+	})
+
+	it('keeps Volunteer and Lead ticks to the country they were made in', () => {
+		const none = { volunteer: false, lead: false }
+		const volunteer = { volunteer: true, lead: false }
+		const both = { volunteer: true, lead: true }
+		const left: LeftBoxes = {
+			Germany: { boxes: volunteer, touched: volunteer },
+			France: { boxes: both, touched: both },
+			Sweden: { boxes: none, touched: volunteer }
+		}
+		const unticked = { boxes: none, touched: none }
+		// Step 2 for the first time.
+		expect(boxesInCountry(left, null, 'Mexico')).toEqual({ ...unticked, dropped: null })
+		// From a country with a tick, which the form says; Lead where both were ticked.
+		expect(boxesInCountry(left, 'Germany', 'Mexico')).toEqual({ ...unticked, dropped: 'Volunteer' })
+		expect(boxesInCountry(left, 'France', 'Mexico')).toEqual({ ...unticked, dropped: 'Lead' })
+		// From one with none.
+		expect(boxesInCountry(left, 'Sweden', 'Mexico')).toEqual({ ...unticked, dropped: null })
+		// Back in a country: as they were left, ticked or unticked by the person.
+		expect(boxesInCountry(left, 'France', 'Germany')).toEqual({ ...left.Germany, dropped: null })
+		expect(boxesInCountry(left, 'France', 'Sweden')).toEqual({ ...left.Sweden, dropped: null })
 	})
 
 	it("sets the boxes for a picked-up request per box, never over the person's own", () => {
