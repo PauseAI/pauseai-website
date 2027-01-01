@@ -56,7 +56,28 @@ function toOpenRole(job: unknown): OpenRole | null {
 
 /** The open roles, in Workable's order. Rejects when they can't be read. */
 export async function getOpenRoles(): Promise<OpenRole[]> {
-	const response = await fetch(LIST_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+	// TEMPORARY, for preview screenshots: made-up roles
+	const job = (title: string, rest: object) => ({
+		title,
+		url: `https://apply.workable.com/j/EXAMPLE${title.length}`,
+		...rest
+	})
+	const response = Response.json({
+		jobs: [
+			job('Example Campaigns Organiser', { telecommuting: true, department: 'Campaigns' }),
+			job('Example Communications Officer', {
+				department: 'Communications',
+				locations: [{ city: 'London', country: 'United Kingdom' }]
+			}),
+			job('Example Senior Policy and Parliamentary Engagement Manager (fixed term, part time)', {
+				telecommuting: true,
+				department: 'Policy and Public Affairs',
+				locations: [{ country: 'United Kingdom' }, { city: 'Brussels', country: 'Belgium' }]
+			}),
+			job('Example <b>Bookkeeper</b>', {}),
+			job('Example link elsewhere, never shown', { url: 'https://example.com/' })
+		]
+	})
 	if (!response.ok) throw new Error(`Workable answered with status ${response.status}`)
 	const body: unknown = await response.json()
 	if (!isRow(body) || !Array.isArray(body.jobs)) throw new Error('Workable gave no list of jobs')
