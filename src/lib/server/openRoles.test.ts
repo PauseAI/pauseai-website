@@ -90,6 +90,22 @@ describe('getOpenRoles', () => {
 		expect((await rolesFrom(job(fields)))[0].location).toBe(location)
 	})
 
+	it('lists a role once when Workable gives it once for each of its places', async () => {
+		const inPlace = (city: string, fields = {}) =>
+			job({ locations: [{ country: 'Greece', city, hidden: false }], ...fields })
+		const other = { title: 'Other', url: 'https://apply.workable.com/j/OTHER' }
+		const roles = await rolesFrom(
+			inPlace('Athens'),
+			inPlace('Patras', other),
+			inPlace('Heraklion'),
+			inPlace('Athens')
+		)
+		expect(roles.map(({ title, location }) => [title, location])).toEqual([
+			['Example Organiser', 'Athens, Greece; Heraklion, Greece'],
+			['Other', 'Patras, Greece']
+		])
+	})
+
 	it.each([[''], [null], [undefined], [7]])('takes the department %j as none', async (value) => {
 		expect((await rolesFrom(job({ department: value })))[0].department).toBe('')
 	})
