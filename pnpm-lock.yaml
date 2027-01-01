@@ -201,8 +201,8 @@ importers:
         specifier: ^2.4.0
         version: 2.4.0(eslint@10.17.0(jiti@2.7.0))
       eslint-config-prettier:
-        specifier: ^10.2.0
-        version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
+        specifier: ^10.3.0
+        version: 10.3.0(eslint@10.17.0(jiti@2.7.0))
       eslint-formatter-gha:
         specifier: ^2.0.1
         version: 2.0.1
@@ -2660,8 +2660,8 @@ packages:
     peerDependencies:
       eslint: ^9.5.0 || ^10.0.0
 
-  eslint-config-prettier@10.2.0:
-    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
+  eslint-config-prettier@10.3.0:
+    resolution: {integrity: sha512-eJ3JpQvSw06A4l9S+W+XrOV7ZvDRACHJHibU232CvdU++1dZ5LlbSwi6zbsajrloLpF8TX4uxCTIskIRVeKClQ==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -6401,7 +6401,7 @@ snapshots:
       '@eslint/compat': 2.1.0(eslint@10.17.0(jiti@2.7.0))
       eslint: 10.17.0(jiti@2.7.0)
 
-  eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)):
+  eslint-config-prettier@10.3.0(eslint@10.17.0(jiti@2.7.0)):
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)
 
