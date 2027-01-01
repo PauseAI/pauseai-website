@@ -19,10 +19,9 @@ const role = (fields: Partial<OpenRole> = {}): OpenRole => ({
 	...fields
 })
 
+/** The list's HTML, with whitespace collapsed */
 const html = (roles: OpenRole[] | 'loading' | 'failed') =>
-	render(OpenRoles, { props: { roles } })
-		.body.replace(/<!--.*?-->/g, '')
-		.replace(/\s+/g, ' ')
+	render(OpenRoles, { props: { roles } }).body.replace(/\s+/g, ' ')
 
 describe('the open roles on /vacancies', () => {
 	it('lists each role with its place and department, linking to its page', () => {
