@@ -1,3 +1,4 @@
+import type { Component } from 'svelte'
 import { render } from 'svelte/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { OpenRole } from '$lib/server/openRoles'
@@ -89,7 +90,7 @@ describe('the /vacancies load', () => {
 	it('keeps the text staff edit in the CMS', async () => {
 		const post = await load({ depends: () => {}, data: {} } as never)
 		expect(post).toMatchObject({ slug: 'vacancies', meta: { title: 'Vacancies at PauseAI' } })
-		expect(render((post as { content: never }).content, {}).body).toContain(
+		expect(render((post as { content: Component }).content).body).toContain(
 			'vacancies@pauseai.info'
 		)
 	})
