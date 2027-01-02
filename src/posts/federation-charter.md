@@ -53,7 +53,7 @@ Typically within ~12 months of becoming a Chapter, the core team should aim to b
 - Hold funds and manage local finances responsibly (bank account, basic bookkeeping, clear approvers)
 - Make the Chapter’s first paid contract hire (only when sustainable funding is in place)
 
-> **Global approval is required before incorporating or opening any formal legal entity** (nonprofit/charity/association/company) that uses the PauseAI name, brand, or materials.
+> **Global approval is required before incorporating or opening any formal legal entity** (nonprofit/<wbr />charity/<wbr />association/<wbr />company) that uses the PauseAI name, brand, or materials.
 
 Once approved, the Chapter must sign the Pause AI Chapter Brand License Agreement to continue using the PauseAI brand.
 
