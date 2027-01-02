@@ -85,7 +85,7 @@
 		const params = new URLSearchParams(linkParameters)
 		isStatement = params.get('table') === 'statement'
 		if (!params.get(verificationParameter)) status = 'linkMissing'
-		else if (verificationNeedsClick(params)) status = 'awaitingClick'
+		else if (verificationNeedsClick(params) && !memberResult) status = 'awaitingClick'
 		else {
 			memberResult ??= verify(linkParameters, 'signupConfirmed')
 			status = await memberResult
@@ -94,10 +94,12 @@
 
 	async function confirm() {
 		status = 'processing'
-		status = await verify(
+		const result = verify(
 			`${linkParameters}&${verificationConfirmedParameter}=true`,
 			isStatement ? 'signatureConfirmed' : 'signupConfirmed'
 		)
+		if (!isStatement) memberResult = result
+		status = await result
 	}
 
 	// Never throws: start() and confirm() leave rejections unhandled.
@@ -142,7 +144,7 @@
 	<h1>Confirm your email address</h1>
 	<p>
 		Please confirm that you signed up with PauseAI using this email address. After you confirm,
-		we'll start sending the emails you chose when you signed up.
+		we'll start sending any emails you chose when you signed up.
 	</p>
 	<Button onclick={confirm}>Confirm my email address</Button>
 	<p class="not-you">Didn't sign up? Just close this page, and nothing will change.</p>

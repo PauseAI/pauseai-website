@@ -12,8 +12,8 @@ export const layoutWidth = '768px' /** 40rem in px, required for "sizes" attribu
 
 /**
  * Whether a /verify link only takes effect after a click. Statement links publish a name,
- * and carry no token or expiry, so a mail scanner opening one must not be enough. A member
- * link confirms on load, unless CiviCRM marked it with `click=1` when it mailed it.
+ * so a mail scanner opening one must not be enough. A member link confirms on load, unless
+ * CiviCRM marked it with `click=1` when it mailed it.
  */
 export const verificationNeedsClick = (linkParameters: string | URLSearchParams) => {
 	const params = new URLSearchParams(linkParameters)
