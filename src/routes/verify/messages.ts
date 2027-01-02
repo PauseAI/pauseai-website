@@ -39,7 +39,7 @@ const es: VerifyMessages = {
 	processing: 'Procesando tu solicitud...',
 	confirmHeading: 'Confirma tu dirección de correo',
 	confirmText:
-		'Confirma que te has inscrito en PauseAI con esta dirección de correo. Cuando lo hagas, empezaremos a enviarte los correos que has elegido al inscribirte, si has elegido alguno.',
+		'Confirma que te has inscrito en PauseAI con esta dirección de correo. Cuando lo hagas, te enviaremos correos según lo que has elegido al inscribirte.',
 	confirmButton: 'Confirmar mi dirección de correo',
 	confirmNotYou: '¿No te has inscrito? Cierra esta página y no cambiará nada.',
 	confirmedHeading: 'Tu inscripción está completa',
@@ -69,7 +69,7 @@ const sv: VerifyMessages = {
 	processing: 'Vi behandlar din begäran...',
 	confirmHeading: 'Bekräfta din e-postadress',
 	confirmText:
-		'Bekräfta att du har anmält dig till PauseAI med den här e-postadressen. När du har bekräftat börjar vi skicka de mejl du valde när du anmälde dig, om du valde några.',
+		'Bekräfta att du har anmält dig till PauseAI med den här e-postadressen. När du har bekräftat mejlar vi dig enligt det du valde när du anmälde dig.',
 	confirmButton: 'Bekräfta min e-postadress',
 	confirmNotYou: 'Har du inte anmält dig? Stäng bara den här sidan, så ändras ingenting.',
 	confirmedHeading: 'Du är anmäld',
@@ -99,7 +99,7 @@ const de: VerifyMessages = {
 	processing: 'Deine Anfrage wird bearbeitet …',
 	confirmHeading: 'Bestätige Deine E-Mail-Adresse',
 	confirmText:
-		'Bitte bestätige, dass Du Dich mit dieser E-Mail-Adresse bei PauseAI angemeldet hast. Danach schicken wir Dir die E-Mails, die Du bei der Anmeldung ausgewählt hast, sofern Du welche ausgewählt hast.',
+		'Bitte bestätige, dass Du Dich mit dieser E-Mail-Adresse bei PauseAI angemeldet hast. Danach schicken wir Dir E-Mails so, wie Du es bei der Anmeldung ausgewählt hast.',
 	confirmButton: 'Meine E-Mail-Adresse bestätigen',
 	confirmNotYou:
 		'Du hast Dich gar nicht angemeldet? Schließ einfach diese Seite, dann ändert sich nichts.',
