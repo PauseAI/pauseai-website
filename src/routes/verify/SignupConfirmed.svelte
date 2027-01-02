@@ -1,5 +1,12 @@
 <script lang="ts">
-	import Link from '$lib/components/Link.svelte'
+	import type { VerifyMessages } from './messages'
+	import TextWithLinks from './TextWithLinks.svelte'
+
+	interface Props {
+		messages: VerifyMessages
+	}
+
+	let { messages }: Props = $props()
 
 	let heading: HTMLHeadingElement
 
@@ -7,12 +14,8 @@
 	$effect(() => heading.focus())
 </script>
 
-<h1 tabindex="-1" bind:this={heading}>You're signed up</h1>
-<p>
-	Your email is confirmed. You can go back to our welcome email, or read <Link href="/proposal">
-		what we're calling for
-	</Link>.
-</p>
+<h1 tabindex="-1" bind:this={heading}>{messages.confirmedHeading}</h1>
+<p><TextWithLinks text={messages.confirmedText} hrefs={['/proposal']} /></p>
 
 <style>
 	h1:focus {

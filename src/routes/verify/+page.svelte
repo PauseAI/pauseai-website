@@ -27,11 +27,12 @@
 	import { takeFromAddress } from '$lib/takenFromAddress'
 	import { StatusCodes } from 'http-status-codes'
 	import Button from '$lib/components/Button.svelte'
-	import Link from '$lib/components/Link.svelte'
 	import Processing from '$lib/components/Processing.svelte'
 	import LinkProblem from './LinkProblem.svelte'
+	import { preferredVerifyLocale, verifyMessages, type VerifyLocale } from './messages'
 	import SignatureConfirmed from './SignatureConfirmed.svelte'
 	import SignupConfirmed from './SignupConfirmed.svelte'
+	import TextWithLinks from './TextWithLinks.svelte'
 
 	const NEW_LINK_MAIL =
 		'mailto:info@pauseai.info?subject=' +
@@ -41,14 +42,12 @@
 			'Hi, my verification link has expired. Please send me a new one. (Sent from the address I signed up with.)'
 		)
 
-	// The link is already gone from the address bar, so a reload cannot retry.
-	const FAILED_MESSAGE =
-		'Verification failed. Check your connection, then open the link from your email again.'
-
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
 	let isStatement = $state(false)
+	let locale: VerifyLocale = $state('en')
+	let messages = $derived(verifyMessages[locale])
 
 	// replaceState needs the router started. On a direct load onMount runs while
 	// SvelteKit is still constructing the root component (in production that
@@ -84,6 +83,8 @@
 		// A reload or a restored tab lands here with no link: it was used, and only Back finds it again.
 		const params = new URLSearchParams(linkParameters)
 		isStatement = params.get('table') === 'statement'
+		// What a statement link shows is English only.
+		locale = isStatement ? 'en' : preferredVerifyLocale(navigator.languages)
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params) && !memberResult) status = 'awaitingClick'
 		else {
@@ -128,47 +129,46 @@
 	}
 </script>
 
-{#if status === 'signatureConfirmed'}
-	<SignatureConfirmed />
-{:else if status === 'signupConfirmed'}
-	<SignupConfirmed />
-{:else if status === 'awaitingClick' && isStatement}
-	<h1>Confirm your signature</h1>
-	<p>
-		Please confirm that you signed the PauseAI statement with this email address. Your signature is
-		listed after you confirm, under your name unless you chose to be anonymous.
-	</p>
-	<Button onclick={confirm}>Confirm my signature</Button>
-	<p class="not-you">Didn't sign it? Just close this page, and nothing will be published.</p>
-{:else if status === 'awaitingClick'}
-	<h1>Confirm your email address</h1>
-	<p>
-		Please confirm that you signed up with PauseAI using this email address. After you confirm,
-		we'll start sending any emails you chose when you signed up.
-	</p>
-	<Button onclick={confirm}>Confirm my email address</Button>
-	<p class="not-you">Didn't sign up? Just close this page, and nothing will change.</p>
-{:else if status === 'linkMissing'}
-	<LinkProblem reason="missing" />
-{:else if status === 'notFound'}
-	<LinkProblem reason="notFound" />
-{:else if status === 'expired'}
-	<h1>This link has expired</h1>
-	<p>
-		Verification links work for 90 days, and only for the email address they were sent to. This one
-		is older than that, or the address on your signup has changed since.
-	</p>
-	<p>
-		To get a new link, <Link href={NEW_LINK_MAIL}>email us at info@pauseai.info</Link> from the address
-		you signed up with, and we will send you one.
-	</p>
-	<p>
-		Questions about your data? See our <Link href="/privacy">privacy policy</Link> or write to
-		<Link href="mailto:privacy@pauseai.info">privacy@pauseai.info</Link>.
-	</p>
-{:else}
-	<Processing errorMessage={status === 'failed' ? FAILED_MESSAGE : undefined} />
-{/if}
+<div lang={locale}>
+	{#if status === 'signatureConfirmed'}
+		<SignatureConfirmed />
+	{:else if status === 'signupConfirmed'}
+		<SignupConfirmed {messages} />
+	{:else if status === 'awaitingClick' && isStatement}
+		<h1>Confirm your signature</h1>
+		<p>
+			Please confirm that you signed the PauseAI statement with this email address. Your signature
+			is listed after you confirm, under your name unless you chose to be anonymous.
+		</p>
+		<Button onclick={confirm}>Confirm my signature</Button>
+		<p class="not-you">Didn't sign it? Just close this page, and nothing will be published.</p>
+	{:else if status === 'awaitingClick'}
+		<h1>{messages.confirmHeading}</h1>
+		<p>{messages.confirmText}</p>
+		<Button onclick={confirm}>{messages.confirmButton}</Button>
+		<p class="not-you">{messages.confirmNotYou}</p>
+	{:else if status === 'linkMissing'}
+		<LinkProblem reason="missing" {messages} />
+	{:else if status === 'notFound'}
+		<LinkProblem reason="notFound" {messages} />
+	{:else if status === 'expired'}
+		<h1>{messages.expiredHeading}</h1>
+		<p>{messages.expiredText}</p>
+		<p><TextWithLinks text={messages.expiredNewLink} hrefs={[NEW_LINK_MAIL]} /></p>
+		<p>
+			<TextWithLinks
+				text={messages.expiredData}
+				hrefs={['/privacy', 'mailto:privacy@pauseai.info']}
+			/>
+		</p>
+	{:else}
+		<Processing
+			heading={messages.processing}
+			errorHeading={messages.errorHeading}
+			errorMessage={status === 'failed' ? messages.failedText : undefined}
+		/>
+	{/if}
+</div>
 
 <style>
 	.not-you {

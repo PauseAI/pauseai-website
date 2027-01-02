@@ -1,14 +1,20 @@
 <script lang="ts">
 	interface Props {
 		errorMessage?: string | undefined
+		heading?: string
+		errorHeading?: string
 	}
 
-	let { errorMessage = undefined }: Props = $props()
+	let {
+		errorMessage = undefined,
+		heading = 'Processing your request...',
+		errorHeading = 'Error'
+	}: Props = $props()
 </script>
 
 {#if errorMessage}
-	<h1>Error</h1>
+	<h1>{errorHeading}</h1>
 	<p class="error">{errorMessage}</p>
 {:else}
-	<h1>Processing your request...</h1>
+	<h1>{heading}</h1>
 {/if}
