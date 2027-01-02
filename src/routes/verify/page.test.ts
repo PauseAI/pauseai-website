@@ -123,6 +123,25 @@ describe('/verify start-up', () => {
 		expect(init.body).toBe('table=join&verificationKey=abc&token=v1.2.sig')
 	})
 
+	it.each(['table=join&click=1', 'table=statement'])(
+		'posts nothing on load for a link that needs a click (%s)',
+		async (query) => {
+			const fetch = vi.fn()
+			vi.stubGlobal('fetch', fetch)
+			vi.stubGlobal('window', { takenFromAddress: 'verificationKey=abc&token=v1.2.sig' })
+			await openPage(`?${query}`)
+			expect(fetch).not.toHaveBeenCalled()
+		}
+	)
+
+	it('confirms in a browser that names no languages', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('OK'))
+		vi.stubGlobal('fetch', fetch)
+		vi.stubGlobal('navigator', {})
+		await openPage('?verificationKey=abc')
+		expect(fetch).toHaveBeenCalledOnce()
+	})
+
 	it('posts a member link once, even when the visitor comes back to the page', async () => {
 		const fetch = vi.fn().mockResolvedValue(new Response('OK'))
 		vi.stubGlobal('fetch', fetch)

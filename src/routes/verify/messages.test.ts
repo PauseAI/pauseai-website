@@ -9,7 +9,8 @@ describe('verify page messages', () => {
 		[['en-GB', 'de'], 'en'],
 		[['fr', 'it'], 'en'],
 		[['constructor'], 'en'],
-		[[], 'en']
+		[[], 'en'],
+		[undefined, 'en']
 	])('for a browser set to %j picks %s', (languages, expected) => {
 		expect(preferredVerifyLocale(languages)).toBe(expected)
 	})

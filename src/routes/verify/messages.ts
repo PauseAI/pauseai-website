@@ -39,22 +39,22 @@ const es: VerifyMessages = {
 	processing: 'Procesando tu solicitud...',
 	confirmHeading: 'Confirma tu dirección de correo',
 	confirmText:
-		'Confirma que te inscribiste en PauseAI con esta dirección de correo. Cuando lo hagas, empezaremos a enviarte los correos que elegiste al inscribirte, si elegiste alguno.',
+		'Confirma que te has inscrito en PauseAI con esta dirección de correo. Cuando lo hagas, empezaremos a enviarte los correos que has elegido al inscribirte, si has elegido alguno.',
 	confirmButton: 'Confirmar mi dirección de correo',
-	confirmNotYou: '¿No te inscribiste? Cierra esta página y no cambiará nada.',
+	confirmNotYou: '¿No te has inscrito? Cierra esta página y no cambiará nada.',
 	confirmedHeading: 'Tu inscripción está completa',
 	confirmedText:
 		'Hemos confirmado tu dirección de correo. Puedes volver a nuestro correo de bienvenida o leer [link]lo que pedimos[/link] (en inglés).',
 	expiredHeading: 'Este enlace ha caducado',
 	expiredText:
-		'Los enlaces de confirmación funcionan durante 90 días y solo para la dirección de correo a la que se enviaron. Este es más antiguo, o la dirección de tu inscripción ha cambiado desde entonces.',
+		'Los enlaces de confirmación funcionan durante 90 días y solo para la dirección de correo a la que se enviaron. Este tiene más de 90 días, o la dirección de tu inscripción ha cambiado desde entonces.',
 	expiredNewLink:
-		'Para recibir un enlace nuevo, [link]escríbenos a info@pauseai.info[/link] desde la dirección con la que te inscribiste y te enviaremos uno.',
+		'Para recibir un enlace nuevo, [link]escríbenos a info@pauseai.info[/link] desde la dirección con la que te has inscrito y te enviaremos uno.',
 	expiredData:
 		'¿Tienes preguntas sobre tus datos? Consulta nuestra [link]política de privacidad[/link] (en inglés). También puedes escribir a [link]privacy@pauseai.info[/link].',
 	missingHeading: 'No hemos encontrado ningún enlace de confirmación',
 	missingText:
-		'Esta página se ha abierto sin un enlace de confirmación. Pasa cuando la recargas o vuelves a ella después de confirmar, o cuando solo se copió una parte del enlace. Si ya has confirmado tu dirección, no tienes que hacer nada más.',
+		'Esta página se ha abierto sin un enlace de confirmación. Pasa cuando la recargas o vuelves a ella después de confirmar, o cuando solo se ha copiado una parte del enlace. Si ya has confirmado tu dirección, no tienes que hacer nada más.',
 	invalidHeading: 'Este enlace no es válido',
 	invalidText:
 		'No hemos podido asociar este enlace a ninguna inscripción. Puede que solo se haya copiado una parte, o que la inscripción ya no exista.',
@@ -102,7 +102,7 @@ const de: VerifyMessages = {
 		'Bitte bestätige, dass Du Dich mit dieser E-Mail-Adresse bei PauseAI angemeldet hast. Danach schicken wir Dir die E-Mails, die Du bei der Anmeldung ausgewählt hast, sofern Du welche ausgewählt hast.',
 	confirmButton: 'Meine E-Mail-Adresse bestätigen',
 	confirmNotYou:
-		'Du hast Dich gar nicht angemeldet? Dann schließ diese Seite einfach, es ändert sich nichts.',
+		'Du hast Dich gar nicht angemeldet? Schließ einfach diese Seite, dann ändert sich nichts.',
 	confirmedHeading: 'Deine Anmeldung ist abgeschlossen',
 	confirmedText:
 		'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt zu unserer Willkommens-E-Mail zurückkehren oder nachlesen, [link]was wir fordern[/link] (auf Englisch).',
@@ -110,7 +110,7 @@ const de: VerifyMessages = {
 	expiredText:
 		'Bestätigungslinks gelten 90 Tage und nur für die E-Mail-Adresse, an die sie geschickt wurden. Dieser Link ist älter, oder die Adresse Deiner Anmeldung hat sich inzwischen geändert.',
 	expiredNewLink:
-		'Für einen neuen Link [link]schreib uns an info@pauseai.info[/link], und zwar von der Adresse, mit der Du Dich angemeldet hast. Wir schicken Dir dann einen.',
+		'Du brauchst einen neuen Link? [link]Schreib uns an info@pauseai.info[/link], und zwar von der Adresse, mit der Du Dich angemeldet hast. Dann schicken wir Dir einen.',
 	expiredData:
 		'Fragen zu Deinen Daten? Antworten findest Du in unserer [link]Datenschutzerklärung[/link] (auf Englisch). Du kannst auch an [link]privacy@pauseai.info[/link] schreiben.',
 	missingHeading: 'Kein Bestätigungslink gefunden',
@@ -130,10 +130,13 @@ export const verifyMessages = { en, es, sv, de } satisfies Record<string, Verify
 
 export type VerifyLocale = keyof typeof verifyMessages
 
-/** The first of the browser's languages that the page has, whatever its region, else English. */
-export function preferredVerifyLocale(languages: readonly string[]): VerifyLocale {
+/**
+ * The first of the browser's languages that the page has, whatever its region, else English. It must not
+ * throw: by then the link is gone from the address, and nothing has been posted.
+ */
+export function preferredVerifyLocale(languages: readonly string[] = []): VerifyLocale {
 	const known = languages
 		.map((language) => language.toLowerCase().split('-')[0])
-		.find((language) => Object.hasOwn(verifyMessages, language))
+		.find((language) => Object.keys(verifyMessages).includes(language))
 	return (known as VerifyLocale | undefined) ?? 'en'
 }
