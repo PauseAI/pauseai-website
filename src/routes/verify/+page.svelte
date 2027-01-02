@@ -48,6 +48,7 @@
 	let status: Status = $state('processing')
 	let verificationStarted = false
 	let linkParameters = ''
+	let isStatement = $state(false)
 
 	// replaceState needs the router started. On a direct load onMount runs while
 	// SvelteKit is still constructing the root component (in production that
@@ -82,6 +83,7 @@
 		}
 		// A reload or a restored tab lands here with no link: it was used, and only Back finds it again.
 		const params = new URLSearchParams(linkParameters)
+		isStatement = params.get('table') === 'statement'
 		if (!params.get(verificationParameter)) status = 'linkMissing'
 		else if (verificationNeedsClick(params)) status = 'awaitingClick'
 		else {
@@ -94,7 +96,7 @@
 		status = 'processing'
 		status = await verify(
 			`${linkParameters}&${verificationConfirmedParameter}=true`,
-			'signatureConfirmed'
+			isStatement ? 'signatureConfirmed' : 'signupConfirmed'
 		)
 	}
 
@@ -128,7 +130,7 @@
 	<SignatureConfirmed />
 {:else if status === 'signupConfirmed'}
 	<SignupConfirmed />
-{:else if status === 'awaitingClick'}
+{:else if status === 'awaitingClick' && isStatement}
 	<h1>Confirm your signature</h1>
 	<p>
 		Please confirm that you signed the PauseAI statement with this email address. Your signature is
@@ -136,6 +138,14 @@
 	</p>
 	<Button onclick={confirm}>Confirm my signature</Button>
 	<p class="not-you">Didn't sign it? Just close this page, and nothing will be published.</p>
+{:else if status === 'awaitingClick'}
+	<h1>Confirm your email address</h1>
+	<p>
+		Please confirm that you signed up with PauseAI using this email address. After you confirm,
+		we'll start sending the emails you chose when you signed up.
+	</p>
+	<Button onclick={confirm}>Confirm my email address</Button>
+	<p class="not-you">Didn't sign up? Just close this page, and nothing will change.</p>
 {:else if status === 'linkMissing'}
 	<LinkProblem reason="missing" />
 {:else if status === 'notFound'}
