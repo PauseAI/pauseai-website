@@ -1,28 +1,20 @@
 <script lang="ts">
-	import Link from '$lib/components/Link.svelte'
+	import type { VerifyMessages } from './messages'
+	import TextWithLinks from './TextWithLinks.svelte'
 
 	interface Props {
 		reason: 'missing' | 'notFound'
+		messages: VerifyMessages
 	}
 
-	let { reason }: Props = $props()
+	let { reason, messages }: Props = $props()
 </script>
 
 {#if reason === 'missing'}
-	<h1>No verification link found</h1>
-	<p>
-		This page was opened without a verification link. That happens when you reload it or come back
-		to it after verifying, or when only part of the link was copied. If you already confirmed, there
-		is nothing more to do.
-	</p>
+	<h1>{messages.missingHeading}</h1>
+	<p>{messages.missingText}</p>
 {:else}
-	<h1>This link is not valid</h1>
-	<p>
-		We could not match this link to a signup. Only part of it may have been copied, or the signup
-		may no longer exist.
-	</p>
+	<h1>{messages.invalidHeading}</h1>
+	<p>{messages.invalidText}</p>
 {/if}
-<p>
-	If you still need to confirm, open the link from your email again, or
-	<Link href="mailto:info@pauseai.info">email us at info@pauseai.info</Link>.
-</p>
+<p><TextWithLinks text={messages.tryAgain} hrefs={['mailto:info@pauseai.info']} /></p>

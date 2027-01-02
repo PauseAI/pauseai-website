@@ -17,6 +17,7 @@ const { default: Page } = await import('./+page.svelte')
 const { default: SignatureConfirmed } = await import('./SignatureConfirmed.svelte')
 const { default: SignupConfirmed } = await import('./SignupConfirmed.svelte')
 const { default: LinkProblem } = await import('./LinkProblem.svelte')
+const { verifyMessages } = await import('./messages')
 
 /** Runs the page's start-up for `search` as a client navigation would, and lets it settle. */
 async function openPage(search: string) {
@@ -50,7 +51,7 @@ describe('/verify', () => {
 	})
 
 	it('tells a confirmed signup they are signed up, and offers no way to sign up again', () => {
-		const { body } = render(SignupConfirmed)
+		const { body } = render(SignupConfirmed, { props: { messages: verifyMessages.en } })
 		expect(body).toMatch(/<h1[^>]*>You're signed up<\/h1>/)
 		expect(body).toMatch(
 			/Your\s+email\s+is\s+confirmed\.\s+You\s+can\s+go\s+back\s+to\s+our\s+welcome\s+email/
@@ -60,6 +61,13 @@ describe('/verify', () => {
 		expect(body).not.toMatch(
 			/href="(https:\/\/pauseai\.info)?(\/[a-z]{2})?\/(join|subscribe|action)\b/
 		)
+	})
+
+	it("says it in the visitor's language, its link included", () => {
+		const { body } = render(SignupConfirmed, { props: { messages: verifyMessages.de } })
+		expect(body).toMatch(/<h1[^>]*>Deine Anmeldung ist abgeschlossen<\/h1>/)
+		expect(body).toMatch(/<a href="\/proposal"[^>]*>(<!---->)?was wir fordern/)
+		expect(body).not.toContain('[link]')
 	})
 
 	it('server-renders no invite on first load', () => {
@@ -72,7 +80,7 @@ describe('/verify', () => {
 		['missing', /No verification link found/, /opened without a verification link/],
 		['notFound', /This link is not valid/, /could not match this link to a signup/]
 	] as const)('explains a link problem (%s)', (reason, heading, explanation) => {
-		const { body } = render(LinkProblem, { props: { reason } })
+		const { body } = render(LinkProblem, { props: { reason, messages: verifyMessages.en } })
 		expect(body).toMatch(heading)
 		expect(body).toMatch(explanation)
 		expect(body).toMatch(/open the link from your email again/)
@@ -113,6 +121,25 @@ describe('/verify start-up', () => {
 		const [address, init] = fetch.mock.calls[0] as [string, RequestInit]
 		expect(address).toBe('/api/verify')
 		expect(init.body).toBe('table=join&verificationKey=abc&token=v1.2.sig')
+	})
+
+	it.each(['table=join&click=1', 'table=statement'])(
+		'posts nothing on load for a link that needs a click (%s)',
+		async (query) => {
+			const fetch = vi.fn()
+			vi.stubGlobal('fetch', fetch)
+			vi.stubGlobal('window', { takenFromAddress: 'verificationKey=abc&token=v1.2.sig' })
+			await openPage(`?${query}`)
+			expect(fetch).not.toHaveBeenCalled()
+		}
+	)
+
+	it('confirms in a browser that names no languages', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('OK'))
+		vi.stubGlobal('fetch', fetch)
+		vi.stubGlobal('navigator', {})
+		await openPage('?verificationKey=abc')
+		expect(fetch).toHaveBeenCalledOnce()
 	})
 
 	it('posts a member link once, even when the visitor comes back to the page', async () => {

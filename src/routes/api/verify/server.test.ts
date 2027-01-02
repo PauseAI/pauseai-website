@@ -105,6 +105,8 @@ describe('verificationNeedsClick', () => {
 		['verificationKey=abc&table=statement', true],
 		['table=join&verificationKey=abc', false],
 		['table=join&verificationKey=abc&token=x', false],
+		['table=join&verificationKey=abc&token=x&click=1', true],
+		['table=join&verificationKey=abc&token=x&click=0', false],
 		['verificationKey=abc', false],
 		['', false]
 	])('for %j is %s', (query, expected) => {
@@ -250,6 +252,21 @@ describe('POST /api/verify: record-id member links in CiviCRM', () => {
 		expect(verifyMemberLinkInCrm).toHaveBeenCalledExactlyOnceWith(KEY, TOKEN)
 		expect(tableIds).toEqual([])
 		expect(update).not.toHaveBeenCalled()
+	})
+
+	it('sends a link marked to need a click only once it was clicked', async () => {
+		const unclicked = await memberLink(KEY, `&token=${TOKEN}&click=1`)
+
+		expect(unclicked.status).toBe(400)
+		expect(verifyMemberLinkInCrm).not.toHaveBeenCalled()
+
+		const clicked = await memberLink(
+			KEY,
+			`&token=${TOKEN}&click=1&${verificationConfirmedParameter}=true`
+		)
+
+		expect(clicked.status).toBe(200)
+		expect(verifyMemberLinkInCrm).toHaveBeenCalledExactlyOnceWith(KEY, TOKEN)
 	})
 
 	it('sends a link without the table parameter to CiviCRM', async () => {
