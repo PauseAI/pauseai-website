@@ -580,6 +580,13 @@
 			"lon": 10.4115,
 			"link": "https://www.pause-ai.de/lueneburg",
 			"parent_name": "Germany"
+		},
+		{
+			"name": "Lübeck",
+			"lat": 53.8655,
+			"lon": 10.6866,
+			"link": "https://www.pause-ai.de/luebeck",
+			"parent_name": "Germany"
 		}
 	]
 }
