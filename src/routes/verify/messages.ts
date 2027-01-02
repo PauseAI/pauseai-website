@@ -1,7 +1,7 @@
 /**
  * What /verify shows for a member link. `[link]…[/link]` marks a link (TextWithLinks.svelte), in the
  * same order in every language. The languages are those CiviCRM sends the welcome email in. Spanish,
- * Swedish and German are machine translations awaiting a native speaker's check.
+ * Swedish and German are machine translations that no native speaker has checked.
  */
 const en = {
 	processing: 'Processing your request...',
@@ -39,7 +39,7 @@ const es: VerifyMessages = {
 	processing: 'Procesando tu solicitud...',
 	confirmHeading: 'Confirma tu dirección de correo',
 	confirmText:
-		'Confirma que te has inscrito en PauseAI con esta dirección de correo. Cuando lo hagas, te enviaremos correos según lo que has elegido al inscribirte.',
+		'Confirma que te has inscrito en PauseAI con esta dirección de correo. Si al inscribirte has elegido recibir correos, empezaremos a enviártelos cuando confirmes tu dirección.',
 	confirmButton: 'Confirmar mi dirección de correo',
 	confirmNotYou: '¿No te has inscrito? Cierra esta página y no cambiará nada.',
 	confirmedHeading: 'Tu inscripción está completa',
@@ -54,7 +54,7 @@ const es: VerifyMessages = {
 		'¿Tienes preguntas sobre tus datos? Consulta nuestra [link]política de privacidad[/link] (en inglés). También puedes escribir a [link]privacy@pauseai.info[/link].',
 	missingHeading: 'No hemos encontrado ningún enlace de confirmación',
 	missingText:
-		'Esta página se ha abierto sin un enlace de confirmación. Pasa cuando la recargas o vuelves a ella después de confirmar, o cuando solo se ha copiado una parte del enlace. Si ya has confirmado tu dirección, no tienes que hacer nada más.',
+		'Esta página se ha abierto sin un enlace de confirmación. Esto pasa cuando la recargas o vuelves a ella después de confirmar, o cuando solo se ha copiado una parte del enlace. Si ya has confirmado tu dirección, no tienes que hacer nada más.',
 	invalidHeading: 'Este enlace no es válido',
 	invalidText:
 		'No hemos podido asociar este enlace a ninguna inscripción. Puede que solo se haya copiado una parte, o que la inscripción ya no exista.',
@@ -69,7 +69,7 @@ const sv: VerifyMessages = {
 	processing: 'Vi behandlar din begäran...',
 	confirmHeading: 'Bekräfta din e-postadress',
 	confirmText:
-		'Bekräfta att du har anmält dig till PauseAI med den här e-postadressen. När du har bekräftat mejlar vi dig enligt det du valde när du anmälde dig.',
+		'Bekräfta att du har anmält dig till PauseAI med den här e-postadressen. Om du vid anmälan valde att få mejl från oss börjar vi skicka dem när du har bekräftat.',
 	confirmButton: 'Bekräfta min e-postadress',
 	confirmNotYou: 'Har du inte anmält dig? Stäng bara den här sidan, så ändras ingenting.',
 	confirmedHeading: 'Du är anmäld',
@@ -97,33 +97,33 @@ const sv: VerifyMessages = {
 
 const de: VerifyMessages = {
 	processing: 'Deine Anfrage wird bearbeitet …',
-	confirmHeading: 'Bestätige Deine E-Mail-Adresse',
+	confirmHeading: 'Bestätige deine E-Mail-Adresse',
 	confirmText:
-		'Bitte bestätige, dass Du Dich mit dieser E-Mail-Adresse bei PauseAI angemeldet hast. Danach schicken wir Dir E-Mails so, wie Du es bei der Anmeldung ausgewählt hast.',
+		'Bitte bestätige, dass du dich mit dieser E-Mail-Adresse bei PauseAI angemeldet hast. Wenn du bei der Anmeldung E-Mails von uns ausgewählt hast, bekommst du sie nach der Bestätigung.',
 	confirmButton: 'Meine E-Mail-Adresse bestätigen',
 	confirmNotYou:
-		'Du hast Dich gar nicht angemeldet? Schließ einfach diese Seite, dann ändert sich nichts.',
+		'Du hast dich gar nicht angemeldet? Schließ einfach diese Seite, dann ändert sich nichts.',
 	confirmedHeading: 'Deine Anmeldung ist abgeschlossen',
 	confirmedText:
 		'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt zu unserer Willkommens-E-Mail zurückkehren oder nachlesen, [link]was wir fordern[/link] (auf Englisch).',
 	expiredHeading: 'Dieser Link ist abgelaufen',
 	expiredText:
-		'Bestätigungslinks gelten 90 Tage und nur für die E-Mail-Adresse, an die sie geschickt wurden. Dieser Link ist älter, oder die Adresse Deiner Anmeldung hat sich inzwischen geändert.',
+		'Bestätigungslinks gelten 90 Tage und nur für die E-Mail-Adresse, an die sie geschickt wurden. Dieser Link ist älter als 90 Tage, oder die Adresse in deiner Anmeldung wurde inzwischen geändert.',
 	expiredNewLink:
-		'Du brauchst einen neuen Link? [link]Schreib uns an info@pauseai.info[/link], und zwar von der Adresse, mit der Du Dich angemeldet hast. Dann schicken wir Dir einen.',
+		'Du brauchst einen neuen Link? [link]Schreib uns an info@pauseai.info[/link], und zwar von der Adresse, mit der du dich angemeldet hast. Dann schicken wir dir einen.',
 	expiredData:
-		'Fragen zu Deinen Daten? Antworten findest Du in unserer [link]Datenschutzerklärung[/link] (auf Englisch). Du kannst auch an [link]privacy@pauseai.info[/link] schreiben.',
+		'Fragen zu deinen Daten? Antworten findest du in unserer [link]Datenschutzerklärung[/link] (auf Englisch). Du kannst auch an [link]privacy@pauseai.info[/link] schreiben.',
 	missingHeading: 'Kein Bestätigungslink gefunden',
 	missingText:
-		'Diese Seite wurde ohne Bestätigungslink geöffnet. Das passiert, wenn Du sie neu lädst oder nach dem Bestätigen noch einmal aufrufst, oder wenn nur ein Teil des Links kopiert wurde. Wenn Du Deine Adresse schon bestätigt hast, musst Du nichts weiter tun.',
+		'Diese Seite wurde ohne Bestätigungslink geöffnet. Das passiert, wenn du sie neu lädst oder nach dem Bestätigen noch einmal aufrufst oder wenn nur ein Teil des Links kopiert wurde. Wenn du deine Adresse schon bestätigt hast, musst du nichts weiter tun.',
 	invalidHeading: 'Dieser Link ist ungültig',
 	invalidText:
 		'Wir konnten diesen Link keiner Anmeldung zuordnen. Vielleicht wurde nur ein Teil davon kopiert, oder die Anmeldung gibt es nicht mehr.',
 	tryAgain:
-		'Wenn Du Deine Adresse noch bestätigen musst, öffne den Link aus unserer E-Mail noch einmal oder [link]schreib uns an info@pauseai.info[/link].',
+		'Wenn du deine Adresse noch bestätigen musst, öffne den Link aus unserer E-Mail noch einmal oder [link]schreib uns an info@pauseai.info[/link].',
 	errorHeading: 'Fehler',
 	failedText:
-		'Die Bestätigung hat nicht geklappt. Prüf Deine Internetverbindung und öffne dann den Link aus unserer E-Mail noch einmal.'
+		'Die Bestätigung hat nicht geklappt. Prüf deine Internetverbindung und öffne dann den Link aus unserer E-Mail noch einmal.'
 }
 
 export const verifyMessages = { en, es, sv, de } satisfies Record<string, VerifyMessages>
